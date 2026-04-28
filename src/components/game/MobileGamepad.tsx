@@ -141,7 +141,7 @@ export function MobileGamepad({ input }: Props) {
       (e.target as Element).setPointerCapture?.(e.pointerId);
       unlockAudio();
       if (!input) return;
-      input.press(code);
+      pressCode(code);
       btnTouches.current.set(e.pointerId, code);
       console.log("[touch-input] button down", code);
     },
@@ -150,7 +150,7 @@ export function MobileGamepad({ input }: Props) {
       e.stopPropagation();
       if (!input) return;
       const c = btnTouches.current.get(e.pointerId) ?? code;
-      input.release(c);
+      releaseCode(c);
       btnTouches.current.delete(e.pointerId);
       console.log("[touch-input] button up", c);
     },
@@ -159,7 +159,7 @@ export function MobileGamepad({ input }: Props) {
       e.stopPropagation();
       if (!input) return;
       const c = btnTouches.current.get(e.pointerId) ?? code;
-      input.release(c);
+      releaseCode(c);
       btnTouches.current.delete(e.pointerId);
       console.log("[touch-input] button cancel", c);
     },
@@ -169,7 +169,7 @@ export function MobileGamepad({ input }: Props) {
       if (!input) return;
       unlockAudio();
       for (const t of Array.from(e.changedTouches)) {
-        input.press(code);
+        pressCode(code);
         touchBtnTouches.current.set(t.identifier, code);
       }
       console.log("[touch-input] touch fallback button down", code);
@@ -180,7 +180,7 @@ export function MobileGamepad({ input }: Props) {
       if (!input) return;
       for (const t of Array.from(e.changedTouches)) {
         const c = touchBtnTouches.current.get(t.identifier) ?? code;
-        input.release(c);
+        releaseCode(c);
         touchBtnTouches.current.delete(t.identifier);
         console.log("[touch-input] touch fallback button up", c);
       }
@@ -191,7 +191,7 @@ export function MobileGamepad({ input }: Props) {
       if (!input) return;
       for (const t of Array.from(e.changedTouches)) {
         const c = touchBtnTouches.current.get(t.identifier) ?? code;
-        input.release(c);
+        releaseCode(c);
         touchBtnTouches.current.delete(t.identifier);
         console.log("[touch-input] touch fallback button cancel", c);
       }
