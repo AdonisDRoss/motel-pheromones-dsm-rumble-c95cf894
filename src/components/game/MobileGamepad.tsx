@@ -18,7 +18,6 @@ export function MobileGamepad({ input }: Props) {
   const rootRef = useRef<HTMLDivElement>(null);
   const btnTouches = useRef<Map<number, string>>(new Map());
   const touchBtnTouches = useRef<Map<number, string>>(new Map());
-  const pointerEventsSeen = useRef(false);
 
   // Joystick state for the active left-side touch.
   const stick = useRef<{
@@ -79,13 +78,12 @@ export function MobileGamepad({ input }: Props) {
     onPointerDown: (e: React.PointerEvent) => {
       e.preventDefault();
       e.stopPropagation();
-      pointerEventsSeen.current = true;
       (e.target as Element).setPointerCapture?.(e.pointerId);
       unlockAudio();
       if (!input) return;
       input.press(code);
       btnTouches.current.set(e.pointerId, code);
-      console.debug("[touch-input] button down", code);
+      console.log("[touch-input] button down", code);
     },
     onPointerUp: (e: React.PointerEvent) => {
       e.preventDefault();
@@ -94,7 +92,7 @@ export function MobileGamepad({ input }: Props) {
       const c = btnTouches.current.get(e.pointerId) ?? code;
       input.release(c);
       btnTouches.current.delete(e.pointerId);
-      console.debug("[touch-input] button up", c);
+      console.log("[touch-input] button up", c);
     },
     onPointerCancel: (e: React.PointerEvent) => {
       e.preventDefault();
@@ -103,39 +101,39 @@ export function MobileGamepad({ input }: Props) {
       const c = btnTouches.current.get(e.pointerId) ?? code;
       input.release(c);
       btnTouches.current.delete(e.pointerId);
-      console.debug("[touch-input] button cancel", c);
+      console.log("[touch-input] button cancel", c);
     },
     onTouchStart: (e: React.TouchEvent) => {
       e.preventDefault();
       e.stopPropagation();
-      if (pointerEventsSeen.current || !input) return;
+      if (!input) return;
       unlockAudio();
       for (const t of Array.from(e.changedTouches)) {
         input.press(code);
         touchBtnTouches.current.set(t.identifier, code);
       }
-      console.debug("[touch-input] touch fallback button down", code);
+      console.log("[touch-input] touch fallback button down", code);
     },
     onTouchEnd: (e: React.TouchEvent) => {
       e.preventDefault();
       e.stopPropagation();
-      if (pointerEventsSeen.current || !input) return;
+      if (!input) return;
       for (const t of Array.from(e.changedTouches)) {
         const c = touchBtnTouches.current.get(t.identifier) ?? code;
         input.release(c);
         touchBtnTouches.current.delete(t.identifier);
-        console.debug("[touch-input] touch fallback button up", c);
+        console.log("[touch-input] touch fallback button up", c);
       }
     },
     onTouchCancel: (e: React.TouchEvent) => {
       e.preventDefault();
       e.stopPropagation();
-      if (pointerEventsSeen.current || !input) return;
+      if (!input) return;
       for (const t of Array.from(e.changedTouches)) {
         const c = touchBtnTouches.current.get(t.identifier) ?? code;
         input.release(c);
         touchBtnTouches.current.delete(t.identifier);
-        console.debug("[touch-input] touch fallback button cancel", c);
+        console.log("[touch-input] touch fallback button cancel", c);
       }
     },
   });
