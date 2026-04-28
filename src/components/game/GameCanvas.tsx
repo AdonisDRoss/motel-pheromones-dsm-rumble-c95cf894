@@ -14,6 +14,16 @@ import { drawHud } from "@/game/hud";
 import { onHitLanded, tickMeters } from "@/game/meters";
 import { emitMeterFull } from "@/game/events";
 import {
+  canFireSuper,
+  drawSuperScene,
+  endSuperScene,
+  getSuperScene,
+  isSuperSceneActive,
+  resetSupers,
+  tickSuperScene,
+  tryFireSuper,
+} from "@/game/supers";
+import {
   HitEvent,
   clearAllHandlers,
   emitHit,
@@ -140,6 +150,53 @@ export function GameCanvas() {
         return;
       }
 
+      // While a super cinematic is playing, skip normal sim — just run FX & the scene.
+      if (isSuperSceneActive()) {
+        const result = tickSuperScene();
+        if (result?.justHit) {
+          emitHit({ x: result.hitX, y: result.hitY, weight: getSuperScene()?.kind === "triple_super" ? "super" : "special" });
+        }
+        if (result?.finished) {
+          // Decide which team's super was running and resolve KO auto-tag on the OTHER team
+          const sc = getSuperScene();
+          const enemy = sc?.attackerSide === "P1" ? teamP2 : teamP1;
+          endSuperScene(enemy);
+          if (enemy && enemy.fighters[enemy.activeIndex] && !teamWiped(enemy) === false) {
+            // no-op; auto-tag handled inside endSuperScene via autoTagIfDown
+          }
+          // Round-end check after super resolution
+          if (teamWiped(teamP1)) winner = "P2";
+          else if (teamWiped(teamP2)) winner = "P1";
+        }
+        input.endFrame();
+        tickParticles();
+        tickSplashes();
+        tickShake(FIXED_DT / 1000);
+        return;
+      }
+
+      // Super inputs (edge-triggered) — try Combo Blow / Triple Super
+      if (i1.superPressed) {
+        const kind = tryFireSuper(teamP1, teamP2);
+        if (kind) {
+          const label = kind === "triple_super" ? "FACTION FURY!" : "COMBO BLOW!";
+          splashAt(STAGE_W / 2, STAGE_H / 2 - 40, kind === "triple_super" ? "ko" : "super", label);
+          addTrauma(kind === "triple_super" ? 0.9 : 0.6);
+          freeze(180);
+          if (kind === "triple_super") sfxSuper(); else sfxSpecial();
+        }
+      }
+      if (i2.superPressed) {
+        const kind = tryFireSuper(teamP2, teamP1);
+        if (kind) {
+          const label = kind === "triple_super" ? "FACTION FURY!" : "COMBO BLOW!";
+          splashAt(STAGE_W / 2, STAGE_H / 2 - 40, kind === "triple_super" ? "ko" : "super", label);
+          addTrauma(kind === "triple_super" ? 0.9 : 0.6);
+          freeze(180);
+          if (kind === "triple_super") sfxSuper(); else sfxSpecial();
+        }
+      }
+
       // Tag inputs (edge-triggered)
       if (i1.tagPressed && tryTag(teamP1)) onTagSwap(teamP1);
       if (i2.tagPressed && tryTag(teamP2)) onTagSwap(teamP2);
@@ -232,6 +289,7 @@ export function GameCanvas() {
       const onstage = [activeFighter(teamP1), activeFighter(teamP2)]
         .sort((a, b) => a.y - b.y);
       for (const f of onstage) drawFighter(ctx, f);
+      drawSuperScene(ctx);
       drawParticles(ctx);
       drawSplashes(ctx);
       ctx.restore();
@@ -244,9 +302,9 @@ export function GameCanvas() {
       ctx.font = "12px 'Special Elite', monospace";
       ctx.fillStyle = "hsla(45, 25%, 94%, 0.85)";
       ctx.textAlign = "left";
-      ctx.fillText("P1: WASD · F jab · H tag", 20, STAGE_H - 14);
+      ctx.fillText("P1: WASD · F jab · H tag · G super", 20, STAGE_H - 14);
       ctx.textAlign = "right";
-      ctx.fillText("Arrows · J jab · L tag :P2", STAGE_W - 20, STAGE_H - 14);
+      ctx.fillText("Arrows · J jab · L tag · K super :P2", STAGE_W - 20, STAGE_H - 14);
       ctx.restore();
 
       if (winner) {
@@ -303,6 +361,7 @@ export function GameCanvas() {
       resetSplashes();
       resetShake();
       resetHitstop();
+      resetSupers();
     };
   }, []);
 
