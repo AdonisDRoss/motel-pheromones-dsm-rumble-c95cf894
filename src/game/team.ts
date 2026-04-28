@@ -1,5 +1,6 @@
 import { emitTag } from "./events";
 import { makeFighter } from "./fighter";
+import { resetMeters } from "./meters";
 import {
   DEFAULT_HP,
   Fighter,
@@ -133,6 +134,7 @@ export function resetTeam(team: Team, side: "P1" | "P2") {
     f.jumpsLeft = 2;
     f.onGround = false;
     f.dropThrough = 0;
+    resetMeters(f);
   });
   team.activeIndex = 0;
   team.tagCooldown = 0;

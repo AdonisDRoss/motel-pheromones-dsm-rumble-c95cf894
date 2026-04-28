@@ -44,7 +44,7 @@ const Index = () => {
             <span className="text-electric-yellow text-stroke-ink">RUMBLE</span>
           </h1>
           <p className="font-punk text-sm md:text-base text-ink/70 mt-1">
-            Session 2 — Tag Team 3v3 · Stage: Lefty's Block
+            Session 3 — Rage &amp; Groove Meters · Stage: Lefty's Block
           </p>
         </div>
         <div className="font-punk text-xs md:text-sm bg-ink text-paper px-3 py-2 rounded">
