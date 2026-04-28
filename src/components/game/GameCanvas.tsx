@@ -239,6 +239,7 @@ export function GameCanvas({
     const i2 = makeInputState();
     const aiBrainP2: AiBrain = makeAiBrain();
     const camera = makeCamera();
+    const hazards: Hazard[] = makeHazards();
 
     let raf = 0;
     let last = performance.now();
