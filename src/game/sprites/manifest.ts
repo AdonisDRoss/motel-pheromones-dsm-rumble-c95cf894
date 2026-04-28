@@ -45,12 +45,6 @@ export const ANIM_FRAME_COUNT: Record<AnimKey, number> = {
 
 export type FighterAnimSet = Partial<Record<AnimKey, AnimDef>>;
 
-// Vite resolves these to hashed asset URLs at build time.
-import jtIdle from "@/assets/sprites/jt/idle.png";
-import jtWalk from "@/assets/sprites/jt/walk.png";
-import jtJump from "@/assets/sprites/jt/jump.png";
-import jtHurt from "@/assets/sprites/jt/hurt.png";
-
 // Card art (used for select screen + hurt/jump fallbacks)
 import jtCard from "@/assets/sprites/jt-card.png";
 import donnyCard from "@/assets/sprites/donny-card.png";
@@ -73,12 +67,9 @@ export const CARD_ART: Record<FighterId, string> = {
 // JT: hand-authored 4/6/3/2 frame strips at 2064x512 / 2064x512 / 1584x672 / 1376x768.
 // Donny/Hew/Bird/Amber/Stan Lee: no validated strip sheet yet → capsule fallback.
 export const FIGHTER_ANIMS: Record<FighterId, FighterAnimSet> = {
-  JT: {
-    idle: { url: jtIdle, frames: 4, dur: 10, loop: true },
-    walk: { url: jtWalk, frames: 6, dur: 6, loop: true },
-    jump: { url: jtJump, frames: 3, dur: 8, loop: false },
-    hurt: { url: jtHurt, frames: 2, dur: 6, loop: false },
-  },
+  // JT's full animation set is sliced from the 22-row mega-sheet at app
+  // boot (see loadJtAnims) and merged into this object.
+  JT: {},
   Donny: {},
   Hew: {},
   Bird: {},

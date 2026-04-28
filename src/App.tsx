@@ -7,6 +7,8 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import Index from "./pages/Index.tsx";
 import NotFound from "./pages/NotFound.tsx";
 import { loadAllCustomFighters } from "@/game/sprites/customFightersStore";
+import { loadJtAnims } from "@/game/sprites/jtSheet";
+import { FIGHTER_ANIMS } from "@/game/sprites/manifest";
 
 const queryClient = new QueryClient();
 
@@ -14,6 +16,10 @@ const App = () => {
   useEffect(() => {
     // Pull any saved custom fighters into the runtime sprite registry.
     loadAllCustomFighters().catch(() => {});
+    // Slice JT's mega-sheet into per-anim strips and merge into the manifest.
+    loadJtAnims()
+      .then((anims) => Object.assign(FIGHTER_ANIMS.JT, anims))
+      .catch(() => {});
   }, []);
   return (
   <QueryClientProvider client={queryClient}>
