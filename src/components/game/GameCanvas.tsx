@@ -79,7 +79,10 @@ function drawDebugBoxes(ctx: CanvasRenderingContext2D, fighters: Fighter[]) {
   ctx.restore();
 }
 
-export type Roster = [FighterId, FighterId, FighterId];
+// Roster ids may be built-in FighterId or runtime-registered custom ids
+// (e.g. "custom:<uuid>"). Engine reads sprite/anim manifests by string.
+export type RosterId = FighterId | string;
+export type Roster = [RosterId, RosterId, RosterId];
 export interface GameCanvasProps {
   p1Roster?: Roster;
   p2Roster?: Roster;
@@ -185,7 +188,9 @@ export function GameCanvas({
 
   useEffect(() => {
     // Preload sprite strips for the chosen rosters; fighters render capsule until ready.
-    [...p1Roster, ...p2Roster].forEach((id) => preloadFighter(id).catch(() => {}));
+    [...p1Roster, ...p2Roster].forEach((id) =>
+      preloadFighter(id as FighterId).catch(() => {}),
+    );
 
     const canvas = canvasRef.current;
     if (!canvas) return;
@@ -227,8 +232,8 @@ export function GameCanvas({
     });
     onMeterFull(() => sfxMeterFull());
 
-    const teamP1: Team = makeTeam("P1", p1Roster);
-    const teamP2: Team = makeTeam("P2", p2Roster);
+    const teamP1: Team = makeTeam("P1", p1Roster as [FighterId, FighterId, FighterId]);
+    const teamP2: Team = makeTeam("P2", p2Roster as [FighterId, FighterId, FighterId]);
     let winner: "P1" | "P2" | null = null;
     let roundEndTimer = 0;
 
