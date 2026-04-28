@@ -2,6 +2,7 @@ import { PLATFORMS } from "./stage";
 import { emitJump, emitLand } from "./events";
 import {
   AIR_FRICTION,
+  DEFAULT_HP,
   DOUBLE_JUMP_VY,
   Fighter,
   FighterId,
@@ -43,6 +44,10 @@ export function makeFighter(id: FighterId, x: number, y: number, facing: 1 | -1 
     attackCooldown: 0,
     attackActive: 0,
     dropThrough: 0,
+    hp: DEFAULT_HP,
+    maxHp: DEFAULT_HP,
+    invuln: 0,
+    ko: false,
   };
 }
 
@@ -52,6 +57,7 @@ export function updateFighter(f: Fighter, input: InputState | null) {
   if (f.attackCooldown > 0) f.attackCooldown--;
   if (f.attackActive > 0) f.attackActive--;
   if (f.dropThrough > 0) f.dropThrough--;
+  if (f.invuln > 0) f.invuln--;
 
   const canAct = f.hitstun === 0 && !f.isDummy && input !== null;
 
@@ -184,7 +190,12 @@ export function rectsOverlap(
 }
 
 export function applyHit(target: Fighter, hb: Hitbox) {
+  if (target.invuln > 0 || target.ko) return;
   target.damage += hb.damage;
+  target.hp = Math.max(0, target.hp - hb.damage);
+  if (target.hp <= 0) {
+    target.ko = true;
+  }
   // Knockback scales with accumulated damage (platform-fighter feel)
   const scale = 1 + target.damage / 40;
   const power = hb.knockback * scale;
@@ -195,6 +206,7 @@ export function applyHit(target: Fighter, hb: Hitbox) {
 }
 
 export function drawFighter(ctx: CanvasRenderingContext2D, f: Fighter) {
+  if (f.ko) return;
   ctx.save();
 
   // Shadow
@@ -204,8 +216,14 @@ export function drawFighter(ctx: CanvasRenderingContext2D, f: Fighter) {
   ctx.fill();
 
   // Body capsule
-  const flash = f.hitstun > 0 && f.hitstun % 4 < 2;
-  ctx.fillStyle = flash ? "hsl(0, 0%, 100%)" : f.color;
+  const hitFlash = f.hitstun > 0 && f.hitstun % 4 < 2;
+  const invulnFlash = f.invuln > 0 && f.invuln % 6 < 3;
+  ctx.globalAlpha = f.invuln > 0 ? 0.7 : 1;
+  ctx.fillStyle = hitFlash
+    ? "hsl(0, 0%, 100%)"
+    : invulnFlash
+    ? "hsl(200, 90%, 75%)"
+    : f.color;
   roundedRect(ctx, f.x, f.y, f.w, f.h, 14);
   ctx.fill();
   ctx.lineWidth = 3;

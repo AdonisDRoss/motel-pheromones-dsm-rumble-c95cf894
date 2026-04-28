@@ -3,13 +3,14 @@ import {
   applyHit,
   drawFighter,
   getActiveHitbox,
-  makeFighter,
   rectsOverlap,
   updateFighter,
 } from "@/game/fighter";
 import { InputManager, P1_KEYS, P2_KEYS, makeInputState } from "@/game/input";
 import { drawStage } from "@/game/stage";
-import { Fighter, STAGE_H, STAGE_W } from "@/game/types";
+import { Fighter, STAGE_H, STAGE_W, Team } from "@/game/types";
+import { activeFighter, autoTagIfDown, makeTeam, resetTeam, teamWiped, tickTeam, tryTag } from "@/game/team";
+import { drawHud } from "@/game/hud";
 import {
   HitEvent,
   clearAllHandlers,
@@ -84,13 +85,11 @@ export function GameCanvas() {
     onMeterFull(() => sfxMeterFull());
 
     // Session 1: P1 fighter (JT) + P2 fighter (Bird) + a training dummy.
-    // (P2 controls Bird so you can already test 1v1 feel; tag system arrives Session 2.)
-    const p1 = makeFighter("JT", 220, 120, 1);
-    const p2 = makeFighter("Bird", STAGE_W - 264, 120, -1);
-    const dummy = makeFighter("Hew", STAGE_W / 2 - 22, 120, -1);
-    dummy.isDummy = true;
-
-    const fighters: Fighter[] = [p1, p2, dummy];
+    // Session 2: full 3v3 teams. Default rosters until select screen ships.
+    const teamP1: Team = makeTeam("P1", ["JT", "Hew", "Donny"]);
+    const teamP2: Team = makeTeam("P2", ["Bird", "Amber", "Stan Lee"]);
+    let winner: "P1" | "P2" | null = null;
+    let roundEndTimer = 0;
 
     const input = new InputManager();
     input.attach();
@@ -103,50 +102,59 @@ export function GameCanvas() {
     let acc = 0;
     let alive = true;
 
-    const dummyHpThreshold = 100;
-
     const step = () => {
       // Read inputs
       input.read(P1_KEYS, i1);
       input.read(P2_KEYS, i2);
 
-      updateFighter(p1, i1);
-      updateFighter(p2, i2);
-      updateFighter(dummy, null);
-
-      // Slowly heal the dummy so it sticks around
-      if (dummy.damage > 0) dummy.damage = Math.max(0, dummy.damage - 0.15);
-      // Reset dummy if it gets thrown around
-      if (dummy.x < 60 || dummy.x + dummy.w > STAGE_W - 60) {
-        // Treat off-stage reset as a KO for juice purposes
-        emitHit({
-          x: dummy.x + dummy.w / 2,
-          y: dummy.y + dummy.h / 2,
-          weight: "ko",
-        });
-        dummy.x = STAGE_W / 2 - 22;
-        dummy.y = 120;
-        dummy.vx = 0;
-        dummy.vy = 0;
-        dummy.damage = 0;
+      // Round-end pause + restart
+      if (winner) {
+        roundEndTimer++;
+        if (roundEndTimer > 60 * 4) {
+          // Auto-restart after 4s
+          resetTeam(teamP1, "P1");
+          resetTeam(teamP2, "P2");
+          winner = null;
+          roundEndTimer = 0;
+        }
+        input.endFrame();
+        tickParticles();
+        tickSplashes();
+        tickShake(FIXED_DT / 1000);
+        return;
       }
 
-      // Resolve hits
-      for (const attacker of fighters) {
+      // Tag inputs (edge-triggered)
+      if (i1.tagPressed) tryTag(teamP1);
+      if (i2.tagPressed) tryTag(teamP2);
+
+      // Tick teams (heal benched, tag cooldown)
+      tickTeam(teamP1);
+      tickTeam(teamP2);
+
+      // Update only the two active fighters
+      const p1Active = activeFighter(teamP1);
+      const p2Active = activeFighter(teamP2);
+      updateFighter(p1Active, i1);
+      updateFighter(p2Active, i2);
+
+      // Resolve hits between the two active fighters only
+      const actives: Fighter[] = [p1Active, p2Active];
+      for (const attacker of actives) {
         const hb = getActiveHitbox(attacker);
         if (!hb) continue;
-        for (const target of fighters) {
+        for (const target of actives) {
           if (target === attacker) continue;
           if (target.hitstun > 0) continue;
+          if (target.invuln > 0) continue;
+          if (target.ko) continue;
           if (rectsOverlap(hb.x, hb.y, hb.w, hb.h, target.x, target.y, target.w, target.h)) {
             const hitX = Math.max(hb.x, Math.min(hb.x + hb.w, target.x + target.w / 2));
             const hitY = target.y + target.h / 2;
-            const damageBefore = target.damage;
+            const hpBefore = target.hp;
             applyHit(target, hb);
-            // Session 1 only emits jabs; heavier weights wired in later sessions.
-            const weight = damageBefore + hb.damage >= dummyHpThreshold && target.isDummy
-              ? "ko"
-              : "jab";
+            const becameKO = hpBefore > 0 && target.hp <= 0;
+            const weight = becameKO ? "ko" : "jab";
             emitHit({ x: hitX, y: hitY, weight });
             // Disable hitbox after first connect to avoid multi-hits
             attacker.attackActive = 0;
@@ -154,6 +162,14 @@ export function GameCanvas() {
           }
         }
       }
+
+      // After hits: if an active fighter was KO'd, auto-tag in their next reserve.
+      autoTagIfDown(teamP1);
+      autoTagIfDown(teamP2);
+
+      // Round-end check
+      if (teamWiped(teamP1)) winner = "P2";
+      else if (teamWiped(teamP2)) winner = "P1";
 
       input.endFrame();
       tickParticles();
@@ -171,22 +187,44 @@ export function GameCanvas() {
         ctx.translate(-STAGE_W / 2, -STAGE_H / 2);
       }
       drawStage(ctx);
-      // Sort by y so closer fighters draw on top
-      const order = [...fighters].sort((a, b) => a.y - b.y);
-      for (const f of order) drawFighter(ctx, f);
+      // Draw active fighters only (sorted by y for layering)
+      const onstage = [activeFighter(teamP1), activeFighter(teamP2)]
+        .sort((a, b) => a.y - b.y);
+      for (const f of onstage) drawFighter(ctx, f);
       drawParticles(ctx);
       drawSplashes(ctx);
       ctx.restore();
 
       // HUD layer (no shake)
+      drawHud(ctx, teamP1, teamP2);
+
+      // Controls hint
       ctx.save();
       ctx.font = "12px 'Special Elite', monospace";
       ctx.fillStyle = "hsla(45, 25%, 94%, 0.85)";
       ctx.textAlign = "left";
-      ctx.fillText("P1: WASD move/jump  ·  S drop  ·  F jab", 20, STAGE_H - 28);
+      ctx.fillText("P1: WASD · F jab · H tag", 20, STAGE_H - 14);
       ctx.textAlign = "right";
-      ctx.fillText("Arrows move/jump  ·  ↓ drop  ·  J jab :P2", STAGE_W - 20, STAGE_H - 28);
+      ctx.fillText("Arrows · J jab · L tag :P2", STAGE_W - 20, STAGE_H - 14);
       ctx.restore();
+
+      if (winner) {
+        // Round-end overlay
+        ctx.save();
+        ctx.fillStyle = "hsla(0, 0%, 0%, 0.65)";
+        ctx.fillRect(0, 0, STAGE_W, STAGE_H);
+        ctx.textAlign = "center";
+        ctx.font = "bold 88px Bangers, Impact, sans-serif";
+        ctx.lineWidth = 10;
+        ctx.strokeStyle = "hsl(0,0%,8%)";
+        ctx.strokeText(`${winner} WINS!`, STAGE_W / 2, STAGE_H / 2 - 10);
+        ctx.fillStyle = winner === "P1" ? "hsl(330, 95%, 62%)" : "hsl(200, 90%, 65%)";
+        ctx.fillText(`${winner} WINS!`, STAGE_W / 2, STAGE_H / 2 - 10);
+        ctx.font = "bold 22px Bangers, Impact, sans-serif";
+        ctx.fillStyle = "hsl(52, 100%, 60%)";
+        ctx.fillText("New round in a moment...", STAGE_W / 2, STAGE_H / 2 + 36);
+        ctx.restore();
+      }
     };
 
     const loop = (now: number) => {
