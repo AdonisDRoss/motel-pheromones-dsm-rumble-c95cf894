@@ -51,6 +51,7 @@ export function MobileGamepad({ input }: Props) {
     touches: number;
   }>({ starts: 0, moves: 0, ends: 0, cancels: 0, lastEvent: "—", lastCode: "—", pressed: [], stick: "—", touches: 0 });
   const pressedRef = useRef<Set<string>>(new Set());
+  const activePresses = useRef<Map<string, number>>(new Map());
   const bumpDebug = (
     kind: "start" | "move" | "end" | "cancel",
     info: { code?: string; touches?: number; stick?: string } = {},
@@ -74,6 +75,24 @@ export function MobileGamepad({ input }: Props) {
     pressedRef.current.delete(code);
   };
 
+  const pressCode = (code: string) => {
+    const count = activePresses.current.get(code) ?? 0;
+    if (count === 0) input?.press(code);
+    activePresses.current.set(code, count + 1);
+    markPress(code);
+  };
+
+  const releaseCode = (code: string) => {
+    const count = activePresses.current.get(code) ?? 0;
+    if (count <= 1) {
+      activePresses.current.delete(code);
+      input?.release(code);
+      markRelease(code);
+      return;
+    }
+    activePresses.current.set(code, count - 1);
+  };
+
   const RADIUS = 60; // max thumb travel in px
   const DEAD_X = 0.25;
   const DEAD_Y = 0.35;
@@ -86,13 +105,13 @@ export function MobileGamepad({ input }: Props) {
     root?.addEventListener("touchend", blockSafariGesture, { passive: false });
     root?.addEventListener("touchcancel", blockSafariGesture, { passive: false });
     const onBlur = () => {
-      if (!input) return;
-      for (const code of btnTouches.current.values()) input.release(code);
-      for (const code of touchBtnTouches.current.values()) input.release(code);
+      for (const code of Array.from(activePresses.current.keys())) input?.release(code);
+      activePresses.current.clear();
+      pressedRef.current.clear();
       btnTouches.current.clear();
       touchBtnTouches.current.clear();
+      nativeTouches.current.clear();
       if (stick.current) {
-        for (const c of stick.current.held) input.release(c);
         stick.current = null;
         setStickUI((s) => ({ ...s, visible: false }));
       }
