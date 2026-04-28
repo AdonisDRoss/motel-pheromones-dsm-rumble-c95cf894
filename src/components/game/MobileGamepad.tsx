@@ -82,28 +82,28 @@ export function MobileGamepad({ input }: Props) {
     "flex items-center justify-center font-display border-[3px] border-ink shadow-lg";
 
   return (
-    <div className="absolute inset-0 pointer-events-none z-20" style={{ touchAction: "none" }}>
-      {/* L shoulder */}
+    <div className="mobile-controls" style={{ touchAction: "none" }}>
+      {/* L shoulder — top-left, safe-area aware */}
       <button
         type="button"
         aria-label="L (drop)"
         {...bind("KeyS")}
-        className={`${padBtn} absolute top-3 left-3 w-24 h-10 rounded-full bg-ink text-electric-yellow text-lg`}
+        className={`${padBtn} shoulder-l w-20 h-9 rounded-full bg-ink text-electric-yellow text-base`}
       >
         L
       </button>
-      {/* R shoulder */}
+      {/* R shoulder — top-right, safe-area aware */}
       <button
         type="button"
         aria-label="R (tag)"
         {...bind("KeyH")}
-        className={`${padBtn} absolute top-3 right-3 w-24 h-10 rounded-full bg-ink text-hot-pink text-lg`}
+        className={`${padBtn} shoulder-r w-20 h-9 rounded-full bg-ink text-hot-pink text-base`}
       >
         R
       </button>
 
-      {/* D-pad (left) */}
-      <div className="absolute left-4 bottom-4 w-44 h-44">
+      {/* D-pad — fixed bottom-left */}
+      <div className="dpad w-40 h-40">
         <button
           type="button" aria-label="Up" {...bind("KeyW")}
           className={`${padBtn} absolute top-0 left-1/2 -translate-x-1/2 w-14 h-14 rounded-md bg-ink text-paper text-2xl`}
@@ -124,8 +124,8 @@ export function MobileGamepad({ input }: Props) {
         <div className="absolute inset-1/2 -translate-x-1/2 -translate-y-1/2 w-6 h-6 rounded-sm bg-ink/80 border-2 border-electric-yellow" />
       </div>
 
-      {/* ABXY diamond (right) */}
-      <div className="absolute right-4 bottom-4 w-44 h-44">
+      {/* ABXY diamond — fixed bottom-right */}
+      <div className="action-buttons w-40 h-40">
         {/* Y top — jump */}
         <button
           type="button" aria-label="Y (jump)" {...bind("KeyW")}
