@@ -38,6 +38,42 @@ export function MobileGamepad({ input }: Props) {
     ty: number;
   }>({ visible: false, x: 0, y: 0, tx: 0, ty: 0 });
 
+  // ---- Debug overlay state ----
+  const [debug, setDebug] = useState<{
+    starts: number;
+    moves: number;
+    ends: number;
+    cancels: number;
+    lastEvent: string;
+    lastCode: string;
+    pressed: string[];
+    stick: string;
+    touches: number;
+  }>({ starts: 0, moves: 0, ends: 0, cancels: 0, lastEvent: "—", lastCode: "—", pressed: [], stick: "—", touches: 0 });
+  const pressedRef = useRef<Set<string>>(new Set());
+  const bumpDebug = (
+    kind: "start" | "move" | "end" | "cancel",
+    info: { code?: string; touches?: number; stick?: string } = {},
+  ) => {
+    setDebug((d) => ({
+      starts: d.starts + (kind === "start" ? 1 : 0),
+      moves: d.moves + (kind === "move" ? 1 : 0),
+      ends: d.ends + (kind === "end" ? 1 : 0),
+      cancels: d.cancels + (kind === "cancel" ? 1 : 0),
+      lastEvent: kind,
+      lastCode: info.code ?? d.lastCode,
+      pressed: Array.from(pressedRef.current),
+      stick: info.stick ?? d.stick,
+      touches: info.touches ?? d.touches,
+    }));
+  };
+  const markPress = (code: string) => {
+    pressedRef.current.add(code);
+  };
+  const markRelease = (code: string) => {
+    pressedRef.current.delete(code);
+  };
+
   const RADIUS = 60; // max thumb travel in px
   const DEAD_X = 0.25;
   const DEAD_Y = 0.35;
