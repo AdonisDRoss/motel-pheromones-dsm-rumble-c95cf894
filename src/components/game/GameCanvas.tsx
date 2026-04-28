@@ -41,7 +41,7 @@ import {
   isMuted, setMuted, sfxJab, sfxJump, sfxKO, sfxLand, sfxMeterFull,
   sfxSpecial, sfxSuper, sfxTag, unlockAudio,
 } from "@/game/audio/sfx";
-import { Volume2, VolumeX } from "lucide-react";
+import { Maximize2, Minimize2, Volume2, VolumeX } from "lucide-react";
 import { MobileGamepad } from "./MobileGamepad";
 import { FighterId } from "@/game/types";
 import { preloadFighter } from "@/game/sprites/animator";
@@ -61,8 +61,28 @@ export function GameCanvas({
   onExit,
 }: GameCanvasProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const wrapRef = useRef<HTMLDivElement>(null);
   const [muted, setMutedState] = useState(false);
   const [inputMgr, setInputMgr] = useState<InputManager | null>(null);
+  const [isFs, setIsFs] = useState(false);
+
+  useEffect(() => {
+    const onChange = () => setIsFs(!!document.fullscreenElement);
+    document.addEventListener("fullscreenchange", onChange);
+    return () => document.removeEventListener("fullscreenchange", onChange);
+  }, []);
+
+  const toggleFullscreen = async () => {
+    try {
+      if (!document.fullscreenElement) {
+        await wrapRef.current?.requestFullscreen?.();
+      } else {
+        await document.exitFullscreen?.();
+      }
+    } catch {
+      /* ignore — some browsers reject without user gesture */
+    }
+  };
 
   const toggleMute = () => {
     const next = !isMuted();
@@ -381,7 +401,12 @@ export function GameCanvas({
 
   return (
     <div
-      className="relative w-full max-w-[1024px] mx-auto"
+      ref={wrapRef}
+      className={
+        isFs
+          ? "fixed inset-0 z-50 bg-night flex items-center justify-center"
+          : "relative w-full max-w-[1024px] mx-auto"
+      }
       onPointerDown={() => unlockAudio()}
     >
       {onExit && (
@@ -397,9 +422,25 @@ export function GameCanvas({
         ref={canvasRef}
         width={STAGE_W}
         height={STAGE_H}
-        className="w-full h-auto border-4 border-ink rounded-md shadow-2xl bg-night"
-        style={{ imageRendering: "pixelated" }}
+        className={
+          isFs
+            ? "max-w-full max-h-full bg-night"
+            : "w-full h-auto border-4 border-ink rounded-md shadow-2xl bg-night"
+        }
+        style={
+          isFs
+            ? { imageRendering: "pixelated", aspectRatio: `${STAGE_W} / ${STAGE_H}`, width: "min(100vw, calc(100vh * " + STAGE_W + " / " + STAGE_H + "))", height: "auto" }
+            : { imageRendering: "pixelated" }
+        }
       />
+      <button
+        type="button"
+        onClick={toggleFullscreen}
+        aria-label={isFs ? "Exit full screen" : "Enter full screen"}
+        className="absolute top-3 right-14 z-30 bg-ink text-electric-yellow border-2 border-electric-yellow rounded-full p-2 hover:bg-hot-pink hover:text-ink hover:border-ink transition-colors shadow-lg"
+      >
+        {isFs ? <Minimize2 className="w-5 h-5" /> : <Maximize2 className="w-5 h-5" />}
+      </button>
       <button
         type="button"
         onClick={toggleMute}
