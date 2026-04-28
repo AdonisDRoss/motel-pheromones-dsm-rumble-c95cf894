@@ -456,7 +456,7 @@ export function GameCanvas({
       // reads as a screen effect rather than a world wobble.
       ctx.save();
       applyCamera(ctx, camera);
-      drawStage(ctx);
+      drawStage(ctx, camera);
       // Hazards under fighters/FX, above the stage. Telegraphs need to read clearly.
       drawHazards(ctx, hazards);
       // Draw active fighters only (sorted by y for layering)
