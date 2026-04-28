@@ -219,6 +219,7 @@ export function MobileGamepad({ input }: Props) {
   };
 
   const onZoneDown = (e: React.PointerEvent) => {
+    if (e.pointerType === "touch") return;
     if (stick.current) return; // already tracking a left-thumb
     e.preventDefault();
     e.stopPropagation();
@@ -237,6 +238,7 @@ export function MobileGamepad({ input }: Props) {
   };
 
   const onZoneMove = (e: React.PointerEvent) => {
+    if (e.pointerType === "touch") return;
     const s = stick.current;
     if (!s || s.pointerId !== e.pointerId) return;
     e.preventDefault();
@@ -255,6 +257,7 @@ export function MobileGamepad({ input }: Props) {
   };
 
   const onZoneUp = (e: React.PointerEvent) => {
+    if (e.pointerType === "touch") return;
     const s = stick.current;
     if (!s || s.pointerId !== e.pointerId) return;
     e.preventDefault();
