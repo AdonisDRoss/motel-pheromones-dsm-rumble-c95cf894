@@ -168,10 +168,31 @@ export function GameCanvas() {
             const hitX = Math.max(hb.x, Math.min(hb.x + hb.w, target.x + target.w / 2));
             const hitY = target.y + target.h / 2;
             const hpBefore = target.hp;
+            const attackerFullBefore = attacker.meterFull;
+            const targetFullBefore = target.meterFull;
             applyHit(target, hb);
+            // Meters update from the actual damage dealt
+            onHitLanded(attacker, target, hb.damage);
             const becameKO = hpBefore > 0 && target.hp <= 0;
             const weight = becameKO ? "ko" : "jab";
             emitHit({ x: hitX, y: hitY, weight });
+            // Splash when meter newly fills
+            if (!attackerFullBefore && attacker.meterFull) {
+              splashAt(
+                attacker.x + attacker.w / 2,
+                attacker.y - 50,
+                "super",
+                attacker.meterKind === "rage" ? "FULL RAGE!" : "FULL GROOVE!",
+              );
+            }
+            if (!targetFullBefore && target.meterFull) {
+              splashAt(
+                target.x + target.w / 2,
+                target.y - 50,
+                "super",
+                "FULL RAGE!",
+              );
+            }
             // Disable hitbox after first connect to avoid multi-hits
             attacker.attackActive = 0;
             break;
@@ -182,6 +203,10 @@ export function GameCanvas() {
       // After hits: if an active fighter was KO'd, auto-tag in their next reserve.
       if (autoTagIfDown(teamP1)) onTagSwap(teamP1);
       if (autoTagIfDown(teamP2)) onTagSwap(teamP2);
+
+      // Per-frame meter ticking (combo decay + Rage idle decay) for ALL fighters,
+      // including reserves so meters persist correctly while benched.
+      tickMeters([...teamP1.fighters, ...teamP2.fighters]);
 
       // Round-end check
       if (teamWiped(teamP1)) winner = "P2";
