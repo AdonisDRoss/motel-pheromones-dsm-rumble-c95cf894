@@ -1,5 +1,22 @@
 export type FighterId = "JT" | "Bird" | "Hew" | "Amber" | "Donny" | "Stan Lee";
 
+export type MeterKind = "groove" | "rage";
+
+export const METER_BARS = 4;            // segmented display
+export const METER_MAX = 100;           // internal 0..100
+export const RAGE_DECAY_PER_FRAME = 0.18;     // ~11/sec while idle
+export const RAGE_IDLE_FRAMES = 90;           // ~1.5s without dealing/taking
+export const COMBO_WINDOW_FRAMES = 90;        // ~1.5s to keep combo alive
+
+export const METER_KIND_BY_FIGHTER: Record<FighterId, MeterKind> = {
+  JT: "groove",
+  Hew: "groove",
+  Donny: "groove",
+  Amber: "groove",
+  "Stan Lee": "groove",
+  Bird: "rage",
+};
+
 export interface Fighter {
   id: FighterId;
   color: string; // hsl string
@@ -24,6 +41,15 @@ export interface Fighter {
   tagRush: number;   // frames remaining of dash-in streak fx
   trail: { x: number; y: number; life: number }[]; // motion trail for tag-in
   isDummy?: boolean;
+
+  // Session 3: meters
+  meterKind: MeterKind;
+  meter: number;            // 0..METER_MAX
+  meterFull: boolean;       // latched until spent (no spending in S3)
+  idleFrames: number;       // for Rage decay (frames since last damage in/out)
+  comboCount: number;       // active combo length
+  comboTimer: number;       // frames until combo resets
+  glowPhase: number;        // for portrait pulse animation
 }
 
 export interface Platform {
