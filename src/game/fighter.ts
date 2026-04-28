@@ -48,6 +48,8 @@ export function makeFighter(id: FighterId, x: number, y: number, facing: 1 | -1 
     maxHp: DEFAULT_HP,
     invuln: 0,
     ko: false,
+    tagRush: 0,
+    trail: [],
   };
 }
 
@@ -58,6 +60,15 @@ export function updateFighter(f: Fighter, input: InputState | null) {
   if (f.attackActive > 0) f.attackActive--;
   if (f.dropThrough > 0) f.dropThrough--;
   if (f.invuln > 0) f.invuln--;
+  if (f.tagRush > 0) f.tagRush--;
+
+  // Trail emission during the dash-in
+  if (f.tagRush > 0) {
+    f.trail.push({ x: f.x + f.w / 2, y: f.y + f.h / 2, life: 12 });
+    if (f.trail.length > 14) f.trail.shift();
+  }
+  for (const t of f.trail) t.life--;
+  f.trail = f.trail.filter((t) => t.life > 0);
 
   const canAct = f.hitstun === 0 && !f.isDummy && input !== null;
 
@@ -208,6 +219,17 @@ export function applyHit(target: Fighter, hb: Hitbox) {
 export function drawFighter(ctx: CanvasRenderingContext2D, f: Fighter) {
   if (f.ko) return;
   ctx.save();
+
+  // Motion trail (drawn under the body)
+  for (const t of f.trail) {
+    const a = t.life / 12;
+    ctx.globalAlpha = a * 0.55;
+    ctx.fillStyle = f.color;
+    ctx.beginPath();
+    ctx.arc(t.x, t.y, 14 * a + 6, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  ctx.globalAlpha = 1;
 
   // Shadow
   ctx.fillStyle = "hsla(0,0%,0%,0.35)";

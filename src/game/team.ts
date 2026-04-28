@@ -5,11 +5,38 @@ import {
   Fighter,
   FighterId,
   HEAL_PER_FRAME,
+  STAGE_H,
   STAGE_W,
   TAG_COOLDOWN_FRAMES,
   TAG_INVULN_FRAMES,
   Team,
 } from "./types";
+
+const RUSH_FRAMES = 14;
+const RUSH_SPEED = 22;
+
+function configureRushIn(incoming: Fighter, target: Fighter, side: "P1" | "P2") {
+  // Land on the main floor at the outgoing fighter's x
+  const groundY = STAGE_H - 80 - incoming.h;
+  // Start just off the player's side of the screen at floor height
+  const fromX = side === "P1" ? -incoming.w - 40 : STAGE_W + 40;
+  incoming.x = fromX;
+  incoming.y = groundY;
+  incoming.vx = side === "P1" ? RUSH_SPEED : -RUSH_SPEED;
+  incoming.vy = 0;
+  incoming.facing = side === "P1" ? 1 : -1;
+  incoming.hitstun = 0;
+  incoming.attackActive = 0;
+  incoming.attackCooldown = 0;
+  incoming.invuln = TAG_INVULN_FRAMES;
+  incoming.jumpsLeft = 2;
+  incoming.onGround = true;
+  incoming.tagRush = RUSH_FRAMES;
+  incoming.trail = [];
+  // Outgoing: slight back-launch for hype
+  target.vx = side === "P1" ? -6 : 6;
+  target.vy = -8;
+}
 
 export function makeTeam(side: "P1" | "P2", ids: [FighterId, FighterId, FighterId]): Team {
   const facing: 1 | -1 = side === "P1" ? 1 : -1;
@@ -56,18 +83,7 @@ export function tryTag(team: Team): boolean {
   if (next === -1) return false;
 
   const incoming = team.fighters[next];
-  // Spawn incoming above the outgoing position (drops in)
-  incoming.x = active.x;
-  incoming.y = active.y - 200;
-  incoming.vx = 0;
-  incoming.vy = 0;
-  incoming.facing = active.facing;
-  incoming.hitstun = 0;
-  incoming.attackActive = 0;
-  incoming.attackCooldown = 0;
-  incoming.invuln = TAG_INVULN_FRAMES;
-  incoming.jumpsLeft = 2;
-  incoming.onGround = false;
+  configureRushIn(incoming, active, team.side);
 
   team.activeIndex = next;
   team.tagCooldown = TAG_COOLDOWN_FRAMES;
@@ -83,16 +99,11 @@ export function autoTagIfDown(team: Team): boolean {
     const idx = (team.activeIndex + step) % team.fighters.length;
     const f = team.fighters[idx];
     if (!f.ko) {
-      f.x = active.x;
-      f.y = active.y - 200;
-      f.vx = 0; f.vy = 0;
-      f.facing = active.facing;
-      f.hitstun = 0;
+      configureRushIn(f, active, team.side);
       f.invuln = TAG_INVULN_FRAMES + 12;
-      f.jumpsLeft = 2;
-      f.onGround = false;
       team.activeIndex = idx;
       team.tagCooldown = TAG_COOLDOWN_FRAMES;
+      emitTag();
       return true;
     }
   }

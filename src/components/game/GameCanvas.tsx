@@ -81,7 +81,10 @@ export function GameCanvas() {
     });
     onJump(() => sfxJump());
     onLand(() => sfxLand());
-    onTag(() => sfxTag());
+    onTag(() => {
+      sfxTag();
+      addTrauma(0.2);
+    });
     onMeterFull(() => sfxMeterFull());
 
     // Session 1: P1 fighter (JT) + P2 fighter (Bird) + a training dummy.
@@ -101,6 +104,17 @@ export function GameCanvas() {
     let last = performance.now();
     let acc = 0;
     let alive = true;
+
+    // Hype FX for a successful tag swap
+    const onTagSwap = (team: Team) => {
+      const f = activeFighter(team);
+      const cx = f.x + f.w / 2;
+      const cy = f.y + f.h / 2;
+      // Ground puff at the entry point + comic name pop above
+      burstAt(cx, f.y + f.h, 2);
+      burstAt(cx, cy, 1);
+      splashAt(cx, f.y - 30, "special", `${f.id.toUpperCase()} IN!`);
+    };
 
     const step = () => {
       // Read inputs
@@ -125,8 +139,8 @@ export function GameCanvas() {
       }
 
       // Tag inputs (edge-triggered)
-      if (i1.tagPressed) tryTag(teamP1);
-      if (i2.tagPressed) tryTag(teamP2);
+      if (i1.tagPressed && tryTag(teamP1)) onTagSwap(teamP1);
+      if (i2.tagPressed && tryTag(teamP2)) onTagSwap(teamP2);
 
       // Tick teams (heal benched, tag cooldown)
       tickTeam(teamP1);
@@ -164,8 +178,8 @@ export function GameCanvas() {
       }
 
       // After hits: if an active fighter was KO'd, auto-tag in their next reserve.
-      autoTagIfDown(teamP1);
-      autoTagIfDown(teamP2);
+      if (autoTagIfDown(teamP1)) onTagSwap(teamP1);
+      if (autoTagIfDown(teamP2)) onTagSwap(teamP2);
 
       // Round-end check
       if (teamWiped(teamP1)) winner = "P2";
