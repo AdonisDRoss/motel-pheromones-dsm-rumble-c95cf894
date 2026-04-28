@@ -190,7 +190,12 @@ export function rectsOverlap(
 }
 
 export function applyHit(target: Fighter, hb: Hitbox) {
+  if (target.invuln > 0 || target.ko) return;
   target.damage += hb.damage;
+  target.hp = Math.max(0, target.hp - hb.damage);
+  if (target.hp <= 0) {
+    target.ko = true;
+  }
   // Knockback scales with accumulated damage (platform-fighter feel)
   const scale = 1 + target.damage / 40;
   const power = hb.knockback * scale;
