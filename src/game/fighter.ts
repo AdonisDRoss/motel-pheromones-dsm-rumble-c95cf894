@@ -1,4 +1,5 @@
 import { PLATFORMS } from "./stage";
+import { emitJump, emitLand } from "./events";
 import {
   AIR_FRICTION,
   DOUBLE_JUMP_VY,
@@ -71,6 +72,7 @@ export function updateFighter(f: Fighter, input: InputState | null) {
       f.vy = f.onGround ? JUMP_VY : DOUBLE_JUMP_VY;
       f.jumpsLeft--;
       f.onGround = false;
+      emitJump();
     }
 
     // Drop-through pass-through platforms
@@ -128,7 +130,10 @@ export function updateFighter(f: Fighter, input: InputState | null) {
   }
 
   if (landed) {
-    if (!f.onGround) f.jumpsLeft = 2;
+    if (!f.onGround) {
+      f.jumpsLeft = 2;
+      emitLand();
+    }
     f.onGround = true;
   } else {
     f.onGround = false;
