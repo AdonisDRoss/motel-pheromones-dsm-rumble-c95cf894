@@ -214,17 +214,20 @@ All colors MUST be HSL.
   }
   .mobile-controls .action-buttons {
     position: absolute;
+    /* right/bottom/width/height come from inline CONTROLS vars */
     right: calc(env(safe-area-inset-right) + 10px);
     bottom: calc(env(safe-area-inset-bottom) + 10px);
-    pointer-events: auto;
     width: 140px;
     height: 140px;
+    /* Container itself never blocks the gameplay — only the buttons do. */
+    pointer-events: none;
   }
   /* Liquid glass action buttons */
   .mobile-controls .glass-btn {
     position: absolute;
-    width: 50px;
-    height: 50px;
+    width: var(--btn-size, 50px);
+    height: var(--btn-size, 50px);
+    opacity: var(--btn-opacity, 0.85);
     border-radius: 9999px;
     display: flex;
     align-items: center;
@@ -293,13 +296,11 @@ All colors MUST be HSL.
 
   /* Tablet sizing */
   @media (min-width: 768px) {
-    .mobile-controls .action-buttons { width: 180px; height: 180px; }
-    .mobile-controls .glass-btn { width: 64px; height: 64px; font-size: 22px; }
+    .mobile-controls .glass-btn { font-size: 22px; }
   }
   /* Short landscape: shrink to keep buttons outside the board */
   @media (orientation: landscape) and (max-height: 480px) {
-    .mobile-controls .action-buttons { width: 124px; height: 124px; }
-    .mobile-controls .glass-btn { width: 44px; height: 44px; font-size: 15px; }
+    .mobile-controls .glass-btn { font-size: 14px; }
   }
   .mobile-controls .shoulder-l {
     position: absolute;

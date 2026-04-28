@@ -6,6 +6,31 @@ interface Props {
   input: InputManager | null;
 }
 
+/* =========================================================================
+ * Tunable mobile control layout
+ * -------------------------------------------------------------------------
+ * Tweak these to nudge the on-screen controls. Values accept any valid CSS
+ * length — clamp() / vw / vh / px all work. Cluster offsets are measured
+ * from the screen edge (right/bottom for the action cluster, left/bottom
+ * for the joystick area).
+ * ========================================================================= */
+const CONTROLS = {
+  // Face button (A/B/X/Y) diameter — responsive, ~15–20% smaller than before.
+  buttonSize: "clamp(38px, 11vw, 56px)",
+  buttonOpacity: 0.78,
+  // Right action-cluster position (distance from right / bottom edge).
+  rightClusterX: "calc(env(safe-area-inset-right) + clamp(6px, 2vw, 18px))",
+  rightClusterY: "calc(env(safe-area-inset-bottom) + clamp(8px, 3vh, 22px))",
+  // Left controls (joystick zone visual / shoulder anchor) bottom-left offset.
+  leftClusterX: "calc(env(safe-area-inset-left) + clamp(6px, 2vw, 18px))",
+  leftClusterY: "calc(env(safe-area-inset-bottom) + clamp(8px, 3vh, 22px))",
+  // Diamond cluster overall footprint (computed from button size).
+  clusterSize: "clamp(120px, 34vw, 168px)",
+  // Show the green diagnostic overlay? Default off on mobile; can be flipped
+  // for debugging by setting `window.__SHOW_TOUCH_DEBUG = true` before mount.
+  showDebugOverlay: false,
+};
+
 /**
  * Touch overlay:
  *  - Left half of the screen = invisible dynamic joystick (movement).
@@ -446,7 +471,9 @@ export function MobileGamepad({ input }: Props) {
 
   return (
     <div ref={rootRef} className="mobile-controls" style={{ touchAction: "none" }}>
-      {/* Debug overlay — visible on-screen so we can confirm touches reach the handler */}
+      {/* Debug overlay — hidden by default on mobile; flip CONTROLS.showDebugOverlay
+          or set window.__SHOW_TOUCH_DEBUG = true to enable. */}
+      {(CONTROLS.showDebugOverlay || (typeof window !== "undefined" && (window as any).__SHOW_TOUCH_DEBUG)) && (
       <div
         style={{
           position: "fixed",
@@ -478,6 +505,7 @@ export function MobileGamepad({ input }: Props) {
           pressed:[{debug.pressed.join(",") || "—"}]
         </div>
       </div>
+      )}
 
       {/* Invisible joystick zone — left half of screen */}
       <div
@@ -534,7 +562,17 @@ export function MobileGamepad({ input }: Props) {
       </button>
 
       {/* ABXY diamond — bottom-right */}
-      <div className="action-buttons">
+      <div
+        className="action-buttons"
+        style={{
+          right: CONTROLS.rightClusterX,
+          bottom: CONTROLS.rightClusterY,
+          width: CONTROLS.clusterSize,
+          height: CONTROLS.clusterSize,
+          ["--btn-size" as any]: CONTROLS.buttonSize,
+          ["--btn-opacity" as any]: String(CONTROLS.buttonOpacity),
+        }}
+      >
         <button
           type="button" aria-label="Y (jump)" {...bind("KeyW")}
           data-gamepad-code="KeyW"
