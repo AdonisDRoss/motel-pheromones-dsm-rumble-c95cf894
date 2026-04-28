@@ -13,10 +13,11 @@ export function TitleScreen({ onStart }: TitleScreenProps) {
         aspect-[1024/576] border-4 border-ink rounded-md shadow-2xl
         [@media(pointer:coarse)]:aspect-auto [@media(pointer:coarse)]:w-screen [@media(pointer:coarse)]:max-w-none
         [@media(pointer:coarse)]:border-0 [@media(pointer:coarse)]:rounded-none [@media(pointer:coarse)]:shadow-none
+        [@media(pointer:coarse)]:h-[100dvh] [@media(pointer:coarse)]:max-h-[100dvh]
       "
       style={{
-        // On mobile, lock to the dynamic viewport so iOS toolbars don't push content offscreen.
-        height: "auto",
+        paddingTop: "env(safe-area-inset-top)",
+        paddingBottom: "env(safe-area-inset-bottom)",
       }}
     >
       {/* Faction art collage in the background */}
