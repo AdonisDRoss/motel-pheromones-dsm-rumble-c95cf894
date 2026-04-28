@@ -18,6 +18,7 @@ export function MobileGamepad({ input }: Props) {
   const rootRef = useRef<HTMLDivElement>(null);
   const btnTouches = useRef<Map<number, string>>(new Map());
   const touchBtnTouches = useRef<Map<number, string>>(new Map());
+  const nativeTouches = useRef<Map<number, { kind: "button"; code: string } | { kind: "stick" }>>(new Map());
 
   // Joystick state for the active left-side touch.
   const stick = useRef<{
@@ -71,6 +72,10 @@ export function MobileGamepad({ input }: Props) {
       window.removeEventListener("blur", onBlur);
       window.removeEventListener("contextmenu", ctx);
     };
+  }, [input]);
+
+  useEffect(() => {
+    console.log("[touch-input] mobile gamepad mounted", { inputReady: Boolean(input) });
   }, [input]);
 
   // ---- Action button binding ----
@@ -254,6 +259,121 @@ export function MobileGamepad({ input }: Props) {
     setStickUI((u) => ({ ...u, visible: false }));
   };
 
+  useEffect(() => {
+    if (!input) return;
+
+    const buttonCodeAt = (x: number, y: number) => {
+      const root = rootRef.current;
+      const buttons = root?.querySelectorAll<HTMLButtonElement>("[data-gamepad-code]");
+      if (!buttons) return null;
+      for (const btn of Array.from(buttons)) {
+        const r = btn.getBoundingClientRect();
+        if (x >= r.left && x <= r.right && y >= r.top && y <= r.bottom) return btn.dataset.gamepadCode ?? null;
+      }
+      return null;
+    };
+
+    const beginStick = (touch: Touch) => {
+      if (stick.current) return false;
+      stick.current = {
+        pointerId: touch.identifier,
+        originX: touch.clientX,
+        originY: touch.clientY,
+        dx: 0,
+        dy: 0,
+        held: new Set(),
+      };
+      nativeTouches.current.set(touch.identifier, { kind: "stick" });
+      setStickUI({ visible: true, x: touch.clientX, y: touch.clientY, tx: touch.clientX, ty: touch.clientY });
+      console.log("[touch-input] native joystick down", { x: touch.clientX, y: touch.clientY });
+      return true;
+    };
+
+    const updateNativeStick = (touch: Touch) => {
+      const s = stick.current;
+      if (!s || s.pointerId !== touch.identifier) return false;
+      let dx = touch.clientX - s.originX;
+      let dy = touch.clientY - s.originY;
+      const len = Math.hypot(dx, dy);
+      if (len > RADIUS) {
+        dx = (dx / len) * RADIUS;
+        dy = (dy / len) * RADIUS;
+      }
+      s.dx = dx;
+      s.dy = dy;
+      updateStickInputs(dx / RADIUS, dy / RADIUS);
+      setStickUI({ visible: true, x: s.originX, y: s.originY, tx: s.originX + dx, ty: s.originY + dy });
+      return true;
+    };
+
+    const endNativeTouch = (touch: Touch) => {
+      const tracked = nativeTouches.current.get(touch.identifier);
+      if (!tracked) return false;
+      nativeTouches.current.delete(touch.identifier);
+      if (tracked.kind === "button") {
+        input.release(tracked.code);
+        console.log("[touch-input] native button up", tracked.code);
+        return true;
+      }
+      const s = stick.current;
+      if (s && s.pointerId === touch.identifier) {
+        for (const c of s.held) input.release(c);
+        console.log("[touch-input] native joystick up", Array.from(s.held));
+        stick.current = null;
+        setStickUI((u) => ({ ...u, visible: false }));
+      }
+      return true;
+    };
+
+    const claim = (e: TouchEvent) => {
+      e.preventDefault();
+      e.stopPropagation();
+    };
+
+    const onNativeStart = (e: TouchEvent) => {
+      let handled = false;
+      for (const touch of Array.from(e.changedTouches)) {
+        const code = buttonCodeAt(touch.clientX, touch.clientY);
+        if (code) {
+          unlockAudio();
+          input.press(code);
+          nativeTouches.current.set(touch.identifier, { kind: "button", code });
+          console.log("[touch-input] native button down", code);
+          handled = true;
+          continue;
+        }
+        if (touch.clientX <= window.innerWidth * 0.5 && beginStick(touch)) {
+          unlockAudio();
+          handled = true;
+        }
+      }
+      if (handled) claim(e);
+    };
+
+    const onNativeMove = (e: TouchEvent) => {
+      let handled = false;
+      for (const touch of Array.from(e.changedTouches)) handled = updateNativeStick(touch) || handled;
+      if (handled) claim(e);
+    };
+
+    const onNativeEnd = (e: TouchEvent) => {
+      let handled = false;
+      for (const touch of Array.from(e.changedTouches)) handled = endNativeTouch(touch) || handled;
+      if (handled) claim(e);
+    };
+
+    window.addEventListener("touchstart", onNativeStart, { capture: true, passive: false });
+    window.addEventListener("touchmove", onNativeMove, { capture: true, passive: false });
+    window.addEventListener("touchend", onNativeEnd, { capture: true, passive: false });
+    window.addEventListener("touchcancel", onNativeEnd, { capture: true, passive: false });
+    return () => {
+      window.removeEventListener("touchstart", onNativeStart, { capture: true });
+      window.removeEventListener("touchmove", onNativeMove, { capture: true });
+      window.removeEventListener("touchend", onNativeEnd, { capture: true });
+      window.removeEventListener("touchcancel", onNativeEnd, { capture: true });
+    };
+  }, [input]);
+
   const padBtn =
     "select-none touch-none active:scale-95 transition-transform pointer-events-auto " +
     "flex items-center justify-center font-display border-[3px] border-ink shadow-lg";
@@ -297,6 +417,7 @@ export function MobileGamepad({ input }: Props) {
       <button
         type="button"
         aria-label="L (drop)"
+          data-gamepad-code="KeyS"
         {...bind("KeyS")}
         className={`${padBtn} shoulder-l w-20 h-9 rounded-full bg-ink text-electric-yellow text-base`}
       >
@@ -306,6 +427,7 @@ export function MobileGamepad({ input }: Props) {
       <button
         type="button"
         aria-label="R (tag)"
+          data-gamepad-code="KeyH"
         {...bind("KeyH")}
         className={`${padBtn} shoulder-r w-20 h-9 rounded-full bg-ink text-hot-pink text-base`}
       >
@@ -316,21 +438,25 @@ export function MobileGamepad({ input }: Props) {
       <div className="action-buttons">
         <button
           type="button" aria-label="Y (jump)" {...bind("KeyW")}
+          data-gamepad-code="KeyW"
           className="glass-btn tint-y"
           style={{ top: 0, left: "50%", transform: "translateX(-50%)" }}
         >Y</button>
         <button
           type="button" aria-label="A (jab)" {...bind("KeyF")}
+          data-gamepad-code="KeyF"
           className="glass-btn tint-a"
           style={{ bottom: 0, left: "50%", transform: "translateX(-50%)" }}
         >A</button>
         <button
           type="button" aria-label="X (tag)" {...bind("KeyH")}
+          data-gamepad-code="KeyH"
           className="glass-btn tint-x"
           style={{ left: 0, top: "50%", transform: "translateY(-50%)" }}
         >X</button>
         <button
           type="button" aria-label="B (special)" {...bind("KeyG")}
+          data-gamepad-code="KeyG"
           className="glass-btn tint-b"
           style={{ right: 0, top: "50%", transform: "translateY(-50%)" }}
         >B</button>
