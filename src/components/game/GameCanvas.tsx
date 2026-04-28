@@ -52,6 +52,32 @@ import { preloadFighter } from "@/game/sprites/animator";
 
 const FIXED_DT = 1000 / 60;
 
+/**
+ * Draw active hitboxes (red) and hurtboxes (cyan) for visual debugging.
+ * Lives at module scope so it doesn't capture per-render state.
+ */
+function drawDebugBoxes(ctx: CanvasRenderingContext2D, fighters: Fighter[]) {
+  ctx.save();
+  ctx.lineWidth = 2;
+  for (const f of fighters) {
+    const hurt = getHurtbox(f);
+    if (hurt) {
+      ctx.strokeStyle = "hsla(190, 100%, 60%, 0.9)";
+      ctx.fillStyle = "hsla(190, 100%, 60%, 0.12)";
+      ctx.fillRect(hurt.x, hurt.y, hurt.w, hurt.h);
+      ctx.strokeRect(hurt.x, hurt.y, hurt.w, hurt.h);
+    }
+    const hb = getActiveHitbox(f);
+    if (hb) {
+      ctx.strokeStyle = "hsla(0, 100%, 60%, 0.95)";
+      ctx.fillStyle = "hsla(0, 100%, 60%, 0.18)";
+      ctx.fillRect(hb.x, hb.y, hb.w, hb.h);
+      ctx.strokeRect(hb.x, hb.y, hb.w, hb.h);
+    }
+  }
+  ctx.restore();
+}
+
 export type Roster = [FighterId, FighterId, FighterId];
 export interface GameCanvasProps {
   p1Roster?: Roster;
