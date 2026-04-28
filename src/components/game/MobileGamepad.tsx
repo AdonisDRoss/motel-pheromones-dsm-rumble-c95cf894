@@ -38,6 +38,42 @@ export function MobileGamepad({ input }: Props) {
     ty: number;
   }>({ visible: false, x: 0, y: 0, tx: 0, ty: 0 });
 
+  // ---- Debug overlay state ----
+  const [debug, setDebug] = useState<{
+    starts: number;
+    moves: number;
+    ends: number;
+    cancels: number;
+    lastEvent: string;
+    lastCode: string;
+    pressed: string[];
+    stick: string;
+    touches: number;
+  }>({ starts: 0, moves: 0, ends: 0, cancels: 0, lastEvent: "—", lastCode: "—", pressed: [], stick: "—", touches: 0 });
+  const pressedRef = useRef<Set<string>>(new Set());
+  const bumpDebug = (
+    kind: "start" | "move" | "end" | "cancel",
+    info: { code?: string; touches?: number; stick?: string } = {},
+  ) => {
+    setDebug((d) => ({
+      starts: d.starts + (kind === "start" ? 1 : 0),
+      moves: d.moves + (kind === "move" ? 1 : 0),
+      ends: d.ends + (kind === "end" ? 1 : 0),
+      cancels: d.cancels + (kind === "cancel" ? 1 : 0),
+      lastEvent: kind,
+      lastCode: info.code ?? d.lastCode,
+      pressed: Array.from(pressedRef.current),
+      stick: info.stick ?? d.stick,
+      touches: info.touches ?? d.touches,
+    }));
+  };
+  const markPress = (code: string) => {
+    pressedRef.current.add(code);
+  };
+  const markRelease = (code: string) => {
+    pressedRef.current.delete(code);
+  };
+
   const RADIUS = 60; // max thumb travel in px
   const DEAD_X = 0.25;
   const DEAD_Y = 0.35;
@@ -303,6 +339,7 @@ export function MobileGamepad({ input }: Props) {
       s.dy = dy;
       updateStickInputs(dx / RADIUS, dy / RADIUS);
       setStickUI({ visible: true, x: s.originX, y: s.originY, tx: s.originX + dx, ty: s.originY + dy });
+      bumpDebug("move", { stick: `${dx.toFixed(0)},${dy.toFixed(0)}` });
       return true;
     };
 
@@ -312,12 +349,13 @@ export function MobileGamepad({ input }: Props) {
       nativeTouches.current.delete(touch.identifier);
       if (tracked.kind === "button") {
         input.release(tracked.code);
+        markRelease(tracked.code);
         console.log("[touch-input] native button up", tracked.code);
         return true;
       }
       const s = stick.current;
       if (s && s.pointerId === touch.identifier) {
-        for (const c of s.held) input.release(c);
+        for (const c of s.held) { input.release(c); markRelease(c); }
         console.log("[touch-input] native joystick up", Array.from(s.held));
         stick.current = null;
         setStickUI((u) => ({ ...u, visible: false }));
@@ -337,17 +375,21 @@ export function MobileGamepad({ input }: Props) {
         if (code) {
           unlockAudio();
           input.press(code);
+          markPress(code);
           nativeTouches.current.set(touch.identifier, { kind: "button", code });
           console.log("[touch-input] native button down", code);
+          bumpDebug("start", { code, touches: e.touches.length });
           handled = true;
           continue;
         }
         if (touch.clientX <= window.innerWidth * 0.5 && beginStick(touch)) {
           unlockAudio();
+          bumpDebug("start", { code: "stick", touches: e.touches.length });
           handled = true;
         }
       }
       if (handled) claim(e);
+      else bumpDebug("start", { code: "(none)", touches: e.touches.length });
     };
 
     const onNativeMove = (e: TouchEvent) => {
@@ -360,6 +402,7 @@ export function MobileGamepad({ input }: Props) {
       let handled = false;
       for (const touch of Array.from(e.changedTouches)) handled = endNativeTouch(touch) || handled;
       if (handled) claim(e);
+      bumpDebug(e.type === "touchcancel" ? "cancel" : "end", { touches: e.touches.length });
     };
 
     window.addEventListener("touchstart", onNativeStart, { capture: true, passive: false });
@@ -380,6 +423,39 @@ export function MobileGamepad({ input }: Props) {
 
   return (
     <div ref={rootRef} className="mobile-controls" style={{ touchAction: "none" }}>
+      {/* Debug overlay — visible on-screen so we can confirm touches reach the handler */}
+      <div
+        style={{
+          position: "fixed",
+          top: 4,
+          left: "50%",
+          transform: "translateX(-50%)",
+          zIndex: 9999,
+          pointerEvents: "none",
+          fontFamily: "ui-monospace, SFMono-Regular, Menlo, monospace",
+          fontSize: 10,
+          lineHeight: 1.25,
+          color: "#0f0",
+          background: "rgba(0,0,0,0.72)",
+          border: "1px solid #0f0",
+          padding: "3px 6px",
+          borderRadius: 4,
+          maxWidth: "96vw",
+          whiteSpace: "nowrap",
+          textAlign: "center",
+        }}
+      >
+        <div>
+          start:{debug.starts} move:{debug.moves} end:{debug.ends} cancel:{debug.cancels} touches:{debug.touches}
+        </div>
+        <div>
+          last:{debug.lastEvent} code:{debug.lastCode} stick:{debug.stick}
+        </div>
+        <div>
+          pressed:[{debug.pressed.join(",") || "—"}]
+        </div>
+      </div>
+
       {/* Invisible joystick zone — left half of screen */}
       <div
         className="joystick-zone"
