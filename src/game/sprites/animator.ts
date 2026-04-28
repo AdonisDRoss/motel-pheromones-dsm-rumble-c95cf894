@@ -1,6 +1,6 @@
 import { Fighter } from "../types";
 import { AnimKey, FIGHTER_ANIMS, AnimDef } from "./manifest";
-import { getImage, loadImage } from "./loader";
+import { getKeyedSprite, loadKeyedSprite } from "./loader";
 
 // Per-fighter animation runtime state, keyed by fighter object identity.
 interface AnimState {
@@ -33,8 +33,8 @@ export function tickAnimator(f: Fighter) {
   if (!s || s.key !== desired) {
     s = { key: desired, frame: 0, ticks: 0, done: false };
     states.set(f, s);
-    // Lazy-load strip on first request.
-    if (!getImage(def.url)) loadImage(def.url).catch(() => {});
+    // Lazy-load + key out the white background on first request.
+    if (!getKeyedSprite(def.url)) loadKeyedSprite(def.url).catch(() => {});
     return;
   }
   s.ticks++;
@@ -50,7 +50,7 @@ export function tickAnimator(f: Fighter) {
 }
 
 export interface SpriteFrame {
-  img: HTMLImageElement;
+  img: CanvasImageSource;
   sx: number; sy: number; sw: number; sh: number;
 }
 
@@ -59,10 +59,11 @@ export function getSpriteFrame(f: Fighter): SpriteFrame | null {
   if (!s) return null;
   const def = getDef(f, s.key);
   if (!def) return null;
-  const img = getImage(def.url);
-  if (!img || !img.complete || img.naturalWidth === 0) return null;
-  const sw = Math.floor(img.naturalWidth / def.frames);
-  const sh = img.naturalHeight;
+  const c = getKeyedSprite(def.url);
+  if (!c || c.width === 0) return null;
+  const sw = Math.floor(c.width / def.frames);
+  const sh = c.height;
+  const img: CanvasImageSource = c;
   return { img, sx: sw * s.frame, sy: 0, sw, sh };
 }
 
@@ -70,6 +71,6 @@ export function preloadFighter(id: Fighter["id"]): Promise<void> {
   const set = FIGHTER_ANIMS[id];
   if (!set) return Promise.resolve();
   return Promise.all(
-    Object.values(set).map((d) => (d ? loadImage(d.url).catch(() => null) : null)),
+    Object.values(set).map((d) => (d ? loadKeyedSprite(d.url).catch(() => null) : null)),
   ).then(() => {});
 }
