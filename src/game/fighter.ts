@@ -1,0 +1,271 @@
+import { PLATFORMS } from "./stage";
+import {
+  AIR_FRICTION,
+  DOUBLE_JUMP_VY,
+  Fighter,
+  FighterId,
+  FRICTION,
+  GRAVITY,
+  InputState,
+  JUMP_VY,
+  MAX_FALL,
+  STAGE_H,
+  STAGE_W,
+  WALK_ACCEL,
+  WALK_MAX,
+} from "./types";
+
+export const FIGHTER_COLORS: Record<FighterId, string> = {
+  JT: "hsl(330, 95%, 58%)",
+  Bird: "hsl(200, 90%, 60%)",
+  Hew: "hsl(90, 80%, 55%)",
+  Amber: "hsl(35, 100%, 58%)",
+  Donny: "hsl(280, 70%, 60%)",
+  "Stan Lee": "hsl(0, 85%, 58%)",
+};
+
+export function makeFighter(id: FighterId, x: number, y: number, facing: 1 | -1 = 1): Fighter {
+  return {
+    id,
+    color: FIGHTER_COLORS[id],
+    x,
+    y,
+    vx: 0,
+    vy: 0,
+    w: 44,
+    h: 72,
+    facing,
+    onGround: false,
+    jumpsLeft: 2,
+    damage: 0,
+    hitstun: 0,
+    attackCooldown: 0,
+    attackActive: 0,
+    dropThrough: 0,
+  };
+}
+
+export function updateFighter(f: Fighter, input: InputState | null) {
+  // Tick down timers
+  if (f.hitstun > 0) f.hitstun--;
+  if (f.attackCooldown > 0) f.attackCooldown--;
+  if (f.attackActive > 0) f.attackActive--;
+  if (f.dropThrough > 0) f.dropThrough--;
+
+  const canAct = f.hitstun === 0 && !f.isDummy && input !== null;
+
+  // Horizontal input
+  if (canAct && input) {
+    if (input.left) {
+      f.vx -= WALK_ACCEL;
+      f.facing = -1;
+    }
+    if (input.right) {
+      f.vx += WALK_ACCEL;
+      f.facing = 1;
+    }
+    f.vx = Math.max(-WALK_MAX, Math.min(WALK_MAX, f.vx));
+
+    // Jump (edge-triggered)
+    if (input.upPressed && f.jumpsLeft > 0) {
+      f.vy = f.onGround ? JUMP_VY : DOUBLE_JUMP_VY;
+      f.jumpsLeft--;
+      f.onGround = false;
+    }
+
+    // Drop-through pass-through platforms
+    if (input.down && f.onGround) {
+      f.dropThrough = 12;
+    }
+
+    // Attack (jab) — edge-triggered
+    if (input.attackPressed && f.attackCooldown === 0 && f.attackActive === 0) {
+      f.attackActive = 8; // hitbox live ~8 frames
+      f.attackCooldown = 22;
+    }
+  }
+
+  // Friction
+  if (f.onGround) {
+    if (!input || (!input.left && !input.right) || !canAct) f.vx *= FRICTION;
+  } else {
+    f.vx *= AIR_FRICTION;
+  }
+  if (Math.abs(f.vx) < 0.05) f.vx = 0;
+
+  // Gravity
+  f.vy += GRAVITY;
+  if (f.vy > MAX_FALL) f.vy = MAX_FALL;
+
+  // Move + collide
+  f.x += f.vx;
+  // Stage bounds (no ring-out yet — soft walls)
+  if (f.x < 0) {
+    f.x = 0;
+    f.vx = 0;
+  }
+  if (f.x + f.w > STAGE_W) {
+    f.x = STAGE_W - f.w;
+    f.vx = 0;
+  }
+
+  const prevY = f.y;
+  f.y += f.vy;
+
+  // Platform collisions
+  let landed = false;
+  for (const p of PLATFORMS) {
+    if (p.passThrough && (f.dropThrough > 0 || f.vy < 0)) continue;
+    const horizOverlap = f.x + f.w > p.x + 2 && f.x < p.x + p.w - 2;
+    if (!horizOverlap) continue;
+    const wasAbove = prevY + f.h <= p.y + 0.5;
+    const nowBelow = f.y + f.h >= p.y;
+    if (wasAbove && nowBelow && f.vy >= 0) {
+      f.y = p.y - f.h;
+      f.vy = 0;
+      landed = true;
+    }
+  }
+
+  if (landed) {
+    if (!f.onGround) f.jumpsLeft = 2;
+    f.onGround = true;
+  } else {
+    f.onGround = false;
+  }
+
+  // Floor safety net (in case fighter falls off all platforms)
+  if (f.y > STAGE_H + 200) {
+    f.x = STAGE_W / 2;
+    f.y = 0;
+    f.vx = 0;
+    f.vy = 0;
+    f.damage = 0;
+  }
+}
+
+export interface Hitbox {
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+  damage: number;
+  knockback: number;
+  angle: number; // radians
+  owner: Fighter;
+}
+
+export function getActiveHitbox(f: Fighter): Hitbox | null {
+  if (f.attackActive === 0) return null;
+  const reach = 46;
+  const hx = f.facing === 1 ? f.x + f.w - 6 : f.x - reach + 6;
+  return {
+    x: hx,
+    y: f.y + 18,
+    w: reach,
+    h: 36,
+    damage: 6,
+    knockback: 4.2,
+    angle: f.facing === 1 ? -0.45 : Math.PI + 0.45,
+    owner: f,
+  };
+}
+
+export function rectsOverlap(
+  ax: number, ay: number, aw: number, ah: number,
+  bx: number, by: number, bw: number, bh: number,
+): boolean {
+  return ax < bx + bw && ax + aw > bx && ay < by + bh && ay + ah > by;
+}
+
+export function applyHit(target: Fighter, hb: Hitbox) {
+  target.damage += hb.damage;
+  // Knockback scales with accumulated damage (platform-fighter feel)
+  const scale = 1 + target.damage / 40;
+  const power = hb.knockback * scale;
+  target.vx = Math.cos(hb.angle) * power;
+  target.vy = Math.sin(hb.angle) * power - 2.2;
+  target.hitstun = Math.min(40, 10 + Math.floor(target.damage / 6));
+  target.onGround = false;
+}
+
+export function drawFighter(ctx: CanvasRenderingContext2D, f: Fighter) {
+  ctx.save();
+
+  // Shadow
+  ctx.fillStyle = "hsla(0,0%,0%,0.35)";
+  ctx.beginPath();
+  ctx.ellipse(f.x + f.w / 2, f.y + f.h + 4, f.w / 2, 6, 0, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Body capsule
+  const flash = f.hitstun > 0 && f.hitstun % 4 < 2;
+  ctx.fillStyle = flash ? "hsl(0, 0%, 100%)" : f.color;
+  roundedRect(ctx, f.x, f.y, f.w, f.h, 14);
+  ctx.fill();
+  ctx.lineWidth = 3;
+  ctx.strokeStyle = "hsl(0, 0%, 8%)";
+  roundedRect(ctx, f.x, f.y, f.w, f.h, 14);
+  ctx.stroke();
+
+  // Face area
+  const faceY = f.y + 14;
+  ctx.fillStyle = "hsl(45, 25%, 94%)";
+  ctx.fillRect(f.x + 8, faceY, f.w - 16, 18);
+  ctx.strokeRect(f.x + 8, faceY, f.w - 16, 18);
+  // Eyes (face direction)
+  ctx.fillStyle = "hsl(0, 0%, 8%)";
+  const eyeOffset = f.facing === 1 ? 4 : -4;
+  ctx.fillRect(f.x + 14 + eyeOffset, faceY + 6, 4, 4);
+  ctx.fillRect(f.x + 24 + eyeOffset, faceY + 6, 4, 4);
+
+  // Attack arm
+  if (f.attackActive > 0) {
+    const armX = f.facing === 1 ? f.x + f.w : f.x - 30;
+    ctx.fillStyle = "hsl(52, 100%, 55%)";
+    ctx.fillRect(armX, f.y + 28, 30, 14);
+    ctx.strokeRect(armX, f.y + 28, 30, 14);
+  }
+
+  ctx.restore();
+
+  // Name tag + damage %
+  ctx.save();
+  ctx.font = "bold 14px Bangers, Impact, sans-serif";
+  ctx.textAlign = "center";
+  ctx.fillStyle = "hsl(0, 0%, 8%)";
+  ctx.fillRect(f.x + f.w / 2 - 38, f.y - 28, 76, 22);
+  ctx.fillStyle = f.color;
+  ctx.fillText(f.id.toUpperCase(), f.x + f.w / 2, f.y - 14);
+  // Damage %
+  ctx.fillStyle = "hsl(0, 0%, 8%)";
+  ctx.fillRect(f.x + f.w / 2 - 28, f.y - 6, 56, 14);
+  ctx.fillStyle = damageColor(f.damage);
+  ctx.font = "bold 13px Bangers, Impact, sans-serif";
+  ctx.fillText(`${Math.floor(f.damage)}%`, f.x + f.w / 2, f.y + 5);
+  ctx.restore();
+}
+
+function damageColor(d: number): string {
+  if (d < 30) return "hsl(90, 80%, 65%)";
+  if (d < 70) return "hsl(52, 100%, 60%)";
+  if (d < 120) return "hsl(20, 100%, 60%)";
+  return "hsl(0, 95%, 60%)";
+}
+
+function roundedRect(
+  ctx: CanvasRenderingContext2D,
+  x: number, y: number, w: number, h: number, r: number,
+) {
+  ctx.beginPath();
+  ctx.moveTo(x + r, y);
+  ctx.lineTo(x + w - r, y);
+  ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+  ctx.lineTo(x + w, y + h - r);
+  ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+  ctx.lineTo(x + r, y + h);
+  ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+  ctx.lineTo(x, y + r);
+  ctx.quadraticCurveTo(x, y, x + r, y);
+  ctx.closePath();
+}
