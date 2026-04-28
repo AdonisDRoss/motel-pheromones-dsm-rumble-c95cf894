@@ -142,6 +142,14 @@ All colors MUST be HSL.
    iOS Safari's collapsing chrome from clipping the bottom of the arena.
    =========================================================================== */
 @media (pointer: coarse) {
+  .game-page {
+    width: 100dvw;
+    height: 100dvh;
+    min-height: 100dvh;
+    max-height: 100dvh;
+    overflow: hidden;
+  }
+
   /* Game shell fills the entire dynamic viewport; the fixed-resolution canvas
      is CSS-scaled with contain behavior so the full board is always visible. */
   .game-shell {
