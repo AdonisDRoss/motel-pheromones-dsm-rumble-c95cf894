@@ -479,7 +479,7 @@ export function MobileGamepad({ input }: Props) {
     <div ref={rootRef} className="mobile-controls" style={{ touchAction: "none" }}>
       {/* Debug overlay — hidden by default on mobile; flip CONTROLS.showDebugOverlay
           or set window.__SHOW_TOUCH_DEBUG = true to enable. */}
-      {(CONTROLS.showDebugOverlay || (typeof window !== "undefined" && (window as any).__SHOW_TOUCH_DEBUG)) && (
+      {(debugVisible || CONTROLS.showDebugOverlay || (typeof window !== "undefined" && (window as any).__SHOW_TOUCH_DEBUG)) && (
       <div
         style={{
           position: "fixed",
