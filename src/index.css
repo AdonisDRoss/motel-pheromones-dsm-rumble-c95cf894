@@ -153,16 +153,22 @@ All colors MUST be HSL.
     height: 100dvh;
     overflow: hidden;
     background: hsl(var(--night));
+    /* Reserve bottom strip for the liquid-glass controls so the playfield
+       scales to fit above them. */
+    --controls-h: 96px;
   }
   .game-canvas {
     position: absolute !important;
-    inset: 0;
+    left: 0;
+    right: 0;
+    top: 0;
+    bottom: calc(var(--controls-h) + env(safe-area-inset-bottom));
     width: 100vw !important;
-    height: 100dvh !important;
+    height: auto !important;
     max-width: none !important;
     max-height: none !important;
     display: block;
-    object-fit: fill;
+    object-fit: contain;
     image-rendering: pixelated;
     border: 0 !important;
     border-radius: 0 !important;
@@ -202,9 +208,94 @@ All colors MUST be HSL.
   }
   .mobile-controls .action-buttons {
     position: absolute;
-    right: max(16px, env(safe-area-inset-right));
-    bottom: max(16px, env(safe-area-inset-bottom));
+    right: calc(env(safe-area-inset-right) + 18px);
+    bottom: calc(env(safe-area-inset-bottom) + 18px);
     pointer-events: auto;
+    width: 168px;
+    height: 168px;
+  }
+  /* Liquid glass action buttons */
+  .mobile-controls .glass-btn {
+    position: absolute;
+    width: 60px;
+    height: 60px;
+    border-radius: 9999px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 800;
+    font-size: 20px;
+    color: hsl(var(--paper));
+    text-shadow: 0 1px 2px hsl(var(--ink) / 0.6);
+    background:
+      radial-gradient(120% 90% at 30% 20%, hsl(var(--paper) / 0.45) 0%, hsl(var(--paper) / 0.10) 35%, hsl(var(--paper) / 0.04) 60%, transparent 80%),
+      linear-gradient(160deg, hsl(var(--paper) / 0.18), hsl(var(--ink) / 0.20));
+    border: 1px solid hsl(var(--paper) / 0.35);
+    box-shadow:
+      inset 0 1px 1px hsl(var(--paper) / 0.55),
+      inset 0 -10px 18px hsl(var(--ink) / 0.25),
+      0 6px 20px hsl(var(--ink) / 0.35);
+    backdrop-filter: blur(14px) saturate(160%);
+    -webkit-backdrop-filter: blur(14px) saturate(160%);
+    overflow: hidden;
+    transition: transform 120ms ease-out, box-shadow 120ms ease-out;
+    pointer-events: auto;
+    touch-action: none;
+    user-select: none;
+  }
+  .mobile-controls .glass-btn::before {
+    /* Top glossy highlight */
+    content: "";
+    position: absolute;
+    top: 4px; left: 10%; right: 10%;
+    height: 38%;
+    border-radius: 9999px;
+    background: linear-gradient(to bottom, hsl(var(--paper) / 0.55), hsl(var(--paper) / 0));
+    pointer-events: none;
+    filter: blur(0.5px);
+  }
+  .mobile-controls .glass-btn::after {
+    /* Shimmer band — hidden until press */
+    content: "";
+    position: absolute;
+    inset: -20%;
+    background: linear-gradient(115deg, transparent 35%, hsl(var(--paper) / 0.55) 50%, transparent 65%);
+    transform: translateX(-120%);
+    opacity: 0;
+    pointer-events: none;
+  }
+  .mobile-controls .glass-btn:active {
+    transform: scale(0.94);
+    box-shadow:
+      inset 0 1px 1px hsl(var(--paper) / 0.7),
+      inset 0 -6px 14px hsl(var(--ink) / 0.35),
+      0 2px 8px hsl(var(--ink) / 0.4);
+  }
+  .mobile-controls .glass-btn:active::after {
+    animation: glass-shimmer 520ms ease-out;
+    opacity: 1;
+  }
+  @keyframes glass-shimmer {
+    0%   { transform: translateX(-120%); opacity: 0.9; }
+    100% { transform: translateX(120%);  opacity: 0; }
+  }
+  /* Tint per face button */
+  .mobile-controls .glass-btn.tint-y { background-color: hsl(var(--acid-green) / 0.28); }
+  .mobile-controls .glass-btn.tint-a { background-color: hsl(var(--electric-yellow) / 0.30); color: hsl(var(--ink)); text-shadow: 0 1px 1px hsl(var(--paper) / 0.5); }
+  .mobile-controls .glass-btn.tint-x { background-color: hsl(var(--sky-blast) / 0.30); }
+  .mobile-controls .glass-btn.tint-b { background-color: hsl(var(--hot-pink) / 0.30); }
+
+  /* Tablet sizing */
+  @media (min-width: 768px) {
+    .game-shell { --controls-h: 120px; }
+    .mobile-controls .action-buttons { width: 220px; height: 220px; }
+    .mobile-controls .glass-btn { width: 76px; height: 76px; font-size: 24px; }
+  }
+  /* Short landscape: shrink to keep buttons outside the board */
+  @media (orientation: landscape) and (max-height: 480px) {
+    .game-shell { --controls-h: 78px; }
+    .mobile-controls .action-buttons { width: 144px; height: 144px; }
+    .mobile-controls .glass-btn { width: 50px; height: 50px; font-size: 16px; }
   }
   .mobile-controls .shoulder-l {
     position: absolute;
