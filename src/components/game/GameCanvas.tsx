@@ -128,8 +128,8 @@ export function GameCanvas() {
       }
 
       // Tag inputs (edge-triggered)
-      if (i1.tagPressed) tryTag(teamP1);
-      if (i2.tagPressed) tryTag(teamP2);
+      if (i1.tagPressed && tryTag(teamP1)) onTagSwap(teamP1);
+      if (i2.tagPressed && tryTag(teamP2)) onTagSwap(teamP2);
 
       // Tick teams (heal benched, tag cooldown)
       tickTeam(teamP1);
@@ -167,8 +167,8 @@ export function GameCanvas() {
       }
 
       // After hits: if an active fighter was KO'd, auto-tag in their next reserve.
-      autoTagIfDown(teamP1);
-      autoTagIfDown(teamP2);
+      if (autoTagIfDown(teamP1)) onTagSwap(teamP1);
+      if (autoTagIfDown(teamP2)) onTagSwap(teamP2);
 
       // Round-end check
       if (teamWiped(teamP1)) winner = "P2";
