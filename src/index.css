@@ -8,8 +8,18 @@ All colors MUST be HSL.
 
 @layer base {
   :root {
-    --background: 0 0% 100%;
-    --foreground: 222.2 84% 4.9%;
+    /* Punk-comic palette */
+    --background: 45 25% 94%;
+    --foreground: 0 0% 8%;
+
+    --ink: 0 0% 8%;
+    --paper: 45 25% 94%;
+    --hot-pink: 330 95% 58%;
+    --electric-yellow: 52 100% 55%;
+    --acid-green: 90 80% 55%;
+    --sky-blast: 200 90% 60%;
+    --brick: 12 55% 40%;
+    --night: 240 35% 12%;
 
     --card: 0 0% 100%;
     --card-foreground: 222.2 84% 4.9%;
@@ -91,6 +101,19 @@ All colors MUST be HSL.
     --sidebar-accent-foreground: 240 4.8% 95.9%;
     --sidebar-border: 240 3.7% 15.9%;
     --sidebar-ring: 217.2 91.2% 59.8%;
+  }
+}
+
+@layer utilities {
+  .font-display {
+    font-family: 'Bangers', 'Impact', system-ui, sans-serif;
+    letter-spacing: 0.04em;
+  }
+  .font-punk {
+    font-family: 'Special Elite', 'Courier New', monospace;
+  }
+  .text-stroke-ink {
+    -webkit-text-stroke: 2px hsl(var(--ink));
   }
 }
 
