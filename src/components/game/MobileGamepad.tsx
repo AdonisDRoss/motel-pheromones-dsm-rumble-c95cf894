@@ -339,6 +339,7 @@ export function MobileGamepad({ input }: Props) {
       s.dy = dy;
       updateStickInputs(dx / RADIUS, dy / RADIUS);
       setStickUI({ visible: true, x: s.originX, y: s.originY, tx: s.originX + dx, ty: s.originY + dy });
+      bumpDebug("move", { stick: `${dx.toFixed(0)},${dy.toFixed(0)}` });
       return true;
     };
 
@@ -348,12 +349,13 @@ export function MobileGamepad({ input }: Props) {
       nativeTouches.current.delete(touch.identifier);
       if (tracked.kind === "button") {
         input.release(tracked.code);
+        markRelease(tracked.code);
         console.log("[touch-input] native button up", tracked.code);
         return true;
       }
       const s = stick.current;
       if (s && s.pointerId === touch.identifier) {
-        for (const c of s.held) input.release(c);
+        for (const c of s.held) { input.release(c); markRelease(c); }
         console.log("[touch-input] native joystick up", Array.from(s.held));
         stick.current = null;
         setStickUI((u) => ({ ...u, visible: false }));
@@ -373,17 +375,21 @@ export function MobileGamepad({ input }: Props) {
         if (code) {
           unlockAudio();
           input.press(code);
+          markPress(code);
           nativeTouches.current.set(touch.identifier, { kind: "button", code });
           console.log("[touch-input] native button down", code);
+          bumpDebug("start", { code, touches: e.touches.length });
           handled = true;
           continue;
         }
         if (touch.clientX <= window.innerWidth * 0.5 && beginStick(touch)) {
           unlockAudio();
+          bumpDebug("start", { code: "stick", touches: e.touches.length });
           handled = true;
         }
       }
       if (handled) claim(e);
+      else bumpDebug("start", { code: "(none)", touches: e.touches.length });
     };
 
     const onNativeMove = (e: TouchEvent) => {
@@ -396,6 +402,7 @@ export function MobileGamepad({ input }: Props) {
       let handled = false;
       for (const touch of Array.from(e.changedTouches)) handled = endNativeTouch(touch) || handled;
       if (handled) claim(e);
+      bumpDebug(e.type === "touchcancel" ? "cancel" : "end", { touches: e.touches.length });
     };
 
     window.addEventListener("touchstart", onNativeStart, { capture: true, passive: false });
