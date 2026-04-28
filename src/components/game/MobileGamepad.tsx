@@ -367,14 +367,13 @@ export function MobileGamepad({ input }: Props) {
       if (!tracked) return false;
       nativeTouches.current.delete(touch.identifier);
       if (tracked.kind === "button") {
-        input.release(tracked.code);
-        markRelease(tracked.code);
+        releaseCode(tracked.code);
         console.log("[touch-input] native button up", tracked.code);
         return true;
       }
       const s = stick.current;
       if (s && s.pointerId === touch.identifier) {
-        for (const c of s.held) { input.release(c); markRelease(c); }
+        for (const c of s.held) releaseCode(c);
         console.log("[touch-input] native joystick up", Array.from(s.held));
         stick.current = null;
         setStickUI((u) => ({ ...u, visible: false }));
@@ -393,8 +392,7 @@ export function MobileGamepad({ input }: Props) {
         const code = buttonCodeAt(touch.clientX, touch.clientY);
         if (code) {
           unlockAudio();
-          input.press(code);
-          markPress(code);
+          pressCode(code);
           nativeTouches.current.set(touch.identifier, { kind: "button", code });
           console.log("[touch-input] native button down", code);
           bumpDebug("start", { code, touches: e.touches.length });
