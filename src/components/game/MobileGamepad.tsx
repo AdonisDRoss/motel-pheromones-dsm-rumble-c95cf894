@@ -149,6 +149,8 @@ export function MobileGamepad({ input }: Props) {
   const onZoneDown = (e: React.PointerEvent) => {
     if (stick.current) return; // already tracking a left-thumb
     e.preventDefault();
+    e.stopPropagation();
+    pointerEventsSeen.current = true;
     (e.target as Element).setPointerCapture?.(e.pointerId);
     unlockAudio();
     stick.current = {
@@ -160,12 +162,14 @@ export function MobileGamepad({ input }: Props) {
       held: new Set(),
     };
     setStickUI({ visible: true, x: e.clientX, y: e.clientY, tx: e.clientX, ty: e.clientY });
+    console.debug("[touch-input] joystick down", { x: e.clientX, y: e.clientY });
   };
 
   const onZoneMove = (e: React.PointerEvent) => {
     const s = stick.current;
     if (!s || s.pointerId !== e.pointerId) return;
     e.preventDefault();
+    e.stopPropagation();
     let dx = e.clientX - s.originX;
     let dy = e.clientY - s.originY;
     const len = Math.hypot(dx, dy);
@@ -183,7 +187,61 @@ export function MobileGamepad({ input }: Props) {
     const s = stick.current;
     if (!s || s.pointerId !== e.pointerId) return;
     e.preventDefault();
+    e.stopPropagation();
     if (input) for (const c of s.held) input.release(c);
+    console.debug("[touch-input] joystick up", Array.from(s.held));
+    stick.current = null;
+    setStickUI((u) => ({ ...u, visible: false }));
+  };
+
+  const touchPointInZone = (touches: React.TouchList) => {
+    for (const t of Array.from(touches)) {
+      if (t.clientX <= window.innerWidth * 0.5) return t;
+    }
+    return null;
+  };
+
+  const onZoneTouchStart = (e: React.TouchEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+    if (pointerEventsSeen.current || stick.current) return;
+    const t = touchPointInZone(e.changedTouches);
+    if (!t) return;
+    unlockAudio();
+    stick.current = { pointerId: t.identifier, originX: t.clientX, originY: t.clientY, dx: 0, dy: 0, held: new Set() };
+    setStickUI({ visible: true, x: t.clientX, y: t.clientY, tx: t.clientX, ty: t.clientY });
+    console.debug("[touch-input] touch fallback joystick down", { x: t.clientX, y: t.clientY });
+  };
+
+  const onZoneTouchMove = (e: React.TouchEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+    const s = stick.current;
+    if (pointerEventsSeen.current || !s) return;
+    const t = Array.from(e.changedTouches).find((touch) => touch.identifier === s.pointerId);
+    if (!t) return;
+    let dx = t.clientX - s.originX;
+    let dy = t.clientY - s.originY;
+    const len = Math.hypot(dx, dy);
+    if (len > RADIUS) {
+      dx = (dx / len) * RADIUS;
+      dy = (dy / len) * RADIUS;
+    }
+    s.dx = dx;
+    s.dy = dy;
+    updateStickInputs(dx / RADIUS, dy / RADIUS);
+    setStickUI({ visible: true, x: s.originX, y: s.originY, tx: s.originX + dx, ty: s.originY + dy });
+  };
+
+  const onZoneTouchEnd = (e: React.TouchEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+    const s = stick.current;
+    if (pointerEventsSeen.current || !s) return;
+    const done = Array.from(e.changedTouches).some((touch) => touch.identifier === s.pointerId);
+    if (!done) return;
+    if (input) for (const c of s.held) input.release(c);
+    console.debug("[touch-input] touch fallback joystick up", Array.from(s.held));
     stick.current = null;
     setStickUI((u) => ({ ...u, visible: false }));
   };
@@ -201,6 +259,10 @@ export function MobileGamepad({ input }: Props) {
         onPointerMove={onZoneMove}
         onPointerUp={onZoneUp}
         onPointerCancel={onZoneUp}
+        onTouchStart={onZoneTouchStart}
+        onTouchMove={onZoneTouchMove}
+        onTouchEnd={onZoneTouchEnd}
+        onTouchCancel={onZoneTouchEnd}
       />
 
       {/* Joystick visual (very low opacity, fades when released) */}
