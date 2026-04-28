@@ -48,9 +48,10 @@ import { preloadFighter } from "@/game/sprites/animator";
 
 const FIXED_DT = 1000 / 60;
 
+export type Roster = [FighterId, FighterId, FighterId];
 export interface GameCanvasProps {
-  p1Roster?: FighterId[];
-  p2Roster?: FighterId[];
+  p1Roster?: Roster;
+  p2Roster?: Roster;
   onExit?: () => void;
 }
 
