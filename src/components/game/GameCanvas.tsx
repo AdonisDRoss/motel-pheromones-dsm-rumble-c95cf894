@@ -67,20 +67,70 @@ export function GameCanvas({
   const [isFs, setIsFs] = useState(false);
 
   useEffect(() => {
-    const onChange = () => setIsFs(!!document.fullscreenElement);
+    const onChange = () => {
+      const native = !!(document.fullscreenElement || (document as any).webkitFullscreenElement);
+      // Keep native state synced; pseudo-fullscreen is managed via setIsFs directly
+      if (native) setIsFs(true);
+      else if (!(wrapRef.current?.dataset.pseudoFs === "1")) setIsFs(false);
+    };
     document.addEventListener("fullscreenchange", onChange);
-    return () => document.removeEventListener("fullscreenchange", onChange);
+    document.addEventListener("webkitfullscreenchange", onChange as any);
+    return () => {
+      document.removeEventListener("fullscreenchange", onChange);
+      document.removeEventListener("webkitfullscreenchange", onChange as any);
+    };
   }, []);
 
+  // Recalculate on orientation / visualViewport changes (Safari address bar collapse).
+  useEffect(() => {
+    if (!isFs) return;
+    const bump = () => {
+      // Force a reflow tick by toggling a CSS var on the wrapper
+      const el = wrapRef.current;
+      if (!el) return;
+      el.style.setProperty("--fs-vh", `${(window.visualViewport?.height ?? window.innerHeight)}px`);
+      el.style.setProperty("--fs-vw", `${(window.visualViewport?.width ?? window.innerWidth)}px`);
+    };
+    bump();
+    window.addEventListener("orientationchange", bump);
+    window.addEventListener("resize", bump);
+    window.visualViewport?.addEventListener("resize", bump);
+    window.visualViewport?.addEventListener("scroll", bump);
+    return () => {
+      window.removeEventListener("orientationchange", bump);
+      window.removeEventListener("resize", bump);
+      window.visualViewport?.removeEventListener("resize", bump);
+      window.visualViewport?.removeEventListener("scroll", bump);
+    };
+  }, [isFs]);
+
   const toggleFullscreen = async () => {
+    const el = wrapRef.current;
+    if (!el) return;
+    const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) && !(window as any).MSStream;
+    const hasNative = !!(el.requestFullscreen || (el as any).webkitRequestFullscreen);
+
+    // iOS Safari doesn't fullscreen arbitrary elements — use pseudo-fullscreen.
+    if (isIOS || !hasNative) {
+      const next = !isFs;
+      el.dataset.pseudoFs = next ? "1" : "0";
+      setIsFs(next);
+      return;
+    }
+
     try {
-      if (!document.fullscreenElement) {
-        await wrapRef.current?.requestFullscreen?.();
+      if (!document.fullscreenElement && !(document as any).webkitFullscreenElement) {
+        if (el.requestFullscreen) await el.requestFullscreen();
+        else await (el as any).webkitRequestFullscreen?.();
       } else {
-        await document.exitFullscreen?.();
+        if (document.exitFullscreen) await document.exitFullscreen();
+        else await (document as any).webkitExitFullscreen?.();
       }
     } catch {
-      /* ignore — some browsers reject without user gesture */
+      // Fall back to pseudo-fullscreen if the native request was rejected
+      const next = !isFs;
+      el.dataset.pseudoFs = next ? "1" : "0";
+      setIsFs(next);
     }
   };
 
@@ -404,7 +454,7 @@ export function GameCanvas({
       ref={wrapRef}
       className={
         isFs
-          ? "fixed inset-0 z-50 bg-night flex items-center justify-center"
+          ? "game-shell is-fullscreen"
           : "game-shell relative w-full max-w-[1024px] mx-auto"
       }
       onPointerDown={() => unlockAudio()}
@@ -424,14 +474,10 @@ export function GameCanvas({
         height={STAGE_H}
         className={
           isFs
-            ? "max-w-full max-h-full bg-night"
+            ? "game-canvas bg-night"
             : "game-canvas w-full h-auto border-4 border-ink rounded-md shadow-2xl bg-night"
         }
-        style={
-          isFs
-            ? { imageRendering: "pixelated", aspectRatio: `${STAGE_W} / ${STAGE_H}`, width: "min(100dvw, calc(100dvh * " + STAGE_W + " / " + STAGE_H + "))", height: "min(100dvh, calc(100dvw * " + STAGE_H + " / " + STAGE_W + "))", objectFit: "contain" }
-            : { imageRendering: "pixelated" }
-        }
+        style={{ imageRendering: "pixelated" }}
       />
       <button
         type="button"
