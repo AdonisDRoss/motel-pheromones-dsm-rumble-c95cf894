@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { InputManager } from "@/game/input";
 import { unlockAudio } from "@/game/audio/sfx";
 
@@ -7,40 +7,59 @@ interface Props {
 }
 
 /**
- * Touch overlay: D-pad on the left, ABXY diamond on the right, L/R shoulder buttons.
- * Maps to P1 keyboard codes so the same input pipeline drives everything.
- *
- *  D-pad → ArrowLeft / ArrowRight / ArrowUp / ArrowDown (so it controls P2 as well? no — use P1)
- *  Actually we drive P1 here so a single phone player controls JT. Keys:
- *    Up    → KeyW (jump)
- *    Down  → KeyS (drop-through)
- *    Left  → KeyA
- *    Right → KeyD
- *  Face buttons:
- *    A (bottom) → KeyF (jab)
- *    B (right)  → KeyG (special)
- *    X (left)   → KeyH (tag)
- *    Y (top)    → KeyW (jump, alt)
- *  Shoulders:
- *    L → KeyS (drop)
- *    R → KeyH (tag)
+ * Touch overlay:
+ *  - Left half of the screen = invisible dynamic joystick (movement).
+ *    Spawns where the thumb lands. Vector → KeyA/KeyD/KeyW/KeyS.
+ *  - Right side = ABXY action buttons + L/R shoulders.
+ *  - Multitouch: left thumb steers while right thumb attacks.
  */
 export function MobileGamepad({ input }: Props) {
-  // Track which code each touch id is currently holding so we can release on touchend.
-  const touches = useRef<Map<number, string>>(new Map());
+  // Track which input code each *button* pointer is holding.
+  const btnTouches = useRef<Map<number, string>>(new Map());
+
+  // Joystick state for the active left-side touch.
+  const stick = useRef<{
+    pointerId: number;
+    originX: number;
+    originY: number;
+    dx: number;
+    dy: number;
+    held: Set<string>;
+  } | null>(null);
+
+  const [stickUI, setStickUI] = useState<{
+    visible: boolean;
+    x: number;
+    y: number;
+    tx: number;
+    ty: number;
+  }>({ visible: false, x: 0, y: 0, tx: 0, ty: 0 });
+
+  const RADIUS = 60; // max thumb travel in px
+  const DEAD_X = 0.25;
+  const DEAD_Y = 0.35;
 
   useEffect(() => {
-    const onUp = () => {
-      // Safety: if pointer leaves the window, release everything.
+    const onBlur = () => {
       if (!input) return;
-      for (const code of touches.current.values()) input.release(code);
-      touches.current.clear();
+      for (const code of btnTouches.current.values()) input.release(code);
+      btnTouches.current.clear();
+      if (stick.current) {
+        for (const c of stick.current.held) input.release(c);
+        stick.current = null;
+        setStickUI((s) => ({ ...s, visible: false }));
+      }
     };
-    window.addEventListener("blur", onUp);
-    window.addEventListener("contextmenu", (e) => e.preventDefault());
-    return () => window.removeEventListener("blur", onUp);
+    window.addEventListener("blur", onBlur);
+    const ctx = (e: Event) => e.preventDefault();
+    window.addEventListener("contextmenu", ctx);
+    return () => {
+      window.removeEventListener("blur", onBlur);
+      window.removeEventListener("contextmenu", ctx);
+    };
   }, [input]);
 
+  // ---- Action button binding ----
   const bind = (code: string) => ({
     onPointerDown: (e: React.PointerEvent) => {
       e.preventDefault();
@@ -49,41 +68,118 @@ export function MobileGamepad({ input }: Props) {
       unlockAudio();
       if (!input) return;
       input.press(code);
-      touches.current.set(e.pointerId, code);
+      btnTouches.current.set(e.pointerId, code);
     },
     onPointerUp: (e: React.PointerEvent) => {
       e.preventDefault();
       if (!input) return;
-      const c = touches.current.get(e.pointerId) ?? code;
+      const c = btnTouches.current.get(e.pointerId) ?? code;
       input.release(c);
-      touches.current.delete(e.pointerId);
+      btnTouches.current.delete(e.pointerId);
     },
     onPointerCancel: (e: React.PointerEvent) => {
       if (!input) return;
-      const c = touches.current.get(e.pointerId) ?? code;
+      const c = btnTouches.current.get(e.pointerId) ?? code;
       input.release(c);
-      touches.current.delete(e.pointerId);
-    },
-    onPointerLeave: (e: React.PointerEvent) => {
-      // Slide-off should release so you don't get stuck inputs.
-      if (e.buttons === 0) return;
-      if (!input) return;
-      const c = touches.current.get(e.pointerId);
-      if (c) {
-        input.release(c);
-        touches.current.delete(e.pointerId);
-      }
+      btnTouches.current.delete(e.pointerId);
     },
   });
 
-  // Shared button base styles
+  // ---- Joystick handling ----
+  const updateStickInputs = (nx: number, ny: number) => {
+    if (!input || !stick.current) return;
+    const next = new Set<string>();
+    if (nx < -DEAD_X) next.add("KeyA");
+    else if (nx > DEAD_X) next.add("KeyD");
+    if (ny < -DEAD_Y) next.add("KeyW");
+    else if (ny > DEAD_Y) next.add("KeyS");
+
+    const held = stick.current.held;
+    // release codes no longer active
+    for (const c of held) if (!next.has(c)) input.release(c);
+    // press new
+    for (const c of next) if (!held.has(c)) input.press(c);
+    stick.current.held = next;
+  };
+
+  const onZoneDown = (e: React.PointerEvent) => {
+    if (stick.current) return; // already tracking a left-thumb
+    e.preventDefault();
+    (e.target as Element).setPointerCapture?.(e.pointerId);
+    unlockAudio();
+    stick.current = {
+      pointerId: e.pointerId,
+      originX: e.clientX,
+      originY: e.clientY,
+      dx: 0,
+      dy: 0,
+      held: new Set(),
+    };
+    setStickUI({ visible: true, x: e.clientX, y: e.clientY, tx: e.clientX, ty: e.clientY });
+  };
+
+  const onZoneMove = (e: React.PointerEvent) => {
+    const s = stick.current;
+    if (!s || s.pointerId !== e.pointerId) return;
+    e.preventDefault();
+    let dx = e.clientX - s.originX;
+    let dy = e.clientY - s.originY;
+    const len = Math.hypot(dx, dy);
+    if (len > RADIUS) {
+      dx = (dx / len) * RADIUS;
+      dy = (dy / len) * RADIUS;
+    }
+    s.dx = dx;
+    s.dy = dy;
+    updateStickInputs(dx / RADIUS, dy / RADIUS);
+    setStickUI({ visible: true, x: s.originX, y: s.originY, tx: s.originX + dx, ty: s.originY + dy });
+  };
+
+  const onZoneUp = (e: React.PointerEvent) => {
+    const s = stick.current;
+    if (!s || s.pointerId !== e.pointerId) return;
+    e.preventDefault();
+    if (input) for (const c of s.held) input.release(c);
+    stick.current = null;
+    setStickUI((u) => ({ ...u, visible: false }));
+  };
+
   const padBtn =
     "select-none touch-none active:scale-95 transition-transform pointer-events-auto " +
     "flex items-center justify-center font-display border-[3px] border-ink shadow-lg";
 
   return (
     <div className="mobile-controls" style={{ touchAction: "none" }}>
-      {/* L shoulder — top-left, safe-area aware */}
+      {/* Invisible joystick zone — left half of screen */}
+      <div
+        className="joystick-zone"
+        onPointerDown={onZoneDown}
+        onPointerMove={onZoneMove}
+        onPointerUp={onZoneUp}
+        onPointerCancel={onZoneUp}
+      />
+
+      {/* Joystick visual (very low opacity, fades when released) */}
+      <div
+        className="joystick-visual"
+        style={{
+          opacity: stickUI.visible ? 0.35 : 0,
+          left: stickUI.x - RADIUS,
+          top: stickUI.y - RADIUS,
+          width: RADIUS * 2,
+          height: RADIUS * 2,
+        }}
+      >
+        <div
+          className="joystick-thumb"
+          style={{
+            left: stickUI.tx - stickUI.x + RADIUS - 22,
+            top: stickUI.ty - stickUI.y + RADIUS - 22,
+          }}
+        />
+      </div>
+
+      {/* L shoulder */}
       <button
         type="button"
         aria-label="L (drop)"
@@ -92,7 +188,7 @@ export function MobileGamepad({ input }: Props) {
       >
         L
       </button>
-      {/* R shoulder — top-right, safe-area aware */}
+      {/* R shoulder */}
       <button
         type="button"
         aria-label="R (tag)"
@@ -102,46 +198,20 @@ export function MobileGamepad({ input }: Props) {
         R
       </button>
 
-      {/* D-pad — fixed bottom-left */}
-      <div className="dpad w-40 h-40">
-        <button
-          type="button" aria-label="Up" {...bind("KeyW")}
-          className={`${padBtn} absolute top-0 left-1/2 -translate-x-1/2 w-14 h-14 rounded-md bg-ink text-paper text-2xl`}
-        >▲</button>
-        <button
-          type="button" aria-label="Down" {...bind("KeyS")}
-          className={`${padBtn} absolute bottom-0 left-1/2 -translate-x-1/2 w-14 h-14 rounded-md bg-ink text-paper text-2xl`}
-        >▼</button>
-        <button
-          type="button" aria-label="Left" {...bind("KeyA")}
-          className={`${padBtn} absolute left-0 top-1/2 -translate-y-1/2 w-14 h-14 rounded-md bg-ink text-paper text-2xl`}
-        >◀</button>
-        <button
-          type="button" aria-label="Right" {...bind("KeyD")}
-          className={`${padBtn} absolute right-0 top-1/2 -translate-y-1/2 w-14 h-14 rounded-md bg-ink text-paper text-2xl`}
-        >▶</button>
-        {/* center decor */}
-        <div className="absolute inset-1/2 -translate-x-1/2 -translate-y-1/2 w-6 h-6 rounded-sm bg-ink/80 border-2 border-electric-yellow" />
-      </div>
-
-      {/* ABXY diamond — fixed bottom-right */}
+      {/* ABXY diamond — bottom-right */}
       <div className="action-buttons w-40 h-40">
-        {/* Y top — jump */}
         <button
           type="button" aria-label="Y (jump)" {...bind("KeyW")}
           className={`${padBtn} absolute top-0 left-1/2 -translate-x-1/2 w-14 h-14 rounded-full bg-acid-green text-ink text-xl`}
         >Y</button>
-        {/* A bottom — jab */}
         <button
           type="button" aria-label="A (jab)" {...bind("KeyF")}
           className={`${padBtn} absolute bottom-0 left-1/2 -translate-x-1/2 w-14 h-14 rounded-full bg-electric-yellow text-ink text-xl`}
         >A</button>
-        {/* X left — tag */}
         <button
           type="button" aria-label="X (tag)" {...bind("KeyH")}
           className={`${padBtn} absolute left-0 top-1/2 -translate-y-1/2 w-14 h-14 rounded-full bg-sky-blast text-ink text-xl`}
         >X</button>
-        {/* B right — special */}
         <button
           type="button" aria-label="B (special)" {...bind("KeyG")}
           className={`${padBtn} absolute right-0 top-1/2 -translate-y-1/2 w-14 h-14 rounded-full bg-hot-pink text-ink text-xl`}
