@@ -200,6 +200,7 @@ export function GameCanvas({
     let last = performance.now();
     let acc = 0;
     let alive = true;
+    let lastP1InputTrace = "";
 
     // Hype FX for a successful tag swap
     const onTagSwap = (team: Team) => {
@@ -216,6 +217,21 @@ export function GameCanvas({
       // Read inputs
       input.read(P1_KEYS, i1);
       input.read(P2_KEYS, i2);
+      const p1InputTrace = JSON.stringify({
+        left: i1.left,
+        right: i1.right,
+        up: i1.up,
+        down: i1.down,
+        attack: i1.attack,
+        upPressed: i1.upPressed,
+        attackPressed: i1.attackPressed,
+        tagPressed: i1.tagPressed,
+        superPressed: i1.superPressed,
+      });
+      if (p1InputTrace !== lastP1InputTrace) {
+        lastP1InputTrace = p1InputTrace;
+        console.log("[touch-input] game loop P1", JSON.parse(p1InputTrace));
+      }
 
       // Round-end pause + restart
       if (winner) {
