@@ -11,6 +11,8 @@ import { drawStage } from "@/game/stage";
 import { Fighter, STAGE_H, STAGE_W, Team } from "@/game/types";
 import { activeFighter, autoTagIfDown, makeTeam, resetTeam, teamWiped, tickTeam, tryTag } from "@/game/team";
 import { drawHud } from "@/game/hud";
+import { onHitLanded, tickMeters } from "@/game/meters";
+import { emitMeterFull } from "@/game/events";
 import {
   HitEvent,
   clearAllHandlers,
