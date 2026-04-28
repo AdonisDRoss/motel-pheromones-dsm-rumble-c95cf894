@@ -471,7 +471,9 @@ export function MobileGamepad({ input }: Props) {
 
   return (
     <div ref={rootRef} className="mobile-controls" style={{ touchAction: "none" }}>
-      {/* Debug overlay — visible on-screen so we can confirm touches reach the handler */}
+      {/* Debug overlay — hidden by default on mobile; flip CONTROLS.showDebugOverlay
+          or set window.__SHOW_TOUCH_DEBUG = true to enable. */}
+      {(CONTROLS.showDebugOverlay || (typeof window !== "undefined" && (window as any).__SHOW_TOUCH_DEBUG)) && (
       <div
         style={{
           position: "fixed",
@@ -503,6 +505,7 @@ export function MobileGamepad({ input }: Props) {
           pressed:[{debug.pressed.join(",") || "—"}]
         </div>
       </div>
+      )}
 
       {/* Invisible joystick zone — left half of screen */}
       <div
@@ -559,7 +562,17 @@ export function MobileGamepad({ input }: Props) {
       </button>
 
       {/* ABXY diamond — bottom-right */}
-      <div className="action-buttons">
+      <div
+        className="action-buttons"
+        style={{
+          right: CONTROLS.rightClusterX,
+          bottom: CONTROLS.rightClusterY,
+          width: CONTROLS.clusterSize,
+          height: CONTROLS.clusterSize,
+          ["--btn-size" as any]: CONTROLS.buttonSize,
+          ["--btn-opacity" as any]: String(CONTROLS.buttonOpacity),
+        }}
+      >
         <button
           type="button" aria-label="Y (jump)" {...bind("KeyW")}
           data-gamepad-code="KeyW"
