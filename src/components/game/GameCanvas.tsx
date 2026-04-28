@@ -81,7 +81,17 @@ export function GameCanvas() {
     });
     onJump(() => sfxJump());
     onLand(() => sfxLand());
-    onTag(() => sfxTag());
+    onTag(() => {
+      sfxTag();
+      addTrauma(0.18);
+      const incoming = activeFighter(
+        // Whichever team most recently swapped — we just splash both potential entry points.
+        // Cheap + safe: splash the active fighter on each team that is in tagRush.
+        (window as unknown as { _dummy: Team })._dummy ?? { fighters: [], activeIndex: 0, side: "P1", tagCooldown: 0 } as Team
+      );
+      // The above is a no-op fallback; real splash handled in step() right after tryTag.
+      void incoming;
+    });
     onMeterFull(() => sfxMeterFull());
 
     // Session 1: P1 fighter (JT) + P2 fighter (Bird) + a training dummy.
