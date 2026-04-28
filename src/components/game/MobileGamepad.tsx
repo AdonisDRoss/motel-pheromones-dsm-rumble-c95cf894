@@ -423,6 +423,39 @@ export function MobileGamepad({ input }: Props) {
 
   return (
     <div ref={rootRef} className="mobile-controls" style={{ touchAction: "none" }}>
+      {/* Debug overlay — visible on-screen so we can confirm touches reach the handler */}
+      <div
+        style={{
+          position: "fixed",
+          top: 4,
+          left: "50%",
+          transform: "translateX(-50%)",
+          zIndex: 9999,
+          pointerEvents: "none",
+          fontFamily: "ui-monospace, SFMono-Regular, Menlo, monospace",
+          fontSize: 10,
+          lineHeight: 1.25,
+          color: "#0f0",
+          background: "rgba(0,0,0,0.72)",
+          border: "1px solid #0f0",
+          padding: "3px 6px",
+          borderRadius: 4,
+          maxWidth: "96vw",
+          whiteSpace: "nowrap",
+          textAlign: "center",
+        }}
+      >
+        <div>
+          start:{debug.starts} move:{debug.moves} end:{debug.ends} cancel:{debug.cancels} touches:{debug.touches}
+        </div>
+        <div>
+          last:{debug.lastEvent} code:{debug.lastCode} stick:{debug.stick}
+        </div>
+        <div>
+          pressed:[{debug.pressed.join(",") || "—"}]
+        </div>
+      </div>
+
       {/* Invisible joystick zone — left half of screen */}
       <div
         className="joystick-zone"
