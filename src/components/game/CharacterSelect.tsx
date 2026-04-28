@@ -14,6 +14,16 @@ import type { Roster } from "./GameCanvas";
 
 const BUILTIN_FIGHTERS: FighterId[] = ["JT", "Hew", "Donny", "Bird", "Amber", "Stan Lee"];
 
+// Resolve a card image for either a builtin FighterId or a custom id.
+function cardArtFor(id: string): string {
+  return (CARD_ART as Record<string, string>)[id] ?? "";
+}
+function labelFor(id: string): string {
+  if ((BUILTIN_FIGHTERS as string[]).includes(id)) return id;
+  const meta = listCustomFighters().find((c) => c.id === id);
+  return meta?.name ?? id;
+}
+
 interface CharacterSelectProps {
   onConfirm: (p1: Roster, p2: Roster) => void;
   onBack: () => void;
