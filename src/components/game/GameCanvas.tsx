@@ -230,7 +230,7 @@ export function GameCanvas({
       });
       if (p1InputTrace !== lastP1InputTrace) {
         lastP1InputTrace = p1InputTrace;
-        console.debug("[touch-input] game loop P1", JSON.parse(p1InputTrace));
+        console.log("[touch-input] game loop P1", JSON.parse(p1InputTrace));
       }
 
       // Round-end pause + restart
