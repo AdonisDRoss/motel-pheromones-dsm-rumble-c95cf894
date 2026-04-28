@@ -222,7 +222,7 @@ function FighterCard({
   const dims =
     variant === "desktop" ? "w-24 h-32"
     : variant === "portrait" ? "w-full aspect-[3/4]"
-    : "h-[clamp(56px,18dvh,96px)] aspect-[3/4] shrink-0"; // landscape: height-bounded
+    : "w-full h-full min-h-0 min-w-0"; // landscape: fills its grid cell
   return (
     <button
       type="button"
@@ -315,7 +315,7 @@ function CompactTeam({
       type="button"
       onClick={onClick}
       className={[
-        "shrink-0 w-[18vw] max-w-[140px] flex flex-col items-stretch text-left rounded border-2 overflow-hidden p-1 gap-1",
+        "min-w-0 min-h-0 flex flex-col items-stretch text-left rounded border-2 overflow-hidden p-1 gap-1",
         active ? "border-electric-yellow" : "border-ink/60",
       ].join(" ")}
     >
