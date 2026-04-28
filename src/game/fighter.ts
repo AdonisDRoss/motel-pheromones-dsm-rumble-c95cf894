@@ -206,6 +206,7 @@ export function applyHit(target: Fighter, hb: Hitbox) {
 }
 
 export function drawFighter(ctx: CanvasRenderingContext2D, f: Fighter) {
+  if (f.ko) return;
   ctx.save();
 
   // Shadow
@@ -215,8 +216,14 @@ export function drawFighter(ctx: CanvasRenderingContext2D, f: Fighter) {
   ctx.fill();
 
   // Body capsule
-  const flash = f.hitstun > 0 && f.hitstun % 4 < 2;
-  ctx.fillStyle = flash ? "hsl(0, 0%, 100%)" : f.color;
+  const hitFlash = f.hitstun > 0 && f.hitstun % 4 < 2;
+  const invulnFlash = f.invuln > 0 && f.invuln % 6 < 3;
+  ctx.globalAlpha = f.invuln > 0 ? 0.7 : 1;
+  ctx.fillStyle = hitFlash
+    ? "hsl(0, 0%, 100%)"
+    : invulnFlash
+    ? "hsl(200, 90%, 75%)"
+    : f.color;
   roundedRect(ctx, f.x, f.y, f.w, f.h, 14);
   ctx.fill();
   ctx.lineWidth = 3;
