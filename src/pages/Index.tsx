@@ -2,7 +2,7 @@ import { SceneController } from "@/components/game/SceneController";
 
 const Index = () => {
   return (
-    <main className="min-h-screen bg-paper text-ink flex flex-col items-center justify-start py-6 px-4 [@media(pointer:coarse)]:p-0 [@media(pointer:coarse)]:bg-night">
+    <main className="game-page min-h-screen bg-paper text-ink flex flex-col items-center justify-start py-6 px-4 [@media(pointer:coarse)]:p-0 [@media(pointer:coarse)]:bg-night">
       {/* Desktop header — hidden on touch devices to maximize play area */}
       <header className="w-full max-w-[1024px] mb-4 flex items-end justify-between gap-4 flex-wrap [@media(pointer:coarse)]:hidden">
         <div>

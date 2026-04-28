@@ -118,6 +118,13 @@ All colors MUST be HSL.
 }
 
 @layer base {
+  html, body, #root {
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    overflow: hidden;
+  }
+
   * {
     @apply border-border;
   }
@@ -135,47 +142,46 @@ All colors MUST be HSL.
    iOS Safari's collapsing chrome from clipping the bottom of the arena.
    =========================================================================== */
 @media (pointer: coarse) {
-  html, body, #root {
-    width: 100%;
-    height: 100%;
-    margin: 0;
+  .game-page {
+    width: 100dvw;
+    height: 100dvh;
+    min-height: 100dvh;
+    max-height: 100dvh;
     overflow: hidden;
   }
-}
 
-@media (pointer: coarse) {
-  /* Game shell fills the entire dynamic viewport. Canvas stretches to fill,
-     controls overlay on top in fixed corners (no reserved gutters). */
+  /* Game shell fills the entire dynamic viewport; the fixed-resolution canvas
+     is CSS-scaled with contain behavior so the full board is always visible. */
   .game-shell {
     position: fixed;
     inset: 0;
-    width: 100vw;
+    width: 100dvw;
     height: 100dvh;
+    max-width: none;
+    max-height: 100dvh;
+    margin: 0;
     overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
     background: hsl(var(--night));
-    /* Reserve bottom strip for the liquid-glass controls so the playfield
-       scales to fit above them. */
-    --controls-h: 96px;
   }
   .game-canvas {
-    position: absolute !important;
-    left: 0;
-    right: 0;
-    top: 0;
-    bottom: calc(var(--controls-h) + env(safe-area-inset-bottom));
-    width: 100vw !important;
-    height: auto !important;
+    position: relative !important;
+    width: min(100dvw, calc(100dvh * 16 / 9)) !important;
+    height: min(100dvh, calc(100dvw * 9 / 16)) !important;
     max-width: none !important;
     max-height: none !important;
     display: block;
     object-fit: contain;
+    object-position: center center;
     image-rendering: pixelated;
     border: 0 !important;
     border-radius: 0 !important;
     box-shadow: none !important;
   }
   .mobile-controls {
-    position: fixed;
+    position: absolute;
     inset: 0;
     pointer-events: none;
     z-index: 50;
@@ -287,13 +293,11 @@ All colors MUST be HSL.
 
   /* Tablet sizing */
   @media (min-width: 768px) {
-    .game-shell { --controls-h: 120px; }
     .mobile-controls .action-buttons { width: 220px; height: 220px; }
     .mobile-controls .glass-btn { width: 76px; height: 76px; font-size: 24px; }
   }
   /* Short landscape: shrink to keep buttons outside the board */
   @media (orientation: landscape) and (max-height: 480px) {
-    .game-shell { --controls-h: 78px; }
     .mobile-controls .action-buttons { width: 144px; height: 144px; }
     .mobile-controls .glass-btn { width: 50px; height: 50px; font-size: 16px; }
   }
