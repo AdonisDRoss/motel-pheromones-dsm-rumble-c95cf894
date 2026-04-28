@@ -68,63 +68,6 @@ export const CARD_ART: Record<FighterId, string> = {
   "Stan Lee": stanCard,
 };
 
-// ---------------------------------------------------------------------------
-// Custom fighter runtime registry
-// Imported fighters live here at runtime. They are NOT part of the FighterId
-// union (TS-side), but the engine reads CARD_ART / FIGHTER_ANIMS by string
-// at runtime, so registering a new id here makes them fully playable.
-// ---------------------------------------------------------------------------
-const cardArtMutable = CARD_ART as Record<string, string>;
-const animsMutable = FIGHTER_ANIMS as Record<string, FighterAnimSet>;
-
-export interface CustomFighterMeta {
-  id: string;            // unique runtime fighter id (e.g. "custom:<uuid>")
-  name: string;
-  faction?: string;
-  bio?: string;
-  playstyle?: string;
-  weapon?: string;
-  power: number;
-  speed: number;
-  defense: number;
-  range: number;
-  meterGain: number;
-}
-
-const customMeta = new Map<string, CustomFighterMeta>();
-const listeners = new Set<() => void>();
-
-export function registerCustomFighter(opts: {
-  meta: CustomFighterMeta;
-  cardArtUrl: string;
-  anims: FighterAnimSet;
-}) {
-  cardArtMutable[opts.meta.id] = opts.cardArtUrl;
-  animsMutable[opts.meta.id] = opts.anims;
-  customMeta.set(opts.meta.id, opts.meta);
-  listeners.forEach((l) => l());
-}
-
-export function unregisterCustomFighter(id: string) {
-  delete cardArtMutable[id];
-  delete animsMutable[id];
-  customMeta.delete(id);
-  listeners.forEach((l) => l());
-}
-
-export function listCustomFighters(): CustomFighterMeta[] {
-  return Array.from(customMeta.values());
-}
-
-export function isCustomFighter(id: string): boolean {
-  return customMeta.has(id);
-}
-
-export function onCustomFightersChange(cb: () => void): () => void {
-  listeners.add(cb);
-  return () => listeners.delete(cb);
-}
-
 // Only fighters with VERIFIED, properly-segmented sprite strips are listed here.
 // Anyone missing falls back to the capsule renderer — never to mismatched/wrong art.
 // JT: hand-authored 4/6/3/2 frame strips at 2064x512 / 2064x512 / 1584x672 / 1376x768.
