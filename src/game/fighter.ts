@@ -2,6 +2,7 @@ import { PLATFORMS } from "./stage";
 import { emitJump, emitLand } from "./events";
 import {
   AIR_FRICTION,
+  DEFAULT_HP,
   DOUBLE_JUMP_VY,
   Fighter,
   FighterId,
@@ -43,6 +44,10 @@ export function makeFighter(id: FighterId, x: number, y: number, facing: 1 | -1 
     attackCooldown: 0,
     attackActive: 0,
     dropThrough: 0,
+    hp: DEFAULT_HP,
+    maxHp: DEFAULT_HP,
+    invuln: 0,
+    ko: false,
   };
 }
 
@@ -52,6 +57,7 @@ export function updateFighter(f: Fighter, input: InputState | null) {
   if (f.attackCooldown > 0) f.attackCooldown--;
   if (f.attackActive > 0) f.attackActive--;
   if (f.dropThrough > 0) f.dropThrough--;
+  if (f.invuln > 0) f.invuln--;
 
   const canAct = f.hitstun === 0 && !f.isDummy && input !== null;
 
