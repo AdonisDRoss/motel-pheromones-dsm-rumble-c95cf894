@@ -363,6 +363,21 @@ All colors MUST be HSL.
   transform: none !important;
 }
 
+/* Touch controls always overlay above the canvas, including in fullscreen */
+.game-shell .mobile-controls {
+  position: absolute !important;
+  inset: 0 !important;
+  pointer-events: none;
+  z-index: 100;
+}
+.game-shell .mobile-controls .joystick-zone,
+.game-shell .mobile-controls .action-buttons,
+.game-shell .mobile-controls .glass-btn,
+.game-shell .mobile-controls .shoulder-l,
+.game-shell .mobile-controls .shoulder-r {
+  pointer-events: auto;
+}
+
 /* When the shell is fullscreen, hide outer page chrome */
 body:has(.game-shell.is-fullscreen) > *:not(:has(.game-shell.is-fullscreen)),
 body:has(.game-shell:fullscreen) > *:not(:has(.game-shell:fullscreen)) {
