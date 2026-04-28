@@ -52,8 +52,8 @@ export interface Team {
 }
 
 export const DEFAULT_HP = 120;
-export const TAG_COOLDOWN_FRAMES = 30;
-export const TAG_INVULN_FRAMES = 36;
+export const TAG_COOLDOWN_FRAMES = 12;   // ~0.2s, snappier
+export const TAG_INVULN_FRAMES = 30;     // brief invuln on entry
 export const HEAL_PER_FRAME = 0.08; // ~5/sec for benched fighters
 
 export const STAGE_W = 1024;
