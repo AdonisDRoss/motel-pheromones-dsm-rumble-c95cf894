@@ -60,6 +60,15 @@ export function updateFighter(f: Fighter, input: InputState | null) {
   if (f.attackActive > 0) f.attackActive--;
   if (f.dropThrough > 0) f.dropThrough--;
   if (f.invuln > 0) f.invuln--;
+  if (f.tagRush > 0) f.tagRush--;
+
+  // Trail emission during the dash-in
+  if (f.tagRush > 0) {
+    f.trail.push({ x: f.x + f.w / 2, y: f.y + f.h / 2, life: 12 });
+    if (f.trail.length > 14) f.trail.shift();
+  }
+  for (const t of f.trail) t.life--;
+  f.trail = f.trail.filter((t) => t.life > 0);
 
   const canAct = f.hitstun === 0 && !f.isDummy && input !== null;
 
