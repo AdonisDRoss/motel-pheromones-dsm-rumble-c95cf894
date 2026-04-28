@@ -17,6 +17,10 @@ export interface Fighter {
   attackCooldown: number; // frames
   attackActive: number; // frames the hitbox is live
   dropThrough: number; // frames currently dropping through platforms
+  hp: number;        // current health
+  maxHp: number;     // max health
+  invuln: number;    // invuln frames (post-tag-in)
+  ko: boolean;       // out of the match
   isDummy?: boolean;
 }
 
@@ -37,7 +41,20 @@ export interface InputState {
   // edge-triggered:
   upPressed: boolean;
   attackPressed: boolean;
+  tagPressed: boolean;
 }
+
+export interface Team {
+  side: "P1" | "P2";
+  fighters: Fighter[];     // length 3
+  activeIndex: number;     // index into fighters
+  tagCooldown: number;     // frames
+}
+
+export const DEFAULT_HP = 120;
+export const TAG_COOLDOWN_FRAMES = 30;
+export const TAG_INVULN_FRAMES = 36;
+export const HEAL_PER_FRAME = 0.08; // ~5/sec for benched fighters
 
 export const STAGE_W = 1024;
 export const STAGE_H = 576;
