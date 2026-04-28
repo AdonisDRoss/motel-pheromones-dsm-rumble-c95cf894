@@ -50,11 +50,11 @@ export function CharacterSelect({ onConfirm, onBack }: CharacterSelectProps) {
         paddingTop: "env(safe-area-inset-top)",
       }}
     >
-      {/* Header */}
-      <div className="shrink-0 flex items-center justify-between px-3 sm:px-4 py-1.5 sm:py-2 bg-ink/80 border-b-2 border-electric-yellow landscape:[@media(pointer:coarse)]:py-0.5">
-        <button type="button" onClick={onBack} className="font-display text-sm text-electric-yellow hover:text-hot-pink">◀ TITLE</button>
-        <div className="font-display text-base sm:text-2xl text-paper landscape:[@media(pointer:coarse)]:text-sm">PICK YOUR CREW</div>
-        <button type="button" onClick={reset} className="font-punk text-xs text-paper/70 hover:text-paper underline">reset</button>
+      {/* Header — heavily compressed on touch landscape */}
+      <div className="shrink-0 flex items-center justify-between px-3 sm:px-4 py-1.5 sm:py-2 bg-ink/80 border-b-2 border-electric-yellow [@media(pointer:coarse)_and_(orientation:landscape)]:px-2 [@media(pointer:coarse)_and_(orientation:landscape)]:py-0.5 [@media(pointer:coarse)_and_(orientation:landscape)]:border-b">
+        <button type="button" onClick={onBack} className="font-display text-sm text-electric-yellow hover:text-hot-pink [@media(pointer:coarse)_and_(orientation:landscape)]:text-xs">◀ TITLE</button>
+        <div className="font-display text-base sm:text-2xl text-paper [@media(pointer:coarse)_and_(orientation:landscape)]:text-sm">PICK YOUR CREW</div>
+        <button type="button" onClick={reset} className="font-punk text-xs text-paper/70 hover:text-paper underline [@media(pointer:coarse)_and_(orientation:landscape)]:text-[10px]">reset</button>
       </div>
 
       {/* ===================== DESKTOP / PORTRAIT BODY ===================== */}
@@ -71,47 +71,49 @@ export function CharacterSelect({ onConfirm, onBack }: CharacterSelectProps) {
       </div>
 
       {/* ===================== MOBILE LANDSCAPE BODY ===================== */}
-      <div className="hidden [@media(pointer:coarse)_and_(orientation:landscape)]:flex flex-1 min-h-0 gap-1.5 p-1.5 items-stretch">
-        {/* P1 narrow column */}
+      {/* Hard 3-col layout: [P1 rail | center | P2 rail]. Rails are fixed-width so the center
+          can compute a dense 3x2 fighter grid. Fight button is absolutely pinned bottom-right. */}
+      <div className="hidden [@media(pointer:coarse)_and_(orientation:landscape)]:grid flex-1 min-h-0 grid-cols-[96px_1fr_96px] gap-1 p-1">
         <CompactTeam side="P1" picks={p1} active={active === "P1"} onClick={() => setActive("P1")} />
 
-        {/* Center: selecting label + horizontal fighter strip + small fight button */}
-        <div className="flex-1 min-w-0 flex flex-col">
-          <div className="font-punk text-[10px] text-paper/70 text-center leading-tight">
-            Selecting: <span className="text-electric-yellow font-display text-xs">{active}</span>
+        <div className="relative min-w-0 min-h-0 flex flex-col">
+          {/* Selecting label — tiny */}
+          <div className="shrink-0 font-punk text-[9px] text-paper/70 text-center leading-none py-0.5">
+            Selecting <span className="text-electric-yellow font-display text-[11px]">{active}</span>
           </div>
-          <div className="flex-1 min-h-0 flex items-center justify-center overflow-x-auto px-1">
-            <div className="flex gap-1.5">
-              {ALL_FIGHTERS.map((id) => (
-                <FighterCard
-                  key={id}
-                  id={id}
-                  inP1={p1.includes(id)}
-                  inP2={p2.includes(id)}
-                  selected={(active === "P1" && p1.includes(id)) || (active === "P2" && p2.includes(id))}
-                  onClick={() => toggle(id)}
-                  variant="landscape"
-                />
-              ))}
-            </div>
+
+          {/* 3x2 dense fighter grid filling all available space */}
+          <div className="flex-1 min-h-0 grid grid-cols-3 grid-rows-2 gap-1 px-1 pb-1">
+            {ALL_FIGHTERS.map((id) => (
+              <FighterCard
+                key={id}
+                id={id}
+                inP1={p1.includes(id)}
+                inP2={p2.includes(id)}
+                selected={(active === "P1" && p1.includes(id)) || (active === "P2" && p2.includes(id))}
+                onClick={() => toggle(id)}
+                variant="landscape"
+              />
+            ))}
           </div>
+
+          {/* Pinned Fight button — absolute, bottom-right, above safe area */}
           <button
             type="button"
             onClick={start}
             disabled={!ready}
             className={[
-              "shrink-0 mt-1 mx-auto font-display text-sm border-2 border-ink rounded px-4 py-1 transition-transform",
+              "absolute right-1 font-display text-sm border-2 border-ink rounded px-3 py-1 transition-transform z-10",
               ready
                 ? "bg-electric-yellow text-ink shadow-[3px_3px_0_hsl(var(--hot-pink))] active:translate-x-0.5 active:translate-y-0.5"
-                : "bg-paper/20 text-paper/40",
+                : "bg-paper/30 text-paper/50",
             ].join(" ")}
-            style={{ marginBottom: "calc(env(safe-area-inset-bottom) + 0.25rem)" }}
+            style={{ bottom: "calc(env(safe-area-inset-bottom) + 0.25rem)" }}
           >
             {ready ? "FIGHT!" : `PICK ${6 - p1.length - p2.length}`}
           </button>
         </div>
 
-        {/* P2 narrow column */}
         <CompactTeam side="P2" picks={p2} active={active === "P2"} onClick={() => setActive("P2")} />
       </div>
 
@@ -220,7 +222,7 @@ function FighterCard({
   const dims =
     variant === "desktop" ? "w-24 h-32"
     : variant === "portrait" ? "w-full aspect-[3/4]"
-    : "h-[clamp(56px,18dvh,96px)] aspect-[3/4] shrink-0"; // landscape: height-bounded
+    : "w-full h-full min-h-0 min-w-0"; // landscape: fills its grid cell
   return (
     <button
       type="button"
@@ -313,7 +315,7 @@ function CompactTeam({
       type="button"
       onClick={onClick}
       className={[
-        "shrink-0 w-[18vw] max-w-[140px] flex flex-col items-stretch text-left rounded border-2 overflow-hidden p-1 gap-1",
+        "min-w-0 min-h-0 flex flex-col items-stretch text-left rounded border-2 overflow-hidden p-1 gap-1",
         active ? "border-electric-yellow" : "border-ink/60",
       ].join(" ")}
     >
