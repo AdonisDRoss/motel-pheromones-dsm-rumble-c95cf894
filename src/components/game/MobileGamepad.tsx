@@ -136,6 +136,7 @@ export function MobileGamepad({ input }: Props) {
   // ---- Action button binding ----
   const bind = (code: string) => ({
     onPointerDown: (e: React.PointerEvent) => {
+      if (e.pointerType === "touch") return;
       e.preventDefault();
       e.stopPropagation();
       (e.target as Element).setPointerCapture?.(e.pointerId);
@@ -146,6 +147,7 @@ export function MobileGamepad({ input }: Props) {
       console.log("[touch-input] button down", code);
     },
     onPointerUp: (e: React.PointerEvent) => {
+      if (e.pointerType === "touch") return;
       e.preventDefault();
       e.stopPropagation();
       if (!input) return;
@@ -155,6 +157,7 @@ export function MobileGamepad({ input }: Props) {
       console.log("[touch-input] button up", c);
     },
     onPointerCancel: (e: React.PointerEvent) => {
+      if (e.pointerType === "touch") return;
       e.preventDefault();
       e.stopPropagation();
       if (!input) return;
