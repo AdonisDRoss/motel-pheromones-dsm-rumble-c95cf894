@@ -1,4 +1,4 @@
-import { GameCanvas } from "@/components/game/GameCanvas";
+import { SceneController } from "@/components/game/SceneController";
 import { useEffect, useState } from "react";
 
 const Index = () => {
@@ -54,7 +54,7 @@ const Index = () => {
 
       {/* Mobile: full viewport, canvas fills landscape area */}
       <div className="w-full [@media(pointer:coarse)]:fixed [@media(pointer:coarse)]:inset-0 [@media(pointer:coarse)]:flex [@media(pointer:coarse)]:items-center [@media(pointer:coarse)]:justify-center">
-        <GameCanvas />
+        <SceneController />
       </div>
 
       <section className="w-full max-w-[1024px] mt-4 grid grid-cols-1 md:grid-cols-2 gap-3 font-punk text-sm [@media(pointer:coarse)]:hidden">
