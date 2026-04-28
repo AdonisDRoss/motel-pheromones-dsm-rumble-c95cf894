@@ -17,6 +17,7 @@ import { emitMeterFull } from "@/game/events";
 import { applyCamera, makeCamera, tickCamera } from "@/game/camera";
 import { attachDebugHotkey, isDebug, onDebugChange, toggleDebug } from "@/game/debug";
 import { AiBrain, makeAiBrain, tickAi } from "@/game/ai";
+import { drawHazards, makeHazards, resetHazards, tickHazards, type Hazard } from "@/game/hazards";
 import {
   canFireSuper,
   drawSuperScene,
@@ -238,6 +239,7 @@ export function GameCanvas({
     const i2 = makeInputState();
     const aiBrainP2: AiBrain = makeAiBrain();
     const camera = makeCamera();
+    const hazards: Hazard[] = makeHazards();
 
     let raf = 0;
     let last = performance.now();
@@ -291,6 +293,7 @@ export function GameCanvas({
           // Auto-restart after 4s
           resetTeam(teamP1, "P1");
           resetTeam(teamP2, "P2");
+          resetHazards(hazards);
           winner = null;
           roundEndTimer = 0;
         }
@@ -416,6 +419,13 @@ export function GameCanvas({
       // including reserves so meters persist correctly while benched.
       tickMeters([...teamP1.fighters, ...teamP2.fighters]);
 
+      // Stage hazards — only the on-stage active fighters can be hit.
+      const hazardHits = tickHazards(hazards, [p1Active, p2Active]);
+      for (const h of hazardHits) {
+        // Reuse the standard hit pipeline so juice (shake/freeze/sfx) fires.
+        emitHit({ x: h.x, y: h.y, weight: h.fighter.hp <= 0 ? "ko" : "jab" });
+      }
+
       // Round-end check
       if (teamWiped(teamP1)) winner = "P2";
       else if (teamWiped(teamP2)) winner = "P1";
@@ -442,6 +452,8 @@ export function GameCanvas({
       ctx.save();
       applyCamera(ctx, camera);
       drawStage(ctx);
+      // Hazards under fighters/FX, above the stage. Telegraphs need to read clearly.
+      drawHazards(ctx, hazards);
       // Draw active fighters only (sorted by y for layering)
       const onstage = [activeFighter(teamP1), activeFighter(teamP2)]
         .sort((a, b) => a.y - b.y);
