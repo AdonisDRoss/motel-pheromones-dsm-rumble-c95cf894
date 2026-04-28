@@ -1,38 +1,6 @@
 import { SceneController } from "@/components/game/SceneController";
-import { useEffect, useState } from "react";
 
 const Index = () => {
-  const [isPortrait, setIsPortrait] = useState(false);
-
-  useEffect(() => {
-    const check = () => {
-      const coarse = window.matchMedia("(pointer: coarse)").matches;
-      const portrait = window.innerHeight > window.innerWidth;
-      setIsPortrait(coarse && portrait);
-    };
-    check();
-    window.addEventListener("resize", check);
-    window.addEventListener("orientationchange", check);
-    return () => {
-      window.removeEventListener("resize", check);
-      window.removeEventListener("orientationchange", check);
-    };
-  }, []);
-
-  if (isPortrait) {
-    return (
-      <main className="fixed inset-0 bg-night text-paper flex flex-col items-center justify-center text-center p-6">
-        <div className="font-display text-5xl text-electric-yellow text-stroke-ink mb-4 animate-pulse">
-          ROTATE PHONE
-        </div>
-        <div className="font-punk text-base text-paper/80 max-w-xs">
-          Motel Pheromones Rumble plays in landscape. Turn your phone sideways to start the brawl.
-        </div>
-        <div className="mt-6 text-6xl">📱↻</div>
-      </main>
-    );
-  }
-
   return (
     <main className="min-h-screen bg-paper text-ink flex flex-col items-center justify-start py-6 px-4 [@media(pointer:coarse)]:p-0 [@media(pointer:coarse)]:bg-night">
       {/* Desktop header — hidden on touch devices to maximize play area */}
@@ -52,8 +20,17 @@ const Index = () => {
         </div>
       </header>
 
-      {/* Mobile: full viewport, canvas fills landscape area */}
-      <div className="w-full [@media(pointer:coarse)]:fixed [@media(pointer:coarse)]:inset-0 [@media(pointer:coarse)]:flex [@media(pointer:coarse)]:items-center [@media(pointer:coarse)]:justify-center">
+      {/* Mobile: lock to viewport with dvh + safe-area padding, no scrolling */}
+      <div
+        className="w-full [@media(pointer:coarse)]:fixed [@media(pointer:coarse)]:inset-0 [@media(pointer:coarse)]:flex [@media(pointer:coarse)]:items-center [@media(pointer:coarse)]:justify-center [@media(pointer:coarse)]:overflow-hidden"
+        style={{
+          // Only used on coarse pointers via the inline class above; harmless on desktop.
+          paddingTop: "env(safe-area-inset-top)",
+          paddingBottom: "env(safe-area-inset-bottom)",
+          paddingLeft: "env(safe-area-inset-left)",
+          paddingRight: "env(safe-area-inset-right)",
+        }}
+      >
         <SceneController />
       </div>
 
