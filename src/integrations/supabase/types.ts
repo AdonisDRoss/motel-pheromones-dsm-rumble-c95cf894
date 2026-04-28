@@ -14,7 +14,60 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      custom_fighters: {
+        Row: {
+          bio: string | null
+          cell_size: number
+          created_at: string
+          defense: number
+          faction: string | null
+          id: string
+          meter_gain: number
+          name: string
+          playstyle: string | null
+          portrait_url: string | null
+          power: number
+          range_stat: number
+          sheet_url: string
+          speed: number
+          weapon: string | null
+        }
+        Insert: {
+          bio?: string | null
+          cell_size?: number
+          created_at?: string
+          defense?: number
+          faction?: string | null
+          id?: string
+          meter_gain?: number
+          name: string
+          playstyle?: string | null
+          portrait_url?: string | null
+          power?: number
+          range_stat?: number
+          sheet_url: string
+          speed?: number
+          weapon?: string | null
+        }
+        Update: {
+          bio?: string | null
+          cell_size?: number
+          created_at?: string
+          defense?: number
+          faction?: string | null
+          id?: string
+          meter_gain?: number
+          name?: string
+          playstyle?: string | null
+          portrait_url?: string | null
+          power?: number
+          range_stat?: number
+          sheet_url?: string
+          speed?: number
+          weapon?: string | null
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
