@@ -258,13 +258,14 @@ export function drawFighter(ctx: CanvasRenderingContext2D, f: Fighter) {
   ctx.globalAlpha = f.invuln > 0 ? 0.7 : 1;
 
   const frame = getSpriteFrame(f);
+  // Compute the sprite draw box up front so the label block below can anchor
+  // to the visible top of the sprite, not the (smaller) gameplay hitbox.
+  let dy = f.y;
   if (frame) {
-    // Render sprite scaled to a draw box that's wider than the hitbox so the art
-    // breathes; hitbox stays at f.w/f.h for gameplay parity.
     const drawH = f.h + 28;
     const drawW = drawH * (frame.sw / frame.sh);
     const dx = f.x + f.w / 2 - drawW / 2;
-    const dy = f.y + f.h - drawH;
+    dy = f.y + f.h - drawH;
     ctx.save();
     if (f.facing === -1) {
       ctx.translate(dx + drawW, dy);
@@ -320,20 +321,26 @@ export function drawFighter(ctx: CanvasRenderingContext2D, f: Fighter) {
 
   ctx.restore();
 
-  // Name tag + damage %
+  // Label anchor: above the sprite top (dy) when sprite-rendered, else above the
+  // capsule top (f.y). Clamped so it never crosses the canvas top edge.
+  const spriteTop = frame ? dy : f.y;
+  const labelBottom = Math.max(30, spriteTop - 6); // baseline of the damage row
+  const nameRowY = labelBottom - 22;               // top of the name pill
+  const dmgRowY = labelBottom;                     // top of the damage pill
+
   ctx.save();
   ctx.font = "bold 14px Bangers, Impact, sans-serif";
   ctx.textAlign = "center";
   ctx.fillStyle = "hsl(0, 0%, 8%)";
-  ctx.fillRect(f.x + f.w / 2 - 38, f.y - 28, 76, 22);
+  ctx.fillRect(f.x + f.w / 2 - 38, nameRowY, 76, 22);
   ctx.fillStyle = f.color;
-  ctx.fillText(f.id.toUpperCase(), f.x + f.w / 2, f.y - 14);
+  ctx.fillText(f.id.toUpperCase(), f.x + f.w / 2, nameRowY + 16);
   // Damage %
   ctx.fillStyle = "hsl(0, 0%, 8%)";
-  ctx.fillRect(f.x + f.w / 2 - 28, f.y - 6, 56, 14);
+  ctx.fillRect(f.x + f.w / 2 - 28, dmgRowY, 56, 14);
   ctx.fillStyle = damageColor(f.damage);
   ctx.font = "bold 13px Bangers, Impact, sans-serif";
-  ctx.fillText(`${Math.floor(f.damage)}%`, f.x + f.w / 2, f.y + 5);
+  ctx.fillText(`${Math.floor(f.damage)}%`, f.x + f.w / 2, dmgRowY + 11);
   ctx.restore();
 }
 
