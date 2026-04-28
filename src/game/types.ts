@@ -21,6 +21,8 @@ export interface Fighter {
   maxHp: number;     // max health
   invuln: number;    // invuln frames (post-tag-in)
   ko: boolean;       // out of the match
+  tagRush: number;   // frames remaining of dash-in streak fx
+  trail: { x: number; y: number; life: number }[]; // motion trail for tag-in
   isDummy?: boolean;
 }
 
