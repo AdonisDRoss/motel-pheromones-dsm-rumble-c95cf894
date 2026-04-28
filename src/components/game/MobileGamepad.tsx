@@ -194,7 +194,7 @@ export function MobileGamepad({ input }: Props) {
     setStickUI((u) => ({ ...u, visible: false }));
   };
 
-  const touchPointInZone = (touches: React.TouchList) => {
+  const touchPointInZone = (touches: TouchList) => {
     for (const t of Array.from(touches)) {
       if (t.clientX <= window.innerWidth * 0.5) return t;
     }
