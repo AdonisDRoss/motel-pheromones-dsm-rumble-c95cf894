@@ -265,50 +265,75 @@ function CenterColumn({
 }
 
 function FighterCard({
-  id, inP1, inP2, selected, onClick, variant,
+  id, inP1, inP2, selected, onClick, onRemove, variant,
 }: {
-  id: FighterId;
+  id: string;
   inP1: boolean; inP2: boolean;
   selected: boolean;
   onClick: () => void;
+  onRemove?: () => void;
   variant: "desktop" | "portrait" | "landscape";
 }) {
   const dims =
     variant === "desktop" ? "w-24 h-32"
     : variant === "portrait" ? "w-full aspect-[3/4]"
     : "w-full h-full min-h-0 min-w-0"; // landscape: fills its grid cell
+  const label = labelFor(id);
+  const isCustom = isCustomFighter(id);
   return (
-    <button
-      type="button"
-      onClick={onClick}
-      className={[
-        "relative rounded border-2 overflow-hidden transition-transform",
-        dims,
-        selected
-          ? "border-electric-yellow shadow-[0_0_0_3px_hsl(var(--hot-pink))] -translate-y-0.5"
-          : "border-ink hover:border-hot-pink",
-      ].join(" ")}
-    >
-      <img src={CARD_ART[id]} alt={id} className="w-full h-full object-cover" />
-      <div className="absolute inset-x-0 bottom-0 bg-ink/80 font-display text-[9px] sm:text-xs text-paper py-0.5 text-center">
-        {id.toUpperCase()}
-      </div>
-      {(inP1 || inP2) && (
-        <div
-          className={`absolute top-0.5 right-0.5 font-display text-[9px] px-1 rounded ${
-            inP1 ? "bg-hot-pink text-paper" : "bg-sky-blast text-ink"
-          }`}
-        >
-          {inP1 ? "P1" : "P2"}
+    <div className={`relative ${dims}`}>
+      <button
+        type="button"
+        onClick={onClick}
+        className={[
+          "relative w-full h-full rounded border-2 overflow-hidden transition-transform",
+          selected
+            ? "border-electric-yellow shadow-[0_0_0_3px_hsl(var(--hot-pink))] -translate-y-0.5"
+            : "border-ink hover:border-hot-pink",
+        ].join(" ")}
+      >
+        {cardArtFor(id) ? (
+          <img src={cardArtFor(id)} alt={label} className="w-full h-full object-cover" />
+        ) : (
+          <div className="w-full h-full bg-night flex items-center justify-center font-display text-paper/40 text-xs">
+            ?
+          </div>
+        )}
+        <div className="absolute inset-x-0 bottom-0 bg-ink/80 font-display text-[9px] sm:text-xs text-paper py-0.5 text-center truncate px-1">
+          {label.toUpperCase()}
         </div>
+        {(inP1 || inP2) && (
+          <div
+            className={`absolute top-0.5 right-0.5 font-display text-[9px] px-1 rounded ${
+              inP1 ? "bg-hot-pink text-paper" : "bg-sky-blast text-ink"
+            }`}
+          >
+            {inP1 ? "P1" : "P2"}
+          </div>
+        )}
+        {isCustom && (
+          <div className="absolute top-0.5 left-0.5 font-display text-[8px] px-1 rounded bg-electric-yellow text-ink">
+            CUSTOM
+          </div>
+        )}
+      </button>
+      {isCustom && onRemove && (
+        <button
+          type="button"
+          onClick={(e) => { e.stopPropagation(); onRemove(); }}
+          className="absolute -bottom-1 -right-1 w-5 h-5 rounded-full bg-ink/90 border border-paper/40 flex items-center justify-center text-paper/80 hover:text-hot-pink hover:border-hot-pink"
+          title="Delete custom fighter"
+        >
+          <Trash2 className="w-3 h-3" />
+        </button>
       )}
-    </button>
+    </div>
   );
 }
 
 function TeamPanel({
   side, picks, active, onClick, compact,
-}: { side: Side; picks: FighterId[]; active: boolean; onClick: () => void; compact?: boolean }) {
+}: { side: Side; picks: string[]; active: boolean; onClick: () => void; compact?: boolean }) {
   const faction = TEAM_FACTIONS[side];
   const accent = side === "P1" ? "hot-pink" : "sky-blast";
   return (
@@ -342,9 +367,9 @@ function TeamPanel({
             >
               {id ? (
                 <div className="relative w-full h-full">
-                  <img src={CARD_ART[id]} alt={id} className="w-full h-full object-cover" />
+                  <img src={cardArtFor(id)} alt={labelFor(id)} className="w-full h-full object-cover" />
                   <div className="absolute inset-x-0 bottom-0 bg-ink/80 text-paper font-display text-[8px] text-center">
-                    {id.toUpperCase()}
+                    {labelFor(id).toUpperCase()}
                   </div>
                 </div>
               ) : (
@@ -361,7 +386,7 @@ function TeamPanel({
 /** Tall narrow team column for landscape layout (left/right rails). */
 function CompactTeam({
   side, picks, active, onClick,
-}: { side: Side; picks: FighterId[]; active: boolean; onClick: () => void }) {
+}: { side: Side; picks: string[]; active: boolean; onClick: () => void }) {
   const faction = TEAM_FACTIONS[side];
   const accent = side === "P1" ? "hot-pink" : "sky-blast";
   return (
@@ -390,9 +415,9 @@ function CompactTeam({
             >
               {id ? (
                 <>
-                  <img src={CARD_ART[id]} alt={id} className="absolute inset-0 w-full h-full object-cover" />
+                  <img src={cardArtFor(id)} alt={labelFor(id)} className="absolute inset-0 w-full h-full object-cover" />
                   <div className="absolute inset-x-0 bottom-0 bg-ink/80 text-paper font-display text-[8px] text-center">
-                    {id.toUpperCase()}
+                    {labelFor(id).toUpperCase()}
                   </div>
                 </>
               ) : (
