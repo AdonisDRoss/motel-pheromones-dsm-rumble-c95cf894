@@ -2,8 +2,9 @@ import { Platform, STAGE_H, STAGE_W } from "./types";
 
 // Lefty's Block — three-tier rooftop street arena
 export const PLATFORMS: Platform[] = [
-  // Main rooftop floor (solid)
-  { x: 60, y: STAGE_H - 80, w: STAGE_W - 120, h: 28, passThrough: false },
+  // Main rooftop floor (solid) — full width, no edge gaps so a fighter at any
+  // x position is always supported.
+  { x: 0, y: STAGE_H - 80, w: STAGE_W, h: 80, passThrough: false },
   // Two side platforms (pass-through)
   { x: 130, y: STAGE_H - 220, w: 220, h: 14, passThrough: true },
   { x: STAGE_W - 350, y: STAGE_H - 220, w: 220, h: 14, passThrough: true },
