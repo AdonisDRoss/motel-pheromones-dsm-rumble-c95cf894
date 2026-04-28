@@ -220,6 +220,17 @@ export function drawFighter(ctx: CanvasRenderingContext2D, f: Fighter) {
   if (f.ko) return;
   ctx.save();
 
+  // Motion trail (drawn under the body)
+  for (const t of f.trail) {
+    const a = t.life / 12;
+    ctx.globalAlpha = a * 0.55;
+    ctx.fillStyle = f.color;
+    ctx.beginPath();
+    ctx.arc(t.x, t.y, 14 * a + 6, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  ctx.globalAlpha = 1;
+
   // Shadow
   ctx.fillStyle = "hsla(0,0%,0%,0.35)";
   ctx.beginPath();
