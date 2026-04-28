@@ -42,8 +42,12 @@ function configureRushIn(incoming: Fighter, target: Fighter, side: "P1" | "P2") 
 export function makeTeam(side: "P1" | "P2", ids: [FighterId, FighterId, FighterId]): Team {
   const facing: 1 | -1 = side === "P1" ? 1 : -1;
   const x = side === "P1" ? 220 : STAGE_W - 264;
+  // Spawn directly on the main floor (matches PLATFORMS[0] in stage.ts at y = STAGE_H - 80).
+  const FLOOR_TOP = STAGE_H - 80;
   const fighters = ids.map((id) => {
-    const f = makeFighter(id, x, 120, facing);
+    const f = makeFighter(id, x, FLOOR_TOP - 72 /* fighter.h */, facing);
+    f.onGround = true;
+    f.vy = 0;
     return f;
   });
   return {
@@ -118,9 +122,10 @@ export function teamWiped(team: Team): boolean {
 export function resetTeam(team: Team, side: "P1" | "P2") {
   const facing: 1 | -1 = side === "P1" ? 1 : -1;
   const x = side === "P1" ? 220 : STAGE_W - 264;
+  const FLOOR_TOP = STAGE_H - 80;
   team.fighters.forEach((f) => {
     f.x = x;
-    f.y = 120;
+    f.y = FLOOR_TOP - f.h;
     f.vx = 0; f.vy = 0;
     f.facing = facing;
     f.hp = DEFAULT_HP;
@@ -132,7 +137,7 @@ export function resetTeam(team: Team, side: "P1" | "P2") {
     f.invuln = 0;
     f.ko = false;
     f.jumpsLeft = 2;
-    f.onGround = false;
+    f.onGround = true;
     f.dropThrough = 0;
     resetMeters(f);
   });
