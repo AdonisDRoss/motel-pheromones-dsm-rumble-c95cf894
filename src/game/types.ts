@@ -70,6 +70,7 @@ export interface InputState {
   upPressed: boolean;
   attackPressed: boolean;
   tagPressed: boolean;
+  superPressed: boolean;
 }
 
 export interface Team {
