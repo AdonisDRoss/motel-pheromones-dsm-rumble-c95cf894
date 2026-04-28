@@ -48,6 +48,8 @@ export function makeFighter(id: FighterId, x: number, y: number, facing: 1 | -1 
     maxHp: DEFAULT_HP,
     invuln: 0,
     ko: false,
+    tagRush: 0,
+    trail: [],
   };
 }
 
