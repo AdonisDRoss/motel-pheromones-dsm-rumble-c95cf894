@@ -1,5 +1,5 @@
 import { Platform, STAGE_H, STAGE_W } from "./types";
-import venueRef from "@/assets/stages/leftys-music-venue-reference.png";
+import venueArt from "@/assets/stages/leftys-music-venue-arena.png";
 
 // =====================================================================
 // LEFTY'S MUSIC VENUE — OUTSIDE ARENA
@@ -14,29 +14,18 @@ import venueRef from "@/assets/stages/leftys-music-venue-reference.png";
 // Game stage is STAGE_W x STAGE_H (1024 x 576). Ratios are kept so the
 // reference image scales proportionally without stretching.
 // =====================================================================
-const REF_W = 4096;
-const REF_H = 896;
-const SX = STAGE_W / REF_W;       // 0.25
-const SY = STAGE_H / REF_H;       // ~0.6428
-
-// Convert a "Y from top" reference value into game-space y (top of platform).
-const refY = (y: number) => Math.round(y * SY);
-
-// Street level is the engine's main floor. Keep its top aligned with the
-// existing spawn logic (FLOOR_TOP = STAGE_H - 80) so fighters land cleanly.
+// Street level — engine main floor. Aligns with FLOOR_TOP = STAGE_H - 80.
 const STREET_TOP = STAGE_H - 80;
 
-// Mid roof (Platform 1 in the reference). Spans most of the width with
-// stair/awning gaps trimmed off the sides.
-const MID_ROOF_TOP = refY(384);
-const MID_ROOF_X = Math.round(REF_W * 0.18 * SX);
-const MID_ROOF_W = Math.round(REF_W * 0.64 * SX);
+// Mid roof (main venue platform under the LEFTY'S sign). Pass-through.
+const MID_ROOF_TOP = Math.round(STAGE_H * 0.54);
+const MID_ROOF_X = Math.round(STAGE_W * 0.20);
+const MID_ROOF_W = Math.round(STAGE_W * 0.66);
 
-// Top roof (Platform 2 — the rooftop-fan block on the left side of the
-// reference). Smaller pass-through tier above the main roof.
-const TOP_ROOF_TOP = refY(192);
-const TOP_ROOF_X = Math.round(REF_W * 0.10 * SX);
-const TOP_ROOF_W = Math.round(REF_W * 0.18 * SX);
+// Top roof (rooftop fan tier, left side). Pass-through.
+const TOP_ROOF_TOP = Math.round(STAGE_H * 0.32);
+const TOP_ROOF_X = Math.round(STAGE_W * 0.10);
+const TOP_ROOF_W = Math.round(STAGE_W * 0.16);
 
 export const PLATFORMS: Platform[] = [
   // Street level — solid full-width floor (spawn surface).
@@ -54,7 +43,7 @@ export const PLATFORMS: Platform[] = [
 const bgImg = new Image();
 let bgReady = false;
 bgImg.onload = () => { bgReady = true; };
-bgImg.src = venueRef;
+bgImg.src = venueArt;
 
 function drawVenueBackground(ctx: CanvasRenderingContext2D) {
   // Sky fallback while the image loads — same neon-cyberpunk palette.
@@ -66,15 +55,11 @@ function drawVenueBackground(ctx: CanvasRenderingContext2D) {
   ctx.fillRect(0, 0, STAGE_W, STAGE_H);
   if (!bgReady) return;
 
-  // The reference canvas includes a dev legend strip at the bottom and side
-  // panels containing asset tiles / measurement notes. Crop to just the
-  // upper "outside arena" scene so labels never appear in gameplay.
-  // The arena occupies roughly the top 50% of the source PNG width-wise
-  // and the top ~46% height-wise.
+  // Clean arena art — use the full source image.
   const srcX = 0;
   const srcY = 0;
   const srcW = bgImg.naturalWidth;
-  const srcH = Math.round(bgImg.naturalHeight * 0.46);
+  const srcH = bgImg.naturalHeight;
 
   // Cover-fit into the stage while preserving aspect ratio.
   const stageAspect = STAGE_W / STAGE_H;
