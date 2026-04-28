@@ -70,6 +70,16 @@ export class InputManager {
     this.held.delete(e.code);
   }
 
+  /** Virtual button press from on-screen gamepad. */
+  public press(code: string) {
+    if (!this.held.has(code)) this.justPressed.add(code);
+    this.held.add(code);
+  }
+  /** Virtual button release from on-screen gamepad. */
+  public release(code: string) {
+    this.held.delete(code);
+  }
+
   read(map: PlayerKeyMap, into: InputState) {
     into.left = this.held.has(map.left);
     into.right = this.held.has(map.right);
