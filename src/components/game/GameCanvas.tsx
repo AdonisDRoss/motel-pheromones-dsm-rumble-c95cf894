@@ -405,7 +405,7 @@ export function GameCanvas({
       className={
         isFs
           ? "fixed inset-0 z-50 bg-night flex items-center justify-center"
-          : "relative w-full max-w-[1024px] mx-auto"
+          : "game-shell relative w-full max-w-[1024px] mx-auto"
       }
       onPointerDown={() => unlockAudio()}
     >
@@ -425,7 +425,7 @@ export function GameCanvas({
         className={
           isFs
             ? "max-w-full max-h-full bg-night"
-            : "w-full h-auto border-4 border-ink rounded-md shadow-2xl bg-night"
+            : "game-canvas w-full h-auto border-4 border-ink rounded-md shadow-2xl bg-night"
         }
         style={
           isFs

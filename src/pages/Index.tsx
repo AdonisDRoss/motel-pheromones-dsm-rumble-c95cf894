@@ -20,8 +20,8 @@ const Index = () => {
         </div>
       </header>
 
-      {/* Mobile: full dynamic viewport, no scroll. Scenes manage their own safe-area padding. */}
-      <div className="w-full [@media(pointer:coarse)]:fixed [@media(pointer:coarse)]:inset-0 [@media(pointer:coarse)]:w-[100dvw] [@media(pointer:coarse)]:h-[100dvh] [@media(pointer:coarse)]:max-h-[100dvh] [@media(pointer:coarse)]:overflow-hidden [@media(pointer:coarse)]:flex [@media(pointer:coarse)]:items-stretch [@media(pointer:coarse)]:justify-stretch">
+      {/* Mobile: scenes own their viewport via .game-shell / dvh classes. */}
+      <div className="w-full [@media(pointer:coarse)]:fixed [@media(pointer:coarse)]:inset-0 [@media(pointer:coarse)]:overflow-hidden">
         <SceneController />
       </div>
 
