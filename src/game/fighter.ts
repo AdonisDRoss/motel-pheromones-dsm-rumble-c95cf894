@@ -165,13 +165,17 @@ export function updateFighter(f: Fighter, input: InputState | null) {
     f.onGround = false;
   }
 
-  // Floor safety net (in case fighter falls off all platforms)
+  // Floor safety net: if a fighter ever escapes the stage, place them back on the floor
+  // (matches the main solid platform in stage.ts) instead of dropping them at y=0
+  // which would just start the fall-through cycle again.
   if (f.y > STAGE_H + 200) {
-    f.x = STAGE_W / 2;
-    f.y = 0;
+    const FLOOR_TOP = STAGE_H - 80;
+    f.x = STAGE_W / 2 - f.w / 2;
+    f.y = FLOOR_TOP - f.h;
     f.vx = 0;
     f.vy = 0;
-    f.damage = 0;
+    f.onGround = true;
+    f.jumpsLeft = 2;
   }
 }
 
