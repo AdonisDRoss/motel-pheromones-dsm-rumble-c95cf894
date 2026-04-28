@@ -51,6 +51,7 @@ export function MobileGamepad({ input }: Props) {
     touches: number;
   }>({ starts: 0, moves: 0, ends: 0, cancels: 0, lastEvent: "—", lastCode: "—", pressed: [], stick: "—", touches: 0 });
   const pressedRef = useRef<Set<string>>(new Set());
+  const activePresses = useRef<Map<string, number>>(new Map());
   const bumpDebug = (
     kind: "start" | "move" | "end" | "cancel",
     info: { code?: string; touches?: number; stick?: string } = {},
@@ -74,6 +75,24 @@ export function MobileGamepad({ input }: Props) {
     pressedRef.current.delete(code);
   };
 
+  const pressCode = (code: string) => {
+    const count = activePresses.current.get(code) ?? 0;
+    if (count === 0) input?.press(code);
+    activePresses.current.set(code, count + 1);
+    markPress(code);
+  };
+
+  const releaseCode = (code: string) => {
+    const count = activePresses.current.get(code) ?? 0;
+    if (count <= 1) {
+      activePresses.current.delete(code);
+      input?.release(code);
+      markRelease(code);
+      return;
+    }
+    activePresses.current.set(code, count - 1);
+  };
+
   const RADIUS = 60; // max thumb travel in px
   const DEAD_X = 0.25;
   const DEAD_Y = 0.35;
@@ -86,13 +105,13 @@ export function MobileGamepad({ input }: Props) {
     root?.addEventListener("touchend", blockSafariGesture, { passive: false });
     root?.addEventListener("touchcancel", blockSafariGesture, { passive: false });
     const onBlur = () => {
-      if (!input) return;
-      for (const code of btnTouches.current.values()) input.release(code);
-      for (const code of touchBtnTouches.current.values()) input.release(code);
+      for (const code of Array.from(activePresses.current.keys())) input?.release(code);
+      activePresses.current.clear();
+      pressedRef.current.clear();
       btnTouches.current.clear();
       touchBtnTouches.current.clear();
+      nativeTouches.current.clear();
       if (stick.current) {
-        for (const c of stick.current.held) input.release(c);
         stick.current = null;
         setStickUI((s) => ({ ...s, visible: false }));
       }
@@ -117,30 +136,33 @@ export function MobileGamepad({ input }: Props) {
   // ---- Action button binding ----
   const bind = (code: string) => ({
     onPointerDown: (e: React.PointerEvent) => {
+      if (e.pointerType === "touch") return;
       e.preventDefault();
       e.stopPropagation();
       (e.target as Element).setPointerCapture?.(e.pointerId);
       unlockAudio();
       if (!input) return;
-      input.press(code);
+      pressCode(code);
       btnTouches.current.set(e.pointerId, code);
       console.log("[touch-input] button down", code);
     },
     onPointerUp: (e: React.PointerEvent) => {
+      if (e.pointerType === "touch") return;
       e.preventDefault();
       e.stopPropagation();
       if (!input) return;
       const c = btnTouches.current.get(e.pointerId) ?? code;
-      input.release(c);
+      releaseCode(c);
       btnTouches.current.delete(e.pointerId);
       console.log("[touch-input] button up", c);
     },
     onPointerCancel: (e: React.PointerEvent) => {
+      if (e.pointerType === "touch") return;
       e.preventDefault();
       e.stopPropagation();
       if (!input) return;
       const c = btnTouches.current.get(e.pointerId) ?? code;
-      input.release(c);
+      releaseCode(c);
       btnTouches.current.delete(e.pointerId);
       console.log("[touch-input] button cancel", c);
     },
@@ -150,7 +172,7 @@ export function MobileGamepad({ input }: Props) {
       if (!input) return;
       unlockAudio();
       for (const t of Array.from(e.changedTouches)) {
-        input.press(code);
+        pressCode(code);
         touchBtnTouches.current.set(t.identifier, code);
       }
       console.log("[touch-input] touch fallback button down", code);
@@ -161,7 +183,7 @@ export function MobileGamepad({ input }: Props) {
       if (!input) return;
       for (const t of Array.from(e.changedTouches)) {
         const c = touchBtnTouches.current.get(t.identifier) ?? code;
-        input.release(c);
+        releaseCode(c);
         touchBtnTouches.current.delete(t.identifier);
         console.log("[touch-input] touch fallback button up", c);
       }
@@ -172,7 +194,7 @@ export function MobileGamepad({ input }: Props) {
       if (!input) return;
       for (const t of Array.from(e.changedTouches)) {
         const c = touchBtnTouches.current.get(t.identifier) ?? code;
-        input.release(c);
+        releaseCode(c);
         touchBtnTouches.current.delete(t.identifier);
         console.log("[touch-input] touch fallback button cancel", c);
       }
@@ -190,13 +212,14 @@ export function MobileGamepad({ input }: Props) {
 
     const held = stick.current.held;
     // release codes no longer active
-    for (const c of held) if (!next.has(c)) input.release(c);
+    for (const c of held) if (!next.has(c)) releaseCode(c);
     // press new
-    for (const c of next) if (!held.has(c)) input.press(c);
+    for (const c of next) if (!held.has(c)) pressCode(c);
     stick.current.held = next;
   };
 
   const onZoneDown = (e: React.PointerEvent) => {
+    if (e.pointerType === "touch") return;
     if (stick.current) return; // already tracking a left-thumb
     e.preventDefault();
     e.stopPropagation();
@@ -215,6 +238,7 @@ export function MobileGamepad({ input }: Props) {
   };
 
   const onZoneMove = (e: React.PointerEvent) => {
+    if (e.pointerType === "touch") return;
     const s = stick.current;
     if (!s || s.pointerId !== e.pointerId) return;
     e.preventDefault();
@@ -233,11 +257,12 @@ export function MobileGamepad({ input }: Props) {
   };
 
   const onZoneUp = (e: React.PointerEvent) => {
+    if (e.pointerType === "touch") return;
     const s = stick.current;
     if (!s || s.pointerId !== e.pointerId) return;
     e.preventDefault();
     e.stopPropagation();
-    if (input) for (const c of s.held) input.release(c);
+    if (input) for (const c of s.held) releaseCode(c);
     console.log("[touch-input] joystick up", Array.from(s.held));
     stick.current = null;
     setStickUI((u) => ({ ...u, visible: false }));
@@ -289,7 +314,7 @@ export function MobileGamepad({ input }: Props) {
     if (!s) return;
     const done = Array.from(e.changedTouches).some((touch) => touch.identifier === s.pointerId);
     if (!done) return;
-    if (input) for (const c of s.held) input.release(c);
+    if (input) for (const c of s.held) releaseCode(c);
     console.log("[touch-input] touch fallback joystick up", Array.from(s.held));
     stick.current = null;
     setStickUI((u) => ({ ...u, visible: false }));
@@ -348,14 +373,13 @@ export function MobileGamepad({ input }: Props) {
       if (!tracked) return false;
       nativeTouches.current.delete(touch.identifier);
       if (tracked.kind === "button") {
-        input.release(tracked.code);
-        markRelease(tracked.code);
+        releaseCode(tracked.code);
         console.log("[touch-input] native button up", tracked.code);
         return true;
       }
       const s = stick.current;
       if (s && s.pointerId === touch.identifier) {
-        for (const c of s.held) { input.release(c); markRelease(c); }
+        for (const c of s.held) releaseCode(c);
         console.log("[touch-input] native joystick up", Array.from(s.held));
         stick.current = null;
         setStickUI((u) => ({ ...u, visible: false }));
@@ -374,8 +398,7 @@ export function MobileGamepad({ input }: Props) {
         const code = buttonCodeAt(touch.clientX, touch.clientY);
         if (code) {
           unlockAudio();
-          input.press(code);
-          markPress(code);
+          pressCode(code);
           nativeTouches.current.set(touch.identifier, { kind: "button", code });
           console.log("[touch-input] native button down", code);
           bumpDebug("start", { code, touches: e.touches.length });
