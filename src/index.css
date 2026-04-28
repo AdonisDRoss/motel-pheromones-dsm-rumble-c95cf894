@@ -168,15 +168,13 @@ All colors MUST be HSL.
   }
   .game-canvas {
     position: relative !important;
-    /* Allow the board to stretch to ~98% of the viewport width while still
-       fitting vertically. Height is the binding constraint in landscape. */
-    width: min(98dvw, calc(100dvh * 16 / 9)) !important;
-    height: min(100dvh, calc(98dvw * 9 / 16)) !important;
+    /* Fill the entire viewport on mobile — no side gutters. The 16:9 stage
+       bitmap is stretched slightly to fill ultrawide phone landscapes. */
+    width: 100dvw !important;
+    height: 100dvh !important;
     max-width: none !important;
     max-height: none !important;
     display: block;
-    object-fit: contain;
-    object-position: center center;
     image-rendering: pixelated;
     border: 0 !important;
     border-radius: 0 !important;
@@ -352,19 +350,32 @@ All colors MUST be HSL.
 .game-shell:fullscreen .game-canvas,
 .game-shell:-webkit-full-screen .game-canvas {
   position: relative !important;
-  width: min(100dvw, calc(100dvh * 16 / 9)) !important;
-  height: min(100dvh, calc(100dvw * 9 / 16)) !important;
+  width: 100dvw !important;
+  height: 100dvh !important;
   max-width: 100dvw !important;
   max-height: 100dvh !important;
   margin: 0 !important;
   border: 0 !important;
   border-radius: 0 !important;
   box-shadow: none !important;
-  object-fit: contain;
-  object-position: center center;
   image-rendering: pixelated;
   display: block;
   transform: none !important;
+}
+
+/* Touch controls always overlay above the canvas, including in fullscreen */
+.game-shell .mobile-controls {
+  position: absolute !important;
+  inset: 0 !important;
+  pointer-events: none;
+  z-index: 100;
+}
+.game-shell .mobile-controls .joystick-zone,
+.game-shell .mobile-controls .action-buttons,
+.game-shell .mobile-controls .glass-btn,
+.game-shell .mobile-controls .shoulder-l,
+.game-shell .mobile-controls .shoulder-r {
+  pointer-events: auto;
 }
 
 /* When the shell is fullscreen, hide outer page chrome */
