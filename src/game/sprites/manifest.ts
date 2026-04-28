@@ -19,12 +19,6 @@ import jtWalk from "@/assets/sprites/jt/walk.png";
 import jtJump from "@/assets/sprites/jt/jump.png";
 import jtHurt from "@/assets/sprites/jt/hurt.png";
 
-import donnyIdle from "@/assets/sprites/donny/idle.png";
-import hewIdle from "@/assets/sprites/hew/idle.png";
-import birdIdle from "@/assets/sprites/bird/idle.png";
-import amberIdle from "@/assets/sprites/amber/idle.png";
-import stanIdle from "@/assets/sprites/stanlee/idle.png";
-
 // Card art (used for select screen + hurt/jump fallbacks)
 import jtCard from "@/assets/sprites/jt-card.png";
 import donnyCard from "@/assets/sprites/donny-card.png";
@@ -42,10 +36,10 @@ export const CARD_ART: Record<FighterId, string> = {
   "Stan Lee": stanCard,
 };
 
-// Single-frame placeholder anims for fighters without strip art yet —
-// we just use the idle splash as a 1-frame "strip".
-const single = (url: string): AnimDef => ({ url, frames: 1, dur: 60, loop: true });
-
+// Only fighters with VERIFIED, properly-segmented sprite strips are listed here.
+// Anyone missing falls back to the capsule renderer — never to mismatched/wrong art.
+// JT: hand-authored 4/6/3/2 frame strips at 2064x512 / 2064x512 / 1584x672 / 1376x768.
+// Donny/Hew/Bird/Amber/Stan Lee: no validated strip sheet yet → capsule fallback.
 export const FIGHTER_ANIMS: Record<FighterId, FighterAnimSet> = {
   JT: {
     idle: { url: jtIdle, frames: 4, dur: 10, loop: true },
@@ -53,11 +47,11 @@ export const FIGHTER_ANIMS: Record<FighterId, FighterAnimSet> = {
     jump: { url: jtJump, frames: 3, dur: 8, loop: false },
     hurt: { url: jtHurt, frames: 2, dur: 6, loop: false },
   },
-  Donny: { idle: single(donnyIdle) },
-  Hew: { idle: single(hewIdle) },
-  Bird: { idle: single(birdIdle) },
-  Amber: { idle: single(amberIdle) },
-  "Stan Lee": { idle: single(stanIdle) },
+  Donny: {},
+  Hew: {},
+  Bird: {},
+  Amber: {},
+  "Stan Lee": {},
 };
 
 // Stage + faction art
