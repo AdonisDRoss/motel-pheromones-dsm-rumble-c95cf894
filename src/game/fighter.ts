@@ -11,6 +11,7 @@ import {
   InputState,
   JUMP_VY,
   MAX_FALL,
+  METER_KIND_BY_FIGHTER,
   STAGE_H,
   STAGE_W,
   WALK_ACCEL,
@@ -50,6 +51,13 @@ export function makeFighter(id: FighterId, x: number, y: number, facing: 1 | -1 
     ko: false,
     tagRush: 0,
     trail: [],
+    meterKind: METER_KIND_BY_FIGHTER[id],
+    meter: 0,
+    meterFull: false,
+    idleFrames: 0,
+    comboCount: 0,
+    comboTimer: 0,
+    glowPhase: 0,
   };
 }
 
