@@ -168,8 +168,10 @@ All colors MUST be HSL.
   }
   .game-canvas {
     position: relative !important;
-    width: min(100dvw, calc(100dvh * 16 / 9)) !important;
-    height: min(100dvh, calc(100dvw * 9 / 16)) !important;
+    /* Allow the board to stretch to ~98% of the viewport width while still
+       fitting vertically. Height is the binding constraint in landscape. */
+    width: min(98dvw, calc(100dvh * 16 / 9)) !important;
+    height: min(100dvh, calc(98dvw * 9 / 16)) !important;
     max-width: none !important;
     max-height: none !important;
     display: block;
@@ -214,33 +216,33 @@ All colors MUST be HSL.
   }
   .mobile-controls .action-buttons {
     position: absolute;
-    right: calc(env(safe-area-inset-right) + 18px);
-    bottom: calc(env(safe-area-inset-bottom) + 18px);
+    right: calc(env(safe-area-inset-right) + 10px);
+    bottom: calc(env(safe-area-inset-bottom) + 10px);
     pointer-events: auto;
-    width: 168px;
-    height: 168px;
+    width: 140px;
+    height: 140px;
   }
   /* Liquid glass action buttons */
   .mobile-controls .glass-btn {
     position: absolute;
-    width: 60px;
-    height: 60px;
+    width: 50px;
+    height: 50px;
     border-radius: 9999px;
     display: flex;
     align-items: center;
     justify-content: center;
     font-weight: 800;
-    font-size: 20px;
+    font-size: 17px;
     color: hsl(var(--paper));
     text-shadow: 0 1px 2px hsl(var(--ink) / 0.6);
     background:
-      radial-gradient(120% 90% at 30% 20%, hsl(var(--paper) / 0.45) 0%, hsl(var(--paper) / 0.10) 35%, hsl(var(--paper) / 0.04) 60%, transparent 80%),
-      linear-gradient(160deg, hsl(var(--paper) / 0.18), hsl(var(--ink) / 0.20));
-    border: 1px solid hsl(var(--paper) / 0.35);
+      radial-gradient(120% 90% at 30% 20%, hsl(var(--paper) / 0.35) 0%, hsl(var(--paper) / 0.08) 35%, hsl(var(--paper) / 0.03) 60%, transparent 80%),
+      linear-gradient(160deg, hsl(var(--paper) / 0.10), hsl(var(--ink) / 0.14));
+    border: 1px solid hsl(var(--paper) / 0.28);
     box-shadow:
-      inset 0 1px 1px hsl(var(--paper) / 0.55),
-      inset 0 -10px 18px hsl(var(--ink) / 0.25),
-      0 6px 20px hsl(var(--ink) / 0.35);
+      inset 0 1px 1px hsl(var(--paper) / 0.45),
+      inset 0 -8px 14px hsl(var(--ink) / 0.20),
+      0 4px 14px hsl(var(--ink) / 0.30);
     backdrop-filter: blur(14px) saturate(160%);
     -webkit-backdrop-filter: blur(14px) saturate(160%);
     overflow: hidden;
@@ -286,20 +288,20 @@ All colors MUST be HSL.
     100% { transform: translateX(120%);  opacity: 0; }
   }
   /* Tint per face button */
-  .mobile-controls .glass-btn.tint-y { background-color: hsl(var(--acid-green) / 0.28); }
-  .mobile-controls .glass-btn.tint-a { background-color: hsl(var(--electric-yellow) / 0.30); color: hsl(var(--ink)); text-shadow: 0 1px 1px hsl(var(--paper) / 0.5); }
-  .mobile-controls .glass-btn.tint-x { background-color: hsl(var(--sky-blast) / 0.30); }
-  .mobile-controls .glass-btn.tint-b { background-color: hsl(var(--hot-pink) / 0.30); }
+  .mobile-controls .glass-btn.tint-y { background-color: hsl(var(--acid-green) / 0.20); }
+  .mobile-controls .glass-btn.tint-a { background-color: hsl(var(--electric-yellow) / 0.22); color: hsl(var(--ink)); text-shadow: 0 1px 1px hsl(var(--paper) / 0.5); }
+  .mobile-controls .glass-btn.tint-x { background-color: hsl(var(--sky-blast) / 0.22); }
+  .mobile-controls .glass-btn.tint-b { background-color: hsl(var(--hot-pink) / 0.22); }
 
   /* Tablet sizing */
   @media (min-width: 768px) {
-    .mobile-controls .action-buttons { width: 220px; height: 220px; }
-    .mobile-controls .glass-btn { width: 76px; height: 76px; font-size: 24px; }
+    .mobile-controls .action-buttons { width: 180px; height: 180px; }
+    .mobile-controls .glass-btn { width: 64px; height: 64px; font-size: 22px; }
   }
   /* Short landscape: shrink to keep buttons outside the board */
   @media (orientation: landscape) and (max-height: 480px) {
-    .mobile-controls .action-buttons { width: 144px; height: 144px; }
-    .mobile-controls .glass-btn { width: 50px; height: 50px; font-size: 16px; }
+    .mobile-controls .action-buttons { width: 124px; height: 124px; }
+    .mobile-controls .glass-btn { width: 44px; height: 44px; font-size: 15px; }
   }
   .mobile-controls .shoulder-l {
     position: absolute;
