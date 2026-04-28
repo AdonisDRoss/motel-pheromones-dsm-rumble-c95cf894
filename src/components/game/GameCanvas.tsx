@@ -429,7 +429,7 @@ export function GameCanvas({
         }
         style={
           isFs
-            ? { imageRendering: "pixelated", aspectRatio: `${STAGE_W} / ${STAGE_H}`, width: "min(100vw, calc(100vh * " + STAGE_W + " / " + STAGE_H + "))", height: "auto" }
+            ? { imageRendering: "pixelated", aspectRatio: `${STAGE_W} / ${STAGE_H}`, width: "min(100dvw, calc(100dvh * " + STAGE_W + " / " + STAGE_H + "))", height: "min(100dvh, calc(100dvw * " + STAGE_H + " / " + STAGE_W + "))", objectFit: "contain" }
             : { imageRendering: "pixelated" }
         }
       />
