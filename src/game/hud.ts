@@ -73,7 +73,7 @@ function drawPortrait(
 
   // Inner highlight
   const g = ctx.createLinearGradient(x, y, x, y + size);
-  g.addColorStop(0, "hsla(255,255,255,0.25)");
+  g.addColorStop(0, "hsla(0, 0%, 100%, 0.25)");
   g.addColorStop(1, "hsla(0,0%,0%,0.25)");
   ctx.fillStyle = g;
   ctx.fillRect(x, y, size, size);
@@ -158,7 +158,7 @@ function drawHpBar(
   ctx.fillRect(fillX, y, fillW, h);
 
   // Top gloss strip
-  ctx.fillStyle = "hsla(255,255,255,0.25)";
+  ctx.fillStyle = "hsla(0, 0%, 100%, 0.25)";
   ctx.fillRect(fillX, y + 1, fillW, Math.max(2, h * 0.25));
 
   // Bold outline
