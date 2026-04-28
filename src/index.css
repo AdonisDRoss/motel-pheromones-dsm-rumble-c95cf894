@@ -157,7 +157,9 @@ All colors MUST be HSL.
     inset: 0;
     width: 100dvw;
     height: 100dvh;
+    max-width: none;
     max-height: 100dvh;
+    margin: 0;
     overflow: hidden;
     display: flex;
     align-items: center;
