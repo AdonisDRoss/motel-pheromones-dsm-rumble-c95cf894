@@ -209,9 +209,9 @@ export function MobileGamepad({ input }: Props) {
 
     const held = stick.current.held;
     // release codes no longer active
-    for (const c of held) if (!next.has(c)) input.release(c);
+    for (const c of held) if (!next.has(c)) releaseCode(c);
     // press new
-    for (const c of next) if (!held.has(c)) input.press(c);
+    for (const c of next) if (!held.has(c)) pressCode(c);
     stick.current.held = next;
   };
 
@@ -256,7 +256,7 @@ export function MobileGamepad({ input }: Props) {
     if (!s || s.pointerId !== e.pointerId) return;
     e.preventDefault();
     e.stopPropagation();
-    if (input) for (const c of s.held) input.release(c);
+    if (input) for (const c of s.held) releaseCode(c);
     console.log("[touch-input] joystick up", Array.from(s.held));
     stick.current = null;
     setStickUI((u) => ({ ...u, visible: false }));
@@ -308,7 +308,7 @@ export function MobileGamepad({ input }: Props) {
     if (!s) return;
     const done = Array.from(e.changedTouches).some((touch) => touch.identifier === s.pointerId);
     if (!done) return;
-    if (input) for (const c of s.held) input.release(c);
+    if (input) for (const c of s.held) releaseCode(c);
     console.log("[touch-input] touch fallback joystick up", Array.from(s.held));
     stick.current = null;
     setStickUI((u) => ({ ...u, visible: false }));
