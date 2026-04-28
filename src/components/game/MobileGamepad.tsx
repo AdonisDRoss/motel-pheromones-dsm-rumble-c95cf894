@@ -15,6 +15,7 @@ interface Props {
  */
 export function MobileGamepad({ input }: Props) {
   // Track which input code each *button* pointer is holding.
+  const rootRef = useRef<HTMLDivElement>(null);
   const btnTouches = useRef<Map<number, string>>(new Map());
   const touchBtnTouches = useRef<Map<number, string>>(new Map());
   const pointerEventsSeen = useRef(false);
@@ -42,6 +43,12 @@ export function MobileGamepad({ input }: Props) {
   const DEAD_Y = 0.35;
 
   useEffect(() => {
+    const root = rootRef.current;
+    const blockSafariGesture = (e: TouchEvent) => e.preventDefault();
+    root?.addEventListener("touchstart", blockSafariGesture, { passive: false });
+    root?.addEventListener("touchmove", blockSafariGesture, { passive: false });
+    root?.addEventListener("touchend", blockSafariGesture, { passive: false });
+    root?.addEventListener("touchcancel", blockSafariGesture, { passive: false });
     const onBlur = () => {
       if (!input) return;
       for (const code of btnTouches.current.values()) input.release(code);
@@ -58,6 +65,10 @@ export function MobileGamepad({ input }: Props) {
     const ctx = (e: Event) => e.preventDefault();
     window.addEventListener("contextmenu", ctx);
     return () => {
+      root?.removeEventListener("touchstart", blockSafariGesture);
+      root?.removeEventListener("touchmove", blockSafariGesture);
+      root?.removeEventListener("touchend", blockSafariGesture);
+      root?.removeEventListener("touchcancel", blockSafariGesture);
       window.removeEventListener("blur", onBlur);
       window.removeEventListener("contextmenu", ctx);
     };
@@ -251,7 +262,7 @@ export function MobileGamepad({ input }: Props) {
     "flex items-center justify-center font-display border-[3px] border-ink shadow-lg";
 
   return (
-    <div className="mobile-controls" style={{ touchAction: "none" }}>
+    <div ref={rootRef} className="mobile-controls" style={{ touchAction: "none" }}>
       {/* Invisible joystick zone — left half of screen */}
       <div
         className="joystick-zone"
