@@ -9,7 +9,39 @@ export interface AnimDef {
   loop: boolean;
 }
 
-export type AnimKey = "idle" | "walk" | "jump" | "hurt";
+// Canonical animation keys — match the Lefty's Block sprite-sheet template
+// (20 rows, 128×128 cells, anchor bottom-center, face-right).
+export type AnimKey =
+  | "idle"
+  | "walk"
+  | "run"
+  | "jump"
+  | "crouch"
+  | "crouchEnter"
+  | "crouchIdle"
+  | "crouchExit"
+  | "lightAttack"
+  | "heavyAttack"
+  | "kick"
+  | "special1"   // Power Chord Slash slot
+  | "special2"   // Mic Scream slot
+  | "special3"   // Stage Dive slot
+  | "encoreDash"
+  | "encoreFollowup"
+  | "hurt"
+  | "down"
+  | "taunt"
+  | "victory";
+
+// Default frame counts, mirrored from the template rows.
+export const ANIM_FRAME_COUNT: Record<AnimKey, number> = {
+  idle: 4, walk: 6, run: 6, jump: 3,
+  crouch: 2, crouchEnter: 2, crouchIdle: 2, crouchExit: 2,
+  lightAttack: 3, heavyAttack: 3, kick: 3,
+  special1: 10, special2: 10, special3: 10,
+  encoreDash: 10, encoreFollowup: 10,
+  hurt: 2, down: 2, taunt: 2, victory: 3,
+};
 
 export type FighterAnimSet = Partial<Record<AnimKey, AnimDef>>;
 
