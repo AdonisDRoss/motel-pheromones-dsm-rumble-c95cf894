@@ -17,6 +17,7 @@ import { emitMeterFull } from "@/game/events";
 import { applyCamera, makeCamera, tickCamera } from "@/game/camera";
 import { attachDebugHotkey, isDebug, onDebugChange, toggleDebug } from "@/game/debug";
 import { AiBrain, makeAiBrain, tickAi } from "@/game/ai";
+import { drawHazards, makeHazards, resetHazards, tickHazards, type Hazard } from "@/game/hazards";
 import {
   canFireSuper,
   drawSuperScene,
