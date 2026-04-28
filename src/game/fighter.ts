@@ -206,6 +206,19 @@ export function getActiveHitbox(f: Fighter): Hitbox | null {
   };
 }
 
+/**
+ * Hurtbox = vulnerable region. Slightly inset from the gameplay rect so the
+ * silhouette/hit detection feels fairer than "any pixel of the bounding box".
+ * Returns null while the fighter is invulnerable or KO'd, which makes hit
+ * resolution trivial: `if (hurtbox) check overlap`.
+ */
+export function getHurtbox(f: Fighter): { x: number; y: number; w: number; h: number } | null {
+  if (f.ko) return null;
+  if (f.invuln > 0) return null;
+  const inset = 4;
+  return { x: f.x + inset, y: f.y + 6, w: f.w - inset * 2, h: f.h - 8 };
+}
+
 export function rectsOverlap(
   ax: number, ay: number, aw: number, ah: number,
   bx: number, by: number, bw: number, bh: number,
@@ -227,6 +240,9 @@ export function applyHit(target: Fighter, hb: Hitbox) {
   target.vy = Math.sin(hb.angle) * power - 2.2;
   target.hitstun = Math.min(40, 10 + Math.floor(target.damage / 6));
   target.onGround = false;
+  // Brief "flinch invuln" right after a hit so the next overlapping hitbox
+  // frame can't immediately re-hit before knockback separates the fighters.
+  target.invuln = Math.max(target.invuln, 8);
 }
 
 export function drawFighter(ctx: CanvasRenderingContext2D, f: Fighter) {

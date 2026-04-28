@@ -3,6 +3,7 @@ import {
   applyHit,
   drawFighter,
   getActiveHitbox,
+  getHurtbox,
   rectsOverlap,
   updateFighter,
 } from "@/game/fighter";
@@ -13,6 +14,9 @@ import { activeFighter, autoTagIfDown, makeTeam, resetTeam, teamWiped, tickTeam,
 import { drawHud } from "@/game/hud";
 import { onHitLanded, tickMeters } from "@/game/meters";
 import { emitMeterFull } from "@/game/events";
+import { applyCamera, makeCamera, tickCamera } from "@/game/camera";
+import { attachDebugHotkey, isDebug, onDebugChange, toggleDebug } from "@/game/debug";
+import { AiBrain, makeAiBrain, tickAi } from "@/game/ai";
 import {
   canFireSuper,
   drawSuperScene,
@@ -41,23 +45,52 @@ import {
   isMuted, setMuted, sfxJab, sfxJump, sfxKO, sfxLand, sfxMeterFull,
   sfxSpecial, sfxSuper, sfxTag, unlockAudio,
 } from "@/game/audio/sfx";
-import { Maximize2, Minimize2, Volume2, VolumeX } from "lucide-react";
+import { Bug, Maximize2, Minimize2, Volume2, VolumeX } from "lucide-react";
 import { MobileGamepad } from "./MobileGamepad";
 import { FighterId } from "@/game/types";
 import { preloadFighter } from "@/game/sprites/animator";
 
 const FIXED_DT = 1000 / 60;
 
+/**
+ * Draw active hitboxes (red) and hurtboxes (cyan) for visual debugging.
+ * Lives at module scope so it doesn't capture per-render state.
+ */
+function drawDebugBoxes(ctx: CanvasRenderingContext2D, fighters: Fighter[]) {
+  ctx.save();
+  ctx.lineWidth = 2;
+  for (const f of fighters) {
+    const hurt = getHurtbox(f);
+    if (hurt) {
+      ctx.strokeStyle = "hsla(190, 100%, 60%, 0.9)";
+      ctx.fillStyle = "hsla(190, 100%, 60%, 0.12)";
+      ctx.fillRect(hurt.x, hurt.y, hurt.w, hurt.h);
+      ctx.strokeRect(hurt.x, hurt.y, hurt.w, hurt.h);
+    }
+    const hb = getActiveHitbox(f);
+    if (hb) {
+      ctx.strokeStyle = "hsla(0, 100%, 60%, 0.95)";
+      ctx.fillStyle = "hsla(0, 100%, 60%, 0.18)";
+      ctx.fillRect(hb.x, hb.y, hb.w, hb.h);
+      ctx.strokeRect(hb.x, hb.y, hb.w, hb.h);
+    }
+  }
+  ctx.restore();
+}
+
 export type Roster = [FighterId, FighterId, FighterId];
 export interface GameCanvasProps {
   p1Roster?: Roster;
   p2Roster?: Roster;
+  /** When true, P2 is driven by the AI controller. Defaults to true. */
+  aiOpponent?: boolean;
   onExit?: () => void;
 }
 
 export function GameCanvas({
   p1Roster = ["JT", "Hew", "Donny"],
   p2Roster = ["Bird", "Amber", "Stan Lee"],
+  aiOpponent = true,
   onExit,
 }: GameCanvasProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -65,6 +98,14 @@ export function GameCanvas({
   const [muted, setMutedState] = useState(false);
   const [inputMgr, setInputMgr] = useState<InputManager | null>(null);
   const [isFs, setIsFs] = useState(false);
+  const [debugOn, setDebugOn] = useState<boolean>(isDebug());
+
+  // F3 hotkey + reactive subscription so the on-screen pill stays in sync.
+  useEffect(() => {
+    const teardown = attachDebugHotkey();
+    const unsub = onDebugChange(setDebugOn);
+    return () => { teardown(); unsub(); };
+  }, []);
 
   useEffect(() => {
     const onChange = () => {
@@ -195,6 +236,8 @@ export function GameCanvas({
     setInputMgr(input);
     const i1 = makeInputState();
     const i2 = makeInputState();
+    const aiBrainP2: AiBrain = makeAiBrain();
+    const camera = makeCamera();
 
     let raf = 0;
     let last = performance.now();
@@ -216,8 +259,15 @@ export function GameCanvas({
     const step = () => {
       // Read inputs
       input.read(P1_KEYS, i1);
-      input.read(P2_KEYS, i2);
-      const p1InputTrace = JSON.stringify({
+      if (aiOpponent) {
+        // AI overwrites i2 each frame from team state (ignores keyboard).
+        tickAi(aiBrainP2, teamP2, teamP1, i2);
+      } else {
+        input.read(P2_KEYS, i2);
+      }
+      // Debug-only input trace (was always-on; floods the console otherwise).
+      if (isDebug()) {
+        const p1InputTrace = JSON.stringify({
         left: i1.left,
         right: i1.right,
         up: i1.up,
@@ -227,10 +277,11 @@ export function GameCanvas({
         attackPressed: i1.attackPressed,
         tagPressed: i1.tagPressed,
         superPressed: i1.superPressed,
-      });
-      if (p1InputTrace !== lastP1InputTrace) {
-        lastP1InputTrace = p1InputTrace;
-        console.log("[touch-input] game loop P1", JSON.parse(p1InputTrace));
+        });
+        if (p1InputTrace !== lastP1InputTrace) {
+          lastP1InputTrace = p1InputTrace;
+          console.log("[touch-input] game loop P1", JSON.parse(p1InputTrace));
+        }
       }
 
       // Round-end pause + restart
@@ -318,10 +369,10 @@ export function GameCanvas({
         if (!hb) continue;
         for (const target of actives) {
           if (target === attacker) continue;
-          if (target.hitstun > 0) continue;
-          if (target.invuln > 0) continue;
-          if (target.ko) continue;
-          if (rectsOverlap(hb.x, hb.y, hb.w, hb.h, target.x, target.y, target.w, target.h)) {
+          // Hurtbox encapsulates ko / invuln / inset rules in one place.
+          const hurt = getHurtbox(target);
+          if (!hurt) continue;
+          if (rectsOverlap(hb.x, hb.y, hb.w, hb.h, hurt.x, hurt.y, hurt.w, hurt.h)) {
             const hitX = Math.max(hb.x, Math.min(hb.x + hb.w, target.x + target.w / 2));
             const hitY = target.y + target.h / 2;
             const hpBefore = target.hp;
@@ -373,6 +424,8 @@ export function GameCanvas({
       tickParticles();
       tickSplashes();
       tickShake(FIXED_DT / 1000);
+      // Camera follow runs after physics so it tracks the just-resolved frame.
+      tickCamera(camera, [p1Active, p2Active]);
     };
 
     const render = () => {
@@ -384,6 +437,10 @@ export function GameCanvas({
         ctx.rotate(sh.rot);
         ctx.translate(-STAGE_W / 2, -STAGE_H / 2);
       }
+      // Camera is applied INSIDE the shake transform so screen-shake still
+      // reads as a screen effect rather than a world wobble.
+      ctx.save();
+      applyCamera(ctx, camera);
       drawStage(ctx);
       // Draw active fighters only (sorted by y for layering)
       const onstage = [activeFighter(teamP1), activeFighter(teamP2)]
@@ -392,6 +449,9 @@ export function GameCanvas({
       drawSuperScene(ctx);
       drawParticles(ctx);
       drawSplashes(ctx);
+      // Debug overlay: hit/hurtboxes drawn in world-space so they line up.
+      if (isDebug()) drawDebugBoxes(ctx, [activeFighter(teamP1), activeFighter(teamP2)]);
+      ctx.restore();
       ctx.restore();
 
       // HUD layer (no shake)
@@ -510,6 +570,20 @@ export function GameCanvas({
         className="absolute top-3 right-3 z-30 bg-ink text-electric-yellow border-2 border-electric-yellow rounded-full p-2 hover:bg-hot-pink hover:text-ink hover:border-ink transition-colors shadow-lg"
       >
         {muted ? <VolumeX className="w-5 h-5" /> : <Volume2 className="w-5 h-5" />}
+      </button>
+      <button
+        type="button"
+        onClick={() => toggleDebug()}
+        aria-label={debugOn ? "Hide debug overlays" : "Show debug overlays"}
+        title="Debug overlays (F3)"
+        className={
+          "absolute top-3 right-[6.25rem] z-30 border-2 rounded-full p-2 transition-colors shadow-lg " +
+          (debugOn
+            ? "bg-hot-pink text-ink border-ink"
+            : "bg-ink text-electric-yellow border-electric-yellow hover:bg-hot-pink hover:text-ink hover:border-ink")
+        }
+      >
+        <Bug className="w-5 h-5" />
       </button>
 
       {/* Touch gamepad — only shown on coarse pointer (mobile/tablet) */}

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { InputManager } from "@/game/input";
 import { unlockAudio } from "@/game/audio/sfx";
+import { isDebug, onDebugChange } from "@/game/debug";
 
 interface Props {
   input: InputManager | null;
@@ -62,6 +63,11 @@ export function MobileGamepad({ input }: Props) {
     tx: number;
     ty: number;
   }>({ visible: false, x: 0, y: 0, tx: 0, ty: 0 });
+
+  // Reactively follow the global debug flag (F3 / debug button) in addition
+  // to the legacy `CONTROLS.showDebugOverlay` / `window.__SHOW_TOUCH_DEBUG` knobs.
+  const [debugVisible, setDebugVisible] = useState<boolean>(isDebug());
+  useEffect(() => onDebugChange(setDebugVisible), []);
 
   // ---- Debug overlay state ----
   const [debug, setDebug] = useState<{
@@ -473,7 +479,7 @@ export function MobileGamepad({ input }: Props) {
     <div ref={rootRef} className="mobile-controls" style={{ touchAction: "none" }}>
       {/* Debug overlay — hidden by default on mobile; flip CONTROLS.showDebugOverlay
           or set window.__SHOW_TOUCH_DEBUG = true to enable. */}
-      {(CONTROLS.showDebugOverlay || (typeof window !== "undefined" && (window as any).__SHOW_TOUCH_DEBUG)) && (
+      {(debugVisible || CONTROLS.showDebugOverlay || (typeof window !== "undefined" && (window as any).__SHOW_TOUCH_DEBUG)) && (
       <div
         style={{
           position: "fixed",
