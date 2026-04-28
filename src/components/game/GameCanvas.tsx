@@ -291,6 +291,7 @@ export function GameCanvas({
           // Auto-restart after 4s
           resetTeam(teamP1, "P1");
           resetTeam(teamP2, "P2");
+          resetHazards(hazards);
           winner = null;
           roundEndTimer = 0;
         }
