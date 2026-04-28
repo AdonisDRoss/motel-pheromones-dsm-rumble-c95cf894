@@ -43,10 +43,22 @@ import {
 } from "@/game/audio/sfx";
 import { Volume2, VolumeX } from "lucide-react";
 import { MobileGamepad } from "./MobileGamepad";
+import { FighterId } from "@/game/types";
+import { preloadFighter } from "@/game/sprites/animator";
 
 const FIXED_DT = 1000 / 60;
 
-export function GameCanvas() {
+export interface GameCanvasProps {
+  p1Roster?: FighterId[];
+  p2Roster?: FighterId[];
+  onExit?: () => void;
+}
+
+export function GameCanvas({
+  p1Roster = ["JT", "Hew", "Donny"],
+  p2Roster = ["Bird", "Amber", "Stan Lee"],
+  onExit,
+}: GameCanvasProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [muted, setMutedState] = useState(false);
   const [inputMgr, setInputMgr] = useState<InputManager | null>(null);
@@ -59,6 +71,9 @@ export function GameCanvas() {
   };
 
   useEffect(() => {
+    // Preload sprite strips for the chosen rosters; fighters render capsule until ready.
+    [...p1Roster, ...p2Roster].forEach((id) => preloadFighter(id).catch(() => {}));
+
     const canvas = canvasRef.current;
     if (!canvas) return;
     const ctx = canvas.getContext("2d");
@@ -99,10 +114,8 @@ export function GameCanvas() {
     });
     onMeterFull(() => sfxMeterFull());
 
-    // Session 1: P1 fighter (JT) + P2 fighter (Bird) + a training dummy.
-    // Session 2: full 3v3 teams. Default rosters until select screen ships.
-    const teamP1: Team = makeTeam("P1", ["JT", "Hew", "Donny"]);
-    const teamP2: Team = makeTeam("P2", ["Bird", "Amber", "Stan Lee"]);
+    const teamP1: Team = makeTeam("P1", p1Roster);
+    const teamP2: Team = makeTeam("P2", p2Roster);
     let winner: "P1" | "P2" | null = null;
     let roundEndTimer = 0;
 
@@ -363,13 +376,22 @@ export function GameCanvas() {
       resetHitstop();
       resetSupers();
     };
-  }, []);
+  }, [p1Roster, p2Roster]);
 
   return (
     <div
       className="relative w-full max-w-[1024px] mx-auto"
       onPointerDown={() => unlockAudio()}
     >
+      {onExit && (
+        <button
+          type="button"
+          onClick={onExit}
+          className="absolute top-3 left-3 z-30 bg-ink text-electric-yellow border-2 border-electric-yellow rounded px-3 py-1 font-display text-sm hover:bg-hot-pink hover:text-ink hover:border-ink transition-colors shadow-lg"
+        >
+          ◀ MENU
+        </button>
+      )}
       <canvas
         ref={canvasRef}
         width={STAGE_W}
