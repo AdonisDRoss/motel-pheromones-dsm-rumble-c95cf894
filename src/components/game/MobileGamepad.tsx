@@ -199,22 +199,26 @@ export function MobileGamepad({ input }: Props) {
       </button>
 
       {/* ABXY diamond — bottom-right */}
-      <div className="action-buttons w-40 h-40">
+      <div className="action-buttons">
         <button
           type="button" aria-label="Y (jump)" {...bind("KeyW")}
-          className={`${padBtn} absolute top-0 left-1/2 -translate-x-1/2 w-14 h-14 rounded-full bg-acid-green text-ink text-xl`}
+          className="glass-btn tint-y"
+          style={{ top: 0, left: "50%", transform: "translateX(-50%)" }}
         >Y</button>
         <button
           type="button" aria-label="A (jab)" {...bind("KeyF")}
-          className={`${padBtn} absolute bottom-0 left-1/2 -translate-x-1/2 w-14 h-14 rounded-full bg-electric-yellow text-ink text-xl`}
+          className="glass-btn tint-a"
+          style={{ bottom: 0, left: "50%", transform: "translateX(-50%)" }}
         >A</button>
         <button
           type="button" aria-label="X (tag)" {...bind("KeyH")}
-          className={`${padBtn} absolute left-0 top-1/2 -translate-y-1/2 w-14 h-14 rounded-full bg-sky-blast text-ink text-xl`}
+          className="glass-btn tint-x"
+          style={{ left: 0, top: "50%", transform: "translateY(-50%)" }}
         >X</button>
         <button
           type="button" aria-label="B (special)" {...bind("KeyG")}
-          className={`${padBtn} absolute right-0 top-1/2 -translate-y-1/2 w-14 h-14 rounded-full bg-hot-pink text-ink text-xl`}
+          className="glass-btn tint-b"
+          style={{ right: 0, top: "50%", transform: "translateY(-50%)" }}
         >B</button>
       </div>
     </div>
