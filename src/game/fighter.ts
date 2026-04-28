@@ -1,5 +1,6 @@
 import { PLATFORMS } from "./stage";
 import { emitJump, emitLand } from "./events";
+import { getSpriteFrame, tickAnimator } from "./sprites/animator";
 import {
   AIR_FRICTION,
   DEFAULT_HP,
@@ -226,6 +227,9 @@ export function applyHit(target: Fighter, hb: Hitbox) {
 
 export function drawFighter(ctx: CanvasRenderingContext2D, f: Fighter) {
   if (f.ko) return;
+  // Advance animation state once per render — cheap and keeps timing tied to draw,
+  // which is fine because pickAnim is driven by physics state already updated this frame.
+  tickAnimator(f);
   ctx.save();
 
   // Motion trail (drawn under the body)
@@ -245,39 +249,69 @@ export function drawFighter(ctx: CanvasRenderingContext2D, f: Fighter) {
   ctx.ellipse(f.x + f.w / 2, f.y + f.h + 4, f.w / 2, 6, 0, 0, Math.PI * 2);
   ctx.fill();
 
-  // Body capsule
   const hitFlash = f.hitstun > 0 && f.hitstun % 4 < 2;
   const invulnFlash = f.invuln > 0 && f.invuln % 6 < 3;
   ctx.globalAlpha = f.invuln > 0 ? 0.7 : 1;
-  ctx.fillStyle = hitFlash
-    ? "hsl(0, 0%, 100%)"
-    : invulnFlash
-    ? "hsl(200, 90%, 75%)"
-    : f.color;
-  roundedRect(ctx, f.x, f.y, f.w, f.h, 14);
-  ctx.fill();
-  ctx.lineWidth = 3;
-  ctx.strokeStyle = "hsl(0, 0%, 8%)";
-  roundedRect(ctx, f.x, f.y, f.w, f.h, 14);
-  ctx.stroke();
 
-  // Face area
-  const faceY = f.y + 14;
-  ctx.fillStyle = "hsl(45, 25%, 94%)";
-  ctx.fillRect(f.x + 8, faceY, f.w - 16, 18);
-  ctx.strokeRect(f.x + 8, faceY, f.w - 16, 18);
-  // Eyes (face direction)
-  ctx.fillStyle = "hsl(0, 0%, 8%)";
-  const eyeOffset = f.facing === 1 ? 4 : -4;
-  ctx.fillRect(f.x + 14 + eyeOffset, faceY + 6, 4, 4);
-  ctx.fillRect(f.x + 24 + eyeOffset, faceY + 6, 4, 4);
-
-  // Attack arm
-  if (f.attackActive > 0) {
-    const armX = f.facing === 1 ? f.x + f.w : f.x - 30;
-    ctx.fillStyle = "hsl(52, 100%, 55%)";
-    ctx.fillRect(armX, f.y + 28, 30, 14);
-    ctx.strokeRect(armX, f.y + 28, 30, 14);
+  const frame = getSpriteFrame(f);
+  if (frame) {
+    // Render sprite scaled to a draw box that's wider than the hitbox so the art
+    // breathes; hitbox stays at f.w/f.h for gameplay parity.
+    const drawH = f.h + 28;
+    const drawW = drawH * (frame.sw / frame.sh);
+    const dx = f.x + f.w / 2 - drawW / 2;
+    const dy = f.y + f.h - drawH;
+    ctx.save();
+    if (f.facing === -1) {
+      ctx.translate(dx + drawW, dy);
+      ctx.scale(-1, 1);
+      ctx.drawImage(frame.img, frame.sx, frame.sy, frame.sw, frame.sh, 0, 0, drawW, drawH);
+    } else {
+      ctx.drawImage(frame.img, frame.sx, frame.sy, frame.sw, frame.sh, dx, dy, drawW, drawH);
+    }
+    ctx.restore();
+    if (hitFlash) {
+      ctx.globalCompositeOperation = "source-atop";
+      ctx.fillStyle = "hsla(0,0%,100%,0.6)";
+      ctx.fillRect(dx, dy, drawW, drawH);
+      ctx.globalCompositeOperation = "source-over";
+    }
+    // Attack telegraph (still useful while we don't have attack frames)
+    if (f.attackActive > 0) {
+      const armX = f.facing === 1 ? f.x + f.w : f.x - 30;
+      ctx.fillStyle = "hsl(52, 100%, 55%)";
+      ctx.fillRect(armX, f.y + 28, 30, 14);
+      ctx.lineWidth = 3;
+      ctx.strokeStyle = "hsl(0, 0%, 8%)";
+      ctx.strokeRect(armX, f.y + 28, 30, 14);
+    }
+  } else {
+    // Capsule fallback (sprite not loaded yet)
+    ctx.fillStyle = hitFlash
+      ? "hsl(0, 0%, 100%)"
+      : invulnFlash
+      ? "hsl(200, 90%, 75%)"
+      : f.color;
+    roundedRect(ctx, f.x, f.y, f.w, f.h, 14);
+    ctx.fill();
+    ctx.lineWidth = 3;
+    ctx.strokeStyle = "hsl(0, 0%, 8%)";
+    roundedRect(ctx, f.x, f.y, f.w, f.h, 14);
+    ctx.stroke();
+    const faceY = f.y + 14;
+    ctx.fillStyle = "hsl(45, 25%, 94%)";
+    ctx.fillRect(f.x + 8, faceY, f.w - 16, 18);
+    ctx.strokeRect(f.x + 8, faceY, f.w - 16, 18);
+    ctx.fillStyle = "hsl(0, 0%, 8%)";
+    const eyeOffset = f.facing === 1 ? 4 : -4;
+    ctx.fillRect(f.x + 14 + eyeOffset, faceY + 6, 4, 4);
+    ctx.fillRect(f.x + 24 + eyeOffset, faceY + 6, 4, 4);
+    if (f.attackActive > 0) {
+      const armX = f.facing === 1 ? f.x + f.w : f.x - 30;
+      ctx.fillStyle = "hsl(52, 100%, 55%)";
+      ctx.fillRect(armX, f.y + 28, 30, 14);
+      ctx.strokeRect(armX, f.y + 28, 30, 14);
+    }
   }
 
   ctx.restore();
