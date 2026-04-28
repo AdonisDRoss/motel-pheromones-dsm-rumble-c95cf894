@@ -1,9 +1,42 @@
 import { GameCanvas } from "@/components/game/GameCanvas";
+import { useEffect, useState } from "react";
 
 const Index = () => {
+  const [isPortrait, setIsPortrait] = useState(false);
+
+  useEffect(() => {
+    const check = () => {
+      const coarse = window.matchMedia("(pointer: coarse)").matches;
+      const portrait = window.innerHeight > window.innerWidth;
+      setIsPortrait(coarse && portrait);
+    };
+    check();
+    window.addEventListener("resize", check);
+    window.addEventListener("orientationchange", check);
+    return () => {
+      window.removeEventListener("resize", check);
+      window.removeEventListener("orientationchange", check);
+    };
+  }, []);
+
+  if (isPortrait) {
+    return (
+      <main className="fixed inset-0 bg-night text-paper flex flex-col items-center justify-center text-center p-6">
+        <div className="font-display text-5xl text-electric-yellow text-stroke-ink mb-4 animate-pulse">
+          ROTATE PHONE
+        </div>
+        <div className="font-punk text-base text-paper/80 max-w-xs">
+          Motel Pheromones Rumble plays in landscape. Turn your phone sideways to start the brawl.
+        </div>
+        <div className="mt-6 text-6xl">📱↻</div>
+      </main>
+    );
+  }
+
   return (
-    <main className="min-h-screen bg-paper text-ink flex flex-col items-center justify-start py-6 px-4">
-      <header className="w-full max-w-[1024px] mb-4 flex items-end justify-between gap-4 flex-wrap">
+    <main className="min-h-screen bg-paper text-ink flex flex-col items-center justify-start py-6 px-4 [@media(pointer:coarse)]:p-0 [@media(pointer:coarse)]:bg-night">
+      {/* Desktop header — hidden on touch devices to maximize play area */}
+      <header className="w-full max-w-[1024px] mb-4 flex items-end justify-between gap-4 flex-wrap [@media(pointer:coarse)]:hidden">
         <div>
           <h1 className="font-display text-4xl md:text-6xl leading-none">
             <span className="text-hot-pink">MOTEL</span>{" "}
@@ -19,9 +52,12 @@ const Index = () => {
         </div>
       </header>
 
-      <GameCanvas />
+      {/* Mobile: full viewport, canvas fills landscape area */}
+      <div className="w-full [@media(pointer:coarse)]:fixed [@media(pointer:coarse)]:inset-0 [@media(pointer:coarse)]:flex [@media(pointer:coarse)]:items-center [@media(pointer:coarse)]:justify-center">
+        <GameCanvas />
+      </div>
 
-      <section className="w-full max-w-[1024px] mt-4 grid grid-cols-1 md:grid-cols-2 gap-3 font-punk text-sm">
+      <section className="w-full max-w-[1024px] mt-4 grid grid-cols-1 md:grid-cols-2 gap-3 font-punk text-sm [@media(pointer:coarse)]:hidden">
         <div className="border-2 border-ink rounded p-3 bg-electric-yellow/30">
           <div className="font-display text-xl text-hot-pink">PLAYER 1 — JT</div>
           <div>Move: <b>A / D</b> · Jump: <b>W</b> (double-jump in air) · Drop platform: <b>S</b> · Jab: <b>F</b></div>
@@ -32,7 +68,7 @@ const Index = () => {
         </div>
       </section>
 
-      <footer className="w-full max-w-[1024px] mt-3 text-center font-punk text-xs text-ink/60">
+      <footer className="w-full max-w-[1024px] mt-3 text-center font-punk text-xs text-ink/60 [@media(pointer:coarse)]:hidden">
         Hew is the training dummy — slap him around. Knockback scales with damage %.
       </footer>
     </main>

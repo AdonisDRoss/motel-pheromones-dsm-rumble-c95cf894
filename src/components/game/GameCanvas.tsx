@@ -29,12 +29,14 @@ import {
   sfxSpecial, sfxSuper, sfxTag, unlockAudio,
 } from "@/game/audio/sfx";
 import { Volume2, VolumeX } from "lucide-react";
+import { MobileGamepad } from "./MobileGamepad";
 
 const FIXED_DT = 1000 / 60;
 
 export function GameCanvas() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [muted, setMutedState] = useState(false);
+  const [inputMgr, setInputMgr] = useState<InputManager | null>(null);
 
   const toggleMute = () => {
     const next = !isMuted();
@@ -92,6 +94,7 @@ export function GameCanvas() {
 
     const input = new InputManager();
     input.attach();
+    setInputMgr(input);
     const i1 = makeInputState();
     const i2 = makeInputState();
 
@@ -215,6 +218,7 @@ export function GameCanvas() {
       alive = false;
       cancelAnimationFrame(raf);
       input.detach();
+      setInputMgr(null);
       clearAllHandlers();
       resetParticles();
       resetSplashes();
@@ -225,7 +229,7 @@ export function GameCanvas() {
 
   return (
     <div
-      className="relative w-full max-w-[1024px]"
+      className="relative w-full max-w-[1024px] mx-auto"
       onPointerDown={() => unlockAudio()}
     >
       <canvas
@@ -239,10 +243,15 @@ export function GameCanvas() {
         type="button"
         onClick={toggleMute}
         aria-label={muted ? "Unmute" : "Mute"}
-        className="absolute top-3 right-3 bg-ink text-electric-yellow border-2 border-electric-yellow rounded-full p-2 hover:bg-hot-pink hover:text-ink hover:border-ink transition-colors shadow-lg"
+        className="absolute top-3 right-3 z-30 bg-ink text-electric-yellow border-2 border-electric-yellow rounded-full p-2 hover:bg-hot-pink hover:text-ink hover:border-ink transition-colors shadow-lg"
       >
         {muted ? <VolumeX className="w-5 h-5" /> : <Volume2 className="w-5 h-5" />}
       </button>
+
+      {/* Touch gamepad — only shown on coarse pointer (mobile/tablet) */}
+      <div className="hidden [@media(pointer:coarse)]:block">
+        <MobileGamepad input={inputMgr} />
+      </div>
     </div>
   );
 }
