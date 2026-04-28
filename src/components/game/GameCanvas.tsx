@@ -45,7 +45,7 @@ import {
   isMuted, setMuted, sfxJab, sfxJump, sfxKO, sfxLand, sfxMeterFull,
   sfxSpecial, sfxSuper, sfxTag, unlockAudio,
 } from "@/game/audio/sfx";
-import { Maximize2, Minimize2, Volume2, VolumeX } from "lucide-react";
+import { Bug, Maximize2, Minimize2, Volume2, VolumeX } from "lucide-react";
 import { MobileGamepad } from "./MobileGamepad";
 import { FighterId } from "@/game/types";
 import { preloadFighter } from "@/game/sprites/animator";
@@ -570,6 +570,20 @@ export function GameCanvas({
         className="absolute top-3 right-3 z-30 bg-ink text-electric-yellow border-2 border-electric-yellow rounded-full p-2 hover:bg-hot-pink hover:text-ink hover:border-ink transition-colors shadow-lg"
       >
         {muted ? <VolumeX className="w-5 h-5" /> : <Volume2 className="w-5 h-5" />}
+      </button>
+      <button
+        type="button"
+        onClick={() => toggleDebug()}
+        aria-label={debugOn ? "Hide debug overlays" : "Show debug overlays"}
+        title="Debug overlays (F3)"
+        className={
+          "absolute top-3 right-[6.25rem] z-30 border-2 rounded-full p-2 transition-colors shadow-lg " +
+          (debugOn
+            ? "bg-hot-pink text-ink border-ink"
+            : "bg-ink text-electric-yellow border-electric-yellow hover:bg-hot-pink hover:text-ink hover:border-ink")
+        }
+      >
+        <Bug className="w-5 h-5" />
       </button>
 
       {/* Touch gamepad — only shown on coarse pointer (mobile/tablet) */}
