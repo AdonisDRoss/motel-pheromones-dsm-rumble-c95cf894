@@ -7,6 +7,7 @@ export interface PlayerKeyMap {
   down: string;
   attack: string;
   tag: string;
+  superMove: string;
 }
 
 export const P1_KEYS: PlayerKeyMap = {
@@ -16,6 +17,7 @@ export const P1_KEYS: PlayerKeyMap = {
   down: "KeyS",
   attack: "KeyF",
   tag: "KeyH",
+  superMove: "KeyG",
 };
 
 export const P2_KEYS: PlayerKeyMap = {
@@ -25,6 +27,7 @@ export const P2_KEYS: PlayerKeyMap = {
   down: "ArrowDown",
   attack: "KeyJ",
   tag: "KeyL",
+  superMove: "KeyK",
 };
 
 export function makeInputState(): InputState {
@@ -37,6 +40,7 @@ export function makeInputState(): InputState {
     upPressed: false,
     attackPressed: false,
     tagPressed: false,
+    superPressed: false,
   };
 }
 
@@ -93,6 +97,7 @@ export class InputManager {
     into.upPressed = this.justPressed.has(map.up);
     into.attackPressed = this.justPressed.has(map.attack);
     into.tagPressed = this.justPressed.has(map.tag);
+    into.superPressed = this.justPressed.has(map.superMove);
   }
 
   // Call once per tick AFTER all players have read inputs
