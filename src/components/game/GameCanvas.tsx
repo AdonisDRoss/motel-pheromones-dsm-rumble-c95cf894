@@ -105,6 +105,17 @@ export function GameCanvas() {
     let acc = 0;
     let alive = true;
 
+    // Hype FX for a successful tag swap
+    const onTagSwap = (team: Team) => {
+      const f = activeFighter(team);
+      const cx = f.x + f.w / 2;
+      const cy = f.y + f.h / 2;
+      // Ground puff at the entry point + comic name pop above
+      burstAt(cx, f.y + f.h, 2);
+      burstAt(cx, cy, 1);
+      splashAt(cx, f.y - 30, "special", `${f.id.toUpperCase()} IN!`);
+    };
+
     const step = () => {
       // Read inputs
       input.read(P1_KEYS, i1);
