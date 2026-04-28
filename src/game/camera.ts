@@ -1,4 +1,5 @@
 import { Fighter, STAGE_H, STAGE_W } from "./types";
+import { CAMERA_BOUNDS } from "./stage";
 
 /**
  * Cinematic camera that frames both fighters.
@@ -50,11 +51,15 @@ export function tickCamera(cam: Camera, fighters: Fighter[]) {
   cam.cy += (targetCy - cam.cy) * SMOOTH;
   cam.zoom += (targetZoom - cam.zoom) * SMOOTH;
 
-  // Clamp focus so the visible window stays inside the stage.
+  // Clamp focus so the visible window stays inside the stage's CAMERA_BOUNDS.
   const halfW = STAGE_W / (2 * cam.zoom);
   const halfH = STAGE_H / (2 * cam.zoom);
-  cam.cx = Math.max(halfW, Math.min(STAGE_W - halfW, cam.cx));
-  cam.cy = Math.max(halfH, Math.min(STAGE_H - halfH, cam.cy));
+  const minCx = CAMERA_BOUNDS.minX + halfW;
+  const maxCx = CAMERA_BOUNDS.maxX - halfW;
+  const minCy = CAMERA_BOUNDS.minY + halfH;
+  const maxCy = CAMERA_BOUNDS.maxY - halfH;
+  cam.cx = Math.max(minCx, Math.min(maxCx, cam.cx));
+  cam.cy = Math.max(minCy, Math.min(maxCy, cam.cy));
 }
 
 /** Apply the camera transform to ctx. Caller must `ctx.save()` first. */
