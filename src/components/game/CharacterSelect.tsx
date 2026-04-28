@@ -1,9 +1,18 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { FighterId } from "@/game/types";
-import { CARD_ART, TEAM_FACTIONS } from "@/game/sprites/manifest";
+import {
+  CARD_ART,
+  TEAM_FACTIONS,
+  listCustomFighters,
+  onCustomFightersChange,
+  isCustomFighter,
+} from "@/game/sprites/manifest";
+import { deleteCustomFighter } from "@/game/sprites/customFightersStore";
+import { ImportFighterDialog } from "./ImportFighterDialog";
+import { Plus, Trash2 } from "lucide-react";
 import type { Roster } from "./GameCanvas";
 
-const ALL_FIGHTERS: FighterId[] = ["JT", "Hew", "Donny", "Bird", "Amber", "Stan Lee"];
+const BUILTIN_FIGHTERS: FighterId[] = ["JT", "Hew", "Donny", "Bird", "Amber", "Stan Lee"];
 
 interface CharacterSelectProps {
   onConfirm: (p1: Roster, p2: Roster) => void;
@@ -13,13 +22,23 @@ interface CharacterSelectProps {
 type Side = "P1" | "P2";
 
 export function CharacterSelect({ onConfirm, onBack }: CharacterSelectProps) {
-  const [p1, setP1] = useState<FighterId[]>([]);
-  const [p2, setP2] = useState<FighterId[]>([]);
+  const [p1, setP1] = useState<string[]>([]);
+  const [p2, setP2] = useState<string[]>([]);
   const [active, setActive] = useState<Side>("P1");
+  const [importOpen, setImportOpen] = useState(false);
+  const [customs, setCustoms] = useState(() => listCustomFighters());
+
+  useEffect(() => {
+    const refresh = () => setCustoms(listCustomFighters());
+    refresh();
+    return onCustomFightersChange(refresh);
+  }, []);
+
+  const allFighters: string[] = [...BUILTIN_FIGHTERS, ...customs.map((c) => c.id)];
 
   const ready = p1.length === 3 && p2.length === 3;
 
-  const toggle = (id: FighterId) => {
+  const toggle = (id: string) => {
     const cur = active === "P1" ? p1 : p2;
     const set = active === "P1" ? setP1 : setP2;
     if (cur.includes(id)) { set(cur.filter((x) => x !== id)); return; }
@@ -33,6 +52,12 @@ export function CharacterSelect({ onConfirm, onBack }: CharacterSelectProps) {
 
   const reset = () => { setP1([]); setP2([]); setActive("P1"); };
   const start = () => { if (ready) onConfirm(p1 as Roster, p2 as Roster); };
+
+  const removeCustom = async (id: string) => {
+    setP1((p) => p.filter((x) => x !== id));
+    setP2((p) => p.filter((x) => x !== id));
+    try { await deleteCustomFighter(id); } catch { /* ignore */ }
+  };
 
   return (
     <div
@@ -54,7 +79,17 @@ export function CharacterSelect({ onConfirm, onBack }: CharacterSelectProps) {
       <div className="shrink-0 flex items-center justify-between px-3 sm:px-4 py-1.5 sm:py-2 bg-ink/80 border-b-2 border-electric-yellow [@media(pointer:coarse)_and_(orientation:landscape)]:px-2 [@media(pointer:coarse)_and_(orientation:landscape)]:py-0.5 [@media(pointer:coarse)_and_(orientation:landscape)]:border-b">
         <button type="button" onClick={onBack} className="font-display text-sm text-electric-yellow hover:text-hot-pink [@media(pointer:coarse)_and_(orientation:landscape)]:text-xs">◀ TITLE</button>
         <div className="font-display text-base sm:text-2xl text-paper [@media(pointer:coarse)_and_(orientation:landscape)]:text-sm">PICK YOUR CREW</div>
-        <button type="button" onClick={reset} className="font-punk text-xs text-paper/70 hover:text-paper underline [@media(pointer:coarse)_and_(orientation:landscape)]:text-[10px]">reset</button>
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={() => setImportOpen(true)}
+            className="font-display text-xs text-electric-yellow hover:text-hot-pink flex items-center gap-1 border border-electric-yellow/60 rounded px-2 py-0.5 [@media(pointer:coarse)_and_(orientation:landscape)]:text-[10px] [@media(pointer:coarse)_and_(orientation:landscape)]:px-1"
+            title="Import a custom fighter"
+          >
+            <Plus className="w-3 h-3" /> IMPORT
+          </button>
+          <button type="button" onClick={reset} className="font-punk text-xs text-paper/70 hover:text-paper underline [@media(pointer:coarse)_and_(orientation:landscape)]:text-[10px]">reset</button>
+        </div>
       </div>
 
       {/* ===================== DESKTOP / PORTRAIT BODY ===================== */}
@@ -63,6 +98,8 @@ export function CharacterSelect({ onConfirm, onBack }: CharacterSelectProps) {
         <CenterColumn
           active={active}
           p1={p1} p2={p2}
+          allFighters={allFighters}
+          onRemoveCustom={removeCustom}
           onToggle={toggle}
           onStart={start}
           ready={ready}
@@ -83,8 +120,8 @@ export function CharacterSelect({ onConfirm, onBack }: CharacterSelectProps) {
           </div>
 
           {/* 3x2 dense fighter grid filling all available space */}
-          <div className="flex-1 min-h-0 grid grid-cols-3 grid-rows-2 gap-1 px-1 pb-1">
-            {ALL_FIGHTERS.map((id) => (
+          <div className="flex-1 min-h-0 grid grid-cols-3 gap-1 px-1 pb-1 overflow-y-auto auto-rows-[1fr]">
+            {allFighters.map((id) => (
               <FighterCard
                 key={id}
                 id={id}
@@ -92,6 +129,7 @@ export function CharacterSelect({ onConfirm, onBack }: CharacterSelectProps) {
                 inP2={p2.includes(id)}
                 selected={(active === "P1" && p1.includes(id)) || (active === "P2" && p2.includes(id))}
                 onClick={() => toggle(id)}
+                onRemove={isCustomFighter(id) ? () => removeCustom(id) : undefined}
                 variant="landscape"
               />
             ))}
@@ -128,7 +166,7 @@ export function CharacterSelect({ onConfirm, onBack }: CharacterSelectProps) {
         </div>
         <div className="flex-1 min-h-0 overflow-y-auto">
           <div className="grid grid-cols-3 gap-1.5">
-            {ALL_FIGHTERS.map((id) => (
+            {allFighters.map((id) => (
               <FighterCard
                 key={id}
                 id={id}
@@ -136,6 +174,7 @@ export function CharacterSelect({ onConfirm, onBack }: CharacterSelectProps) {
                 inP2={p2.includes(id)}
                 selected={(active === "P1" && p1.includes(id)) || (active === "P2" && p2.includes(id))}
                 onClick={() => toggle(id)}
+                onRemove={isCustomFighter(id) ? () => removeCustom(id) : undefined}
                 variant="portrait"
               />
             ))}
@@ -160,6 +199,8 @@ export function CharacterSelect({ onConfirm, onBack }: CharacterSelectProps) {
           </button>
         </div>
       </div>
+
+      <ImportFighterDialog open={importOpen} onOpenChange={setImportOpen} />
     </div>
   );
 }
@@ -167,11 +208,13 @@ export function CharacterSelect({ onConfirm, onBack }: CharacterSelectProps) {
 // -------- Sub-components --------
 
 function CenterColumn({
-  active, p1, p2, onToggle, onStart, ready,
+  active, p1, p2, allFighters, onToggle, onRemoveCustom, onStart, ready,
 }: {
   active: Side;
-  p1: FighterId[]; p2: FighterId[];
-  onToggle: (id: FighterId) => void;
+  p1: string[]; p2: string[];
+  allFighters: string[];
+  onToggle: (id: string) => void;
+  onRemoveCustom: (id: string) => void;
   onStart: () => void;
   ready: boolean;
 }) {
@@ -180,8 +223,8 @@ function CenterColumn({
       <div className="font-punk text-xs text-paper/70 mb-1">
         Selecting: <span className="text-electric-yellow font-display text-base">{active}</span>
       </div>
-      <div className="grid grid-cols-3 gap-2">
-        {ALL_FIGHTERS.map((id) => (
+      <div className="grid grid-cols-3 gap-2 max-h-[60vh] overflow-y-auto">
+        {allFighters.map((id) => (
           <FighterCard
             key={id}
             id={id}
@@ -189,6 +232,7 @@ function CenterColumn({
             inP2={p2.includes(id)}
             selected={(active === "P1" && p1.includes(id)) || (active === "P2" && p2.includes(id))}
             onClick={() => onToggle(id)}
+            onRemove={isCustomFighter(id) ? () => onRemoveCustom(id) : undefined}
             variant="desktop"
           />
         ))}
