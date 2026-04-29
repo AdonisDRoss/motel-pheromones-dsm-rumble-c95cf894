@@ -37,11 +37,23 @@ const FAN_TOP = Math.round(STAGE_H * 0.36);         // ~207
 const FAN_X   = Math.round(STAGE_W * 0.18);         // ~184
 const FAN_W   = Math.round(STAGE_W * 0.13);         // ~133
 
+// Lefty's marquee rooftop (mid-right, wide pass-through above the venue)
+const MARQUEE_TOP = Math.round(STAGE_H * 0.42);     // ~242
+const MARQUEE_X   = Math.round(STAGE_W * 0.40);     // ~410
+const MARQUEE_W   = Math.round(STAGE_W * 0.34);     // ~348
+
+// Highest rooftop (far-right water-tower / penthouse perch, narrow + risky)
+const PENTHOUSE_TOP = Math.round(STAGE_H * 0.22);   // ~127
+const PENTHOUSE_X   = Math.round(STAGE_W * 0.78);   // ~799
+const PENTHOUSE_W   = Math.round(STAGE_W * 0.14);   // ~143
+
 export const PLATFORMS: Platform[] = [
   { x: 0, y: STREET_TOP, w: STAGE_W, h: STAGE_H - STREET_TOP, passThrough: false },
   { x: DUMPSTER_X, y: DUMPSTER_TOP, w: DUMPSTER_W, h: 14, passThrough: true },
   { x: SUV_X,      y: SUV_TOP,      w: SUV_W,      h: 14, passThrough: true },
   { x: FAN_X,      y: FAN_TOP,      w: FAN_W,      h: 14, passThrough: true },
+  { x: MARQUEE_X,   y: MARQUEE_TOP,   w: MARQUEE_W,   h: 14, passThrough: true },
+  { x: PENTHOUSE_X, y: PENTHOUSE_TOP, w: PENTHOUSE_W, h: 14, passThrough: true },
 ];
 
 /** Exported so hazards.ts can target specific platforms by name without
@@ -51,10 +63,12 @@ export const PLATFORM_INDEX = {
   dumpster: 1,
   suv: 2,
   fan: 3,
+  marquee: 4,
+  penthouse: 5,
   // Back-compat aliases so older hazards code keeps compiling.
   lowRoof: 1,
   midRoof: 2,
-  waterTower: 3,
+  waterTower: 5,
 } as const;
 
 /* ---------------- Camera bounds ---------------- */
