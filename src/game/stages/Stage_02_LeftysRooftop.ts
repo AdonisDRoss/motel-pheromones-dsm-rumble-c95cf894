@@ -187,14 +187,46 @@ function drawPlatformGirder(
 export function drawStage(ctx: CanvasRenderingContext2D, camera?: Camera) {
   drawSkyFallback(ctx);
   drawParallaxBands(ctx, camera);
+  // Paint physical rooftops UNDER the pass-through edge so the new
+  // platforms read as solid concrete rooftops rather than floating ledges.
+  drawRooftopBlock(ctx, PLATFORMS[PLATFORM_INDEX.marquee], 70);
+  drawRooftopBlock(ctx, PLATFORMS[PLATFORM_INDEX.penthouse], 110);
   // Only the pass-through tiers get a thin neon edge so they read as
   // standable. The painted backdrop already shows the dumpster/SUV/fan.
   for (let i = 0; i < PLATFORMS.length; i++) {
     const p = PLATFORMS[i];
     if (!p.passThrough) continue;
-    const color = i === PLATFORM_INDEX.fan
-      ? "hsl(52, 100%, 65%)"   // electric yellow for the high perch
-      : "hsl(320, 95%, 60%)";  // hot pink for low perches
+    let color = "hsl(320, 95%, 60%)"; // default hot pink
+    if (i === PLATFORM_INDEX.fan) color = "hsl(52, 100%, 65%)";       // electric yellow
+    else if (i === PLATFORM_INDEX.marquee) color = "hsl(180, 95%, 60%)"; // cyan marquee
+    else if (i === PLATFORM_INDEX.penthouse) color = "hsl(280, 95%, 70%)"; // violet penthouse
     drawPlatformGirder(ctx, p, color);
   }
+}
+
+/** Solid concrete-block rooftop drawn beneath the pass-through edge. */
+function drawRooftopBlock(
+  ctx: CanvasRenderingContext2D,
+  p: Platform | undefined,
+  height: number,
+) {
+  if (!p) return;
+  const x = p.x;
+  const y = p.y;
+  // Side wall
+  ctx.fillStyle = "hsl(320, 25%, 14%)";
+  ctx.fillRect(x, y, p.w, height);
+  // Brick/concrete texture: faint horizontal banding
+  ctx.fillStyle = "hsla(320, 25%, 8%, 0.55)";
+  for (let by = 8; by < height; by += 14) {
+    ctx.fillRect(x, y + by, p.w, 1);
+  }
+  // Vertical mortar lines
+  ctx.fillStyle = "hsla(320, 25%, 8%, 0.35)";
+  for (let bx = 18; bx < p.w; bx += 24) {
+    ctx.fillRect(x + bx, y, 1, height);
+  }
+  // Top lip — slightly lighter
+  ctx.fillStyle = "hsl(320, 25%, 22%)";
+  ctx.fillRect(x, y, p.w, 4);
 }
