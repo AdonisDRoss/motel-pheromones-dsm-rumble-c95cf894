@@ -284,6 +284,9 @@ function tickVent(hz: VentHazard, fighters: Fighter[], out: HazardHit[]) {
     hz.h = Math.sin(Math.min(1, t * 1.4) * Math.PI) * VENT_MAX_H;
     const hb = makeHitbox(hz.x - hz.w / 2, hz.groundY - hz.h, hz.w, hz.h, hz.groundY);
     tryHit(hb, fighters, "vent", out);
+    if (hz.timer % 4 === 0 && hz.h > 20) {
+      burstAt(hz.x + (Math.random() - 0.5) * hz.w, hz.groundY - hz.h * 0.7, 1);
+    }
     if (hz.timer <= 0) {
       hz.state = "idle";
       hz.timer = VENT_CYCLE;
@@ -311,6 +314,12 @@ function tickWire(hz: WireHazard, fighters: Fighter[], out: HazardHit[]) {
     const hb = makeHitbox(minX, midY - 8, maxX - minX, 16, midY);
     hb.damage = WIRE_DMG;
     tryHit(hb, fighters, "wire", out);
+    if (hz.timer % 3 === 0) {
+      const t = Math.random();
+      const sx = hz.x1 + (hz.x2 - hz.x1) * t;
+      const sy = hz.y1 + (hz.y2 - hz.y1) * t + hz.sag * 4 * t * (1 - t);
+      burstAt(sx, sy, 1);
+    }
     if (hz.timer <= 0) {
       hz.state = "off";
       hz.timer = WIRE_OFF;
@@ -331,6 +340,9 @@ function tickGirder(hz: GirderHazard, fighters: Fighter[], out: HazardHit[]) {
       // Damage band sits ON TOP of the girder so only standing/landing hits.
       const hb = makeHitbox(p.x, p.y - 10, p.w, 14, p.y);
       tryHit(hb, fighters, "girder", out);
+      if (hz.timer % 4 === 0) {
+        burstAt(p.x + Math.random() * p.w, p.y - 4, 1);
+      }
     }
     if (hz.timer <= 0) {
       hz.state = "off";
