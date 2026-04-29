@@ -224,16 +224,23 @@ function tickSign(hz: SignHazard, fighters: Fighter[], out: HazardHit[]) {
     const hb = makeHitbox(colX, hz.y, hz.w, hz.h, hz.y);
     hb.damage = SIGN_DMG;
     tryHit(hb, fighters, "sign", out);
-    // Land on the SUV roof if directly above it, otherwise the street.
-    const suv = PLATFORMS[PLATFORM_INDEX.suv];
-    const landY = suv &&
-        hz.x >= suv.x && hz.x <= suv.x + suv.w
-      ? suv.y - hz.h
-      : FLOOR_TOP - hz.h;
+    // Land on the topmost surface directly under the letter (rooftops too).
+    let landY = FLOOR_TOP - hz.h;
+    for (const p of PLATFORMS) {
+      if (hz.x >= p.x && hz.x <= p.x + p.w) {
+        const candidate = p.y - hz.h;
+        if (candidate < landY && candidate > hz.y - 200) landY = candidate;
+      }
+    }
     if (hz.y >= landY) {
       hz.y = landY;
       hz.state = "settle";
       hz.timer = 35;
+      // Impact: debris burst + screen shake.
+      burstAt(hz.x, hz.y + hz.h, 3);
+      burstAt(hz.x - 20, hz.y + hz.h, 2);
+      burstAt(hz.x + 20, hz.y + hz.h, 2);
+      addTrauma(0.35);
     }
   } else if (hz.state === "settle") {
     if (hz.timer <= 0) {
