@@ -11,6 +11,7 @@ import runUrl from "@/assets/sprites/jt/v2/run.png";
 import jumpUrl from "@/assets/sprites/jt/v2/jump.png";
 import lightAttackUrl from "@/assets/sprites/jt/v2/lightAttack.png";
 import hurtUrl from "@/assets/sprites/jt/v2/hurt.png";
+import heavyAttackUrl from "@/assets/sprites/jt/v2/heavyAttack.png";
 
 import type { AnimDef, AnimKey, FighterAnimSet } from "./manifest";
 
@@ -22,6 +23,7 @@ const SPECS: Array<{ key: AnimKey; url: string; frames: number; dur: number; loo
   { key: "jump",        url: jumpUrl,        frames: 5, dur: 8 },
   { key: "lightAttack", url: lightAttackUrl, frames: 4, dur: 5 },
   { key: "hurt",        url: hurtUrl,        frames: 4, dur: 6 },
+  { key: "heavyAttack", url: heavyAttackUrl, frames: 8, dur: 5 },
 ];
 
 export function getJtV2Anims(): FighterAnimSet {
