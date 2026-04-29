@@ -12,6 +12,7 @@ import CharacterDetail from "./pages/CharacterDetail.tsx";
 import { loadAllCustomFighters } from "@/game/sprites/customFightersStore";
 import { loadJtAnims } from "@/game/sprites/jtSheet";
 import { getJtV2Anims } from "@/game/sprites/jtV2";
+import { getHewV2Anims } from "@/game/sprites/hewV2";
 import { FIGHTER_ANIMS } from "@/game/sprites/manifest";
 
 const queryClient = new QueryClient();
@@ -28,6 +29,8 @@ const App = () => {
         Object.assign(FIGHTER_ANIMS.JT, anims, getJtV2Anims());
       })
       .catch(() => {});
+    // Hew has no v1 mega-sheet — v2 strips ARE his sprite set for now.
+    Object.assign(FIGHTER_ANIMS.Hew, getHewV2Anims());
   }, []);
   return (
   <QueryClientProvider client={queryClient}>
