@@ -11,6 +11,7 @@ import Characters from "./pages/Characters.tsx";
 import CharacterDetail from "./pages/CharacterDetail.tsx";
 import { loadAllCustomFighters } from "@/game/sprites/customFightersStore";
 import { loadJtAnims } from "@/game/sprites/jtSheet";
+import { getJtV2Anims } from "@/game/sprites/jtV2";
 import { FIGHTER_ANIMS } from "@/game/sprites/manifest";
 
 const queryClient = new QueryClient();
@@ -21,7 +22,11 @@ const App = () => {
     loadAllCustomFighters().catch(() => {});
     // Slice JT's mega-sheet into per-anim strips and merge into the manifest.
     loadJtAnims()
-      .then((anims) => Object.assign(FIGHTER_ANIMS.JT, anims))
+      .then((anims) => {
+        // v1 mega-sheet first (provides every anim), then v2 overrides the
+        // 6 anims we have hand-redrawn in the new style.
+        Object.assign(FIGHTER_ANIMS.JT, anims, getJtV2Anims());
+      })
       .catch(() => {});
   }, []);
   return (
