@@ -2,6 +2,8 @@ import { PLATFORMS, PLATFORM_INDEX } from "./stage";
 import { Fighter, STAGE_H, STAGE_W } from "./types";
 import { applyHit, type Hitbox } from "./fighter";
 import { isDebug } from "./debug";
+import { burstAt } from "./fx/particles";
+import { addTrauma } from "./fx/shake";
 
 /**
  * Stage hazards for Lefty's Street.
@@ -149,6 +151,23 @@ export function makeHazards(): Hazard[] {
       state: "off",
       timer: GIRDER_OFF,
       platformIndex: girderIndex,
+    },
+    // Second electrified perch — penthouse antenna up top.
+    {
+      kind: "girder",
+      state: "off",
+      timer: GIRDER_OFF + 90,
+      platformIndex: PLATFORM_INDEX.penthouse,
+    },
+    // Second falling sign over the marquee rooftop.
+    {
+      kind: "sign",
+      state: "idle",
+      timer: SIGN_CYCLE - 200,
+      x: Math.round(STAGE_W * 0.62),
+      y: 60,
+      w: 60,
+      h: 60,
     },
   ];
 }
