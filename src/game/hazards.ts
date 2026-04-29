@@ -1,4 +1,4 @@
-import { PLATFORMS } from "./stage";
+import { PLATFORMS, PLATFORM_INDEX } from "./stage";
 import { Fighter, STAGE_H, STAGE_W } from "./types";
 import { applyHit, type Hitbox } from "./fighter";
 import { isDebug } from "./debug";
@@ -18,7 +18,7 @@ import { isDebug } from "./debug";
  * Returned hits per tick are passed back to the game loop so it can fire FX.
  */
 
-export type HazardKind = "sign" | "vent" | "car" | "girder";
+export type HazardKind = "sign" | "vent" | "wire" | "girder";
 
 interface SignHazard {
   kind: "sign";
@@ -41,16 +41,14 @@ interface VentHazard {
   h: number;       // current jet height
 }
 
-interface CarHazard {
-  kind: "car";
-  state: "idle" | "warn" | "drive";
+interface WireHazard {
+  kind: "wire";
+  state: "off" | "warn" | "on";
   timer: number;
-  x: number;       // current left
-  y: number;       // top of car
-  w: number;
-  h: number;
-  dir: 1 | -1;
-  speed: number;
+  /** World endpoints of the sagging power line. */
+  x1: number; y1: number;
+  x2: number; y2: number;
+  sag: number;     // pixels of mid-span droop
 }
 
 interface GirderHazard {
@@ -61,7 +59,7 @@ interface GirderHazard {
   platformIndex: number;
 }
 
-export type Hazard = SignHazard | VentHazard | CarHazard | GirderHazard;
+export type Hazard = SignHazard | VentHazard | WireHazard | GirderHazard;
 
 export interface HazardHit {
   x: number;
@@ -76,72 +74,77 @@ const FLOOR_TOP = STAGE_H - 80;
 const DMG = 4;
 const KB = 2.6;
 
-const SIGN_CYCLE = 60 * 9;   // every ~9s
-const SIGN_WARN  = 45;       // 0.75s telegraph
+const SIGN_CYCLE = 60 * 10;  // every ~10s
+const SIGN_WARN  = 45;        // 0.75s telegraph
 const SIGN_FALL_SPEED = 9;
+const SIGN_DMG = 10;          // heavier impact — falling neon letter
 
 const VENT_CYCLE = 60 * 5;   // every 5s
 const VENT_WARN  = 35;
 const VENT_ACTIVE = 30;
 const VENT_MAX_H = 110;
 
-const CAR_CYCLE = 60 * 14;   // rare
-const CAR_WARN  = 50;
-const CAR_SPEED = 14;
+const WIRE_OFF  = 60 * 6;
+const WIRE_WARN = 40;
+const WIRE_ON   = 75;
+const WIRE_DMG  = 6;
 
-const GIRDER_OFF = 60 * 4;
+const GIRDER_OFF = 60 * 5;
 const GIRDER_WARN = 40;
 const GIRDER_ON = 90;
 
 export function makeHazards(): Hazard[] {
-  // Sign sits high, slightly left of the on-stage MOTEL signage area.
-  const signX = STAGE_W - 160;
-  // Pick the FIRST pass-through platform as the electrified girder (left side).
-  const girderIndex = PLATFORMS.findIndex((p) => p.passThrough);
+  // Falling neon letter drops over the mid-right rooftop (under the LEFTY'S sign).
+  const midRoof = PLATFORMS[PLATFORM_INDEX.midRoof];
+  const signX = midRoof ? Math.round(midRoof.x + midRoof.w * 0.55) : STAGE_W - 200;
+
+  // HVAC vent on the low-left rooftop.
+  const lowRoof = PLATFORMS[PLATFORM_INDEX.lowRoof];
+  const ventX = lowRoof ? Math.round(lowRoof.x + lowRoof.w * 0.55) : STAGE_W * 0.22;
+  const ventGroundY = lowRoof ? lowRoof.y : FLOOR_TOP;
+
+  // Live wire sags between the water tower platform and the mid-right roof.
+  const tower = PLATFORMS[PLATFORM_INDEX.waterTower];
+  const wireX1 = tower ? tower.x + tower.w - 6 : STAGE_W * 0.55;
+  const wireY1 = tower ? tower.y + 4 : 180;
+  const wireX2 = midRoof ? midRoof.x + 60 : STAGE_W * 0.62;
+  const wireY2 = midRoof ? midRoof.y - 8 : 280;
+
+  // Electrified water-tower perch as the dramatic high-ground hazard.
+  const girderIndex = PLATFORM_INDEX.waterTower;
+
   return [
     {
       kind: "sign",
       state: "idle",
-      timer: SIGN_CYCLE - 60, // first drop ~8s in so the round can settle
+      timer: SIGN_CYCLE - 60,
       x: signX,
       y: 70,
-      w: 90,
-      h: 60,
+      w: 70,
+      h: 70,
     },
     {
       kind: "vent",
       state: "idle",
       timer: VENT_CYCLE / 2,
-      x: STAGE_W * 0.32,
-      groundY: FLOOR_TOP,
+      x: ventX,
+      groundY: ventGroundY,
       w: 56,
       h: 0,
     },
     {
-      kind: "vent",
-      state: "idle",
-      timer: VENT_CYCLE / 2 + 90,
-      x: STAGE_W * 0.68,
-      groundY: FLOOR_TOP,
-      w: 56,
-      h: 0,
-    },
-    {
-      kind: "car",
-      state: "idle",
-      timer: CAR_CYCLE - 120,
-      x: -160,
-      y: FLOOR_TOP - 38,
-      w: 140,
-      h: 38,
-      dir: 1,
-      speed: CAR_SPEED,
+      kind: "wire",
+      state: "off",
+      timer: WIRE_OFF / 2,
+      x1: wireX1, y1: wireY1,
+      x2: wireX2, y2: wireY2,
+      sag: 28,
     },
     {
       kind: "girder",
       state: "off",
       timer: GIRDER_OFF,
-      platformIndex: girderIndex >= 0 ? girderIndex : 1,
+      platformIndex: girderIndex,
     },
   ];
 }
@@ -185,7 +188,7 @@ export function tickHazards(list: Hazard[], fighters: Fighter[]): HazardHit[] {
     switch (hz.kind) {
       case "sign":   tickSign(hz, fighters, out); break;
       case "vent":   tickVent(hz, fighters, out); break;
-      case "car":    tickCar(hz, fighters, out);  break;
+      case "wire":   tickWire(hz, fighters, out); break;
       case "girder": tickGirder(hz, fighters, out); break;
     }
   }
@@ -212,12 +215,19 @@ function tickSign(hz: SignHazard, fighters: Fighter[], out: HazardHit[]) {
     if (hz.timer <= 0) { hz.state = "fall"; hz.timer = 200; }
   } else if (hz.state === "fall") {
     hz.y += SIGN_FALL_SPEED;
-    // Damage column from sign bottom to ground while falling
+    // Damage column while the letter is falling.
     const colX = hz.x - hz.w / 2;
     const hb = makeHitbox(colX, hz.y, hz.w, hz.h, hz.y);
+    hb.damage = SIGN_DMG;
     tryHit(hb, fighters, "sign", out);
-    if (hz.y + hz.h >= FLOOR_TOP) {
-      hz.y = FLOOR_TOP - hz.h;
+    // Land on the mid-right rooftop (or street if no roof under it).
+    const midRoof = PLATFORMS[PLATFORM_INDEX.midRoof];
+    const landY = midRoof &&
+        hz.x >= midRoof.x && hz.x <= midRoof.x + midRoof.w
+      ? midRoof.y - hz.h
+      : FLOOR_TOP - hz.h;
+    if (hz.y >= landY) {
+      hz.y = landY;
       hz.state = "settle";
       hz.timer = 35;
     }
@@ -252,26 +262,28 @@ function tickVent(hz: VentHazard, fighters: Fighter[], out: HazardHit[]) {
   }
 }
 
-/* ---------- Car ---------- */
-function tickCar(hz: CarHazard, fighters: Fighter[], out: HazardHit[]) {
+/* ---------- Wire (live power line) ---------- */
+function wireMidY(hz: WireHazard): number {
+  return (hz.y1 + hz.y2) / 2 + hz.sag;
+}
+function tickWire(hz: WireHazard, fighters: Fighter[], out: HazardHit[]) {
   hz.timer--;
-  if (hz.state === "idle") {
-    if (hz.timer <= 0) {
-      hz.state = "warn";
-      hz.timer = CAR_WARN;
-      hz.dir = Math.random() < 0.5 ? 1 : -1;
-      hz.x = hz.dir === 1 ? -hz.w - 20 : STAGE_W + 20;
-    }
+  if (hz.state === "off") {
+    if (hz.timer <= 0) { hz.state = "warn"; hz.timer = WIRE_WARN; }
   } else if (hz.state === "warn") {
-    if (hz.timer <= 0) { hz.state = "drive"; hz.timer = 600; }
-  } else if (hz.state === "drive") {
-    hz.x += hz.dir * hz.speed;
-    const hb = makeHitbox(hz.x, hz.y, hz.w, hz.h, hz.y);
-    tryHit(hb, fighters, "car", out);
-    const offscreen = hz.dir === 1 ? hz.x > STAGE_W + 40 : hz.x + hz.w < -40;
-    if (offscreen) {
-      hz.state = "idle";
-      hz.timer = CAR_CYCLE;
+    if (hz.timer <= 0) { hz.state = "on"; hz.timer = WIRE_ON; }
+  } else if (hz.state === "on") {
+    // Damage strip: tight band along the catenary midline. Approximate with
+    // a thin AABB across the wire span — readable + cheap.
+    const minX = Math.min(hz.x1, hz.x2);
+    const maxX = Math.max(hz.x1, hz.x2);
+    const midY = wireMidY(hz);
+    const hb = makeHitbox(minX, midY - 8, maxX - minX, 16, midY);
+    hb.damage = WIRE_DMG;
+    tryHit(hb, fighters, "wire", out);
+    if (hz.timer <= 0) {
+      hz.state = "off";
+      hz.timer = WIRE_OFF;
     }
   }
 }
@@ -303,7 +315,7 @@ export function drawHazards(ctx: CanvasRenderingContext2D, list: Hazard[]) {
     switch (hz.kind) {
       case "sign":   drawSign(ctx, hz); break;
       case "vent":   drawVent(ctx, hz); break;
-      case "car":    drawCar(ctx, hz);  break;
+      case "wire":   drawWire(ctx, hz); break;
       case "girder": drawGirder(ctx, hz); break;
     }
   }
@@ -311,40 +323,41 @@ export function drawHazards(ctx: CanvasRenderingContext2D, list: Hazard[]) {
 }
 
 function drawSign(ctx: CanvasRenderingContext2D, hz: SignHazard) {
-  // Hanging chain (always visible while idle/warn at top, hidden during fall)
+  // Hanging chains while the letter is still attached up top.
   if (hz.state === "idle" || hz.state === "warn") {
     ctx.strokeStyle = "hsl(0, 0%, 12%)";
     ctx.lineWidth = 2;
     ctx.beginPath();
-    ctx.moveTo(hz.x - 18, 0);
-    ctx.lineTo(hz.x - 18, hz.y);
-    ctx.moveTo(hz.x + 18, 0);
-    ctx.lineTo(hz.x + 18, hz.y);
+    ctx.moveTo(hz.x - 16, 0);
+    ctx.lineTo(hz.x - 16, hz.y);
+    ctx.moveTo(hz.x + 16, 0);
+    ctx.lineTo(hz.x + 16, hz.y);
     ctx.stroke();
   }
   const flash = hz.state === "warn" && Math.floor(hz.timer / 5) % 2 === 0;
   ctx.save();
   ctx.translate(hz.x - hz.w / 2, hz.y);
-  ctx.fillStyle = flash ? "hsl(52, 100%, 70%)" : "hsl(330, 95%, 38%)";
+  // Hot-pink neon "L" letter from the LEFTY'S sign.
+  ctx.fillStyle = flash ? "hsl(52, 100%, 70%)" : "hsl(330, 95%, 55%)";
   ctx.fillRect(0, 0, hz.w, hz.h);
   ctx.strokeStyle = "hsl(0, 0%, 8%)";
   ctx.lineWidth = 3;
   ctx.strokeRect(0, 0, hz.w, hz.h);
-  ctx.fillStyle = "hsl(52, 100%, 60%)";
-  ctx.font = "bold 22px Bangers, Impact, sans-serif";
+  ctx.fillStyle = "hsl(52, 100%, 65%)";
+  ctx.font = "bold 44px Bangers, Impact, sans-serif";
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
-  ctx.fillText("MOTEL", hz.w / 2, hz.h / 2);
+  ctx.fillText("L", hz.w / 2, hz.h / 2 + 2);
   ctx.restore();
   if (hz.state === "warn") {
     drawWarnArrow(ctx, hz.x, hz.y + hz.h + 12);
   }
   if (hz.state === "settle") {
-    // Dust puff
     ctx.fillStyle = "hsla(45, 25%, 90%, 0.5)";
     ctx.beginPath();
-    ctx.arc(hz.x - 30, FLOOR_TOP - 4, 14, 0, Math.PI * 2);
-    ctx.arc(hz.x + 30, FLOOR_TOP - 4, 16, 0, Math.PI * 2);
+    const py = hz.y + hz.h;
+    ctx.arc(hz.x - 30, py - 4, 14, 0, Math.PI * 2);
+    ctx.arc(hz.x + 30, py - 4, 16, 0, Math.PI * 2);
     ctx.fill();
   }
 }
@@ -382,45 +395,60 @@ function drawVent(ctx: CanvasRenderingContext2D, hz: VentHazard) {
   }
 }
 
-function drawCar(ctx: CanvasRenderingContext2D, hz: CarHazard) {
-  if (hz.state === "warn") {
-    // Headlight flare from the entry side
-    const fromLeft = hz.dir === 1;
-    const x = fromLeft ? 0 : STAGE_W;
-    const flash = Math.floor(hz.timer / 4) % 2 === 0;
-    const grad = ctx.createRadialGradient(x, hz.y + hz.h / 2, 4, x, hz.y + hz.h / 2, 220);
-    grad.addColorStop(0, flash ? "hsla(52, 100%, 80%, 0.8)" : "hsla(52, 100%, 70%, 0.3)");
-    grad.addColorStop(1, "hsla(52, 100%, 70%, 0)");
-    ctx.fillStyle = grad;
-    ctx.fillRect(0, hz.y - 30, STAGE_W, hz.h + 60);
-    return;
-  }
-  if (hz.state !== "drive") return;
-  ctx.save();
-  ctx.translate(hz.x, hz.y);
-  if (hz.dir === -1) { ctx.translate(hz.w, 0); ctx.scale(-1, 1); }
-  // Body
-  ctx.fillStyle = "hsl(330, 80%, 35%)";
-  ctx.fillRect(0, 12, hz.w, hz.h - 12);
-  // Roof
-  ctx.fillStyle = "hsl(330, 80%, 28%)";
+/** Draw a sagging power-line catenary between (x1,y1) and (x2,y2). */
+function drawCatenary(
+  ctx: CanvasRenderingContext2D,
+  hz: WireHazard,
+  color: string,
+  width: number,
+) {
+  ctx.strokeStyle = color;
+  ctx.lineWidth = width;
   ctx.beginPath();
-  ctx.moveTo(28, 12); ctx.lineTo(46, 0); ctx.lineTo(96, 0); ctx.lineTo(112, 12);
-  ctx.closePath(); ctx.fill();
-  // Window
-  ctx.fillStyle = "hsl(200, 60%, 70%)";
-  ctx.fillRect(48, 4, 46, 10);
-  // Outline
-  ctx.lineWidth = 3; ctx.strokeStyle = "hsl(0, 0%, 8%)";
-  ctx.strokeRect(0, 12, hz.w, hz.h - 12);
-  // Wheels
-  ctx.fillStyle = "hsl(0, 0%, 8%)";
-  ctx.beginPath(); ctx.arc(26, hz.h, 8, 0, Math.PI * 2); ctx.fill();
-  ctx.beginPath(); ctx.arc(hz.w - 26, hz.h, 8, 0, Math.PI * 2); ctx.fill();
-  // Headlight
-  ctx.fillStyle = "hsl(52, 100%, 75%)";
-  ctx.fillRect(hz.w - 8, 18, 6, 8);
-  ctx.restore();
+  const segs = 20;
+  for (let i = 0; i <= segs; i++) {
+    const t = i / segs;
+    const x = hz.x1 + (hz.x2 - hz.x1) * t;
+    // Parabolic sag, max at midpoint.
+    const baseY = hz.y1 + (hz.y2 - hz.y1) * t;
+    const y = baseY + hz.sag * 4 * t * (1 - t);
+    if (i === 0) ctx.moveTo(x, y);
+    else ctx.lineTo(x, y);
+  }
+  ctx.stroke();
+}
+
+function drawWire(ctx: CanvasRenderingContext2D, hz: WireHazard) {
+  // Always draw the dead wire so players can read its position.
+  drawCatenary(ctx, hz, "hsl(0, 0%, 10%)", 3);
+  if (hz.state === "warn") {
+    const flash = Math.floor(hz.timer / 4) % 2 === 0;
+    drawCatenary(
+      ctx, hz,
+      flash ? "hsla(200, 100%, 70%, 0.9)" : "hsla(200, 100%, 70%, 0.25)",
+      4,
+    );
+  } else if (hz.state === "on") {
+    ctx.save();
+    ctx.shadowColor = "hsl(200, 100%, 75%)";
+    ctx.shadowBlur = 12;
+    drawCatenary(ctx, hz, "hsl(200, 100%, 78%)", 4);
+    // Jittery overlay arc for crackle.
+    ctx.strokeStyle = "hsl(52, 100%, 80%)";
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    const segs = 30;
+    for (let i = 0; i <= segs; i++) {
+      const t = i / segs;
+      const x = hz.x1 + (hz.x2 - hz.x1) * t + (Math.random() - 0.5) * 4;
+      const baseY = hz.y1 + (hz.y2 - hz.y1) * t;
+      const y = baseY + hz.sag * 4 * t * (1 - t) + (Math.random() - 0.5) * 5;
+      if (i === 0) ctx.moveTo(x, y);
+      else ctx.lineTo(x, y);
+    }
+    ctx.stroke();
+    ctx.restore();
+  }
 }
 
 function drawGirder(ctx: CanvasRenderingContext2D, hz: GirderHazard) {
