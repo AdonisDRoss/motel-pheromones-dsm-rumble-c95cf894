@@ -6,6 +6,7 @@ import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import Index from "./pages/Index.tsx";
 import NotFound from "./pages/NotFound.tsx";
+import SpriteCutter from "./pages/SpriteCutter.tsx";
 import { loadAllCustomFighters } from "@/game/sprites/customFightersStore";
 import { loadJtAnims } from "@/game/sprites/jtSheet";
 import { FIGHTER_ANIMS } from "@/game/sprites/manifest";
@@ -29,6 +30,7 @@ const App = () => {
       <BrowserRouter>
         <Routes>
           <Route path="/" element={<Index />} />
+          <Route path="/sprite-cutter" element={<SpriteCutter />} />
           {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
           <Route path="*" element={<NotFound />} />
         </Routes>
