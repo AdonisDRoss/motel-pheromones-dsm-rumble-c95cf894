@@ -37,11 +37,23 @@ const FAN_TOP = Math.round(STAGE_H * 0.36);         // ~207
 const FAN_X   = Math.round(STAGE_W * 0.18);         // ~184
 const FAN_W   = Math.round(STAGE_W * 0.13);         // ~133
 
+// Lefty's marquee rooftop (mid-right, wide pass-through above the venue)
+const MARQUEE_TOP = Math.round(STAGE_H * 0.42);     // ~242
+const MARQUEE_X   = Math.round(STAGE_W * 0.40);     // ~410
+const MARQUEE_W   = Math.round(STAGE_W * 0.34);     // ~348
+
+// Highest rooftop (far-right water-tower / penthouse perch, narrow + risky)
+const PENTHOUSE_TOP = Math.round(STAGE_H * 0.22);   // ~127
+const PENTHOUSE_X   = Math.round(STAGE_W * 0.78);   // ~799
+const PENTHOUSE_W   = Math.round(STAGE_W * 0.14);   // ~143
+
 export const PLATFORMS: Platform[] = [
   { x: 0, y: STREET_TOP, w: STAGE_W, h: STAGE_H - STREET_TOP, passThrough: false },
   { x: DUMPSTER_X, y: DUMPSTER_TOP, w: DUMPSTER_W, h: 14, passThrough: true },
   { x: SUV_X,      y: SUV_TOP,      w: SUV_W,      h: 14, passThrough: true },
   { x: FAN_X,      y: FAN_TOP,      w: FAN_W,      h: 14, passThrough: true },
+  { x: MARQUEE_X,   y: MARQUEE_TOP,   w: MARQUEE_W,   h: 14, passThrough: true },
+  { x: PENTHOUSE_X, y: PENTHOUSE_TOP, w: PENTHOUSE_W, h: 14, passThrough: true },
 ];
 
 /** Exported so hazards.ts can target specific platforms by name without
@@ -51,10 +63,12 @@ export const PLATFORM_INDEX = {
   dumpster: 1,
   suv: 2,
   fan: 3,
+  marquee: 4,
+  penthouse: 5,
   // Back-compat aliases so older hazards code keeps compiling.
   lowRoof: 1,
   midRoof: 2,
-  waterTower: 3,
+  waterTower: 5,
 } as const;
 
 /* ---------------- Camera bounds ---------------- */
@@ -173,14 +187,46 @@ function drawPlatformGirder(
 export function drawStage(ctx: CanvasRenderingContext2D, camera?: Camera) {
   drawSkyFallback(ctx);
   drawParallaxBands(ctx, camera);
+  // Paint physical rooftops UNDER the pass-through edge so the new
+  // platforms read as solid concrete rooftops rather than floating ledges.
+  drawRooftopBlock(ctx, PLATFORMS[PLATFORM_INDEX.marquee], 70);
+  drawRooftopBlock(ctx, PLATFORMS[PLATFORM_INDEX.penthouse], 110);
   // Only the pass-through tiers get a thin neon edge so they read as
   // standable. The painted backdrop already shows the dumpster/SUV/fan.
   for (let i = 0; i < PLATFORMS.length; i++) {
     const p = PLATFORMS[i];
     if (!p.passThrough) continue;
-    const color = i === PLATFORM_INDEX.fan
-      ? "hsl(52, 100%, 65%)"   // electric yellow for the high perch
-      : "hsl(320, 95%, 60%)";  // hot pink for low perches
+    let color = "hsl(320, 95%, 60%)"; // default hot pink
+    if (i === PLATFORM_INDEX.fan) color = "hsl(52, 100%, 65%)";       // electric yellow
+    else if (i === PLATFORM_INDEX.marquee) color = "hsl(180, 95%, 60%)"; // cyan marquee
+    else if (i === PLATFORM_INDEX.penthouse) color = "hsl(280, 95%, 70%)"; // violet penthouse
     drawPlatformGirder(ctx, p, color);
   }
+}
+
+/** Solid concrete-block rooftop drawn beneath the pass-through edge. */
+function drawRooftopBlock(
+  ctx: CanvasRenderingContext2D,
+  p: Platform | undefined,
+  height: number,
+) {
+  if (!p) return;
+  const x = p.x;
+  const y = p.y;
+  // Side wall
+  ctx.fillStyle = "hsl(320, 25%, 14%)";
+  ctx.fillRect(x, y, p.w, height);
+  // Brick/concrete texture: faint horizontal banding
+  ctx.fillStyle = "hsla(320, 25%, 8%, 0.55)";
+  for (let by = 8; by < height; by += 14) {
+    ctx.fillRect(x, y + by, p.w, 1);
+  }
+  // Vertical mortar lines
+  ctx.fillStyle = "hsla(320, 25%, 8%, 0.35)";
+  for (let bx = 18; bx < p.w; bx += 24) {
+    ctx.fillRect(x + bx, y, 1, height);
+  }
+  // Top lip — slightly lighter
+  ctx.fillStyle = "hsl(320, 25%, 22%)";
+  ctx.fillRect(x, y, p.w, 4);
 }

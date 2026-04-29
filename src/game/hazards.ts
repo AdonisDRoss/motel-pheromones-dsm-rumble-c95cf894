@@ -2,6 +2,8 @@ import { PLATFORMS, PLATFORM_INDEX } from "./stage";
 import { Fighter, STAGE_H, STAGE_W } from "./types";
 import { applyHit, type Hitbox } from "./fighter";
 import { isDebug } from "./debug";
+import { burstAt } from "./fx/particles";
+import { addTrauma } from "./fx/shake";
 
 /**
  * Stage hazards for Lefty's Street.
@@ -150,6 +152,23 @@ export function makeHazards(): Hazard[] {
       timer: GIRDER_OFF,
       platformIndex: girderIndex,
     },
+    // Second electrified perch — penthouse antenna up top.
+    {
+      kind: "girder",
+      state: "off",
+      timer: GIRDER_OFF + 90,
+      platformIndex: PLATFORM_INDEX.penthouse,
+    },
+    // Second falling sign over the marquee rooftop.
+    {
+      kind: "sign",
+      state: "idle",
+      timer: SIGN_CYCLE - 200,
+      x: Math.round(STAGE_W * 0.62),
+      y: 60,
+      w: 60,
+      h: 60,
+    },
   ];
 }
 
@@ -224,16 +243,23 @@ function tickSign(hz: SignHazard, fighters: Fighter[], out: HazardHit[]) {
     const hb = makeHitbox(colX, hz.y, hz.w, hz.h, hz.y);
     hb.damage = SIGN_DMG;
     tryHit(hb, fighters, "sign", out);
-    // Land on the SUV roof if directly above it, otherwise the street.
-    const suv = PLATFORMS[PLATFORM_INDEX.suv];
-    const landY = suv &&
-        hz.x >= suv.x && hz.x <= suv.x + suv.w
-      ? suv.y - hz.h
-      : FLOOR_TOP - hz.h;
+    // Land on the topmost surface directly under the letter (rooftops too).
+    let landY = FLOOR_TOP - hz.h;
+    for (const p of PLATFORMS) {
+      if (hz.x >= p.x && hz.x <= p.x + p.w) {
+        const candidate = p.y - hz.h;
+        if (candidate < landY && candidate > hz.y - 200) landY = candidate;
+      }
+    }
     if (hz.y >= landY) {
       hz.y = landY;
       hz.state = "settle";
       hz.timer = 35;
+      // Impact: debris burst + screen shake.
+      burstAt(hz.x, hz.y + hz.h, 3);
+      burstAt(hz.x - 20, hz.y + hz.h, 2);
+      burstAt(hz.x + 20, hz.y + hz.h, 2);
+      addTrauma(0.35);
     }
   } else if (hz.state === "settle") {
     if (hz.timer <= 0) {
@@ -258,6 +284,9 @@ function tickVent(hz: VentHazard, fighters: Fighter[], out: HazardHit[]) {
     hz.h = Math.sin(Math.min(1, t * 1.4) * Math.PI) * VENT_MAX_H;
     const hb = makeHitbox(hz.x - hz.w / 2, hz.groundY - hz.h, hz.w, hz.h, hz.groundY);
     tryHit(hb, fighters, "vent", out);
+    if (hz.timer % 4 === 0 && hz.h > 20) {
+      burstAt(hz.x + (Math.random() - 0.5) * hz.w, hz.groundY - hz.h * 0.7, 1);
+    }
     if (hz.timer <= 0) {
       hz.state = "idle";
       hz.timer = VENT_CYCLE;
@@ -285,6 +314,12 @@ function tickWire(hz: WireHazard, fighters: Fighter[], out: HazardHit[]) {
     const hb = makeHitbox(minX, midY - 8, maxX - minX, 16, midY);
     hb.damage = WIRE_DMG;
     tryHit(hb, fighters, "wire", out);
+    if (hz.timer % 3 === 0) {
+      const t = Math.random();
+      const sx = hz.x1 + (hz.x2 - hz.x1) * t;
+      const sy = hz.y1 + (hz.y2 - hz.y1) * t + hz.sag * 4 * t * (1 - t);
+      burstAt(sx, sy, 1);
+    }
     if (hz.timer <= 0) {
       hz.state = "off";
       hz.timer = WIRE_OFF;
@@ -305,6 +340,9 @@ function tickGirder(hz: GirderHazard, fighters: Fighter[], out: HazardHit[]) {
       // Damage band sits ON TOP of the girder so only standing/landing hits.
       const hb = makeHitbox(p.x, p.y - 10, p.w, 14, p.y);
       tryHit(hb, fighters, "girder", out);
+      if (hz.timer % 4 === 0) {
+        burstAt(p.x + Math.random() * p.w, p.y - 4, 1);
+      }
     }
     if (hz.timer <= 0) {
       hz.state = "off";
