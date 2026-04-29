@@ -7,6 +7,8 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import Index from "./pages/Index.tsx";
 import NotFound from "./pages/NotFound.tsx";
 import SpriteCutter from "./pages/SpriteCutter.tsx";
+import Characters from "./pages/Characters.tsx";
+import CharacterDetail from "./pages/CharacterDetail.tsx";
 import { loadAllCustomFighters } from "@/game/sprites/customFightersStore";
 import { loadJtAnims } from "@/game/sprites/jtSheet";
 import { FIGHTER_ANIMS } from "@/game/sprites/manifest";
@@ -31,6 +33,8 @@ const App = () => {
         <Routes>
           <Route path="/" element={<Index />} />
           <Route path="/sprite-cutter" element={<SpriteCutter />} />
+          <Route path="/characters" element={<Characters />} />
+          <Route path="/characters/:id" element={<CharacterDetail />} />
           {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
           <Route path="*" element={<NotFound />} />
         </Routes>
