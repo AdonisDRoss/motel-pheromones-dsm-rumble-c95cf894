@@ -224,11 +224,11 @@ function tickSign(hz: SignHazard, fighters: Fighter[], out: HazardHit[]) {
     const hb = makeHitbox(colX, hz.y, hz.w, hz.h, hz.y);
     hb.damage = SIGN_DMG;
     tryHit(hb, fighters, "sign", out);
-    // Land on the mid-right rooftop (or street if no roof under it).
-    const midRoof = PLATFORMS[PLATFORM_INDEX.midRoof];
-    const landY = midRoof &&
-        hz.x >= midRoof.x && hz.x <= midRoof.x + midRoof.w
-      ? midRoof.y - hz.h
+    // Land on the SUV roof if directly above it, otherwise the street.
+    const suv = PLATFORMS[PLATFORM_INDEX.suv];
+    const landY = suv &&
+        hz.x >= suv.x && hz.x <= suv.x + suv.w
+      ? suv.y - hz.h
       : FLOOR_TOP - hz.h;
     if (hz.y >= landY) {
       hz.y = landY;
