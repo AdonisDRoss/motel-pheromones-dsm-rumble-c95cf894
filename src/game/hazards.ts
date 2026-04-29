@@ -4,7 +4,13 @@ import { applyHit, type Hitbox } from "./fighter";
 import { isDebug } from "./debug";
 
 /**
- * Stage hazards for Lefty's Block.
+ * Stage hazards for Lefty's Street.
+ *
+ * Hazard roster:
+ *   - sign:   Falling neon "L" letter from the LEFTY'S marquee
+ *   - vent:   Steam burst from a sidewalk grate near the dumpster
+ *   - wire:   Sparking live power line snaking across the street (right side)
+ *   - girder: Electrified AC fan housing perch (high mid-left)
  *
  * Design rules (Light Flavor):
  *   - Always telegraphed for at least ~0.5s before becoming dangerous
@@ -94,24 +100,22 @@ const GIRDER_WARN = 40;
 const GIRDER_ON = 90;
 
 export function makeHazards(): Hazard[] {
-  // Falling neon letter drops over the mid-right rooftop (under the LEFTY'S sign).
-  const midRoof = PLATFORMS[PLATFORM_INDEX.midRoof];
-  const signX = midRoof ? Math.round(midRoof.x + midRoof.w * 0.55) : STAGE_W - 200;
+  // Falling neon "L" drops from the marquee, lands on the SUV roof or street.
+  const suv = PLATFORMS[PLATFORM_INDEX.suv];
+  const signX = Math.round(STAGE_W * 0.48); // under the marquee
 
-  // HVAC vent on the low-left rooftop.
-  const lowRoof = PLATFORMS[PLATFORM_INDEX.lowRoof];
-  const ventX = lowRoof ? Math.round(lowRoof.x + lowRoof.w * 0.55) : STAGE_W * 0.22;
-  const ventGroundY = lowRoof ? lowRoof.y : FLOOR_TOP;
+  // Sidewalk steam grate near the dumpster (street level).
+  const ventX = Math.round(STAGE_W * 0.28);
+  const ventGroundY = FLOOR_TOP;
 
-  // Live wire sags between the water tower platform and the mid-right roof.
-  const tower = PLATFORMS[PLATFORM_INDEX.waterTower];
-  const wireX1 = tower ? tower.x + tower.w - 6 : STAGE_W * 0.55;
-  const wireY1 = tower ? tower.y + 4 : 180;
-  const wireX2 = midRoof ? midRoof.x + 60 : STAGE_W * 0.62;
-  const wireY2 = midRoof ? midRoof.y - 8 : 280;
+  // Sparking live power line snaking across the right side of the street.
+  const wireX1 = Math.round(STAGE_W * 0.62);
+  const wireY1 = FLOOR_TOP - 4;
+  const wireX2 = suv ? suv.x + suv.w + 40 : Math.round(STAGE_W * 0.95);
+  const wireY2 = FLOOR_TOP - 6;
 
-  // Electrified water-tower perch as the dramatic high-ground hazard.
-  const girderIndex = PLATFORM_INDEX.waterTower;
+  // Electrified AC fan housing as the dramatic high-ground hazard.
+  const girderIndex = PLATFORM_INDEX.fan;
 
   return [
     {
@@ -138,7 +142,7 @@ export function makeHazards(): Hazard[] {
       timer: WIRE_OFF / 2,
       x1: wireX1, y1: wireY1,
       x2: wireX2, y2: wireY2,
-      sag: 28,
+      sag: 14,
     },
     {
       kind: "girder",
@@ -220,11 +224,11 @@ function tickSign(hz: SignHazard, fighters: Fighter[], out: HazardHit[]) {
     const hb = makeHitbox(colX, hz.y, hz.w, hz.h, hz.y);
     hb.damage = SIGN_DMG;
     tryHit(hb, fighters, "sign", out);
-    // Land on the mid-right rooftop (or street if no roof under it).
-    const midRoof = PLATFORMS[PLATFORM_INDEX.midRoof];
-    const landY = midRoof &&
-        hz.x >= midRoof.x && hz.x <= midRoof.x + midRoof.w
-      ? midRoof.y - hz.h
+    // Land on the SUV roof if directly above it, otherwise the street.
+    const suv = PLATFORMS[PLATFORM_INDEX.suv];
+    const landY = suv &&
+        hz.x >= suv.x && hz.x <= suv.x + suv.w
+      ? suv.y - hz.h
       : FLOOR_TOP - hz.h;
     if (hz.y >= landY) {
       hz.y = landY;
