@@ -1,53 +1,57 @@
-import stageArt from "@/assets/stages/stage_02_leftys_rooftop.png";
+import stageArt from "@/assets/stages/stage_02_leftys_street.png";
 import { Platform, STAGE_H, STAGE_W } from "../types";
 import type { Camera } from "../camera";
 
 /**
- * Stage 02 — Lefty's Rooftop (asymmetric).
+ * Stage 02 — Lefty's Street (asymmetric, street-level).
  *
  * Layout (left → right, low → high):
  *   - Street ground (full-width solid floor) at the bottom
- *   - Low-left rooftop tier (pass-through) — HVAC vent lives here
- *   - Mid-right rooftop tier (pass-through) — neon LEFTY'S sign hangs above
- *   - High center water-tower platform (pass-through, narrow) — top perch
+ *   - Dumpster lid (low-left, pass-through, narrow)
+ *   - SUV roof (low-right, pass-through, wider)
+ *   - AC fan housing (mid-left, pass-through, narrow) — high perch
  *
  * Public surface mirrors Stage_01 so stage.ts can re-export without churn.
  */
 
-export const STAGE_ID = "Stage_02_LeftysRooftop" as const;
-export const STAGE_NAME = "Lefty's Rooftop";
+export const STAGE_ID = "Stage_02_LeftysStreet" as const;
+export const STAGE_NAME = "Lefty's Street";
 
 /* ---------------- Collision geometry ---------------- */
 
 // Street level — solid full-width floor.
 const STREET_TOP = STAGE_H - 80;
 
-// Low-left rooftop tier
-const LOW_ROOF_TOP = Math.round(STAGE_H * 0.62);   // ~357
-const LOW_ROOF_X = Math.round(STAGE_W * 0.04);     // ~41
-const LOW_ROOF_W = Math.round(STAGE_W * 0.34);     // ~348
+// Dumpster lid (low-left perch, short hop)
+const DUMPSTER_TOP = STAGE_H - 140;                 // ~436
+const DUMPSTER_X   = Math.round(STAGE_W * 0.04);    // ~41
+const DUMPSTER_W   = Math.round(STAGE_W * 0.10);    // ~102
 
-// Mid-right rooftop tier (slightly higher than low-left)
-const MID_ROOF_TOP = Math.round(STAGE_H * 0.50);   // ~288
-const MID_ROOF_X = Math.round(STAGE_W * 0.52);     // ~533
-const MID_ROOF_W = Math.round(STAGE_W * 0.42);     // ~430
+// SUV roof (low-right perch, wider)
+const SUV_TOP = STAGE_H - 160;                      // ~416
+const SUV_X   = Math.round(STAGE_W * 0.74);         // ~758
+const SUV_W   = Math.round(STAGE_W * 0.18);         // ~184
 
-// High center water-tower platform (narrow perch)
-const TOP_ROOF_TOP = Math.round(STAGE_H * 0.28);   // ~161
-const TOP_ROOF_X = Math.round(STAGE_W * 0.40);     // ~410
-const TOP_ROOF_W = Math.round(STAGE_W * 0.20);     // ~205
+// AC fan housing (mid-left high perch, narrow)
+const FAN_TOP = Math.round(STAGE_H * 0.36);         // ~207
+const FAN_X   = Math.round(STAGE_W * 0.18);         // ~184
+const FAN_W   = Math.round(STAGE_W * 0.13);         // ~133
 
 export const PLATFORMS: Platform[] = [
   { x: 0, y: STREET_TOP, w: STAGE_W, h: STAGE_H - STREET_TOP, passThrough: false },
-  { x: LOW_ROOF_X, y: LOW_ROOF_TOP, w: LOW_ROOF_W, h: 14, passThrough: true },
-  { x: MID_ROOF_X, y: MID_ROOF_TOP, w: MID_ROOF_W, h: 14, passThrough: true },
-  { x: TOP_ROOF_X, y: TOP_ROOF_TOP, w: TOP_ROOF_W, h: 14, passThrough: true },
+  { x: DUMPSTER_X, y: DUMPSTER_TOP, w: DUMPSTER_W, h: 14, passThrough: true },
+  { x: SUV_X,      y: SUV_TOP,      w: SUV_W,      h: 14, passThrough: true },
+  { x: FAN_X,      y: FAN_TOP,      w: FAN_W,      h: 14, passThrough: true },
 ];
 
 /** Exported so hazards.ts can target specific platforms by name without
  *  hard-coding indices. */
 export const PLATFORM_INDEX = {
   street: 0,
+  dumpster: 1,
+  suv: 2,
+  fan: 3,
+  // Back-compat aliases so older hazards code keeps compiling.
   lowRoof: 1,
   midRoof: 2,
   waterTower: 3,
@@ -64,10 +68,9 @@ export const CAMERA_BOUNDS = {
 
 /* ---------------- Spawn points ---------------- */
 
-// Spawn fighters on the rooftop tiers so the round opens on the rooftop,
-// not down on the street.
-export const SPAWN_P1 = { x: LOW_ROOF_X + 60, y: LOW_ROOF_TOP - 80 };
-export const SPAWN_P2 = { x: MID_ROOF_X + MID_ROOF_W - 100, y: MID_ROOF_TOP - 80 };
+// Spawn fighters on the street, centered around the venue doors.
+export const SPAWN_P1 = { x: Math.round(STAGE_W * 0.30), y: STREET_TOP - 80 };
+export const SPAWN_P2 = { x: Math.round(STAGE_W * 0.62), y: STREET_TOP - 80 };
 
 /* ---------------- Background art + parallax ---------------- */
 
@@ -88,12 +91,12 @@ interface ParallaxBand {
 // Single painted source — sliced into pseudo-parallax bands so the camera
 // pan reads as depth even though we only have one image.
 const BANDS: ParallaxBand[] = [
-  // Sky + distant skyline + moon — locked-ish.
-  { srcY0: 0.00, srcY1: 0.45, dstY0: 0.00, dstY1: 0.50, factor: 0.12, tint: "hsla(320, 60%, 8%, 0.25)" },
-  // Mid: water towers + power pole + roofline.
-  { srcY0: 0.30, srcY1: 0.80, dstY0: 0.28, dstY1: 0.82, factor: 0.50 },
-  // Foreground: brick facade + neon sign + low roof.
-  { srcY0: 0.55, srcY1: 1.00, dstY0: 0.55, dstY1: 1.00, factor: 0.92 },
+  // Sky + skyline + moon — barely moves.
+  { srcY0: 0.00, srcY1: 0.30, dstY0: 0.00, dstY1: 0.32, factor: 0.10, tint: "hsla(320, 60%, 8%, 0.20)" },
+  // Mid: venue facade, marquee, AC fan, fence.
+  { srcY0: 0.20, srcY1: 0.78, dstY0: 0.22, dstY1: 0.80, factor: 0.55 },
+  // Foreground: street, dumpster, SUV, sparking wire.
+  { srcY0: 0.65, srcY1: 1.00, dstY0: 0.65, dstY1: 1.00, factor: 0.95 },
 ];
 
 function drawSkyFallback(ctx: CanvasRenderingContext2D) {
@@ -170,14 +173,14 @@ function drawPlatformGirder(
 export function drawStage(ctx: CanvasRenderingContext2D, camera?: Camera) {
   drawSkyFallback(ctx);
   drawParallaxBands(ctx, camera);
-  // Only the pass-through tiers get drawn explicitly; the street is implied
-  // by the painted backdrop.
+  // Only the pass-through tiers get a thin neon edge so they read as
+  // standable. The painted backdrop already shows the dumpster/SUV/fan.
   for (let i = 0; i < PLATFORMS.length; i++) {
     const p = PLATFORMS[i];
     if (!p.passThrough) continue;
-    const color = i === PLATFORM_INDEX.waterTower
+    const color = i === PLATFORM_INDEX.fan
       ? "hsl(52, 100%, 65%)"   // electric yellow for the high perch
-      : "hsl(320, 95%, 60%)";  // hot pink for rooftops
+      : "hsl(320, 95%, 60%)";  // hot pink for low perches
     drawPlatformGirder(ctx, p, color);
   }
 }
