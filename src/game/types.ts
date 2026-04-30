@@ -71,6 +71,15 @@ export interface InputState {
   attackPressed: boolean;
   tagPressed: boolean;
   superPressed: boolean;
+  // New A/B/X/Y scheme:
+  lightPressed: boolean;   // A — fast jab/punch
+  heavyPressed: boolean;   // B — slow heavy strike
+  kickPressed: boolean;    // X — kick
+  grabPressed: boolean;    // Y — grab/throw
+  grabHeld: boolean;       // Y held (for back+Y = block)
+  // edge-triggered combos:
+  specialPressed: boolean; // Y+B together
+  groovePressed: boolean;  // A+B+X+Y together
 }
 
 export interface Team {
