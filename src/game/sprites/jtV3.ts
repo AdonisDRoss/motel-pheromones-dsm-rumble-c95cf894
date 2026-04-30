@@ -15,13 +15,27 @@
 import idleUrl from "@/assets/sprites/jt/v3/idle.png";
 import walkUrl from "@/assets/sprites/jt/v3/walk.png";
 import runUrl from "@/assets/sprites/jt/v3/run.png";
+import jumpStartUrl from "@/assets/sprites/jt/v3/jumpStart.png";
 import jumpAirUrl from "@/assets/sprites/jt/v3/jumpAir.png";
+import jumpLandUrl from "@/assets/sprites/jt/v3/jumpLand.png";
+import jumpKickUrl from "@/assets/sprites/jt/v3/jumpKick.png";
+import jumpAttackUrl from "@/assets/sprites/jt/v3/jumpAttack.png";
 import lightAttack1Url from "@/assets/sprites/jt/v3/lightAttack1.png";
+import lightAttack2Url from "@/assets/sprites/jt/v3/lightAttack2.png";
+import lightAttack3Url from "@/assets/sprites/jt/v3/lightAttack3.png";
 import heavyAttackUrl from "@/assets/sprites/jt/v3/heavyAttack.png";
 import kickUrl from "@/assets/sprites/jt/v3/kick.png";
+import sweepUrl from "@/assets/sprites/jt/v3/sweep.png";
+import blockUrl from "@/assets/sprites/jt/v3/block.png";
+import dashUrl from "@/assets/sprites/jt/v3/dash.png";
 import hitLightUrl from "@/assets/sprites/jt/v3/hitLight.png";
+import hitHeavyUrl from "@/assets/sprites/jt/v3/hitHeavy.png";
 import knockdownUrl from "@/assets/sprites/jt/v3/knockdown.png";
+import getUpUrl from "@/assets/sprites/jt/v3/getUp.png";
+import tagInUrl from "@/assets/sprites/jt/v3/tagIn.png";
+import tagOutUrl from "@/assets/sprites/jt/v3/tagOut.png";
 import tauntAUrl from "@/assets/sprites/jt/v3/tauntA.png";
+import tauntBUrl from "@/assets/sprites/jt/v3/tauntB.png";
 
 import type { AnimDef, AnimKey, FighterAnimSet } from "./manifest";
 
@@ -29,17 +43,48 @@ import type { AnimDef, AnimKey, FighterAnimSet } from "./manifest";
 const dur = (fps: number) => Math.max(1, Math.round(60 / fps));
 
 const SPECS: Array<{ key: AnimKey; url: string; frames: number; fps: number; loop?: boolean }> = [
-  { key: "idle",        url: idleUrl,         frames: 4, fps: 6,  loop: true },
-  { key: "walk",        url: walkUrl,         frames: 4, fps: 10, loop: true },
-  { key: "run",         url: runUrl,          frames: 4, fps: 12, loop: true },
-  // Engine "jump" slot uses the airborne pose (loops while in the air).
-  { key: "jump",        url: jumpAirUrl,      frames: 2, fps: 8,  loop: true },
-  { key: "lightAttack", url: lightAttack1Url, frames: 3, fps: 12 },
-  { key: "heavyAttack", url: heavyAttackUrl,  frames: 3, fps: 10 },
-  { key: "kick",        url: kickUrl,         frames: 3, fps: 12 },
-  { key: "hurt",        url: hitLightUrl,     frames: 2, fps: 10 },
-  { key: "down",        url: knockdownUrl,    frames: 3, fps: 8 },
-  { key: "taunt",       url: tauntAUrl,       frames: 2, fps: 6 },
+  // Locomotion
+  { key: "idle",         url: idleUrl,         frames: 4, fps: 6,  loop: true },
+  { key: "walk",         url: walkUrl,         frames: 4, fps: 10, loop: true },
+  { key: "run",          url: runUrl,          frames: 4, fps: 12, loop: true },
+  { key: "dash",         url: dashUrl,         frames: 3, fps: 14 },
+
+  // Jump phases — the engine's old "jump" key stays mapped to the air loop
+  // so older AnimKey lookups still work, but the picker prefers the new
+  // phase-specific keys whenever they exist.
+  { key: "jump",         url: jumpAirUrl,      frames: 2, fps: 8,  loop: true },
+  { key: "jumpStart",    url: jumpStartUrl,    frames: 2, fps: 12 },
+  { key: "jumpAir",      url: jumpAirUrl,      frames: 2, fps: 8,  loop: true },
+  { key: "jumpLand",     url: jumpLandUrl,     frames: 2, fps: 12 },
+  { key: "jumpKick",     url: jumpKickUrl,     frames: 2, fps: 12 },
+  { key: "jumpAttack",   url: jumpAttackUrl,   frames: 3, fps: 12 },
+
+  // Light combo chain (1 → 2 → 3, picked by Fighter.lightChain).
+  { key: "lightAttack",  url: lightAttack1Url, frames: 3, fps: 12 },
+  { key: "lightAttack2", url: lightAttack2Url, frames: 4, fps: 12 },
+  { key: "lightAttack3", url: lightAttack3Url, frames: 4, fps: 12 },
+
+  // Heavy / kick / sweep
+  { key: "heavyAttack",  url: heavyAttackUrl,  frames: 3, fps: 10 },
+  { key: "kick",         url: kickUrl,         frames: 3, fps: 12 },
+  { key: "sweep",        url: sweepUrl,        frames: 3, fps: 12 },
+
+  // Defense / reactions
+  { key: "block",        url: blockUrl,        frames: 2, fps: 8,  loop: true },
+  { key: "hurt",         url: hitLightUrl,     frames: 2, fps: 10 },
+  { key: "hitLight",     url: hitLightUrl,     frames: 2, fps: 10 },
+  { key: "hitHeavy",     url: hitHeavyUrl,     frames: 3, fps: 10 },
+  { key: "down",         url: knockdownUrl,    frames: 3, fps: 8 },
+  { key: "knockdown",    url: knockdownUrl,    frames: 3, fps: 8 },
+  { key: "getUp",        url: getUpUrl,        frames: 3, fps: 10 },
+
+  // Tag swap
+  { key: "tagIn",        url: tagInUrl,        frames: 3, fps: 12 },
+  { key: "tagOut",       url: tagOutUrl,       frames: 3, fps: 12 },
+
+  // Taunts
+  { key: "taunt",        url: tauntAUrl,       frames: 2, fps: 6 },
+  { key: "tauntB",       url: tauntBUrl,       frames: 2, fps: 6 },
 ];
 
 export function getJtV3Anims(): FighterAnimSet {

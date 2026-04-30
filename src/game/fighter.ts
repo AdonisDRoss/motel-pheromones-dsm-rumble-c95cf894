@@ -67,6 +67,10 @@ export function makeFighter(id: FighterId, x: number, y: number, facing: 1 | -1 
     damageOverlay: 0,
     flashTimer: 0,
     flashStage: "none",
+    lightChain: 0,
+    lightChainTimer: 0,
+    landTimer: 0,
+    tagOutTimer: 0,
   };
 }
 
@@ -85,6 +89,12 @@ export function updateFighter(f: Fighter, input: InputState | null) {
   if (f.dropThrough > 0) f.dropThrough--;
   if (f.invuln > 0) f.invuln--;
   if (f.tagRush > 0) f.tagRush--;
+  if (f.landTimer > 0) f.landTimer--;
+  if (f.tagOutTimer > 0) f.tagOutTimer--;
+  if (f.lightChainTimer > 0) {
+    f.lightChainTimer--;
+    if (f.lightChainTimer === 0) f.lightChain = 0;
+  }
 
   // Trail emission during the dash-in
   if (f.tagRush > 0) {
@@ -165,6 +175,11 @@ export function updateFighter(f: Fighter, input: InputState | null) {
         f.attackKind = "light";
         f.attackActive = 8;
         f.attackCooldown = 22;
+        // Step the visual light-attack chain (1 → 2 → 3 → 1 …). Resets via
+        // `lightChainTimer` in the timer-decay block above when the player
+        // pauses between presses.
+        f.lightChain = (((f.lightChain % 3) + 1) as 1 | 2 | 3);
+        f.lightChainTimer = 30; // ~0.5s window to keep the chain alive
       }
     }
 
@@ -223,6 +238,8 @@ export function updateFighter(f: Fighter, input: InputState | null) {
   if (landed) {
     if (!f.onGround) {
       f.jumpsLeft = 2;
+      // Brief landing recovery so the jumpLand strip plays after touchdown.
+      f.landTimer = 12;
       emitLand();
     }
     f.onGround = true;
