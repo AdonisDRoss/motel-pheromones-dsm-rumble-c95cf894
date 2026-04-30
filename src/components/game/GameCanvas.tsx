@@ -82,7 +82,8 @@ function drawDebugBoxes(ctx: CanvasRenderingContext2D, fighters: Fighter[]) {
 // Roster ids may be built-in FighterId or runtime-registered custom ids
 // (e.g. "custom:<uuid>"). Engine reads sprite/anim manifests by string.
 export type RosterId = FighterId | string;
-export type Roster = [RosterId, RosterId, RosterId];
+/** A roster is 1..3 fighter ids. 1 = 1v1 mode, 3 = 3v3 mode. */
+export type Roster = RosterId[];
 export interface GameCanvasProps {
   p1Roster?: Roster;
   p2Roster?: Roster;
