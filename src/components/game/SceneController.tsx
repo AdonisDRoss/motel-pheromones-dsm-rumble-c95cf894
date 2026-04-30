@@ -2,8 +2,9 @@ import { useState } from "react";
 import { TitleScreen } from "./TitleScreen";
 import { CharacterSelect } from "./CharacterSelect";
 import { GameCanvas, Roster } from "./GameCanvas";
+import { ControlsScreen } from "./ControlsScreen";
 
-type Scene = "title" | "select" | "fight";
+type Scene = "title" | "controls" | "select" | "fight";
 
 export function SceneController() {
   const [scene, setScene] = useState<Scene>("title");
@@ -11,7 +12,15 @@ export function SceneController() {
   const [p2, setP2] = useState<Roster>(["Bird", "Amber", "Stan Lee"]);
 
   if (scene === "title") {
-    return <TitleScreen onStart={() => setScene("select")} />;
+    return (
+      <TitleScreen
+        onStart={() => setScene("select")}
+        onControls={() => setScene("controls")}
+      />
+    );
+  }
+  if (scene === "controls") {
+    return <ControlsScreen onBack={() => setScene("title")} />;
   }
   if (scene === "select") {
     return (
