@@ -179,7 +179,7 @@ function findSpriteBoxes(
       const gx = rx + lx;
       const gy = ry + ly;
       const p = (gy * imgW + gx) * 4;
-      if (!isFg(data[p], data[p + 1], data[p + 2], data[p + 3])) {
+      if (!isSpritePx(data[p], data[p + 1], data[p + 2], data[p + 3])) {
         visited[localIdx] = 1;
         continue;
       }
@@ -208,7 +208,7 @@ function findSpriteBoxes(
             const ni = ny * rw + nx;
             if (visited[ni]) continue;
             const np = ((ry + ny) * imgW + (rx + nx)) * 4;
-            if (isFg(data[np], data[np + 1], data[np + 2], data[np + 3])) {
+            if (isSpritePx(data[np], data[np + 1], data[np + 2], data[np + 3])) {
               visited[ni] = 1;
               stack.push(ni);
             } else {
