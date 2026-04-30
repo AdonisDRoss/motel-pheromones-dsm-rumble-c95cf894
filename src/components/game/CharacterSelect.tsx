@@ -27,11 +27,14 @@ function labelFor(id: string): string {
 interface CharacterSelectProps {
   onConfirm: (p1: Roster, p2: Roster) => void;
   onBack: () => void;
+  /** Number of fighters per side. "1v1" = 1, "3v3" = 3. Defaults to 3v3. */
+  mode?: "1v1" | "3v3";
 }
 
 type Side = "P1" | "P2";
 
-export function CharacterSelect({ onConfirm, onBack }: CharacterSelectProps) {
+export function CharacterSelect({ onConfirm, onBack, mode = "3v3" }: CharacterSelectProps) {
+  const PICKS = mode === "1v1" ? 1 : 3;
   const [p1, setP1] = useState<string[]>([]);
   const [p2, setP2] = useState<string[]>([]);
   const [active, setActive] = useState<Side>("P1");
@@ -46,17 +49,17 @@ export function CharacterSelect({ onConfirm, onBack }: CharacterSelectProps) {
 
   const allFighters: string[] = [...BUILTIN_FIGHTERS, ...customs.map((c) => c.id)];
 
-  const ready = p1.length === 3 && p2.length === 3;
+  const ready = p1.length === PICKS && p2.length === PICKS;
 
   const toggle = (id: string) => {
     const cur = active === "P1" ? p1 : p2;
     const set = active === "P1" ? setP1 : setP2;
     if (cur.includes(id)) { set(cur.filter((x) => x !== id)); return; }
-    if (cur.length >= 3) return;
+    if (cur.length >= PICKS) return;
     set([...cur, id]);
-    if (cur.length + 1 === 3) {
+    if (cur.length + 1 === PICKS) {
       const other = active === "P1" ? p2 : p1;
-      if (other.length < 3) setActive(active === "P1" ? "P2" : "P1");
+      if (other.length < PICKS) setActive(active === "P1" ? "P2" : "P1");
     }
   };
 
@@ -88,7 +91,10 @@ export function CharacterSelect({ onConfirm, onBack }: CharacterSelectProps) {
       {/* Header — heavily compressed on touch landscape */}
       <div className="shrink-0 flex items-center justify-between px-3 sm:px-4 py-1.5 sm:py-2 bg-ink/80 border-b-2 border-electric-yellow [@media(pointer:coarse)_and_(orientation:landscape)]:px-2 [@media(pointer:coarse)_and_(orientation:landscape)]:py-0.5 [@media(pointer:coarse)_and_(orientation:landscape)]:border-b">
         <button type="button" onClick={onBack} className="font-display text-sm text-electric-yellow hover:text-hot-pink [@media(pointer:coarse)_and_(orientation:landscape)]:text-xs">◀ TITLE</button>
-        <div className="font-display text-base sm:text-2xl text-paper [@media(pointer:coarse)_and_(orientation:landscape)]:text-sm">PICK YOUR CREW</div>
+        <div className="font-display text-base sm:text-2xl text-paper [@media(pointer:coarse)_and_(orientation:landscape)]:text-sm">
+          {mode === "1v1" ? "PICK YOUR FIGHTER" : "PICK YOUR CREW"}
+          <span className="ml-2 font-punk text-xs text-electric-yellow">{mode.toUpperCase()}</span>
+        </div>
         <div className="flex items-center gap-2">
           <button
             type="button"
