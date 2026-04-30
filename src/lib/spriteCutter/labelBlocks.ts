@@ -47,6 +47,31 @@ const LABEL_BAND_PX = 36;
 const MIN_SPRITE_W = 18;
 const MIN_SPRITE_H = 28;
 
+/**
+ * "Chrome" pixels are everything that is NOT actual sprite content:
+ *   - near-white background
+ *   - the magenta / hot-pink divider lines drawn by the sheet generator
+ *   - the yellow / green label-band text and rules
+ *
+ * A separator row/column has a HIGH ratio of chrome pixels (~99%+), which is
+ * how we distinguish it from a sprite row (lots of greens/dark colors) even
+ * when the divider itself is brightly colored and would otherwise count as
+ * "foreground" under the simple alpha+lightness test.
+ */
+function isChrome(r: number, g: number, b: number, a: number): boolean {
+  if (a < ALPHA_THRESHOLD) return true;
+  // Near-white background.
+  if (r >= BG_LIGHT_MIN && g >= BG_LIGHT_MIN && b >= BG_LIGHT_MIN) return true;
+  // Magenta / hot-pink divider line (high R, low G, high B).
+  if (r >= 200 && b >= 120 && g <= 120 && r > g + 60) return true;
+  // Bright yellow label text (high R, high G, low B) — common label color.
+  if (r >= 200 && g >= 180 && b <= 120) return true;
+  // Bright green sprite-bbox annotation (only present if cutter already drew on
+  // top of the input — defensive for re-uploaded screenshots).
+  if (g >= 200 && r <= 150 && b <= 150) return true;
+  return false;
+}
+
 function readImage(img: HTMLImageElement): {
   data: Uint8ClampedArray;
   w: number;
@@ -67,6 +92,15 @@ function readImage(img: HTMLImageElement): {
 function isFg(r: number, g: number, b: number, a: number): boolean {
   if (a < ALPHA_THRESHOLD) return false;
   return !(r >= BG_LIGHT_MIN && g >= BG_LIGHT_MIN && b >= BG_LIGHT_MIN);
+}
+
+/**
+ * A pixel is "sprite content" if it is foreground AND not part of the chrome
+ * (dividers / labels). This is the key signal for separator-row detection.
+ */
+function isSpritePx(r: number, g: number, b: number, a: number): boolean {
+  if (a < ALPHA_THRESHOLD) return false;
+  return !isChrome(r, g, b, a);
 }
 
 /**
@@ -243,34 +277,36 @@ export function detectLabelBlocks(
 ): LabelBlockSettings {
   const { data, w, h } = readImage(img);
 
-  // Per-column / per-row foreground counts (excluding near-white background).
+  // Per-column / per-row SPRITE-CONTENT counts. We classify each pixel as one
+  // of: chrome (background, divider lines, label text) vs sprite content.
+  // A separator row has ~0 sprite-content pixels even though it may be full
+  // of magenta-divider or yellow-label pixels.
   const colFg = new Uint32Array(w);
   const rowFg = new Uint32Array(h);
   for (let y = 0; y < h; y++) {
     for (let x = 0; x < w; x++) {
       const p = (y * w + x) * 4;
-      if (isFg(data[p], data[p + 1], data[p + 2], data[p + 3])) {
+      if (isSpritePx(data[p], data[p + 1], data[p + 2], data[p + 3])) {
         colFg[x]++;
         rowFg[y]++;
       }
     }
   }
 
-  // Vertical separator columns ≈ rows where the column is almost entirely BG.
-  const vCenters = findSeparatorBands(colFg, h, 0.005);
-  const hCenters = findSeparatorBands(rowFg, w, 0.005);
+  // A column/row is a separator if very few pixels are sprite-content.
+  // 1.5% tolerates label-text bleed-through and AA fringes near sprite edges.
+  const vCenters = findSeparatorBands(colFg, h, 0.015);
+  const hCenters = findSeparatorBands(rowFg, w, 0.015);
 
   // Convert to block ranges (need at least ~80px to count as a block).
   let xRanges = bandsToRanges(vCenters, w, 80);
   let yRanges = bandsToRanges(hCenters, h, 80);
 
-  // If hints provided and detected count is way off, fall back to even split.
-  if (hintCols && Math.abs(xRanges.length - hintCols) > 1) {
-    xRanges = evenSplit(0, w, hintCols);
-  }
-  if (hintRows && Math.abs(yRanges.length - hintRows) > 1) {
-    yRanges = evenSplit(0, h, hintRows);
-  }
+  // If hints provided and detected count is off, snap to the nearest exact
+  // count instead of falling back to a naive even split: keep the strongest
+  // separator centers if too many were found, or evenly subdivide if too few.
+  if (hintCols) xRanges = snapRanges(xRanges, vCenters, w, hintCols);
+  if (hintRows) yRanges = snapRanges(yRanges, hCenters, h, hintRows);
 
   const blocks: BlockRect[] = [];
   let idx = 0;
@@ -322,6 +358,74 @@ function evenSplit(
       start: Math.round(start + i * step),
       end: Math.round(start + (i + 1) * step),
     });
+  }
+  return out;
+}
+
+/**
+ * Reconcile auto-detected ranges with a hinted target count.
+ *
+ *   - If detected count == target: trust detection (best case).
+ *   - If detected > target: keep the largest target+1 separator gaps so we end
+ *     up with exactly `target` ranges. This drops spurious thin bands inside
+ *     a true block (e.g. label underline).
+ *   - If detected < target: subdivide the longest detected ranges evenly until
+ *     we have `target` ranges. Preserves the strong outer boundaries we DID
+ *     find while filling in missed inner ones.
+ */
+function snapRanges(
+  detected: { start: number; end: number }[],
+  centers: number[],
+  imgEnd: number,
+  target: number,
+): { start: number; end: number }[] {
+  if (detected.length === target) return detected;
+
+  // If we have any detected ranges, work from those; otherwise fall back to a
+  // naive even split across the full image.
+  if (detected.length === 0) return evenSplit(0, imgEnd, target);
+
+  if (detected.length > target) {
+    // Sort by length descending and keep the `target` largest, then re-sort
+    // by position.
+    const sortedByLen = [...detected].sort(
+      (a, b) => b.end - b.start - (a.end - a.start),
+    );
+    const keep = sortedByLen.slice(0, target).sort((a, b) => a.start - b.start);
+    // Stitch gaps so kept ranges still tile the image edge-to-edge.
+    return stitchRanges(keep, imgEnd);
+  }
+
+  // detected.length < target: subdivide longest ranges.
+  const ranges = [...detected];
+  while (ranges.length < target) {
+    let longestIdx = 0;
+    for (let i = 1; i < ranges.length; i++) {
+      if (ranges[i].end - ranges[i].start > ranges[longestIdx].end - ranges[longestIdx].start) {
+        longestIdx = i;
+      }
+    }
+    const r = ranges[longestIdx];
+    const mid = Math.round((r.start + r.end) / 2);
+    ranges.splice(longestIdx, 1, { start: r.start, end: mid }, { start: mid, end: r.end });
+  }
+  return ranges;
+}
+
+/** Force a list of ranges to span [0, imgEnd] with no gaps. */
+function stitchRanges(
+  ranges: { start: number; end: number }[],
+  imgEnd: number,
+): { start: number; end: number }[] {
+  if (ranges.length === 0) return [{ start: 0, end: imgEnd }];
+  const out: { start: number; end: number }[] = [];
+  let cursor = 0;
+  for (let i = 0; i < ranges.length; i++) {
+    const next = i < ranges.length - 1 ? ranges[i + 1].start : imgEnd;
+    const start = i === 0 ? 0 : cursor;
+    const end = i === ranges.length - 1 ? imgEnd : Math.round((ranges[i].end + ranges[i + 1].start) / 2);
+    out.push({ start, end });
+    cursor = end;
   }
   return out;
 }
