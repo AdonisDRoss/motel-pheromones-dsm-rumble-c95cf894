@@ -110,7 +110,7 @@ export function CharacterSelect({ onConfirm, onBack, mode = "3v3" }: CharacterSe
 
       {/* ===================== DESKTOP / PORTRAIT BODY ===================== */}
       <div className="flex-1 min-h-0 grid gap-2 p-2 sm:p-3 grid-cols-[1fr_auto_1fr] [@media(pointer:coarse)_and_(orientation:landscape)]:hidden">
-        <TeamPanel side="P1" picks={p1} active={active === "P1"} onClick={() => setActive("P1")} />
+        <TeamPanel side="P1" picks={p1} slots={PICKS} active={active === "P1"} onClick={() => setActive("P1")} />
         <CenterColumn
           active={active}
           p1={p1} p2={p2}
@@ -120,14 +120,14 @@ export function CharacterSelect({ onConfirm, onBack, mode = "3v3" }: CharacterSe
           onStart={start}
           ready={ready}
         />
-        <TeamPanel side="P2" picks={p2} active={active === "P2"} onClick={() => setActive("P2")} />
+        <TeamPanel side="P2" picks={p2} slots={PICKS} active={active === "P2"} onClick={() => setActive("P2")} />
       </div>
 
       {/* ===================== MOBILE LANDSCAPE BODY ===================== */}
       {/* Hard 3-col layout: [P1 rail | center | P2 rail]. Rails are fixed-width so the center
           can compute a dense 3x2 fighter grid. Fight button is absolutely pinned bottom-right. */}
       <div className="hidden [@media(pointer:coarse)_and_(orientation:landscape)]:grid flex-1 min-h-0 grid-cols-[96px_1fr_96px] gap-1 p-1">
-        <CompactTeam side="P1" picks={p1} active={active === "P1"} onClick={() => setActive("P1")} />
+        <CompactTeam side="P1" picks={p1} slots={PICKS} active={active === "P1"} onClick={() => setActive("P1")} />
 
         <div className="relative min-w-0 min-h-0 flex flex-col">
           {/* Selecting label — tiny */}
@@ -164,18 +164,18 @@ export function CharacterSelect({ onConfirm, onBack, mode = "3v3" }: CharacterSe
             ].join(" ")}
             style={{ bottom: "calc(env(safe-area-inset-bottom) + 0.25rem)" }}
           >
-            {ready ? "FIGHT!" : `PICK ${6 - p1.length - p2.length}`}
+            {ready ? "FIGHT!" : `PICK ${PICKS * 2 - p1.length - p2.length}`}
           </button>
         </div>
 
-        <CompactTeam side="P2" picks={p2} active={active === "P2"} onClick={() => setActive("P2")} />
+        <CompactTeam side="P2" picks={p2} slots={PICKS} active={active === "P2"} onClick={() => setActive("P2")} />
       </div>
 
       {/* ===================== MOBILE PORTRAIT BODY ===================== */}
       <div className="hidden [@media(pointer:coarse)_and_(orientation:portrait)]:flex flex-1 min-h-0 flex-col gap-1.5 p-2">
         <div className="grid grid-cols-2 gap-1.5 shrink-0">
-          <TeamPanel side="P1" picks={p1} active={active === "P1"} onClick={() => setActive("P1")} compact />
-          <TeamPanel side="P2" picks={p2} active={active === "P2"} onClick={() => setActive("P2")} compact />
+          <TeamPanel side="P1" picks={p1} slots={PICKS} active={active === "P1"} onClick={() => setActive("P1")} compact />
+          <TeamPanel side="P2" picks={p2} slots={PICKS} active={active === "P2"} onClick={() => setActive("P2")} compact />
         </div>
         <div className="font-punk text-xs text-paper/70 text-center shrink-0">
           Selecting: <span className="text-electric-yellow font-display text-base">{active}</span>
@@ -211,7 +211,7 @@ export function CharacterSelect({ onConfirm, onBack, mode = "3v3" }: CharacterSe
                 : "bg-paper/20 text-paper/40",
             ].join(" ")}
           >
-            {ready ? "FIGHT!" : `PICK ${6 - p1.length - p2.length} MORE`}
+            {ready ? "FIGHT!" : `PICK ${PICKS * 2 - p1.length - p2.length} MORE`}
           </button>
         </div>
       </div>
