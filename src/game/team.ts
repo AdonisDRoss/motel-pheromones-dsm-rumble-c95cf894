@@ -39,7 +39,8 @@ function configureRushIn(incoming: Fighter, target: Fighter, side: "P1" | "P2") 
   target.vy = -8;
 }
 
-export function makeTeam(side: "P1" | "P2", ids: [FighterId, FighterId, FighterId]): Team {
+export function makeTeam(side: "P1" | "P2", ids: FighterId[]): Team {
+  if (ids.length === 0) throw new Error("makeTeam requires at least one fighter id");
   const facing: 1 | -1 = side === "P1" ? 1 : -1;
   const x = side === "P1" ? 220 : STAGE_W - 264;
   // Spawn directly on the main floor (matches PLATFORMS[0] in stage.ts at y = STAGE_H - 80).
