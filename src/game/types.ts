@@ -73,6 +73,10 @@ export interface Fighter {
   // Frames remaining of the post-landing recovery animation (jumpLand).
   // Drives a brief "land" pose right after touching ground from a jump.
   landTimer: number;
+
+  // Frames remaining of the tag-out exit animation, set on the outgoing
+  // fighter when a tag swap happens. Independent of `tagRush` (incoming).
+  tagOutTimer: number;
 }
 
 export interface Platform {
