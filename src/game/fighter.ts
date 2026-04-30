@@ -444,6 +444,29 @@ export function drawFighter(ctx: CanvasRenderingContext2D, f: Fighter) {
       ctx.fillRect(dx, dy, drawW, drawH);
       ctx.globalCompositeOperation = "source-over";
     }
+
+    // ----- Damage overlay (procedural scratches/dirt) -----
+    // Optional HP-tied intensity boost: if hp drops below 50%, ramp the
+    // overlay's *visual* intensity an extra 0–35% without permanently
+    // bumping damageOverlay (which is reserved for cumulative wear).
+    const hpFrac = Math.max(0, Math.min(1, f.hp / Math.max(1, f.maxHp)));
+    const hpBoost = (1 - hpFrac) * 0.35;
+    const overlayAlpha = Math.min(0.85, f.damageOverlay + hpBoost);
+    if (overlayAlpha > 0.02) {
+      drawDamageOverlay(ctx, dx, dy, drawW, drawH, overlayAlpha, f);
+    }
+
+    // ----- Impact flash (white → red) drawn on top of overlay -----
+    if (f.flashStage !== "none") {
+      ctx.globalCompositeOperation = "source-atop";
+      ctx.fillStyle =
+        f.flashStage === "white"
+          ? "hsla(0,0%,100%,0.85)"
+          : "hsla(0,90%,55%,0.7)";
+      ctx.fillRect(dx, dy, drawW, drawH);
+      ctx.globalCompositeOperation = "source-over";
+    }
+
     // Attack telegraph (still useful while we don't have attack frames)
     if (f.attackActive > 0) {
       const armX = f.facing === 1 ? f.x + f.w : f.x - 30;
