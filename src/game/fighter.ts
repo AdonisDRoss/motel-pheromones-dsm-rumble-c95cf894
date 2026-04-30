@@ -64,6 +64,9 @@ export function makeFighter(id: FighterId, x: number, y: number, facing: 1 | -1 
     dashTimer: 0,
     tauntTimer: 0,
     grooveActive: 0,
+    damageOverlay: 0,
+    flashTimer: 0,
+    flashStage: "none",
   };
 }
 

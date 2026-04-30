@@ -57,6 +57,11 @@ export interface Fighter {
   dashTimer: number;        // frames remaining of forward dash
   tauntTimer: number;       // frames remaining of taunt anim
   grooveActive: number;     // frames of groove FX (visual only for now)
+
+  // Damage overlay system (no new sprites — overlay is drawn on top of base)
+  damageOverlay: number;    // 0..1 — accumulated wear from hits
+  flashTimer: number;       // frames remaining of color flash on impact
+  flashStage: "none" | "white" | "red"; // which color we're in this flash
 }
 
 export interface Platform {
