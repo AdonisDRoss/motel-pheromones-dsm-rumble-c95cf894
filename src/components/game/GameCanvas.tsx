@@ -239,8 +239,8 @@ export function GameCanvas({
     });
     onMeterFull(() => sfxMeterFull());
 
-    const teamP1: Team = makeTeam("P1", p1Roster as [FighterId, FighterId, FighterId]);
-    const teamP2: Team = makeTeam("P2", p2Roster as [FighterId, FighterId, FighterId]);
+    const teamP1: Team = makeTeam("P1", p1Roster as FighterId[]);
+    const teamP2: Team = makeTeam("P2", p2Roster as FighterId[]);
     let winner: "P1" | "P2" | null = null;
     let roundEndTimer = 0;
 
