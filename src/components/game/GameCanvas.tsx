@@ -396,7 +396,10 @@ export function GameCanvas({
             // Meters update from the actual damage dealt
             onHitLanded(attacker, target, hb.damage);
             const becameKO = hpBefore > 0 && target.hp <= 0;
-            const weight = becameKO ? "ko" : "jab";
+            const isHeavy =
+              hb.owner.attackKind === "heavy" ||
+              hb.owner.attackKind === "kick";
+            const weight = becameKO ? "ko" : isHeavy ? "heavy" : "jab";
             emitHit({ x: hitX, y: hitY, weight });
             // Splash when meter newly fills
             if (!attackerFullBefore && attacker.meterFull) {
