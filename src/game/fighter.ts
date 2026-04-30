@@ -74,7 +74,6 @@ export function makeFighter(id: FighterId, x: number, y: number, facing: 1 | -1 
 }
 
 export function updateFighter(f: Fighter, input: InputState | null) {
-  const wasOnGround = f.onGround;
   // Tick down timers
   if (f.hitstun > 0) f.hitstun--;
   if (f.attackCooldown > 0) f.attackCooldown--;
