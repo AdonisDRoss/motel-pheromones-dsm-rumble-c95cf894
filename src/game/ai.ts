@@ -35,6 +35,13 @@ function clearEdges(into: InputState) {
   into.attackPressed = false;
   into.tagPressed = false;
   into.superPressed = false;
+  into.lightPressed = false;
+  into.heavyPressed = false;
+  into.kickPressed = false;
+  into.grabPressed = false;
+  into.specialPressed = false;
+  into.groovePressed = false;
+  into.grabHeld = false;
 }
 
 function clearAll(into: InputState) {

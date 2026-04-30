@@ -59,6 +59,11 @@ export function makeFighter(id: FighterId, x: number, y: number, facing: 1 | -1 
     comboCount: 0,
     comboTimer: 0,
     glowPhase: 0,
+    attackKind: "none",
+    blocking: false,
+    dashTimer: 0,
+    tauntTimer: 0,
+    grooveActive: 0,
   };
 }
 
@@ -67,6 +72,13 @@ export function updateFighter(f: Fighter, input: InputState | null) {
   if (f.hitstun > 0) f.hitstun--;
   if (f.attackCooldown > 0) f.attackCooldown--;
   if (f.attackActive > 0) f.attackActive--;
+  if (f.attackActive === 0 && f.attackKind !== "none" && f.attackCooldown <= 4) {
+    // Clear attack kind once cooldown is nearly done so animator falls back to idle.
+    f.attackKind = "none";
+  }
+  if (f.dashTimer > 0) f.dashTimer--;
+  if (f.tauntTimer > 0) f.tauntTimer--;
+  if (f.grooveActive > 0) f.grooveActive--;
   if (f.dropThrough > 0) f.dropThrough--;
   if (f.invuln > 0) f.invuln--;
   if (f.tagRush > 0) f.tagRush--;
@@ -81,8 +93,18 @@ export function updateFighter(f: Fighter, input: InputState | null) {
 
   const canAct = f.hitstun === 0 && !f.isDummy && input !== null;
 
+  // BLOCK: back-direction held + Y held. Reduces but doesn't fully prevent
+  // damage (handled in applyHit via target.blocking flag).
+  f.blocking = false;
+  if (canAct && input && f.onGround) {
+    const backHeld = (f.facing === 1 && input.left) || (f.facing === -1 && input.right);
+    if (backHeld && input.grabHeld) {
+      f.blocking = true;
+    }
+  }
+
   // Horizontal input
-  if (canAct && input) {
+  if (canAct && input && !f.blocking && f.tauntTimer === 0) {
     if (input.left) {
       f.vx -= WALK_ACCEL;
       f.facing = -1;
@@ -91,7 +113,8 @@ export function updateFighter(f: Fighter, input: InputState | null) {
       f.vx += WALK_ACCEL;
       f.facing = 1;
     }
-    f.vx = Math.max(-WALK_MAX, Math.min(WALK_MAX, f.vx));
+    const cap = f.dashTimer > 0 ? WALK_MAX * 1.7 : WALK_MAX;
+    f.vx = Math.max(-cap, Math.min(cap, f.vx));
 
     // Jump (edge-triggered)
     if (input.upPressed && f.jumpsLeft > 0) {
@@ -106,16 +129,55 @@ export function updateFighter(f: Fighter, input: InputState | null) {
       f.dropThrough = 12;
     }
 
-    // Attack (jab) — edge-triggered
-    if (input.attackPressed && f.attackCooldown === 0 && f.attackActive === 0) {
-      f.attackActive = 8; // hitbox live ~8 frames
-      f.attackCooldown = 22;
+    // ----- Attacks (A/B/X/Y) -----
+    const canStartAttack = f.attackCooldown === 0 && f.attackActive === 0 && f.tauntTimer === 0;
+
+    // GROOVE activation (all four buttons) — pure FX for now, gives a meter pop.
+    if (input.groovePressed) {
+      f.grooveActive = 90;
+      f.meter = Math.min(100, f.meter + 35);
+    }
+
+    if (canStartAttack) {
+      // SPECIAL (Y+B) takes priority — only fires when meter is full.
+      if (input.specialPressed && f.meterFull) {
+        f.attackKind = "heavy";
+        f.attackActive = 14;
+        f.attackCooldown = 36;
+        f.meterFull = false;
+        f.meter = 0;
+      } else if (input.heavyPressed) {
+        f.attackKind = "heavy";
+        f.attackActive = 12;
+        f.attackCooldown = 34;
+      } else if (input.kickPressed) {
+        f.attackKind = "kick";
+        f.attackActive = 10;
+        f.attackCooldown = 26;
+      } else if (input.grabPressed && !f.blocking) {
+        f.attackKind = "grab";
+        f.attackActive = 8;
+        f.attackCooldown = 30;
+      } else if (input.lightPressed || input.attackPressed) {
+        f.attackKind = "light";
+        f.attackActive = 8;
+        f.attackCooldown = 22;
+      }
+    }
+
+    // DASH: forward-direction + kick (X) starts a forward burst.
+    if (input.kickPressed && f.onGround && f.dashTimer === 0) {
+      const fwdHeld = (f.facing === 1 && input.right) || (f.facing === -1 && input.left);
+      if (fwdHeld && f.attackKind !== "kick") {
+        f.dashTimer = 14;
+        f.vx += f.facing * 4;
+      }
     }
   }
 
   // Friction
   if (f.onGround) {
-    if (!input || (!input.left && !input.right) || !canAct) f.vx *= FRICTION;
+    if (!input || (!input.left && !input.right) || !canAct || f.blocking) f.vx *= FRICTION;
   } else {
     f.vx *= AIR_FRICTION;
   }
@@ -192,16 +254,39 @@ export interface Hitbox {
 
 export function getActiveHitbox(f: Fighter): Hitbox | null {
   if (f.attackActive === 0) return null;
-  const reach = 46;
+  // Per-attack hitbox tuning — heavy hits harder/farther, kick is mid-reach
+  // with horizontal knockback, grab pulls the target close, light is the
+  // baseline jab.
+  let reach = 46, h = 36, yOff = 18, damage = 6, knockback = 4.2;
+  let angle = f.facing === 1 ? -0.45 : Math.PI + 0.45;
+  switch (f.attackKind) {
+    case "heavy":
+      reach = 64; h = 44; yOff = 14; damage = 14; knockback = 7.8;
+      angle = f.facing === 1 ? -0.55 : Math.PI + 0.55;
+      break;
+    case "kick":
+      reach = 56; h = 28; yOff = 30; damage = 9; knockback = 5.4;
+      angle = f.facing === 1 ? -0.15 : Math.PI + 0.15;
+      break;
+    case "grab":
+      reach = 32; h = 56; yOff = 8; damage = 4; knockback = 1.5;
+      angle = f.facing === 1 ? Math.PI : 0; // pull toward grabber
+      break;
+    case "light":
+    case "none":
+    default:
+      // defaults above
+      break;
+  }
   const hx = f.facing === 1 ? f.x + f.w - 6 : f.x - reach + 6;
   return {
     x: hx,
-    y: f.y + 18,
+    y: f.y + yOff,
     w: reach,
-    h: 36,
-    damage: 6,
-    knockback: 4.2,
-    angle: f.facing === 1 ? -0.45 : Math.PI + 0.45,
+    h,
+    damage,
+    knockback,
+    angle,
     owner: f,
   };
 }
@@ -228,14 +313,26 @@ export function rectsOverlap(
 
 export function applyHit(target: Fighter, hb: Hitbox) {
   if (target.invuln > 0 || target.ko) return;
-  target.damage += hb.damage;
-  target.hp = Math.max(0, target.hp - hb.damage);
+  // Block: only valid when target is facing the attacker. 70% damage reduction
+  // and reduced knockback. Grab attacks bypass blocks.
+  let dmg = hb.damage;
+  let kb = hb.knockback;
+  const facingAttacker =
+    (hb.owner.x + hb.owner.w / 2 < target.x + target.w / 2 && target.facing === -1) ||
+    (hb.owner.x + hb.owner.w / 2 > target.x + target.w / 2 && target.facing === 1);
+  const isGrab = hb.owner.attackKind === "grab";
+  if (target.blocking && facingAttacker && !isGrab) {
+    dmg *= 0.3;
+    kb *= 0.4;
+  }
+  target.damage += dmg;
+  target.hp = Math.max(0, target.hp - dmg);
   if (target.hp <= 0) {
     target.ko = true;
   }
   // Knockback scales with accumulated damage (platform-fighter feel)
   const scale = 1 + target.damage / 40;
-  const power = hb.knockback * scale;
+  const power = kb * scale;
   target.vx = Math.cos(hb.angle) * power;
   target.vy = Math.sin(hb.angle) * power - 2.2;
   target.hitstun = Math.min(40, 10 + Math.floor(target.damage / 6));
@@ -272,6 +369,30 @@ export function drawFighter(ctx: CanvasRenderingContext2D, f: Fighter) {
   const hitFlash = f.hitstun > 0 && f.hitstun % 4 < 2;
   const invulnFlash = f.invuln > 0 && f.invuln % 6 < 3;
   ctx.globalAlpha = f.invuln > 0 ? 0.7 : 1;
+
+  // Groove activation aura (pink lightning ring)
+  if (f.grooveActive > 0) {
+    const a = (f.grooveActive % 12) / 12;
+    ctx.save();
+    ctx.globalAlpha = 0.55 * (f.grooveActive / 90);
+    ctx.strokeStyle = "hsl(320, 100%, 65%)";
+    ctx.lineWidth = 4;
+    ctx.beginPath();
+    ctx.arc(f.x + f.w / 2, f.y + f.h / 2, 38 + a * 10, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.restore();
+  }
+  // Block shield indicator
+  if (f.blocking) {
+    ctx.save();
+    ctx.globalAlpha = 0.55;
+    ctx.strokeStyle = "hsl(200, 95%, 70%)";
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.arc(f.x + f.w / 2, f.y + f.h / 2, 32, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.restore();
+  }
 
   const frame = getSpriteFrame(f);
   // Compute the sprite draw box up front so the label block below can anchor

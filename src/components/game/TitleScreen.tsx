@@ -3,9 +3,10 @@ import factionLM from "@/assets/factions/lmnop.jpeg";
 
 interface TitleScreenProps {
   onStart: () => void;
+  onControls?: () => void;
 }
 
-export function TitleScreen({ onStart }: TitleScreenProps) {
+export function TitleScreen({ onStart, onControls }: TitleScreenProps) {
   return (
     <div
       className="
@@ -52,6 +53,18 @@ export function TitleScreen({ onStart }: TitleScreenProps) {
         >
           PRESS START
         </button>
+
+        {onControls && (
+          <div className="mt-3">
+            <button
+              type="button"
+              onClick={onControls}
+              className="font-display text-base sm:text-lg text-paper border-2 border-paper/60 rounded px-4 py-1 hover:bg-paper hover:text-ink transition-colors"
+            >
+              CONTROLS
+            </button>
+          </div>
+        )}
 
         <p className="font-punk text-xs mt-4 sm:mt-6 text-paper/60 [@media(pointer:coarse)]:hidden">
           Pick your crews → mash buttons → win the block.

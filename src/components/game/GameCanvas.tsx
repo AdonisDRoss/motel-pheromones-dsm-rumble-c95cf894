@@ -479,9 +479,9 @@ export function GameCanvas({
       ctx.font = "12px 'Special Elite', monospace";
       ctx.fillStyle = "hsla(45, 25%, 94%, 0.85)";
       ctx.textAlign = "left";
-      ctx.fillText("P1: WASD · F jab · H tag · G super", 20, STAGE_H - 14);
+      ctx.fillText("P1: WASD · F=A G=B R=X T=Y · H tag", 20, STAGE_H - 14);
       ctx.textAlign = "right";
-      ctx.fillText("Arrows · J jab · L tag · K super :P2", STAGE_W - 20, STAGE_H - 14);
+      ctx.fillText("Arrows · J=A K=B U=X I=Y · L tag :P2", STAGE_W - 20, STAGE_H - 14);
       ctx.restore();
 
       if (winner) {
