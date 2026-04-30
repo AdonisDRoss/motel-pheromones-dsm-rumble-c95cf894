@@ -338,10 +338,12 @@ function FighterCard({
 }
 
 function TeamPanel({
-  side, picks, active, onClick, compact,
-}: { side: Side; picks: string[]; active: boolean; onClick: () => void; compact?: boolean }) {
+  side, picks, slots, active, onClick, compact,
+}: { side: Side; picks: string[]; slots: number; active: boolean; onClick: () => void; compact?: boolean }) {
   const faction = TEAM_FACTIONS[side];
   const accent = side === "P1" ? "hot-pink" : "sky-blast";
+  const slotIdxs = Array.from({ length: slots }, (_, i) => i);
+  const cols = slots === 1 ? "grid-cols-1" : "grid-cols-3";
   return (
     <button
       type="button"
@@ -363,8 +365,8 @@ function TeamPanel({
           <div className={`font-punk ${compact ? "text-[9px]" : "text-[10px]"} text-paper/70 leading-tight`}>{faction.name}</div>
         </div>
       </div>
-      <div className={`grid grid-cols-3 ${compact ? "gap-0.5" : "gap-1"}`}>
-        {[0, 1, 2].map((i) => {
+      <div className={`grid ${cols} ${compact ? "gap-0.5" : "gap-1"}`}>
+        {slotIdxs.map((i) => {
           const id = picks[i];
           return (
             <div
@@ -391,10 +393,11 @@ function TeamPanel({
 
 /** Tall narrow team column for landscape layout (left/right rails). */
 function CompactTeam({
-  side, picks, active, onClick,
-}: { side: Side; picks: string[]; active: boolean; onClick: () => void }) {
+  side, picks, slots, active, onClick,
+}: { side: Side; picks: string[]; slots: number; active: boolean; onClick: () => void }) {
   const faction = TEAM_FACTIONS[side];
   const accent = side === "P1" ? "hot-pink" : "sky-blast";
+  const slotIdxs = Array.from({ length: slots }, (_, i) => i);
   return (
     <button
       type="button"
@@ -412,7 +415,7 @@ function CompactTeam({
         </div>
       </div>
       <div className="flex flex-col gap-1 flex-1 min-h-0">
-        {[0, 1, 2].map((i) => {
+        {slotIdxs.map((i) => {
           const id = picks[i];
           return (
             <div
