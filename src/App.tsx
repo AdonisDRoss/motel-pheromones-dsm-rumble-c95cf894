@@ -12,6 +12,7 @@ import CharacterDetail from "./pages/CharacterDetail.tsx";
 import { loadAllCustomFighters } from "@/game/sprites/customFightersStore";
 import { loadJtAnims } from "@/game/sprites/jtSheet";
 import { getJtV2Anims } from "@/game/sprites/jtV2";
+import { getJtV3Anims } from "@/game/sprites/jtV3";
 import { getHewV2Anims } from "@/game/sprites/hewV2";
 import { FIGHTER_ANIMS } from "@/game/sprites/manifest";
 
@@ -24,9 +25,16 @@ const App = () => {
     // Slice JT's mega-sheet into per-anim strips and merge into the manifest.
     loadJtAnims()
       .then((anims) => {
-        // v1 mega-sheet first (provides every anim), then v2 overrides the
-        // 6 anims we have hand-redrawn in the new style.
-        Object.assign(FIGHTER_ANIMS.JT, anims, getJtV2Anims());
+        // Layered overrides, lowest → highest priority:
+        //   v1 mega-sheet  (covers every AnimKey)
+        //   v2 hand-redraw (6 anims in the new style)
+        //   v3 Sprite Cutter export (latest, 10 anims wired into engine keys)
+        Object.assign(
+          FIGHTER_ANIMS.JT,
+          anims,
+          getJtV2Anims(),
+          getJtV3Anims(),
+        );
       })
       .catch(() => {});
     // Hew has no v1 mega-sheet — v2 strips ARE his sprite set for now.
