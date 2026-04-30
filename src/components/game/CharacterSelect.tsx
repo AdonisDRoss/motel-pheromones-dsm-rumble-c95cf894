@@ -27,11 +27,14 @@ function labelFor(id: string): string {
 interface CharacterSelectProps {
   onConfirm: (p1: Roster, p2: Roster) => void;
   onBack: () => void;
+  /** Number of fighters per side. "1v1" = 1, "3v3" = 3. Defaults to 3v3. */
+  mode?: "1v1" | "3v3";
 }
 
 type Side = "P1" | "P2";
 
-export function CharacterSelect({ onConfirm, onBack }: CharacterSelectProps) {
+export function CharacterSelect({ onConfirm, onBack, mode = "3v3" }: CharacterSelectProps) {
+  const PICKS = mode === "1v1" ? 1 : 3;
   const [p1, setP1] = useState<string[]>([]);
   const [p2, setP2] = useState<string[]>([]);
   const [active, setActive] = useState<Side>("P1");
@@ -46,17 +49,17 @@ export function CharacterSelect({ onConfirm, onBack }: CharacterSelectProps) {
 
   const allFighters: string[] = [...BUILTIN_FIGHTERS, ...customs.map((c) => c.id)];
 
-  const ready = p1.length === 3 && p2.length === 3;
+  const ready = p1.length === PICKS && p2.length === PICKS;
 
   const toggle = (id: string) => {
     const cur = active === "P1" ? p1 : p2;
     const set = active === "P1" ? setP1 : setP2;
     if (cur.includes(id)) { set(cur.filter((x) => x !== id)); return; }
-    if (cur.length >= 3) return;
+    if (cur.length >= PICKS) return;
     set([...cur, id]);
-    if (cur.length + 1 === 3) {
+    if (cur.length + 1 === PICKS) {
       const other = active === "P1" ? p2 : p1;
-      if (other.length < 3) setActive(active === "P1" ? "P2" : "P1");
+      if (other.length < PICKS) setActive(active === "P1" ? "P2" : "P1");
     }
   };
 
@@ -88,7 +91,10 @@ export function CharacterSelect({ onConfirm, onBack }: CharacterSelectProps) {
       {/* Header — heavily compressed on touch landscape */}
       <div className="shrink-0 flex items-center justify-between px-3 sm:px-4 py-1.5 sm:py-2 bg-ink/80 border-b-2 border-electric-yellow [@media(pointer:coarse)_and_(orientation:landscape)]:px-2 [@media(pointer:coarse)_and_(orientation:landscape)]:py-0.5 [@media(pointer:coarse)_and_(orientation:landscape)]:border-b">
         <button type="button" onClick={onBack} className="font-display text-sm text-electric-yellow hover:text-hot-pink [@media(pointer:coarse)_and_(orientation:landscape)]:text-xs">◀ TITLE</button>
-        <div className="font-display text-base sm:text-2xl text-paper [@media(pointer:coarse)_and_(orientation:landscape)]:text-sm">PICK YOUR CREW</div>
+        <div className="font-display text-base sm:text-2xl text-paper [@media(pointer:coarse)_and_(orientation:landscape)]:text-sm">
+          {mode === "1v1" ? "PICK YOUR FIGHTER" : "PICK YOUR CREW"}
+          <span className="ml-2 font-punk text-xs text-electric-yellow">{mode.toUpperCase()}</span>
+        </div>
         <div className="flex items-center gap-2">
           <button
             type="button"
@@ -104,7 +110,7 @@ export function CharacterSelect({ onConfirm, onBack }: CharacterSelectProps) {
 
       {/* ===================== DESKTOP / PORTRAIT BODY ===================== */}
       <div className="flex-1 min-h-0 grid gap-2 p-2 sm:p-3 grid-cols-[1fr_auto_1fr] [@media(pointer:coarse)_and_(orientation:landscape)]:hidden">
-        <TeamPanel side="P1" picks={p1} active={active === "P1"} onClick={() => setActive("P1")} />
+        <TeamPanel side="P1" picks={p1} slots={PICKS} active={active === "P1"} onClick={() => setActive("P1")} />
         <CenterColumn
           active={active}
           p1={p1} p2={p2}
@@ -114,14 +120,14 @@ export function CharacterSelect({ onConfirm, onBack }: CharacterSelectProps) {
           onStart={start}
           ready={ready}
         />
-        <TeamPanel side="P2" picks={p2} active={active === "P2"} onClick={() => setActive("P2")} />
+        <TeamPanel side="P2" picks={p2} slots={PICKS} active={active === "P2"} onClick={() => setActive("P2")} />
       </div>
 
       {/* ===================== MOBILE LANDSCAPE BODY ===================== */}
       {/* Hard 3-col layout: [P1 rail | center | P2 rail]. Rails are fixed-width so the center
           can compute a dense 3x2 fighter grid. Fight button is absolutely pinned bottom-right. */}
       <div className="hidden [@media(pointer:coarse)_and_(orientation:landscape)]:grid flex-1 min-h-0 grid-cols-[96px_1fr_96px] gap-1 p-1">
-        <CompactTeam side="P1" picks={p1} active={active === "P1"} onClick={() => setActive("P1")} />
+        <CompactTeam side="P1" picks={p1} slots={PICKS} active={active === "P1"} onClick={() => setActive("P1")} />
 
         <div className="relative min-w-0 min-h-0 flex flex-col">
           {/* Selecting label — tiny */}
@@ -158,18 +164,18 @@ export function CharacterSelect({ onConfirm, onBack }: CharacterSelectProps) {
             ].join(" ")}
             style={{ bottom: "calc(env(safe-area-inset-bottom) + 0.25rem)" }}
           >
-            {ready ? "FIGHT!" : `PICK ${6 - p1.length - p2.length}`}
+            {ready ? "FIGHT!" : `PICK ${PICKS * 2 - p1.length - p2.length}`}
           </button>
         </div>
 
-        <CompactTeam side="P2" picks={p2} active={active === "P2"} onClick={() => setActive("P2")} />
+        <CompactTeam side="P2" picks={p2} slots={PICKS} active={active === "P2"} onClick={() => setActive("P2")} />
       </div>
 
       {/* ===================== MOBILE PORTRAIT BODY ===================== */}
       <div className="hidden [@media(pointer:coarse)_and_(orientation:portrait)]:flex flex-1 min-h-0 flex-col gap-1.5 p-2">
         <div className="grid grid-cols-2 gap-1.5 shrink-0">
-          <TeamPanel side="P1" picks={p1} active={active === "P1"} onClick={() => setActive("P1")} compact />
-          <TeamPanel side="P2" picks={p2} active={active === "P2"} onClick={() => setActive("P2")} compact />
+          <TeamPanel side="P1" picks={p1} slots={PICKS} active={active === "P1"} onClick={() => setActive("P1")} compact />
+          <TeamPanel side="P2" picks={p2} slots={PICKS} active={active === "P2"} onClick={() => setActive("P2")} compact />
         </div>
         <div className="font-punk text-xs text-paper/70 text-center shrink-0">
           Selecting: <span className="text-electric-yellow font-display text-base">{active}</span>
@@ -205,7 +211,7 @@ export function CharacterSelect({ onConfirm, onBack }: CharacterSelectProps) {
                 : "bg-paper/20 text-paper/40",
             ].join(" ")}
           >
-            {ready ? "FIGHT!" : `PICK ${6 - p1.length - p2.length} MORE`}
+            {ready ? "FIGHT!" : `PICK ${PICKS * 2 - p1.length - p2.length} MORE`}
           </button>
         </div>
       </div>
@@ -332,10 +338,12 @@ function FighterCard({
 }
 
 function TeamPanel({
-  side, picks, active, onClick, compact,
-}: { side: Side; picks: string[]; active: boolean; onClick: () => void; compact?: boolean }) {
+  side, picks, slots, active, onClick, compact,
+}: { side: Side; picks: string[]; slots: number; active: boolean; onClick: () => void; compact?: boolean }) {
   const faction = TEAM_FACTIONS[side];
   const accent = side === "P1" ? "hot-pink" : "sky-blast";
+  const slotIdxs = Array.from({ length: slots }, (_, i) => i);
+  const cols = slots === 1 ? "grid-cols-1" : "grid-cols-3";
   return (
     <button
       type="button"
@@ -357,8 +365,8 @@ function TeamPanel({
           <div className={`font-punk ${compact ? "text-[9px]" : "text-[10px]"} text-paper/70 leading-tight`}>{faction.name}</div>
         </div>
       </div>
-      <div className={`grid grid-cols-3 ${compact ? "gap-0.5" : "gap-1"}`}>
-        {[0, 1, 2].map((i) => {
+      <div className={`grid ${cols} ${compact ? "gap-0.5" : "gap-1"}`}>
+        {slotIdxs.map((i) => {
           const id = picks[i];
           return (
             <div
@@ -385,10 +393,11 @@ function TeamPanel({
 
 /** Tall narrow team column for landscape layout (left/right rails). */
 function CompactTeam({
-  side, picks, active, onClick,
-}: { side: Side; picks: string[]; active: boolean; onClick: () => void }) {
+  side, picks, slots, active, onClick,
+}: { side: Side; picks: string[]; slots: number; active: boolean; onClick: () => void }) {
   const faction = TEAM_FACTIONS[side];
   const accent = side === "P1" ? "hot-pink" : "sky-blast";
+  const slotIdxs = Array.from({ length: slots }, (_, i) => i);
   return (
     <button
       type="button"
@@ -406,7 +415,7 @@ function CompactTeam({
         </div>
       </div>
       <div className="flex flex-col gap-1 flex-1 min-h-0">
-        {[0, 1, 2].map((i) => {
+        {slotIdxs.map((i) => {
           const id = picks[i];
           return (
             <div

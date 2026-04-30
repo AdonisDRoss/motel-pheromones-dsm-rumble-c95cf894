@@ -1,8 +1,10 @@
 import factionMP from "@/assets/factions/motel-pheromones.jpeg";
 import factionLM from "@/assets/factions/lmnop.jpeg";
 
+type Mode = "1v1" | "3v3";
+
 interface TitleScreenProps {
-  onStart: () => void;
+  onStart: (mode: Mode) => void;
   onControls?: () => void;
 }
 
@@ -43,16 +45,25 @@ export function TitleScreen({ onStart, onControls }: TitleScreenProps) {
           RUMBLE
         </h2>
         <p className="font-punk text-xs sm:text-sm md:text-base mt-3 text-paper/80 landscape:[@media(pointer:coarse)]:hidden">
-          3v3 tag-team brawler · Lefty's Block
+          Tag-team brawler · Lefty's Block
         </p>
 
-        <button
-          type="button"
-          onClick={onStart}
-          className="mt-4 sm:mt-8 font-display text-xl sm:text-3xl md:text-4xl bg-electric-yellow text-ink border-4 border-ink rounded px-6 sm:px-8 py-2 sm:py-3 shadow-[6px_6px_0_hsl(var(--hot-pink))] hover:translate-x-1 hover:translate-y-1 hover:shadow-[2px_2px_0_hsl(var(--hot-pink))] transition-transform landscape:[@media(pointer:coarse)]:mt-2"
-        >
-          PRESS START
-        </button>
+        <div className="mt-4 sm:mt-8 flex flex-col sm:flex-row items-center justify-center gap-3 landscape:[@media(pointer:coarse)]:mt-2 landscape:[@media(pointer:coarse)]:gap-2">
+          <button
+            type="button"
+            onClick={() => onStart("3v3")}
+            className="font-display text-xl sm:text-3xl md:text-4xl bg-electric-yellow text-ink border-4 border-ink rounded px-6 sm:px-8 py-2 sm:py-3 shadow-[6px_6px_0_hsl(var(--hot-pink))] hover:translate-x-1 hover:translate-y-1 hover:shadow-[2px_2px_0_hsl(var(--hot-pink))] transition-transform"
+          >
+            3v3 RUMBLE
+          </button>
+          <button
+            type="button"
+            onClick={() => onStart("1v1")}
+            className="font-display text-xl sm:text-3xl md:text-4xl bg-hot-pink text-paper border-4 border-ink rounded px-6 sm:px-8 py-2 sm:py-3 shadow-[6px_6px_0_hsl(var(--electric-yellow))] hover:translate-x-1 hover:translate-y-1 hover:shadow-[2px_2px_0_hsl(var(--electric-yellow))] transition-transform"
+          >
+            1v1 DUEL
+          </button>
+        </div>
 
         {onControls && (
           <div className="mt-3">
