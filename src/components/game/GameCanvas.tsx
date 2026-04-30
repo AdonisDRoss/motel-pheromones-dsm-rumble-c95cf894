@@ -204,6 +204,12 @@ export function GameCanvas({
         burstAt(e.x, e.y, 1);
         addTrauma(0.15);
         sfxJab();
+      } else if (e.weight === "heavy") {
+        // Heavy hit: large burst + meaningful screen shake.
+        burstAt(e.x, e.y, 3);
+        addTrauma(0.55);
+        freeze(60);
+        sfxJab();
       } else if (e.weight === "special") {
         burstAt(e.x, e.y, 2);
         splashAt(e.x, e.y - 30, "special");
