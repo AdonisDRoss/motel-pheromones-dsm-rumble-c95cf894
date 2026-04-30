@@ -60,13 +60,13 @@ export function ControlsScreen({ onBack }: Props) {
               <Row k="↑" label="JUMP (toggle)" color="acid-green" />
               <Row k="↓" label="CROUCH (toggle)" color="acid-green" />
               <Row k="→" label="MOVE FORWARD" color="electric-yellow" />
-              <Row k="←" label="MOVE BACK" color="electric-blue" />
+              <Row k="←" label="MOVE BACK" color="sky-blast" />
             </ul>
             <div className="border-t border-paper/15 my-3" />
             <ul className="space-y-1.5 text-sm">
-              <Row k="BACK + Y" label="BLOCK (hold)" color="electric-blue" />
+              <Row k="BACK + Y" label="BLOCK (hold)" color="sky-blast" />
               <Row k="↑↑" label="DOUBLE JUMP" color="acid-green" />
-              <Row k="BACK + X" label="TAG OUT" color="electric-blue" />
+              <Row k="BACK + X" label="TAG OUT" color="sky-blast" />
               <Row k="→ + X" label="DASH" color="electric-yellow" />
             </ul>
           </Panel>
@@ -102,7 +102,7 @@ export function ControlsScreen({ onBack }: Props) {
               unleash your <span className="text-hot-pink">GROOVE</span>.
             </p>
           </Panel>
-          <Panel accent="electric-blue" title="NOTES">
+          <Panel accent="sky-blast" title="NOTES">
             <ul className="text-sm space-y-1.5 text-paper/80 list-disc pl-4">
               <li>Toggles allow freedom of movement.</li>
               <li>Perfect timing = more groove, more damage.</li>
@@ -121,7 +121,7 @@ function Panel({
   children,
 }: {
   title: string;
-  accent: "hot-pink" | "electric-yellow" | "electric-blue" | "acid-green";
+  accent: "hot-pink" | "electric-yellow" | "sky-blast" | "acid-green";
   children: React.ReactNode;
 }) {
   const accentVar = `hsl(var(--${accent}))`;
@@ -151,7 +151,7 @@ function Row({
 }: {
   k: string;
   label: string;
-  color: "hot-pink" | "electric-yellow" | "electric-blue" | "acid-green";
+  color: "hot-pink" | "electric-yellow" | "sky-blast" | "acid-green";
 }) {
   const c = `hsl(var(--${color}))`;
   return (
