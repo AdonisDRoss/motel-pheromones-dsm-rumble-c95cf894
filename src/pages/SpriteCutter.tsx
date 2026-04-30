@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -51,11 +51,7 @@ export default function SpriteCutter() {
       }
       // Default character name = file stem
       setCharacter(file.name.replace(/\.[^.]+$/, "").toLowerCase());
-      toast.success(
-        mode === "grid"
-          ? "Auto-detected grid"
-          : `Detected ${0} blocks`.replace("0", String(0)) + ` ${detectMsg(i, mode)}`,
-      );
+      toast.success(mode === "grid" ? "Auto-detected grid" : "Detected label blocks");
       URL.revokeObjectURL(url);
     };
     i.onerror = () => toast.error("Could not load image");
@@ -406,9 +402,6 @@ export default function SpriteCutter() {
   );
 }
 
-function detectMsg(img: HTMLImageElement, mode: Mode) {
-  return mode === "blocks" ? `(${img.naturalWidth}×${img.naturalHeight})` : "";
-}
 
 function Field({ label, children }: { label: string; children: React.ReactNode }) {
   return (
