@@ -553,3 +553,73 @@ function roundedRect(
   ctx.quadraticCurveTo(x, y, x + r, y);
   ctx.closePath();
 }
+
+/**
+ * Procedural "damage" overlay — scratches, dirt smudges, and at high
+ * intensity a few blood specks. Drawn with `source-atop` so it only
+ * paints over the sprite's opaque pixels and leaves the background
+ * untouched. Pattern is seeded per-fighter so it stays put across
+ * frames instead of shimmering.
+ */
+function drawDamageOverlay(
+  ctx: CanvasRenderingContext2D,
+  dx: number,
+  dy: number,
+  dw: number,
+  dh: number,
+  alpha: number,
+  f: Fighter,
+) {
+  // Cheap deterministic seeded RNG so the marks are stable per-fighter.
+  let seed = 0;
+  for (const c of f.id) seed = (seed * 31 + c.charCodeAt(0)) >>> 0;
+  const rand = () => {
+    seed = (seed * 1664525 + 1013904223) >>> 0;
+    return (seed & 0xffffff) / 0xffffff;
+  };
+
+  ctx.save();
+  ctx.globalCompositeOperation = "source-atop";
+
+  // Layer 1: dirt smudges (low alpha, large soft rects).
+  const smudges = Math.floor(3 + alpha * 6);
+  ctx.fillStyle = `hsla(25, 30%, 18%, ${0.35 * alpha})`;
+  for (let i = 0; i < smudges; i++) {
+    const x = dx + rand() * dw;
+    const y = dy + rand() * dh;
+    const w = 6 + rand() * 14;
+    const h = 4 + rand() * 10;
+    ctx.fillRect(x, y, w, h);
+  }
+
+  // Layer 2: scratches (thin diagonal lines).
+  ctx.strokeStyle = `hsla(0, 0%, 10%, ${0.55 * alpha})`;
+  ctx.lineWidth = 1.2;
+  const scratches = Math.floor(2 + alpha * 8);
+  for (let i = 0; i < scratches; i++) {
+    const x = dx + rand() * dw;
+    const y = dy + dh * 0.2 + rand() * dh * 0.7;
+    const len = 6 + rand() * 18;
+    const ang = (rand() - 0.5) * 0.9; // mostly diagonal
+    ctx.beginPath();
+    ctx.moveTo(x, y);
+    ctx.lineTo(x + Math.cos(ang) * len, y + Math.sin(ang) * len);
+    ctx.stroke();
+  }
+
+  // Layer 3: blood specks — only show once damage is significant.
+  if (alpha > 0.35) {
+    const drops = Math.floor((alpha - 0.35) * 14);
+    ctx.fillStyle = `hsla(0, 80%, 40%, ${0.85 * alpha})`;
+    for (let i = 0; i < drops; i++) {
+      const x = dx + rand() * dw;
+      const y = dy + dh * 0.15 + rand() * dh * 0.55;
+      const r = 1 + rand() * 1.8;
+      ctx.beginPath();
+      ctx.arc(x, y, r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+
+  ctx.restore();
+}
