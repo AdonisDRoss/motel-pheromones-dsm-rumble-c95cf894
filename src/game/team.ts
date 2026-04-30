@@ -146,6 +146,11 @@ export function resetTeam(team: Team, side: "P1" | "P2") {
     f.damageOverlay = 0;
     f.flashTimer = 0;
     f.flashStage = "none";
+    f.lightChain = 0;
+    f.lightChainTimer = 0;
+    f.landTimer = 0;
+    f.tagOutTimer = 0;
+    f.tagRush = 0;
     resetMeters(f);
   });
   team.activeIndex = 0;
