@@ -88,12 +88,6 @@ function readImage(img: HTMLImageElement): {
   return { data: ctx.getImageData(0, 0, w, h).data, w, h };
 }
 
-/** A pixel is "foreground" (sprite-y) if it has alpha and isn't near-white. */
-function isFg(r: number, g: number, b: number, a: number): boolean {
-  if (a < ALPHA_THRESHOLD) return false;
-  return !(r >= BG_LIGHT_MIN && g >= BG_LIGHT_MIN && b >= BG_LIGHT_MIN);
-}
-
 /**
  * A pixel is "sprite content" if it is foreground AND not part of the chrome
  * (dividers / labels). This is the key signal for separator-row detection.
