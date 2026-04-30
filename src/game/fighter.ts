@@ -90,6 +90,7 @@ export function updateFighter(f: Fighter, input: InputState | null) {
   if (f.invuln > 0) f.invuln--;
   if (f.tagRush > 0) f.tagRush--;
   if (f.landTimer > 0) f.landTimer--;
+  if (f.tagOutTimer > 0) f.tagOutTimer--;
   if (f.lightChainTimer > 0) {
     f.lightChainTimer--;
     if (f.lightChainTimer === 0) f.lightChain = 0;
