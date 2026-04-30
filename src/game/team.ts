@@ -139,6 +139,9 @@ export function resetTeam(team: Team, side: "P1" | "P2") {
     f.jumpsLeft = 2;
     f.onGround = true;
     f.dropThrough = 0;
+    f.damageOverlay = 0;
+    f.flashTimer = 0;
+    f.flashStage = "none";
     resetMeters(f);
   });
   team.activeIndex = 0;
