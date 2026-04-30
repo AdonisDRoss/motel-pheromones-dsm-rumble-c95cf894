@@ -254,16 +254,39 @@ export interface Hitbox {
 
 export function getActiveHitbox(f: Fighter): Hitbox | null {
   if (f.attackActive === 0) return null;
-  const reach = 46;
+  // Per-attack hitbox tuning — heavy hits harder/farther, kick is mid-reach
+  // with horizontal knockback, grab pulls the target close, light is the
+  // baseline jab.
+  let reach = 46, h = 36, yOff = 18, damage = 6, knockback = 4.2;
+  let angle = f.facing === 1 ? -0.45 : Math.PI + 0.45;
+  switch (f.attackKind) {
+    case "heavy":
+      reach = 64; h = 44; yOff = 14; damage = 14; knockback = 7.8;
+      angle = f.facing === 1 ? -0.55 : Math.PI + 0.55;
+      break;
+    case "kick":
+      reach = 56; h = 28; yOff = 30; damage = 9; knockback = 5.4;
+      angle = f.facing === 1 ? -0.15 : Math.PI + 0.15;
+      break;
+    case "grab":
+      reach = 32; h = 56; yOff = 8; damage = 4; knockback = 1.5;
+      angle = f.facing === 1 ? Math.PI : 0; // pull toward grabber
+      break;
+    case "light":
+    case "none":
+    default:
+      // defaults above
+      break;
+  }
   const hx = f.facing === 1 ? f.x + f.w - 6 : f.x - reach + 6;
   return {
     x: hx,
-    y: f.y + 18,
+    y: f.y + yOff,
     w: reach,
-    h: 36,
-    damage: 6,
-    knockback: 4.2,
-    angle: f.facing === 1 ? -0.45 : Math.PI + 0.45,
+    h,
+    damage,
+    knockback,
+    angle,
     owner: f,
   };
 }
@@ -290,14 +313,26 @@ export function rectsOverlap(
 
 export function applyHit(target: Fighter, hb: Hitbox) {
   if (target.invuln > 0 || target.ko) return;
-  target.damage += hb.damage;
-  target.hp = Math.max(0, target.hp - hb.damage);
+  // Block: only valid when target is facing the attacker. 70% damage reduction
+  // and reduced knockback. Grab attacks bypass blocks.
+  let dmg = hb.damage;
+  let kb = hb.knockback;
+  const facingAttacker =
+    (hb.owner.x + hb.owner.w / 2 < target.x + target.w / 2 && target.facing === -1) ||
+    (hb.owner.x + hb.owner.w / 2 > target.x + target.w / 2 && target.facing === 1);
+  const isGrab = hb.owner.attackKind === "grab";
+  if (target.blocking && facingAttacker && !isGrab) {
+    dmg *= 0.3;
+    kb *= 0.4;
+  }
+  target.damage += dmg;
+  target.hp = Math.max(0, target.hp - dmg);
   if (target.hp <= 0) {
     target.ko = true;
   }
   // Knockback scales with accumulated damage (platform-fighter feel)
   const scale = 1 + target.damage / 40;
-  const power = hb.knockback * scale;
+  const power = kb * scale;
   target.vx = Math.cos(hb.angle) * power;
   target.vy = Math.sin(hb.angle) * power - 2.2;
   target.hitstun = Math.min(40, 10 + Math.floor(target.damage / 6));
