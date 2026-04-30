@@ -37,6 +37,9 @@ function configureRushIn(incoming: Fighter, target: Fighter, side: "P1" | "P2") 
   // Outgoing: slight back-launch for hype
   target.vx = side === "P1" ? -6 : 6;
   target.vy = -8;
+  // Drive the tagOut animation for a short window so the outgoing fighter
+  // visibly plays the exit pose before disappearing.
+  target.tagOutTimer = 18;
 }
 
 export function makeTeam(side: "P1" | "P2", ids: FighterId[]): Team {
