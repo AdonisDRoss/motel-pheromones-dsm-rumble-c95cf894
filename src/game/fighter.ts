@@ -67,6 +67,9 @@ export function makeFighter(id: FighterId, x: number, y: number, facing: 1 | -1 
     damageOverlay: 0,
     flashTimer: 0,
     flashStage: "none",
+    lightChain: 0,
+    lightChainTimer: 0,
+    landTimer: 0,
   };
 }
 
