@@ -74,6 +74,7 @@ export function makeFighter(id: FighterId, x: number, y: number, facing: 1 | -1 
 }
 
 export function updateFighter(f: Fighter, input: InputState | null) {
+  const wasOnGround = f.onGround;
   // Tick down timers
   if (f.hitstun > 0) f.hitstun--;
   if (f.attackCooldown > 0) f.attackCooldown--;
@@ -88,6 +89,11 @@ export function updateFighter(f: Fighter, input: InputState | null) {
   if (f.dropThrough > 0) f.dropThrough--;
   if (f.invuln > 0) f.invuln--;
   if (f.tagRush > 0) f.tagRush--;
+  if (f.landTimer > 0) f.landTimer--;
+  if (f.lightChainTimer > 0) {
+    f.lightChainTimer--;
+    if (f.lightChainTimer === 0) f.lightChain = 0;
+  }
 
   // Trail emission during the dash-in
   if (f.tagRush > 0) {
