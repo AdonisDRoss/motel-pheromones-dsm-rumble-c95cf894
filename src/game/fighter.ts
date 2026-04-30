@@ -64,6 +64,9 @@ export function makeFighter(id: FighterId, x: number, y: number, facing: 1 | -1 
     dashTimer: 0,
     tauntTimer: 0,
     grooveActive: 0,
+    damageOverlay: 0,
+    flashTimer: 0,
+    flashStage: "none",
   };
 }
 
@@ -340,6 +343,21 @@ export function applyHit(target: Fighter, hb: Hitbox) {
   // Brief "flinch invuln" right after a hit so the next overlapping hitbox
   // frame can't immediately re-hit before knockback separates the fighters.
   target.invuln = Math.max(target.invuln, 8);
+
+  // ----- Damage overlay & impact flash -----
+  // Heavier attacks scuff the fighter up faster. Cap at 1 so we don't go
+  // fully opaque and lose the underlying sprite.
+  const wear =
+    hb.owner.attackKind === "heavy" ? 0.14
+      : hb.owner.attackKind === "kick" ? 0.10
+      : hb.owner.attackKind === "grab" ? 0.05
+      : 0.07; // light / default
+  target.damageOverlay = Math.min(1, target.damageOverlay + wear);
+
+  // Two-stage flash: white for ~3 frames (≈0.05s @60fps), then red for ~3.
+  // Total 6 frames; drawFighter inspects flashTimer to pick the color.
+  target.flashTimer = 6;
+  target.flashStage = "white";
 }
 
 export function drawFighter(ctx: CanvasRenderingContext2D, f: Fighter) {
@@ -369,6 +387,14 @@ export function drawFighter(ctx: CanvasRenderingContext2D, f: Fighter) {
   const hitFlash = f.hitstun > 0 && f.hitstun % 4 < 2;
   const invulnFlash = f.invuln > 0 && f.invuln % 6 < 3;
   ctx.globalAlpha = f.invuln > 0 ? 0.7 : 1;
+
+  // Tick the impact-flash timer (rendered every frame, so this is the right place).
+  if (f.flashTimer > 0) {
+    f.flashTimer--;
+    if (f.flashTimer > 3) f.flashStage = "white";
+    else if (f.flashTimer > 0) f.flashStage = "red";
+    else f.flashStage = "none";
+  }
 
   // Groove activation aura (pink lightning ring)
   if (f.grooveActive > 0) {
@@ -418,6 +444,29 @@ export function drawFighter(ctx: CanvasRenderingContext2D, f: Fighter) {
       ctx.fillRect(dx, dy, drawW, drawH);
       ctx.globalCompositeOperation = "source-over";
     }
+
+    // ----- Damage overlay (procedural scratches/dirt) -----
+    // Optional HP-tied intensity boost: if hp drops below 50%, ramp the
+    // overlay's *visual* intensity an extra 0–35% without permanently
+    // bumping damageOverlay (which is reserved for cumulative wear).
+    const hpFrac = Math.max(0, Math.min(1, f.hp / Math.max(1, f.maxHp)));
+    const hpBoost = (1 - hpFrac) * 0.35;
+    const overlayAlpha = Math.min(0.85, f.damageOverlay + hpBoost);
+    if (overlayAlpha > 0.02) {
+      drawDamageOverlay(ctx, dx, dy, drawW, drawH, overlayAlpha, f);
+    }
+
+    // ----- Impact flash (white → red) drawn on top of overlay -----
+    if (f.flashStage !== "none") {
+      ctx.globalCompositeOperation = "source-atop";
+      ctx.fillStyle =
+        f.flashStage === "white"
+          ? "hsla(0,0%,100%,0.85)"
+          : "hsla(0,90%,55%,0.7)";
+      ctx.fillRect(dx, dy, drawW, drawH);
+      ctx.globalCompositeOperation = "source-over";
+    }
+
     // Attack telegraph (still useful while we don't have attack frames)
     if (f.attackActive > 0) {
       const armX = f.facing === 1 ? f.x + f.w : f.x - 30;
@@ -503,4 +552,74 @@ function roundedRect(
   ctx.lineTo(x, y + r);
   ctx.quadraticCurveTo(x, y, x + r, y);
   ctx.closePath();
+}
+
+/**
+ * Procedural "damage" overlay — scratches, dirt smudges, and at high
+ * intensity a few blood specks. Drawn with `source-atop` so it only
+ * paints over the sprite's opaque pixels and leaves the background
+ * untouched. Pattern is seeded per-fighter so it stays put across
+ * frames instead of shimmering.
+ */
+function drawDamageOverlay(
+  ctx: CanvasRenderingContext2D,
+  dx: number,
+  dy: number,
+  dw: number,
+  dh: number,
+  alpha: number,
+  f: Fighter,
+) {
+  // Cheap deterministic seeded RNG so the marks are stable per-fighter.
+  let seed = 0;
+  for (const c of f.id) seed = (seed * 31 + c.charCodeAt(0)) >>> 0;
+  const rand = () => {
+    seed = (seed * 1664525 + 1013904223) >>> 0;
+    return (seed & 0xffffff) / 0xffffff;
+  };
+
+  ctx.save();
+  ctx.globalCompositeOperation = "source-atop";
+
+  // Layer 1: dirt smudges (low alpha, large soft rects).
+  const smudges = Math.floor(3 + alpha * 6);
+  ctx.fillStyle = `hsla(25, 30%, 18%, ${0.35 * alpha})`;
+  for (let i = 0; i < smudges; i++) {
+    const x = dx + rand() * dw;
+    const y = dy + rand() * dh;
+    const w = 6 + rand() * 14;
+    const h = 4 + rand() * 10;
+    ctx.fillRect(x, y, w, h);
+  }
+
+  // Layer 2: scratches (thin diagonal lines).
+  ctx.strokeStyle = `hsla(0, 0%, 10%, ${0.55 * alpha})`;
+  ctx.lineWidth = 1.2;
+  const scratches = Math.floor(2 + alpha * 8);
+  for (let i = 0; i < scratches; i++) {
+    const x = dx + rand() * dw;
+    const y = dy + dh * 0.2 + rand() * dh * 0.7;
+    const len = 6 + rand() * 18;
+    const ang = (rand() - 0.5) * 0.9; // mostly diagonal
+    ctx.beginPath();
+    ctx.moveTo(x, y);
+    ctx.lineTo(x + Math.cos(ang) * len, y + Math.sin(ang) * len);
+    ctx.stroke();
+  }
+
+  // Layer 3: blood specks — only show once damage is significant.
+  if (alpha > 0.35) {
+    const drops = Math.floor((alpha - 0.35) * 14);
+    ctx.fillStyle = `hsla(0, 80%, 40%, ${0.85 * alpha})`;
+    for (let i = 0; i < drops; i++) {
+      const x = dx + rand() * dw;
+      const y = dy + dh * 0.15 + rand() * dh * 0.55;
+      const r = 1 + rand() * 1.8;
+      ctx.beginPath();
+      ctx.arc(x, y, r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+
+  ctx.restore();
 }

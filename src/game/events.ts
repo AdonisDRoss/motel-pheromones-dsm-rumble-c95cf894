@@ -1,6 +1,6 @@
 // Lightweight pub/sub for game events so fx, sfx, shake, hitstop can subscribe.
 
-export type HitWeight = "jab" | "special" | "super" | "ko";
+export type HitWeight = "jab" | "heavy" | "special" | "super" | "ko";
 
 export interface HitEvent {
   x: number;

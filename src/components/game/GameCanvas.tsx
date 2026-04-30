@@ -204,6 +204,12 @@ export function GameCanvas({
         burstAt(e.x, e.y, 1);
         addTrauma(0.15);
         sfxJab();
+      } else if (e.weight === "heavy") {
+        // Heavy hit: large burst + meaningful screen shake.
+        burstAt(e.x, e.y, 3);
+        addTrauma(0.55);
+        freeze(60);
+        sfxJab();
       } else if (e.weight === "special") {
         burstAt(e.x, e.y, 2);
         splashAt(e.x, e.y - 30, "special");
@@ -390,7 +396,10 @@ export function GameCanvas({
             // Meters update from the actual damage dealt
             onHitLanded(attacker, target, hb.damage);
             const becameKO = hpBefore > 0 && target.hp <= 0;
-            const weight = becameKO ? "ko" : "jab";
+            const isHeavy =
+              hb.owner.attackKind === "heavy" ||
+              hb.owner.attackKind === "kick";
+            const weight = becameKO ? "ko" : isHeavy ? "heavy" : "jab";
             emitHit({ x: hitX, y: hitY, weight });
             // Splash when meter newly fills
             if (!attackerFullBefore && attacker.meterFull) {
