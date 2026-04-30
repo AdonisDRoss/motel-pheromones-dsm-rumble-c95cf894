@@ -186,6 +186,36 @@ export default function SpriteCutter() {
   return (
     <div className="min-h-screen bg-[hsl(var(--night))] text-[hsl(var(--paper))] p-6">
       <div className="max-w-7xl mx-auto space-y-6">
+        {/* Sticky top action bar — always visible while scrolling so the
+            export buttons stay reachable on mobile/short screens. */}
+        {img && (mode === "grid" ? grid : layout) && (
+          <div
+            className="sticky top-0 z-30 -mx-6 px-6 py-2 bg-[hsl(var(--night))]/95 backdrop-blur border-b border-[hsl(var(--hot-pink))]/40 flex flex-wrap items-center gap-2"
+            style={{ paddingTop: "calc(env(safe-area-inset-top) + 0.5rem)" }}
+          >
+            <span className="text-xs text-white/60 mr-auto">
+              {character || "untitled"} · {visibleRowCount} {mode === "grid" ? "rows" : "blocks"}
+            </span>
+            <Button
+              disabled={busy}
+              onClick={() => doExport(false)}
+              size="sm"
+              className="bg-[hsl(var(--hot-pink))] hover:bg-[hsl(var(--hot-pink))]/80 text-white font-bold"
+            >
+              {busy ? "Exporting…" : "Export Game Sprites"}
+            </Button>
+            <Button
+              disabled={busy}
+              onClick={() => doExport(true)}
+              size="sm"
+              variant="secondary"
+              className="bg-[hsl(var(--acid-green))]/20 hover:bg-[hsl(var(--acid-green))]/30 text-[hsl(var(--acid-green))] border border-[hsl(var(--acid-green))]/40"
+            >
+              Power Only
+            </Button>
+          </div>
+        )}
+
         <header className="border-b-2 border-[hsl(var(--hot-pink))] pb-4">
           <h1 className="text-4xl font-black tracking-tight">
             <span className="text-[hsl(var(--hot-pink))]">LEFTY'S BLOCK</span>{" "}
