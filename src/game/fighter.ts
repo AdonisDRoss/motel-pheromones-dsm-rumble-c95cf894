@@ -59,6 +59,11 @@ export function makeFighter(id: FighterId, x: number, y: number, facing: 1 | -1 
     comboCount: 0,
     comboTimer: 0,
     glowPhase: 0,
+    attackKind: "none",
+    blocking: false,
+    dashTimer: 0,
+    tauntTimer: 0,
+    grooveActive: 0,
   };
 }
 
@@ -67,6 +72,13 @@ export function updateFighter(f: Fighter, input: InputState | null) {
   if (f.hitstun > 0) f.hitstun--;
   if (f.attackCooldown > 0) f.attackCooldown--;
   if (f.attackActive > 0) f.attackActive--;
+  if (f.attackActive === 0 && f.attackKind !== "none" && f.attackCooldown <= 4) {
+    // Clear attack kind once cooldown is nearly done so animator falls back to idle.
+    f.attackKind = "none";
+  }
+  if (f.dashTimer > 0) f.dashTimer--;
+  if (f.tauntTimer > 0) f.tauntTimer--;
+  if (f.grooveActive > 0) f.grooveActive--;
   if (f.dropThrough > 0) f.dropThrough--;
   if (f.invuln > 0) f.invuln--;
   if (f.tagRush > 0) f.tagRush--;
@@ -81,8 +93,18 @@ export function updateFighter(f: Fighter, input: InputState | null) {
 
   const canAct = f.hitstun === 0 && !f.isDummy && input !== null;
 
+  // BLOCK: back-direction held + Y held. Reduces but doesn't fully prevent
+  // damage (handled in applyHit via target.blocking flag).
+  f.blocking = false;
+  if (canAct && input && f.onGround) {
+    const backHeld = (f.facing === 1 && input.left) || (f.facing === -1 && input.right);
+    if (backHeld && input.grabHeld) {
+      f.blocking = true;
+    }
+  }
+
   // Horizontal input
-  if (canAct && input) {
+  if (canAct && input && !f.blocking && f.tauntTimer === 0) {
     if (input.left) {
       f.vx -= WALK_ACCEL;
       f.facing = -1;
@@ -91,7 +113,8 @@ export function updateFighter(f: Fighter, input: InputState | null) {
       f.vx += WALK_ACCEL;
       f.facing = 1;
     }
-    f.vx = Math.max(-WALK_MAX, Math.min(WALK_MAX, f.vx));
+    const cap = f.dashTimer > 0 ? WALK_MAX * 1.7 : WALK_MAX;
+    f.vx = Math.max(-cap, Math.min(cap, f.vx));
 
     // Jump (edge-triggered)
     if (input.upPressed && f.jumpsLeft > 0) {
@@ -106,16 +129,55 @@ export function updateFighter(f: Fighter, input: InputState | null) {
       f.dropThrough = 12;
     }
 
-    // Attack (jab) — edge-triggered
-    if (input.attackPressed && f.attackCooldown === 0 && f.attackActive === 0) {
-      f.attackActive = 8; // hitbox live ~8 frames
-      f.attackCooldown = 22;
+    // ----- Attacks (A/B/X/Y) -----
+    const canStartAttack = f.attackCooldown === 0 && f.attackActive === 0 && f.tauntTimer === 0;
+
+    // GROOVE activation (all four buttons) — pure FX for now, gives a meter pop.
+    if (input.groovePressed) {
+      f.grooveActive = 90;
+      f.meter = Math.min(100, f.meter + 35);
+    }
+
+    if (canStartAttack) {
+      // SPECIAL (Y+B) takes priority — only fires when meter is full.
+      if (input.specialPressed && f.meterFull) {
+        f.attackKind = "heavy";
+        f.attackActive = 14;
+        f.attackCooldown = 36;
+        f.meterFull = false;
+        f.meter = 0;
+      } else if (input.heavyPressed) {
+        f.attackKind = "heavy";
+        f.attackActive = 12;
+        f.attackCooldown = 34;
+      } else if (input.kickPressed) {
+        f.attackKind = "kick";
+        f.attackActive = 10;
+        f.attackCooldown = 26;
+      } else if (input.grabPressed && !f.blocking) {
+        f.attackKind = "grab";
+        f.attackActive = 8;
+        f.attackCooldown = 30;
+      } else if (input.lightPressed || input.attackPressed) {
+        f.attackKind = "light";
+        f.attackActive = 8;
+        f.attackCooldown = 22;
+      }
+    }
+
+    // DASH: forward-direction + kick (X) starts a forward burst.
+    if (input.kickPressed && f.onGround && f.dashTimer === 0) {
+      const fwdHeld = (f.facing === 1 && input.right) || (f.facing === -1 && input.left);
+      if (fwdHeld && f.attackKind !== "kick") {
+        f.dashTimer = 14;
+        f.vx += f.facing * 4;
+      }
     }
   }
 
   // Friction
   if (f.onGround) {
-    if (!input || (!input.left && !input.right) || !canAct) f.vx *= FRICTION;
+    if (!input || (!input.left && !input.right) || !canAct || f.blocking) f.vx *= FRICTION;
   } else {
     f.vx *= AIR_FRICTION;
   }

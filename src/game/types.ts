@@ -50,6 +50,13 @@ export interface Fighter {
   comboCount: number;       // active combo length
   comboTimer: number;       // frames until combo resets
   glowPhase: number;        // for portrait pulse animation
+
+  // New A/B/X/Y attack state
+  attackKind: "none" | "light" | "heavy" | "kick" | "grab";
+  blocking: boolean;        // back+Y held
+  dashTimer: number;        // frames remaining of forward dash
+  tauntTimer: number;       // frames remaining of taunt anim
+  grooveActive: number;     // frames of groove FX (visual only for now)
 }
 
 export interface Platform {
