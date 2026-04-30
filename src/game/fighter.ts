@@ -370,6 +370,30 @@ export function drawFighter(ctx: CanvasRenderingContext2D, f: Fighter) {
   const invulnFlash = f.invuln > 0 && f.invuln % 6 < 3;
   ctx.globalAlpha = f.invuln > 0 ? 0.7 : 1;
 
+  // Groove activation aura (pink lightning ring)
+  if (f.grooveActive > 0) {
+    const a = (f.grooveActive % 12) / 12;
+    ctx.save();
+    ctx.globalAlpha = 0.55 * (f.grooveActive / 90);
+    ctx.strokeStyle = "hsl(320, 100%, 65%)";
+    ctx.lineWidth = 4;
+    ctx.beginPath();
+    ctx.arc(f.x + f.w / 2, f.y + f.h / 2, 38 + a * 10, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.restore();
+  }
+  // Block shield indicator
+  if (f.blocking) {
+    ctx.save();
+    ctx.globalAlpha = 0.55;
+    ctx.strokeStyle = "hsl(200, 95%, 70%)";
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.arc(f.x + f.w / 2, f.y + f.h / 2, 32, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.restore();
+  }
+
   const frame = getSpriteFrame(f);
   // Compute the sprite draw box up front so the label block below can anchor
   // to the visible top of the sprite, not the (smaller) gameplay hitbox.
