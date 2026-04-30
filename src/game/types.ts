@@ -62,6 +62,17 @@ export interface Fighter {
   damageOverlay: number;    // 0..1 — accumulated wear from hits
   flashTimer: number;       // frames remaining of color flash on impact
   flashStage: "none" | "white" | "red"; // which color we're in this flash
+
+  // Visual-only combo chain index for the light-attack chain (1 → 2 → 3).
+  // Increments on each consecutive light press inside `lightChainTimer`;
+  // resets to 0 once the timer expires. Used purely to pick lightAttack /
+  // lightAttack2 / lightAttack3 sprite strips — no gameplay impact.
+  lightChain: 0 | 1 | 2 | 3;
+  lightChainTimer: number;  // frames before the chain resets
+
+  // Frames remaining of the post-landing recovery animation (jumpLand).
+  // Drives a brief "land" pose right after touching ground from a jump.
+  landTimer: number;
 }
 
 export interface Platform {
