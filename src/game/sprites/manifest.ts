@@ -16,13 +16,30 @@ export type AnimKey =
   | "walk"
   | "run"
   | "jump"
+  | "jumpStart"      // pre-jump windup / takeoff (vy < 0, just left ground)
+  | "jumpAir"        // airborne loop (apex / falling without attack)
+  | "jumpLand"       // landing recovery (just touched ground from a jump)
+  | "jumpKick"       // airborne kick
+  | "jumpAttack"     // airborne light/heavy attack
   | "crouch"
   | "crouchEnter"
   | "crouchIdle"
   | "crouchExit"
   | "lightAttack"
+  | "lightAttack2"   // 2nd hit of light combo
+  | "lightAttack3"   // 3rd hit of light combo
   | "heavyAttack"
   | "kick"
+  | "sweep"          // crouching kick (down + kick)
+  | "block"          // back+grab held
+  | "dash"           // forward dash
+  | "hitLight"       // light flinch (alias for "hurt", plays on jab hits)
+  | "hitHeavy"       // big stagger (heavy/kick hits)
+  | "knockdown"      // KO'd / falling after a fatal hit
+  | "getUp"          // post-tag-in invuln window
+  | "tagIn"          // rush-in entry
+  | "tagOut"         // exit when swapped out
+  | "tauntB"         // alt taunt
   | "special1"   // Power Chord Slash slot
   | "special2"   // Mic Scream slot
   | "special3"   // Stage Dive slot
@@ -36,8 +53,11 @@ export type AnimKey =
 // Default frame counts, mirrored from the template rows.
 export const ANIM_FRAME_COUNT: Record<AnimKey, number> = {
   idle: 4, walk: 6, run: 6, jump: 3,
+  jumpStart: 2, jumpAir: 2, jumpLand: 2, jumpKick: 2, jumpAttack: 3,
   crouch: 2, crouchEnter: 2, crouchIdle: 2, crouchExit: 2,
   lightAttack: 3, heavyAttack: 3, kick: 3,
+  lightAttack2: 4, lightAttack3: 4, sweep: 3, block: 2, dash: 3,
+  hitLight: 2, hitHeavy: 3, knockdown: 3, getUp: 3, tagIn: 3, tagOut: 3, tauntB: 2,
   special1: 10, special2: 10, special3: 10,
   encoreDash: 10, encoreFollowup: 10,
   hurt: 2, down: 2, taunt: 2, victory: 3,
