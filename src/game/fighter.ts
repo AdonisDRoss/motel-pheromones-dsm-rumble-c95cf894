@@ -343,6 +343,21 @@ export function applyHit(target: Fighter, hb: Hitbox) {
   // Brief "flinch invuln" right after a hit so the next overlapping hitbox
   // frame can't immediately re-hit before knockback separates the fighters.
   target.invuln = Math.max(target.invuln, 8);
+
+  // ----- Damage overlay & impact flash -----
+  // Heavier attacks scuff the fighter up faster. Cap at 1 so we don't go
+  // fully opaque and lose the underlying sprite.
+  const wear =
+    hb.owner.attackKind === "heavy" ? 0.14
+      : hb.owner.attackKind === "kick" ? 0.10
+      : hb.owner.attackKind === "grab" ? 0.05
+      : 0.07; // light / default
+  target.damageOverlay = Math.min(1, target.damageOverlay + wear);
+
+  // Two-stage flash: white for ~3 frames (≈0.05s @60fps), then red for ~3.
+  // Total 6 frames; drawFighter inspects flashTimer to pick the color.
+  target.flashTimer = 6;
+  target.flashStage = "white";
 }
 
 export function drawFighter(ctx: CanvasRenderingContext2D, f: Fighter) {
@@ -372,6 +387,14 @@ export function drawFighter(ctx: CanvasRenderingContext2D, f: Fighter) {
   const hitFlash = f.hitstun > 0 && f.hitstun % 4 < 2;
   const invulnFlash = f.invuln > 0 && f.invuln % 6 < 3;
   ctx.globalAlpha = f.invuln > 0 ? 0.7 : 1;
+
+  // Tick the impact-flash timer (rendered every frame, so this is the right place).
+  if (f.flashTimer > 0) {
+    f.flashTimer--;
+    if (f.flashTimer > 3) f.flashStage = "white";
+    else if (f.flashTimer > 0) f.flashStage = "red";
+    else f.flashStage = "none";
+  }
 
   // Groove activation aura (pink lightning ring)
   if (f.grooveActive > 0) {
