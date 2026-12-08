@@ -1,0 +1,440 @@
+import { isDebug } from "./debug";
+import { applyHit } from "./fighter";
+import { burstAt } from "./fx/particles";
+import { addTrauma } from "./fx/shake";
+import { PLATFORMS, PLATFORM_INDEX } from "./stages/Stage_02_LeftysRooftop";
+import { STAGE_H, STAGE_W } from "./types";
+
+const FLOOR_TOP = STAGE_H - 80;
+
+const DMG = 4;
+
+const KB = 2.6;
+
+const SIGN_CYCLE = 600;
+
+const SIGN_WARN = 45;
+
+const SIGN_FALL_SPEED = 9;
+
+const SIGN_DMG = 10;
+
+const VENT_CYCLE = 300;
+
+const VENT_WARN = 35;
+
+const VENT_ACTIVE = 30;
+
+const VENT_MAX_H = 110;
+
+const WIRE_OFF = 360;
+
+const WIRE_WARN = 40;
+
+const WIRE_ON = 75;
+
+const WIRE_DMG = 6;
+
+const GIRDER_OFF = 300;
+
+const GIRDER_WARN = 40;
+
+const GIRDER_ON = 90;
+
+export function makeHazards() {
+  const suv = PLATFORMS[PLATFORM_INDEX.suv];
+  const signX = Math.round(STAGE_W * 0.48);
+  const ventX = Math.round(STAGE_W * 0.28);
+  const ventGroundY = FLOOR_TOP;
+  const wireX1 = Math.round(STAGE_W * 0.62);
+  const wireY1 = FLOOR_TOP - 4;
+  const wireX2 = suv ? suv.x + suv.w + 40 : Math.round(STAGE_W * 0.95);
+  const wireY2 = FLOOR_TOP - 6;
+  const girderIndex = PLATFORM_INDEX.fan;
+  return [{ kind: "sign", state: "idle", timer: SIGN_CYCLE - 60, x: signX, y: 70, w: 70, h: 70 }, { kind: "vent", state: "idle", timer: VENT_CYCLE / 2, x: ventX, groundY: ventGroundY, w: 56, h: 0 }, { kind: "wire", state: "off", timer: WIRE_OFF / 2, x1: wireX1, y1: wireY1, x2: wireX2, y2: wireY2, sag: 14 }, { kind: "girder", state: "off", timer: GIRDER_OFF, platformIndex: girderIndex }, { kind: "girder", state: "off", timer: GIRDER_OFF + 90, platformIndex: PLATFORM_INDEX.penthouse }, { kind: "sign", state: "idle", timer: SIGN_CYCLE - 200, x: Math.round(STAGE_W * 0.62), y: 60, w: 60, h: 60 }];
+}
+
+export function resetHazards(list) {
+  const fresh = makeHazards();
+  list.length = 0;
+  for (const h of fresh) {
+    list.push(h);
+  }
+}
+
+function makeHitbox(x, y, w, h, ownerY) {
+  const dummyOwner = { facing: 1, x, y, w, h, damage: 0 };
+  return { x, y, w, h, damage: DMG, knockback: KB, angle: -Math.PI / 2 + (y > ownerY ? 0.2 : -0.2), owner: dummyOwner };
+}
+
+function rectsOverlap(ax, ay, aw, ah, bx, by, bw, bh) {
+  return ax < bx + bw && ax + aw > bx && ay < by + bh && ay + ah > by;
+}
+
+export function tickHazards(list, fighters) {
+  const out = [];
+  for (const hz of list) {
+    switch (hz.kind) {
+      case "sign":
+        tickSign(hz, fighters, out);
+        break;
+      case "vent":
+        tickVent(hz, fighters, out);
+        break;
+      case "wire":
+        tickWire(hz, fighters, out);
+        break;
+      case "girder":
+        tickGirder(hz, fighters, out);
+        break;
+    }
+  }
+  return out;
+}
+
+function tryHit(hb, fighters, kind, out) {
+  for (const f of fighters) {
+    if (!(f.ko || f.invuln > 0 || f.hitstun > 0)) {
+      if (rectsOverlap(hb.x, hb.y, hb.w, hb.h, f.x + 4, f.y + 6, f.w - 8, f.h - 8)) {
+        applyHit(f, hb);
+        out.push({ x: f.x + f.w / 2, y: f.y + f.h / 2, fighter: f, kind });
+      }
+    }
+  }
+}
+
+function tickSign(hz, fighters, out) {
+  hz.timer--;
+  if (hz.state === "idle") {
+    hz.y = 70;
+    if (hz.timer <= 0) {
+      hz.state = "warn";
+      hz.timer = SIGN_WARN;
+    }
+  } else if (hz.state === "warn") {
+    if (hz.timer <= 0) {
+      hz.state = "fall";
+      hz.timer = 200;
+    }
+  } else if (hz.state === "fall") {
+    hz.y += SIGN_FALL_SPEED;
+    const colX = hz.x - hz.w / 2;
+    const hb = makeHitbox(colX, hz.y, hz.w, hz.h, hz.y);
+    hb.damage = SIGN_DMG;
+    tryHit(hb, fighters, "sign", out);
+    let landY = FLOOR_TOP - hz.h;
+    for (const p of PLATFORMS) {
+      if (hz.x >= p.x && hz.x <= p.x + p.w) {
+        const candidate = p.y - hz.h;
+        if (candidate < landY && candidate > hz.y - 200) {
+          landY = candidate;
+        }
+      }
+    }
+    if (hz.y >= landY) {
+      hz.y = landY;
+      hz.state = "settle";
+      hz.timer = 35;
+      burstAt(hz.x, hz.y + hz.h, 3);
+      burstAt(hz.x - 20, hz.y + hz.h, 2);
+      burstAt(hz.x + 20, hz.y + hz.h, 2);
+      addTrauma(0.35);
+    }
+  } else {
+    if (hz.state === "settle" && hz.timer <= 0) {
+      hz.state = "idle";
+      hz.timer = SIGN_CYCLE;
+    }
+  }
+}
+
+function tickVent(hz, fighters, out) {
+  hz.timer--;
+  if (hz.state === "idle") {
+    hz.h = 0;
+    if (hz.timer <= 0) {
+      hz.state = "warn";
+      hz.timer = VENT_WARN;
+    }
+  } else if (hz.state === "warn") {
+    hz.h = 6;
+    if (hz.timer <= 0) {
+      hz.state = "active";
+      hz.timer = VENT_ACTIVE;
+    }
+  } else if (hz.state === "active") {
+    const t = 1 - hz.timer / VENT_ACTIVE;
+    hz.h = Math.sin(Math.min(1, t * 1.4) * Math.PI) * VENT_MAX_H;
+    const hb = makeHitbox(hz.x - hz.w / 2, hz.groundY - hz.h, hz.w, hz.h, hz.groundY);
+    tryHit(hb, fighters, "vent", out);
+    if (hz.timer % 4 === 0 && hz.h > 20) {
+      burstAt(hz.x + (Math.random() - 0.5) * hz.w, hz.groundY - hz.h * 0.7, 1);
+    }
+    if (hz.timer <= 0) {
+      hz.state = "idle";
+      hz.timer = VENT_CYCLE;
+      hz.h = 0;
+    }
+  }
+}
+
+function wireMidY(hz) {
+  return (hz.y1 + hz.y2) / 2 + hz.sag;
+}
+
+function tickWire(hz, fighters, out) {
+  hz.timer--;
+  if (hz.state === "off") {
+    if (hz.timer <= 0) {
+      hz.state = "warn";
+      hz.timer = WIRE_WARN;
+    }
+  } else if (hz.state === "warn") {
+    if (hz.timer <= 0) {
+      hz.state = "on";
+      hz.timer = WIRE_ON;
+    }
+  } else if (hz.state === "on") {
+    const minX = Math.min(hz.x1, hz.x2);
+    const maxX = Math.max(hz.x1, hz.x2);
+    const midY = wireMidY(hz);
+    const hb = makeHitbox(minX, midY - 8, maxX - minX, 16, midY);
+    hb.damage = WIRE_DMG;
+    tryHit(hb, fighters, "wire", out);
+    if (hz.timer % 3 === 0) {
+      const t = Math.random();
+      const sx = hz.x1 + (hz.x2 - hz.x1) * t;
+      const sy = hz.y1 + (hz.y2 - hz.y1) * t + hz.sag * 4 * t * (1 - t);
+      burstAt(sx, sy, 1);
+    }
+    if (hz.timer <= 0) {
+      hz.state = "off";
+      hz.timer = WIRE_OFF;
+    }
+  }
+}
+
+function tickGirder(hz, fighters, out) {
+  hz.timer--;
+  if (hz.state === "off") {
+    if (hz.timer <= 0) {
+      hz.state = "warn";
+      hz.timer = GIRDER_WARN;
+    }
+  } else if (hz.state === "warn") {
+    if (hz.timer <= 0) {
+      hz.state = "on";
+      hz.timer = GIRDER_ON;
+    }
+  } else if (hz.state === "on") {
+    const p = PLATFORMS[hz.platformIndex];
+    if (p) {
+      const hb = makeHitbox(p.x, p.y - 10, p.w, 14, p.y);
+      tryHit(hb, fighters, "girder", out);
+      if (hz.timer % 4 === 0) {
+        burstAt(p.x + Math.random() * p.w, p.y - 4, 1);
+      }
+    }
+    if (hz.timer <= 0) {
+      hz.state = "off";
+      hz.timer = GIRDER_OFF;
+    }
+  }
+}
+
+export function drawHazards(ctx, list) {
+  for (const hz of list) {
+    switch (hz.kind) {
+      case "sign":
+        drawSign(ctx, hz);
+        break;
+      case "vent":
+        drawVent(ctx, hz);
+        break;
+      case "wire":
+        drawWire(ctx, hz);
+        break;
+      case "girder":
+        drawGirder(ctx, hz);
+        break;
+    }
+  }
+  if (isDebug()) {
+    drawHazardDebug(ctx, list);
+  }
+}
+
+function drawSign(ctx, hz) {
+  if (hz.state === "idle" || hz.state === "warn") {
+    ctx.strokeStyle = "hsl(0, 0%, 12%)";
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(hz.x - 16, 0);
+    ctx.lineTo(hz.x - 16, hz.y);
+    ctx.moveTo(hz.x + 16, 0);
+    ctx.lineTo(hz.x + 16, hz.y);
+    ctx.stroke();
+  }
+  const flash = hz.state === "warn" && Math.floor(hz.timer / 5) % 2 === 0;
+  ctx.save();
+  ctx.translate(hz.x - hz.w / 2, hz.y);
+  ctx.fillStyle = flash ? "hsl(52, 100%, 70%)" : "hsl(330, 95%, 55%)";
+  ctx.fillRect(0, 0, hz.w, hz.h);
+  ctx.strokeStyle = "hsl(0, 0%, 8%)";
+  ctx.lineWidth = 3;
+  ctx.strokeRect(0, 0, hz.w, hz.h);
+  ctx.fillStyle = "hsl(52, 100%, 65%)";
+  ctx.font = "bold 44px Bangers, Impact, sans-serif";
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.fillText("L", hz.w / 2, hz.h / 2 + 2);
+  ctx.restore();
+  if (hz.state === "warn") {
+    drawWarnArrow(ctx, hz.x, hz.y + hz.h + 12);
+  }
+  if (hz.state === "settle") {
+    ctx.fillStyle = "hsla(45, 25%, 90%, 0.5)";
+    ctx.beginPath();
+    const py = hz.y + hz.h;
+    ctx.arc(hz.x - 30, py - 4, 14, 0, Math.PI * 2);
+    ctx.arc(hz.x + 30, py - 4, 16, 0, Math.PI * 2);
+    ctx.fill();
+  }
+}
+
+function drawVent(ctx, hz) {
+  const gx = hz.x - hz.w / 2;
+  ctx.fillStyle = "hsl(0, 0%, 18%)";
+  ctx.fillRect(gx, hz.groundY - 4, hz.w, 6);
+  ctx.strokeStyle = "hsl(52, 100%, 55%)";
+  ctx.lineWidth = 1;
+  for (let i = 0; i < 5; i++) {
+    const xx = gx + 6 + i * ((hz.w - 12) / 4);
+    ctx.beginPath();
+    ctx.moveTo(xx, hz.groundY - 3);
+    ctx.lineTo(xx, hz.groundY + 1);
+    ctx.stroke();
+  }
+  if (hz.state === "warn") {
+    const flash = Math.floor(hz.timer / 4) % 2 === 0;
+    ctx.fillStyle = flash ? "hsla(52, 100%, 70%, 0.8)" : "hsla(52, 100%, 70%, 0.2)";
+    ctx.fillRect(gx, hz.groundY - 8, hz.w, 4);
+  }
+  if (hz.state === "active" && hz.h > 2) {
+    for (let i = 0; i < 5; i++) {
+      const a = 0.18 + i * 0.04;
+      const yy = hz.groundY - hz.h * (i + 1) / 5;
+      const rx = hz.w / 2 + i * 4;
+      ctx.fillStyle = `hsla(45, 30%, 95%, ${a})`;
+      ctx.beginPath();
+      ctx.ellipse(hz.x, yy, rx, 14, 0, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+}
+
+function drawCatenary(ctx, hz, color, width) {
+  ctx.strokeStyle = color;
+  ctx.lineWidth = width;
+  ctx.beginPath();
+  const segs = 20;
+  for (let i = 0; i <= segs; i++) {
+    const t = i / segs;
+    const x = hz.x1 + (hz.x2 - hz.x1) * t;
+    const y = hz.y1 + (hz.y2 - hz.y1) * t + hz.sag * 4 * t * (1 - t);
+    if (i === 0) {
+      ctx.moveTo(x, y);
+    } else {
+      ctx.lineTo(x, y);
+    }
+  }
+  ctx.stroke();
+}
+
+function drawWire(ctx, hz) {
+  drawCatenary(ctx, hz, "hsl(0, 0%, 10%)", 3);
+  if (hz.state === "warn") {
+    const flash = Math.floor(hz.timer / 4) % 2 === 0;
+    drawCatenary(ctx, hz, flash ? "hsla(200, 100%, 70%, 0.9)" : "hsla(200, 100%, 70%, 0.25)", 4);
+  } else if (hz.state === "on") {
+    ctx.save();
+    ctx.shadowColor = "hsl(200, 100%, 75%)";
+    ctx.shadowBlur = 12;
+    drawCatenary(ctx, hz, "hsl(200, 100%, 78%)", 4);
+    ctx.strokeStyle = "hsl(52, 100%, 80%)";
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    const segs = 30;
+    for (let i = 0; i <= segs; i++) {
+      const t = i / segs;
+      const x = hz.x1 + (hz.x2 - hz.x1) * t + (Math.random() - 0.5) * 4;
+      const y = hz.y1 + (hz.y2 - hz.y1) * t + hz.sag * 4 * t * (1 - t) + (Math.random() - 0.5) * 5;
+      if (i === 0) {
+        ctx.moveTo(x, y);
+      } else {
+        ctx.lineTo(x, y);
+      }
+    }
+    ctx.stroke();
+    ctx.restore();
+  }
+}
+
+function drawGirder(ctx, hz) {
+  const p = PLATFORMS[hz.platformIndex];
+  if (!p || hz.state === "off") {
+    return;
+  }
+  if (hz.state === "warn") {
+    const flash = Math.floor(hz.timer / 4) % 2 === 0;
+    ctx.fillStyle = flash ? "hsla(200, 100%, 70%, 0.8)" : "hsla(200, 100%, 70%, 0.2)";
+    ctx.fillRect(p.x, p.y - 4, p.w, 4);
+    return;
+  }
+  ctx.save();
+  ctx.strokeStyle = "hsl(200, 100%, 75%)";
+  ctx.lineWidth = 2;
+  ctx.shadowColor = "hsl(200, 100%, 75%)";
+  ctx.shadowBlur = 10;
+  ctx.beginPath();
+  const segs = 24;
+  for (let i = 0; i <= segs; i++) {
+    const t = i / segs;
+    const x = p.x + t * p.w;
+    const y = p.y - 4 + (i % 2 === 0 ? -3 : 3) * Math.random();
+    if (i === 0) {
+      ctx.moveTo(x, y);
+    } else {
+      ctx.lineTo(x, y);
+    }
+  }
+  ctx.stroke();
+  ctx.restore();
+}
+
+function drawWarnArrow(ctx, x, y) {
+  ctx.save();
+  ctx.fillStyle = "hsl(0, 95%, 55%)";
+  ctx.strokeStyle = "hsl(0, 0%, 8%)";
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(x, y + 14);
+  ctx.lineTo(x - 12, y);
+  ctx.lineTo(x + 12, y);
+  ctx.closePath();
+  ctx.fill();
+  ctx.stroke();
+  ctx.restore();
+}
+
+function drawHazardDebug(ctx, list) {
+  ctx.save();
+  ctx.font = "10px ui-monospace, monospace";
+  ctx.fillStyle = "hsl(120, 100%, 75%)";
+  let y = STAGE_H - 70;
+  for (const hz of list) {
+    ctx.fillText(`${hz.kind} ${"state" in hz ? hz.state : ""} t=${"timer" in hz ? hz.timer : ""}`, 20, y);
+    y += 12;
+  }
+  ctx.restore();
+}

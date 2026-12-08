@@ -1,0 +1,62 @@
+
+
+const DEFAULT_PROFILE = { walk: 1, back: 0.85, jumpVy: -12.5, gravity: 0.6, drift: 1 };
+
+const makeMove = (anim, startup, active, recovery, damage, knockback, reach, h, yOff, lift) => ({ anim, startup, active, recovery, damage, knockback, reach, h, yOff, lift });
+
+const GRAB = makeMove("grab", 6, 3, 24, 4, 1.5, 32, 56, 8, 0);
+
+const DONNY_MOVES = { stand: { light: makeMove("lightAttack", 4, 3, 12, 6, 3.8, 46, 34, 18, 0.45), heavy: makeMove("heavyAttack", 10, 4, 22, 15, 8, 64, 48, 8, 0.55), kick: makeMove("kick", 6, 4, 14, 9, 5.4, 56, 28, 30, 0.15), grab: GRAB }, crouch: { light: makeMove("crouchLight", 4, 3, 10, 5, 3, 44, 26, 44, 0.3), heavy: makeMove("crouchHeavy", 9, 4, 20, 13, 7.5, 58, 30, 36, 0.9), kick: makeMove("sweep", 7, 3, 17, 9, 5, 60, 18, 54, 0.1), grab: GRAB }, air: { light: makeMove("jumpPunch", 3, 6, 6, 6, 3.8, 44, 40, 14, 0.3), heavy: makeMove("jumpAttack", 7, 6, 8, 13, 7, 60, 46, 10, 0.2), kick: makeMove("jumpKick", 5, 6, 6, 9, 5.4, 54, 30, 34, 0.1), grab: GRAB } };
+
+function scaleMoves(table, adj) {
+  const out = {};
+  Object.keys(table).forEach((pos) => {
+    out[pos] = {};
+    Object.keys(table[pos]).forEach((btn) => {
+      const m = table[pos][btn];
+      out[pos][btn] = btn === "grab" ? m : { ...m, startup: m.startup + adj.s, recovery: m.recovery + adj.r, damage: Math.round(m.damage * adj.dmg), knockback: +(m.knockback * adj.kb).toFixed(2) };
+    });
+  });
+  return out;
+}
+
+const HEW_MOVES = scaleMoves(DONNY_MOVES, { s: 3, r: 5, dmg: 1.3, kb: 1.2 });
+
+HEW_MOVES.stand.heavy = makeMove("heavyAttack", 14, 5, 26, 20, 10.5, 72, 50, 8, 0.55);
+
+HEW_MOVES.crouch.heavy = makeMove("crouchHeavy", 12, 5, 24, 17, 9.5, 64, 32, 36, 0.9);
+
+const JT_MOVES = { stand: { light: makeMove("lightAttack", 3, 3, 10, 5, 3.4, 46, 34, 18, 0.4), heavy: makeMove("heavyAttack", 11, 4, 24, 17, 9, 66, 50, 6, 0.6), kick: makeMove("kick", 6, 4, 14, 9, 5.4, 56, 28, 30, 0.15), grab: GRAB }, crouch: { light: makeMove("crouchLight", 4, 3, 10, 5, 3, 44, 26, 44, 0.3), heavy: makeMove("crouchHeavy", 10, 4, 20, 13, 7.5, 58, 30, 36, 0.9), kick: makeMove("sweep", 7, 3, 17, 9, 5, 60, 18, 54, 0.1), grab: GRAB }, air: { light: makeMove("jumpPunch", 3, 6, 6, 6, 3.8, 44, 40, 14, 0.3), heavy: makeMove("jumpAttack", 7, 6, 8, 13, 7, 60, 46, 10, 0.2), kick: makeMove("jumpKick", 5, 6, 6, 9, 5.4, 54, 30, 34, 0.1), grab: GRAB } };
+
+export const JT_BEAM = { ...makeMove("heavyAttack", 26, 1, 24, 0, 0, 0, 0, 0, 0), beam: true };
+
+const MOVES = { Donny: DONNY_MOVES, Hew: HEW_MOVES, JT: JT_MOVES };
+
+const PROFILES = { Donny: { walk: 1, back: 0.8, jumpVy: -13, gravity: 0.62, drift: 1 }, Hew: { walk: 0.82, back: 0.7, jumpVy: -12.2, gravity: 0.66, drift: 0.85 }, JT: { walk: 1, back: 0.8, jumpVy: -12.8, gravity: 0.62, drift: 1 } };
+
+export const profileFor = (id) => PROFILES[id] ?? DEFAULT_PROFILE;
+
+const FALLBACK_MOVES = { light: makeMove("lightAttack", 0, 8, 14, 6, 4.2, 46, 36, 18, 0.45), heavy: makeMove("heavyAttack", 0, 12, 22, 14, 7.8, 64, 44, 14, 0.55), kick: makeMove("kick", 0, 10, 16, 9, 5.4, 56, 28, 30, 0.15), grab: makeMove("grab", 0, 8, 22, 4, 1.5, 32, 56, 8, 0) };
+
+export function getMove(id, pos, btn) {
+  const table = MOVES[id];
+  if (!table) {
+    const m = FALLBACK_MOVES[btn];
+    return pos === "air" ? { ...m, anim: btn === "kick" ? "jumpKick" : "jumpAttack" } : m;
+  }
+  return table[pos][btn];
+}
+
+export const ANIM_FALLBACK = { crouchLight: "lightAttack", crouchHeavy: "heavyAttack", crouchKick: "sweep", jumpPunch: "jumpKick", grab: "lightAttack", special: "heavyAttack", special2: "heavyAttack", crouchIdle: "idle", crouch: "idle", throw: "grab", bassToss: "heavyAttack", hatThrow: "heavyAttack", bassSpin: "heavyAttack", uppercut: "jumpAttack", supermanPunch: "jumpPunch", karateKick: "jumpKick", risingKnee: "jumpKick", scream: "heavyAttack", spinKick: "jumpKick", groundSlam: "heavyAttack" };
+
+export const SPECIALS = { Donny: { kick: { ...makeMove("spinKick", 5, 24, 14, 14, 7, 54, 54, 6, 0.5), vx: 6.4, vy: -8.4, spin: true }, light: { ...makeMove("hatThrow", 10, 1, 18, 0, 0, 0, 0, 0, 0), proj: { anim: "hat", speed: 4.4, dmg: 8, kb: 4.5, life: 150, w: 44, h: 38, yOff: 20 } }, heavy: { ...makeMove("scream", 12, 1, 18, 0, 0, 0, 0, 0, 0), proj: { anim: "wave", speed: 7.5, dmg: 9, kb: 5, life: 80, w: 56, h: 74, yOff: 6 } } }, JT: { light: { ...makeMove("lightAttack", 10, 1, 18, 0, 0, 0, 0, 0, 0), proj: { anim: "stickThrow", speed: 7.2, dmg: 8, kb: 4.5, life: 90, w: 40, h: 14, yOff: 28 } } }, Hew: { light: { ...makeMove("bassToss", 10, 1, 18, 0, 0, 0, 0, 0, 0), proj: { anim: "bassToss", speed: 6.2, dmg: 9, kb: 5, life: 140, w: 60, h: 40, yOff: 24 } }, heavy: makeMove("groundSlam", 12, 6, 24, 18, 9.5, 78, 36, 38, 1.42) } };
+
+export const GRAB_CARRY = { ...makeMove("grab", 6, 3, 18, 3, 0, 36, 56, 8, 0), throwKind: "carry" };
+
+export const GRAB_THROW = { ...makeMove("throw", 6, 3, 26, 14, 9, 36, 56, 8, 0), throwKind: "throw" };
+
+export const ULTIMATE = { ...makeMove("special2", 16, 8, 30, 0, 0, 110, 70, 2, 0.3), ultimate: true };
+
+export const COMBOS = { JT: ["A, A, A, B  \u2014  Stick Flurry into Crash", "X, B  \u2014  Kick into Crash", "A, X, \u2193\u2192A  \u2014  Jab, Kick, Stick Throw", "Q (hold a direction)  \u2014  Holy Light"], Donny: ["A, A, A, B  \u2014  Frontman Flurry", "X, B  \u2014  Kick into Swing", "A, X, \u2193\u2192 B  \u2014  Jab, Kick, Scream Wave"], Hew: ["A, A, B  \u2014  Jab, Jab, Overhead", "X, B, \u2193\u2192 B  \u2014  Kick, Overhead, Ground Slam", "\u2193A, \u2193B  \u2014  Low Jab into Low Swing"] };
+
+export const JUMPINS = { JT: { light: { ...makeMove("jumpAttack", 5, 10, 20, 12, 7.5, 46, 70, -10, 1.2), vx: 2, vy: -11 }, kick: { ...makeMove("jumpKick", 5, 14, 18, 11, 6, 60, 30, 24, 0.2), vx: 6, vy: -6 } }, Donny: { light: { ...makeMove("uppercut", 4, 10, 22, 12, 7.5, 46, 74, -14, 1.25), vx: 2.2, vy: -11.5 }, kick: { ...makeMove("karateKick", 5, 14, 18, 11, 6, 60, 30, 24, 0.2), vx: 6.4, vy: -6.2 } }, Hew: { light: { ...makeMove("supermanPunch", 6, 14, 22, 15, 8.5, 60, 34, 10, 0.35), vx: 7.2, vy: -5 }, kick: { ...makeMove("risingKnee", 6, 12, 20, 14, 7.5, 42, 52, 10, 0.9), vx: 5.2, vy: -9.5 } } };

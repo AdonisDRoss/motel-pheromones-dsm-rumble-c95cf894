@@ -1,0 +1,41 @@
+import { useState, useEffect } from "react";
+import titleArt from "../../assets/title.jpg";
+
+export function TitleScreen({ onStart, onControls }) {
+  const items = [{ label: "3V3 RUMBLE", run: () => onStart("3v3") }, { label: "1V1 DUEL", run: () => onStart("1v1") }, { label: "TRAINING", run: () => onStart("training") }, ...onControls ? [{ label: "CONTROLS", run: onControls }] : []];
+  const [selected, setSelected] = useState(0);
+  useEffect(() => {
+    const onKey = (e) => {
+      if (["ArrowDown", "KeyS"].includes(e.code)) {
+        setSelected((n) => (n + 1) % items.length);
+      } else if (["ArrowUp", "KeyW"].includes(e.code)) {
+        setSelected((n) => (n + items.length - 1) % items.length);
+      } else if (["Enter", "Space", "KeyF", "KeyJ"].includes(e.code)) {
+        e.preventDefault();
+        items[selected].run();
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  });
+  return <div className={`
+      relative w-full max-w-[1024px] mx-auto bg-ink text-paper overflow-hidden
+      aspect-[1024/576] border-4 border-ink rounded-md shadow-2xl
+      [@media(pointer:coarse)]:aspect-auto [@media(pointer:coarse)]:w-screen [@media(pointer:coarse)]:max-w-none
+      [@media(pointer:coarse)]:border-0 [@media(pointer:coarse)]:rounded-none [@media(pointer:coarse)]:shadow-none
+      [@media(pointer:coarse)]:h-[100dvh] [@media(pointer:coarse)]:max-h-[100dvh]
+    `}>
+    <img src={titleArt} alt="Motel Pheromones DSM Rumble" className="absolute inset-0 w-full h-full object-cover" />
+    <div className="absolute flex flex-col gap-1 sm:gap-2" style={{ left: "6%", bottom: "12%" }}>
+      {items.map((item, index) => {
+          const isSelected = index === selected;
+          return <button key={item.label} type="button" onMouseEnter={() => setSelected(index)} onPointerDown={() => setSelected(index)} onClick={item.run} className={["font-display text-left tracking-widest transition-colors", "text-xl sm:text-3xl landscape:[@media(pointer:coarse)]:text-xl", isSelected ? "text-white" : "text-hot-pink"].join(" ")} style={{ textShadow: isSelected ? "0 0 10px hsl(var(--hot-pink)), 0 0 22px hsl(var(--hot-pink)), 2px 2px 0 #000" : "2px 2px 0 #000" }}>
+            <span className="inline-block w-[1.1em]">
+              {isSelected ? "\u25B6" : ""}
+            </span>
+            {item.label}
+          </button>;
+        })}
+    </div>
+  </div>;
+}

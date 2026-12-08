@@ -1,0 +1,706 @@
+import { spawnBeam } from "./beams";
+import { emitJump, emitLand } from "./events";
+import { GRAB_CARRY, GRAB_THROW, JT_BEAM, JUMPINS, SPECIALS, ULTIMATE, getMove, profileFor } from "./moves";
+import { spawnProjectile } from "./projectiles";
+import { getSpriteFrame, tickAnimator } from "./sprites/animator";
+import { PLATFORMS } from "./stages/Stage_02_LeftysRooftop";
+import { TRAINING } from "./training";
+import { AIR_FRICTION, DEFAULT_HP, FRICTION, MAX_FALL, METER_KIND_BY_FIGHTER, STAGE_H, STAGE_W, WALK_MAX } from "./types";
+
+export const FIGHTER_COLORS = { Dummy: "hsl(48, 100%, 55%)", JT: "hsl(330, 95%, 58%)", Bird: "hsl(200, 90%, 60%)", Hew: "hsl(90, 80%, 55%)", Amber: "hsl(35, 100%, 58%)", Donny: "hsl(280, 70%, 60%)", "Stan Lee": "hsl(0, 85%, 58%)" };
+
+export function makeFighter(id, x, y, facing = 1) {
+  return { id, color: FIGHTER_COLORS[id], x, y, vx: 0, vy: 0, w: 44, h: 72, facing, onGround: false, jumpsLeft: 1, crouching: false, downHold: 0, aimDx: 1, aimDy: 0, jumpBuf: 0, cancelWindow: 0, lastRank: 0, carriedBy: null, carryTimer: 0, cineBy: null, foe: null, blockstun: 0, dirHist: [], techAge: 99, attackStartup: 0, moveAnim: "", moveTotal: 0, move: null, damage: 0, hitstun: 0, attackCooldown: 0, attackActive: 0, dropThrough: 0, hp: DEFAULT_HP, maxHp: DEFAULT_HP, invuln: 0, ko: false, tagRush: 0, trail: [], meterKind: METER_KIND_BY_FIGHTER[id], meter: 0, meterFull: false, idleFrames: 0, comboCount: 0, comboTimer: 0, glowPhase: 0, attackKind: "none", blocking: false, dashTimer: 0, tauntTimer: 0, grooveActive: 0, damageOverlay: 0, flashTimer: 0, flashStage: "none", lightChain: 0, lightChainTimer: 0, landTimer: 0, tagOutTimer: 0 };
+}
+
+export function updateFighter(f, input) {
+  if (f.carriedBy) {
+    const carrier = f.carriedBy;
+    f.carryTimer--;
+    f.x = carrier.x + carrier.facing * 46;
+    f.y = carrier.y - 20;
+    f.vx = 0;
+    f.vy = 0;
+    f.onGround = false;
+    f.hitstun = 3;
+    if (f.carryTimer <= 0 || carrier.ko) {
+      f.carriedBy = null;
+      f.hp = Math.max(0, f.hp - 12);
+      f.damage += 12;
+      if (f.hp <= 0) {
+        f.ko = true;
+      }
+      f.vx = carrier.facing * 8.5;
+      f.vy = -9;
+      f.hitstun = 32;
+      f.invuln = 10;
+      f.flashTimer = 6;
+      f.flashStage = "white";
+    }
+    return;
+  }
+  if (f.hitstun > 0) {
+    f.hitstun--;
+  }
+  if (f.attackCooldown > 0) {
+    f.attackCooldown--;
+  }
+  if (f.cancelWindow > 0) {
+    f.cancelWindow--;
+  }
+  if (f.move && f.move.vx !== undefined && f.move.vy === undefined && f.onGround && f.attackStartup === 0 && f.attackActive > 0) {
+    f.vx = f.facing * f.move.vx;
+  }
+  f.techAge = input && (input.grabCarryPressed || input.grabThrowPressed || input.grabPressed) ? 0 : Math.min(99, f.techAge + 1);
+  if (f.attackStartup > 0) {
+    f.attackStartup--;
+    if (f.attackStartup === 0 && f.move?.proj) {
+      spawnProjectile(f, f.move.proj);
+    }
+    if (f.attackStartup === 0 && f.move?.beam) {
+      spawnBeam(f, f.aimDx, f.aimDy);
+    }
+  } else if (f.attackActive > 0) {
+    f.attackActive--;
+  }
+  if (f.attackActive === 0 && f.attackKind !== "none" && f.attackCooldown <= 4) {
+    f.attackKind = "none";
+  }
+  if (f.dashTimer > 0) {
+    f.dashTimer--;
+  }
+  if (f.tauntTimer > 0) {
+    f.tauntTimer--;
+  }
+  if (f.grooveActive > 0) {
+    f.grooveActive--;
+  }
+  if (f.dropThrough > 0) {
+    f.dropThrough--;
+  }
+  if (f.invuln > 0) {
+    f.invuln--;
+  }
+  if (f.tagRush > 0) {
+    f.tagRush--;
+  }
+  if (f.landTimer > 0) {
+    f.landTimer--;
+  }
+  if (f.tagOutTimer > 0) {
+    f.tagOutTimer--;
+  }
+  if (f.lightChainTimer > 0) {
+    f.lightChainTimer--;
+    if (f.lightChainTimer === 0) {
+      f.lightChain = 0;
+    }
+  }
+  if (f.tagRush > 0) {
+    f.trail.push({ x: f.x + f.w / 2, y: f.y + f.h / 2, life: 12 });
+    if (f.trail.length > 14) {
+      f.trail.shift();
+    }
+  }
+  for (const seg of f.trail) {
+    seg.life--;
+  }
+  f.trail = f.trail.filter((seg) => seg.life > 0);
+  const inBlockstun = f.blockstun > 0;
+  if (inBlockstun) {
+    f.blockstun--;
+  }
+  const canAct = f.hitstun === 0 && !inBlockstun && !f.isDummy && input !== null;
+  if (f.foe && f.onGround && f.attackCooldown === 0 && f.hitstun === 0 && !inBlockstun) {
+    f.facing = f.foe.x + f.foe.w / 2 >= f.x + f.w / 2 ? 1 : -1;
+  }
+  if (!f.onGround || f.hitstun > 0) {
+    f.crouching = false;
+  }
+  f.blocking = inBlockstun;
+  if (canAct && input && f.onGround && f.attackCooldown === 0 && (f.facing === 1 && input.left || f.facing === -1 && input.right) && input.kickHeld && !input.up) {
+    f.blocking = true;
+  }
+  if (canAct && input && f.tauntTimer === 0 && !f.blocking) {
+    const prof = profileFor(f.id);
+    const locked = f.onGround && f.attackCooldown > 0;
+    f.crouching = f.onGround && input.down && !locked ? true : f.onGround && input.down && f.crouching;
+    f.downHold = input.down ? f.downHold + 1 : 0;
+    f.dirHist.push((input.down ? 1 : 0) | ((f.facing === 1 ? input.right : input.left) ? 2 : 0));
+    if (f.dirHist.length > 24) {
+      f.dirHist.shift();
+    }
+    const dir = input.right ? 1 : input.left ? -1 : 0;
+    if (f.onGround && !locked && !f.crouching && dir !== 0) {
+      const backing = dir !== f.facing;
+      if (!f.foe) {
+        f.facing = dir;
+      }
+      const speed = WALK_MAX * (backing ? prof.back : prof.walk) * (f.dashTimer > 0 ? 1.7 : 1);
+      f.vx = dir * speed;
+    }
+    if (input.upPressed && f.jumpsLeft > 0 && f.onGround && !locked && !f.crouching) {
+      f.jumpBuf = 3;
+    }
+    if (f.jumpBuf > 0) {
+      f.jumpBuf--;
+      if (f.jumpBuf === 0 && f.jumpsLeft > 0 && f.onGround && !locked) {
+        f.vy = prof.jumpVy;
+        f.vx = dir * WALK_MAX * prof.walk * prof.drift * 1.1;
+        if (dir !== 0 && !f.foe) {
+          f.facing = dir;
+        }
+        f.jumpsLeft--;
+        f.onGround = false;
+        f.crouching = false;
+        emitJump();
+      }
+    }
+    if (f.downHold === 16 && f.onGround) {
+      f.dropThrough = 12;
+    }
+    const free = f.attackCooldown === 0 && f.attackActive === 0 && f.tauntTimer === 0;
+    if (input.groovePressed) {
+      f.grooveActive = 90;
+      f.meter = Math.min(100, f.meter + 35);
+    }
+    const canCancel = f.cancelWindow > 0 && f.attackKind !== "none" && f.onGround && f.tauntTimer === 0;
+    if (free || canCancel) {
+      const grabKind = input.grabCarryPressed ? "carry" : input.grabThrowPressed ? "throw" : null;
+      const ult = input.specialPressed && f.meterFull;
+      const btn = grabKind ? "grab" : ult || input.heavyPressed ? "heavy" : input.kickPressed && !(f.facing === 1 && input.left || f.facing === -1 && input.right) ? "kick" : input.lightPressed || input.attackPressed ? "light" : null;
+      const pos = f.onGround ? f.crouching ? "crouch" : "stand" : "air";
+      if (btn && !(btn === "grab" && pos === "air")) {
+        let m = getMove(f.id, pos, btn);
+        const special = SPECIALS[f.id]?.[btn];
+        let rank = btn === "heavy" ? 3 : btn === "kick" ? 2 : btn === "light" ? 1 : 0;
+        const jumpIn = f.jumpBuf > 0 && pos === "stand" && (btn === "light" || btn === "kick") ? JUMPINS[f.id]?.[btn] : undefined;
+        if (jumpIn) {
+          m = jumpIn;
+          rank = 3;
+          f.jumpBuf = 0;
+        } else if (btn === "grab") {
+          m = grabKind === "carry" ? GRAB_CARRY : GRAB_THROW;
+        } else if (ult && f.id === "JT") {
+          const ax = (input.right ? 1 : 0) - (input.left ? 1 : 0);
+          const ay = (input.down ? 1 : 0) - (input.up ? 1 : 0);
+          f.aimDx = ax === 0 && ay === 0 ? f.facing : ax;
+          f.aimDy = ax === 0 && ay === 0 ? 0 : ay;
+          m = JT_BEAM;
+          rank = 5;
+        } else {
+          if (ult) {
+            m = ULTIMATE;
+            rank = 5;
+          } else if (special && pos !== "air" && hasQcf(f)) {
+            m = special;
+            f.dirHist = [];
+            rank = 4;
+          }
+        }
+        if (free || rank > 0 && f.lastRank > 0 && (rank > f.lastRank || rank === 1 && f.lastRank === 1 && f.lightChain < 3)) {
+          if (ult) {
+            f.meterFull = false;
+            f.meter = 0;
+          }
+          f.attackKind = btn;
+          f.move = m;
+          f.moveAnim = m.anim;
+          f.attackStartup = m.startup;
+          f.attackActive = m.active;
+          f.attackCooldown = m.startup + m.active + m.recovery;
+          f.moveTotal = f.attackCooldown;
+          f.lastRank = rank;
+          f.cancelWindow = 0;
+          if (btn === "light" && pos === "stand") {
+            f.lightChain = f.lightChain % 3 + 1;
+            f.lightChainTimer = 30;
+          }
+          if (pos !== "air") {
+            f.vx = 0;
+          }
+          if (m.vx !== undefined) {
+            f.vx = f.facing * m.vx;
+            if (m.vy !== undefined) {
+              f.vy = m.vy;
+              f.onGround = false;
+              f.crouching = false;
+            }
+          }
+        }
+      }
+    }
+    if (input.kickPressed && f.onGround && f.dashTimer === 0 && (f.facing === 1 && input.right || f.facing === -1 && input.left) && f.attackKind !== "kick") {
+      f.dashTimer = 14;
+      f.vx += f.facing * 4;
+    }
+  }
+  if (f.onGround) {
+    if (!input || !input.left && !input.right || !canAct || f.blocking || f.crouching || f.attackCooldown > 0) {
+      f.vx *= FRICTION;
+    }
+  } else if (f.hitstun > 0) {
+    f.vx *= AIR_FRICTION;
+  }
+  if (Math.abs(f.vx) < 0.05) {
+    f.vx = 0;
+  }
+  f.vy += profileFor(f.id).gravity;
+  if (f.vy > MAX_FALL) {
+    f.vy = MAX_FALL;
+  }
+  f.x += f.vx;
+  if (f.x < 0) {
+    f.x = 0;
+    f.vx = 0;
+  }
+  if (f.x + f.w > STAGE_W) {
+    f.x = STAGE_W - f.w;
+    f.vx = 0;
+  }
+  const prevY = f.y;
+  f.y += f.vy;
+  let landed = false;
+  for (const p of PLATFORMS) {
+    if (p.passThrough && (f.dropThrough > 0 || f.vy < 0) || !(f.x + f.w > p.x + 2 && f.x < p.x + p.w - 2)) {
+      continue;
+    }
+    const wasAbove = prevY + f.h <= p.y + 0.5;
+    const nowBelow = f.y + f.h >= p.y;
+    if (wasAbove && nowBelow && f.vy >= 0) {
+      f.y = p.y - f.h;
+      f.vy = 0;
+      landed = true;
+    }
+  }
+  if (landed) {
+    if (!f.onGround) {
+      f.jumpsLeft = 1;
+      f.landTimer = 12;
+      emitLand();
+    }
+    f.onGround = true;
+  } else {
+    f.onGround = false;
+  }
+  if (f.y > STAGE_H + 200) {
+    const floorTop = STAGE_H - 80;
+    f.x = STAGE_W / 2 - f.w / 2;
+    f.y = floorTop - f.h;
+    f.vx = 0;
+    f.vy = 0;
+    f.onGround = true;
+    f.jumpsLeft = 1;
+  }
+}
+
+export function getActiveHitbox(f) {
+  if (f.attackActive === 0 || f.attackStartup > 0 || f.move?.proj) {
+    return null;
+  }
+  const m = f.move ?? getMove(f.id, "stand", f.attackKind === "none" ? "light" : f.attackKind);
+  const reach = m.reach;
+  const h = m.h;
+  const yOff = m.yOff;
+  const dmg = m.damage;
+  const kb = m.knockback;
+  let angle = f.facing === 1 ? -m.lift : Math.PI + m.lift;
+  if (f.attackKind === "grab") {
+    angle = f.facing === 1 ? Math.PI : 0;
+  }
+  if (m.throwKind === "throw") {
+    angle = f.facing === 1 ? Math.PI + 1 : -1;
+  }
+  return { x: f.facing === 1 ? f.x + f.w - 6 : f.x - reach + 6, y: f.y + yOff, w: reach, h, damage: dmg, knockback: kb, angle, owner: f };
+}
+
+export function getHurtbox(f) {
+  if (f.ko || f.invuln > 0) {
+    return null;
+  }
+  const inset = 4;
+  return f.crouching ? { x: f.x + inset, y: f.y + f.h * 0.4, w: f.w - inset * 2, h: f.h * 0.6 - 2 } : { x: f.x + inset, y: f.y + 6, w: f.w - inset * 2, h: f.h - 8 };
+}
+
+export function rectsOverlap(ax, ay, aw, ah, bx, by, bw, bh) {
+  return ax < bx + bw && ax + aw > bx && ay < by + bh && ay + ah > by;
+}
+
+export function applyHit(target, hb) {
+  if (target.invuln > 0 || target.ko) {
+    return;
+  }
+  const dmg = hb.damage;
+  const kb = hb.knockback;
+  const facingAttacker = hb.owner.x + hb.owner.w / 2 < target.x + target.w / 2 && target.facing === -1 || hb.owner.x + hb.owner.w / 2 > target.x + target.w / 2 && target.facing === 1;
+  const isGrab = hb.owner.attackKind === "grab";
+  if (isGrab && target.techAge <= 10) {
+    const dir = hb.owner.x < target.x ? -1 : 1;
+    hb.owner.vx = dir * 4;
+    target.vx = -dir * 4;
+    hb.owner.attackActive = 0;
+    return;
+  }
+  if (!isGrab) {
+    hb.owner.cancelWindow = 18;
+  }
+  if (isGrab && hb.owner.move?.throwKind === "carry") {
+    target.carriedBy = hb.owner;
+    target.carryTimer = 46;
+    hb.owner.attackActive = 0;
+    hb.owner.attackCooldown = Math.min(hb.owner.attackCooldown, 8);
+    return;
+  }
+  if (target.blocking && facingAttacker && !isGrab) {
+    const chip = hb.owner.move?.ultimate ? target.maxHp * 0.05 : hb.damage * 0.12;
+    target.damage += chip;
+    target.hp = Math.max(1, target.hp - chip);
+    const push = hb.owner.x < target.x ? 1 : -1;
+    target.blockstun = 10 + Math.round(kb);
+    target.vx = push * (2 + kb * 0.5);
+    target.vy = 0;
+    target.invuln = Math.max(target.invuln, 4);
+    hb.owner.vx = -push * 1.2;
+    if (TRAINING.on && target.isDummy) {
+      TRAINING.lastDmg = chip;
+      TRAINING.hitAge = 0;
+    }
+    return;
+  }
+  if (hb.owner.move?.ultimate) {
+    target.cineBy = hb.owner;
+    hb.owner.attackActive = 0;
+    return;
+  }
+  if (TRAINING.on && target.isDummy) {
+    TRAINING.combo = target.hitstun > 0 ? TRAINING.combo + 1 : 1;
+    TRAINING.comboDmg = target.hitstun > 0 ? TRAINING.comboDmg + dmg : dmg;
+    TRAINING.lastDmg = dmg;
+    TRAINING.hitAge = 0;
+  }
+  target.damage += dmg;
+  target.hp = Math.max(0, target.hp - dmg);
+  if (target.hp <= 0) {
+    target.ko = true;
+  }
+  const scale = 1 + target.damage / 40;
+  const power = kb * scale;
+  target.vx = Math.cos(hb.angle) * power;
+  target.vy = Math.sin(hb.angle) * power - 2.2;
+  target.hitstun = Math.min(40, 10 + Math.floor(target.damage / 6));
+  target.onGround = false;
+  target.invuln = Math.max(target.invuln, 8);
+  const wear = hb.owner.attackKind === "heavy" ? 0.14 : hb.owner.attackKind === "kick" ? 0.1 : hb.owner.attackKind === "grab" ? 0.05 : 0.07;
+  target.damageOverlay = Math.min(1, target.damageOverlay + wear);
+  target.flashTimer = 6;
+  target.flashStage = "white";
+}
+
+let tintCanvas = null;
+
+function getTintCanvas() {
+  return tintCanvas ??= document.createElement("canvas");
+}
+
+function drawWireframe(ctx, f) {
+  const hb = getHurtbox(f);
+  if (!hb) {
+    return;
+  }
+  ctx.save();
+  ctx.strokeStyle = "hsl(150, 100%, 60%)";
+  ctx.fillStyle = "hsla(150,100%,60%,0.10)";
+  ctx.lineWidth = 2;
+  ctx.fillRect(hb.x, hb.y, hb.w, hb.h);
+  ctx.strokeRect(hb.x, hb.y, hb.w, hb.h);
+  const cx = hb.x + hb.w / 2;
+  ctx.beginPath();
+  ctx.arc(cx, hb.y + 12, 9, 0, Math.PI * 2);
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.moveTo(cx, hb.y + 21);
+  ctx.lineTo(cx, hb.y + hb.h * 0.62);
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.moveTo(cx - 16, hb.y + 30);
+  ctx.lineTo(cx + 16, hb.y + 30);
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.moveTo(cx, hb.y + hb.h * 0.62);
+  ctx.lineTo(cx - 10, hb.y + hb.h);
+  ctx.moveTo(cx, hb.y + hb.h * 0.62);
+  ctx.lineTo(cx + 10, hb.y + hb.h);
+  ctx.stroke();
+  if (f.flashStage !== "none" || f.hitstun > 0) {
+    ctx.strokeStyle = "hsl(0,100%,65%)";
+    ctx.strokeRect(hb.x - 2, hb.y - 2, hb.w + 4, hb.h + 4);
+  }
+  ctx.fillStyle = "hsl(150,100%,70%)";
+  ctx.font = "bold 13px monospace";
+  ctx.textAlign = "center";
+  ctx.fillText("DUMMY", cx, hb.y - 28);
+  ctx.fillText(`HIT ${TRAINING.lastDmg.toFixed(0)}  COMBO ${TRAINING.combo}  (${TRAINING.comboDmg.toFixed(0)})`, cx, hb.y - 12);
+  ctx.restore();
+}
+
+export function drawFighter(ctx, f) {
+  if (f.ko) {
+    return;
+  }
+  if (f.isDummy && TRAINING.on && TRAINING.wire) {
+    tickAnimator(f);
+    drawWireframe(ctx, f);
+    return;
+  }
+  tickAnimator(f);
+  ctx.save();
+  for (const seg of f.trail) {
+    const k = seg.life / 12;
+    ctx.globalAlpha = k * 0.55;
+    ctx.fillStyle = f.color;
+    ctx.beginPath();
+    ctx.arc(seg.x, seg.y, 14 * k + 6, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  ctx.globalAlpha = 1;
+  ctx.fillStyle = "hsla(0,0%,0%,0.35)";
+  ctx.beginPath();
+  ctx.ellipse(f.x + f.w / 2, f.y + f.h + 4, f.w / 2, 6, 0, 0, Math.PI * 2);
+  ctx.fill();
+  const hitFlash = f.hitstun > 0 && f.hitstun % 4 < 2;
+  const invulnFlash = f.invuln > 0 && f.invuln % 6 < 3;
+  ctx.globalAlpha = f.invuln > 0 ? 0.7 : 1;
+  if (f.flashTimer > 0) {
+    f.flashTimer--;
+    if (f.flashTimer > 3) {
+      f.flashStage = "white";
+    } else if (f.flashTimer > 0) {
+      f.flashStage = "red";
+    } else {
+      f.flashStage = "none";
+    }
+  }
+  if (f.grooveActive > 0) {
+    const pulse = f.grooveActive % 12 / 12;
+    ctx.save();
+    ctx.globalAlpha = 0.55 * (f.grooveActive / 90);
+    ctx.strokeStyle = "hsl(320, 100%, 65%)";
+    ctx.lineWidth = 4;
+    ctx.beginPath();
+    ctx.arc(f.x + f.w / 2, f.y + f.h / 2, 38 + pulse * 10, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.restore();
+  }
+  if (f.blocking) {
+    ctx.save();
+    ctx.globalAlpha = 0.55;
+    ctx.strokeStyle = "hsl(200, 95%, 70%)";
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.arc(f.x + f.w / 2, f.y + f.h / 2, 32, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.restore();
+  }
+  const frame = getSpriteFrame(f);
+  let dy = f.y;
+  if (frame) {
+    const SIZE_FIX = { JT: 1 };
+    const drawH = (f.h + 28) * 1.22 * Math.max(1, frame.sh / 128) * (SIZE_FIX[f.id] ?? 1);
+    const drawW = drawH * (frame.sw / frame.sh);
+    const drawX = f.x + f.w / 2 - drawW / 2;
+    dy = f.y + f.h - drawH;
+    let sx = frame.sx;
+    let spinScale = 1;
+    let bob = 0;
+    if (f.moveAnim === "spinKick" && f.attackKind !== "none" && f.moveTotal > 0) {
+      const prog = 1 - f.attackCooldown / f.moveTotal;
+      if (prog < 0.12) {
+        sx = frame.sw * 1;
+      } else if (prog < 0.78) {
+        sx = frame.sw * 3;
+        const phase = (prog - 0.12) / 0.66 * Math.PI * 5;
+        const wave = Math.cos(phase);
+        spinScale = (wave < 0 ? -1 : 1) * Math.max(0.16, Math.abs(wave));
+      } else {
+        sx = frame.sw * (prog < 0.9 ? 6 : 7);
+      }
+    } else {
+      if (frame.key === "walk" || frame.key === "run") {
+        bob = Math.abs(Math.sin((frame.idx + (frame.blend ?? 0)) / frame.frames * Math.PI * 2)) * 3;
+      }
+    }
+    const tint = getTintCanvas();
+    tint.width = Math.max(1, Math.ceil(drawW));
+    tint.height = Math.max(1, Math.ceil(drawH));
+    const tctx = tint.getContext("2d");
+    tctx.save();
+    if (f.facing === -1) {
+      tctx.translate(tint.width, 0);
+      tctx.scale(-1, 1);
+    }
+    tctx.drawImage(frame.img, sx, frame.sy, frame.sw, frame.sh, 0, 0, tint.width, tint.height);
+    if (frame.blend && frame.blend > 0.02 && frame.nsx !== undefined) {
+      tctx.globalAlpha = frame.blend;
+      tctx.drawImage(frame.img, frame.nsx, frame.sy, frame.sw, frame.sh, 0, 0, tint.width, tint.height);
+      tctx.globalAlpha = 1;
+    }
+    tctx.restore();
+    if (hitFlash) {
+      tctx.globalCompositeOperation = "source-atop";
+      tctx.fillStyle = "hsla(0,0%,100%,0.6)";
+      tctx.fillRect(0, 0, tint.width, tint.height);
+      tctx.globalCompositeOperation = "source-over";
+    }
+    const hpFrac = Math.max(0, Math.min(1, f.hp / Math.max(1, f.maxHp)));
+    const overlayAlpha = Math.min(0.85, f.damageOverlay + (1 - hpFrac) * 0.35);
+    if (overlayAlpha > 0.02) {
+      drawDamageOverlay(tctx, 0, 0, tint.width, tint.height, overlayAlpha, f);
+    }
+    if (f.flashStage !== "none") {
+      tctx.globalCompositeOperation = "source-atop";
+      tctx.fillStyle = f.flashStage === "white" ? "hsla(0,0%,100%,0.85)" : "hsla(0,90%,55%,0.7)";
+      tctx.fillRect(0, 0, tint.width, tint.height);
+      tctx.globalCompositeOperation = "source-over";
+    }
+    ctx.save();
+    const breathe = frame.key === "idle" ? Math.sin(performance.now() / 380) * 0.014 : 0;
+    ctx.translate(drawX + drawW / 2, dy + drawH - bob);
+    ctx.scale(spinScale, 1 + breathe);
+    if (f.meterFull) {
+      const now = performance.now();
+      ctx.shadowColor = Math.floor(now / 90) % 2 ? "hsl(26,100%,55%)" : "hsl(48,100%,60%)";
+      ctx.shadowBlur = 16 + 6 * Math.sin(now / 110);
+      ctx.drawImage(tint, -drawW / 2, -drawH);
+      ctx.drawImage(tint, -drawW / 2, -drawH);
+      ctx.shadowBlur = 0;
+    }
+    ctx.drawImage(tint, -drawW / 2, -drawH);
+    ctx.restore();
+  } else {
+    ctx.fillStyle = hitFlash ? "hsl(0, 0%, 100%)" : invulnFlash ? "hsl(200, 90%, 75%)" : f.color;
+    roundedRect(ctx, f.x, f.y, f.w, f.h, 14);
+    ctx.fill();
+    ctx.lineWidth = 3;
+    ctx.strokeStyle = "hsl(0, 0%, 8%)";
+    roundedRect(ctx, f.x, f.y, f.w, f.h, 14);
+    ctx.stroke();
+    const faceY = f.y + 14;
+    ctx.fillStyle = "hsl(45, 25%, 94%)";
+    ctx.fillRect(f.x + 8, faceY, f.w - 16, 18);
+    ctx.strokeRect(f.x + 8, faceY, f.w - 16, 18);
+    ctx.fillStyle = "hsl(0, 0%, 8%)";
+    const eyeOffset = f.facing === 1 ? 4 : -4;
+    ctx.fillRect(f.x + 14 + eyeOffset, faceY + 6, 4, 4);
+    ctx.fillRect(f.x + 24 + eyeOffset, faceY + 6, 4, 4);
+    if (f.attackActive > 0) {
+      const armX = f.facing === 1 ? f.x + f.w : f.x - 30;
+      ctx.fillStyle = "hsl(52, 100%, 55%)";
+      ctx.fillRect(armX, f.y + 28, 30, 14);
+      ctx.strokeRect(armX, f.y + 28, 30, 14);
+    }
+  }
+  ctx.restore();
+  const spriteTop = frame ? dy : f.y;
+  const labelBottom = Math.max(30, spriteTop - 6);
+  const nameRowY = labelBottom - 22;
+  const dmgRowY = labelBottom;
+  ctx.save();
+  ctx.font = "bold 14px Bangers, Impact, sans-serif";
+  ctx.textAlign = "center";
+  ctx.fillStyle = "hsl(0, 0%, 8%)";
+  ctx.fillRect(f.x + f.w / 2 - 38, nameRowY, 76, 22);
+  ctx.fillStyle = f.color;
+  ctx.fillText(f.id.toUpperCase(), f.x + f.w / 2, nameRowY + 16);
+  ctx.fillStyle = "hsl(0, 0%, 8%)";
+  ctx.fillRect(f.x + f.w / 2 - 28, dmgRowY, 56, 14);
+  ctx.fillStyle = damageColor(f.damage);
+  ctx.font = "bold 13px Bangers, Impact, sans-serif";
+  ctx.fillText(`${Math.floor(f.damage)}%`, f.x + f.w / 2, dmgRowY + 11);
+  ctx.restore();
+}
+
+function damageColor(d) {
+  return d < 30 ? "hsl(90, 80%, 65%)" : d < 70 ? "hsl(52, 100%, 60%)" : d < 120 ? "hsl(20, 100%, 60%)" : "hsl(0, 95%, 60%)";
+}
+
+function roundedRect(ctx, x, y, w, h, r) {
+  ctx.beginPath();
+  ctx.moveTo(x + r, y);
+  ctx.lineTo(x + w - r, y);
+  ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+  ctx.lineTo(x + w, y + h - r);
+  ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+  ctx.lineTo(x + r, y + h);
+  ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+  ctx.lineTo(x, y + r);
+  ctx.quadraticCurveTo(x, y, x + r, y);
+  ctx.closePath();
+}
+
+function drawDamageOverlay(ctx, dx, dy, dw, dh, alpha, f) {
+  let seed = 0;
+  for (const c of f.id) {
+    seed = seed * 31 + c.charCodeAt(0) >>> 0;
+  }
+  const rand = () => {
+    seed = seed * 1664525 + 1013904223 >>> 0;
+    return (seed & 16777215) / 16777215;
+  };
+  ctx.save();
+  ctx.globalCompositeOperation = "source-atop";
+  const smudges = Math.floor(3 + alpha * 6);
+  ctx.fillStyle = `hsla(25, 30%, 18%, ${0.35 * alpha})`;
+  for (let i = 0; i < smudges; i++) {
+    const x = dx + rand() * dw;
+    const y = dy + rand() * dh;
+    const w = 6 + rand() * 14;
+    const h = 4 + rand() * 10;
+    ctx.fillRect(x, y, w, h);
+  }
+  ctx.strokeStyle = `hsla(0, 0%, 10%, ${0.55 * alpha})`;
+  ctx.lineWidth = 1.2;
+  const scratches = Math.floor(2 + alpha * 8);
+  for (let i = 0; i < scratches; i++) {
+    const x = dx + rand() * dw;
+    const y = dy + dh * 0.2 + rand() * dh * 0.7;
+    const len = 6 + rand() * 18;
+    const ang = (rand() - 0.5) * 0.9;
+    ctx.beginPath();
+    ctx.moveTo(x, y);
+    ctx.lineTo(x + Math.cos(ang) * len, y + Math.sin(ang) * len);
+    ctx.stroke();
+  }
+  if (alpha > 0.35) {
+    const drops = Math.floor((alpha - 0.35) * 14);
+    ctx.fillStyle = `hsla(0, 80%, 40%, ${0.85 * alpha})`;
+    for (let i = 0; i < drops; i++) {
+      const x = dx + rand() * dw;
+      const y = dy + dh * 0.15 + rand() * dh * 0.55;
+      const r = 1 + rand() * 1.8;
+      ctx.beginPath();
+      ctx.arc(x, y, r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+  ctx.restore();
+}
+
+function hasQcf(f) {
+  const hist = f.dirHist;
+  let downAt = -1;
+  for (let i = 0; i < hist.length; i++) {
+    if (hist[i] & 1) {
+      downAt = i;
+      break;
+    }
+  }
+  if (downAt < 0) {
+    return false;
+  }
+  for (let i = hist.length - 1; i > downAt && i >= hist.length - 8; i--) {
+    if (hist[i] & 2) {
+      return true;
+    }
+  }
+  return false;
+}

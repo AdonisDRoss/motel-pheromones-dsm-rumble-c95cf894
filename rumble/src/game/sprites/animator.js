@@ -1,0 +1,152 @@
+import { ANIM_FALLBACK } from "../moves";
+import { getKeyedSprite, loadKeyedSprite } from "./loader";
+import { FIGHTER_ANIMS } from "./manifest";
+import { WALK_MAX } from "../types";
+
+const states = /* @__PURE__ */ new WeakMap();
+
+function pickAnim(f) {
+  if (f.ko) {
+    return "knockdown";
+  }
+  if (f.tagOutTimer > 0) {
+    return "tagOut";
+  }
+  if (f.tagRush > 0) {
+    return "tagIn";
+  }
+  if (f.hitstun > 0) {
+    return f.hitstun > 14 ? "hitHeavy" : "hitLight";
+  }
+  if (f.tauntTimer > 0) {
+    return f.grooveActive > 0 ? "tauntB" : "taunt";
+  }
+  if (f.attackKind !== "none" && f.moveAnim) {
+    if (f.attackKind === "light" && f.onGround && !f.crouching) {
+      if (f.lightChain >= 3) {
+        return "lightAttack3";
+      }
+      if (f.lightChain === 2) {
+        return "lightAttack2";
+      }
+    }
+    return f.moveAnim;
+  }
+  if (f.onGround && f.crouching && f.landTimer === 0) {
+    return "crouchIdle";
+  }
+  if (!f.onGround && (f.moveAnim === "supermanPunch" || f.moveAnim === "risingKnee")) {
+    return f.moveAnim;
+  }
+  if (!f.onGround) {
+    return f.attackKind === "kick" ? "jumpKick" : f.attackKind === "light" || f.attackKind === "heavy" ? "jumpAttack" : f.vy < -2 ? "jumpStart" : "jumpAir";
+  }
+  if (f.landTimer > 0) {
+    return "jumpLand";
+  }
+  if (f.blocking) {
+    return "block";
+  }
+  if (f.attackKind === "heavy") {
+    return "heavyAttack";
+  }
+  if (f.attackKind === "kick") {
+    return f.dashTimer > 0 ? "sweep" : "kick";
+  }
+  if (f.attackKind === "light") {
+    return f.lightChain >= 3 ? "lightAttack3" : f.lightChain === 2 ? "lightAttack2" : "lightAttack";
+  }
+  if (f.dashTimer > 0) {
+    return "dash";
+  }
+  const speed = Math.abs(f.vx);
+  return speed > WALK_MAX * 0.85 ? "run" : speed > 0.6 ? "walk" : "idle";
+}
+
+function getDef(f, key) {
+  const set = FIGHTER_ANIMS[f.id];
+  if (!set) {
+    return null;
+  }
+  let k = key;
+  for (; k && !set[k];) {
+    k = ANIM_FALLBACK[k];
+  }
+  return (k ? set[k] : null) ?? set.idle ?? null;
+}
+
+export function tickAnimator(f) {
+  const desired = pickAnim(f);
+  let s = states.get(f);
+  const def = getDef(f, desired) ?? getDef(f, "idle");
+  if (!def) {
+    return;
+  }
+  if (!s || s.key !== desired) {
+    s = { key: desired, frame: 0, ticks: 0, done: false };
+    states.set(f, s);
+    if (!getKeyedSprite(def.url)) {
+      loadKeyedSprite(def.url).catch(() => {
+      });
+    }
+    return;
+  }
+  s.ticks++;
+  const ticksPer = f.attackKind !== "none" && f.moveTotal > 0 ? Math.max(2, Math.round(f.moveTotal / def.frames)) : def.dur;
+  if (s.ticks >= ticksPer) {
+    s.ticks = 0;
+    if (s.frame + 1 >= def.frames) {
+      if (def.loop) {
+        s.frame = 0;
+      } else {
+        s.done = true;
+      }
+    } else {
+      s.frame++;
+    }
+  }
+}
+
+export function getSpriteFrame(f) {
+  const s = states.get(f);
+  if (!s) {
+    return null;
+  }
+  let def = getDef(f, s.key);
+  if (!def) {
+    return null;
+  }
+  let img = getKeyedSprite(def.url);
+  let frame = s.frame;
+  let key = s.key;
+  if (!img || img.width === 0) {
+    const idleDef = getDef(f, "idle");
+    if (!idleDef) {
+      return null;
+    }
+    const idleImg = getKeyedSprite(idleDef.url);
+    if (!idleImg || idleImg.width === 0) {
+      return null;
+    }
+    def = idleDef;
+    img = idleImg;
+    frame = 0;
+    key = "idle";
+    loadKeyedSprite(getDef(f, s.key).url).catch(() => {
+    });
+  }
+  const sw = Math.floor(img.width / def.frames);
+  const sh = img.height;
+  const out = { img, sx: sw * frame, sy: 0, sw, sh, idx: frame, frames: def.frames, key };
+  if ((key === "walk" || key === "run") && def.loop && def.frames > 1) {
+    out.nsx = sw * ((frame + 1) % def.frames);
+    out.blend = Math.min(1, s.ticks / Math.max(1, def.dur));
+  }
+  return out;
+}
+
+export function preloadFighter(id) {
+  const set = FIGHTER_ANIMS[id];
+  return set ? Promise.all(Object.values(set).map((d) => d ? loadKeyedSprite(d.url).catch(() => null) : null)).then(() => {
+  }) : Promise.resolve();
+}

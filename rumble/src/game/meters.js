@@ -1,0 +1,62 @@
+import { emitMeterFull } from "./events";
+import { COMBO_WINDOW_FRAMES, METER_MAX, RAGE_DECAY_PER_FRAME, RAGE_IDLE_FRAMES } from "./types";
+
+function addMeter(f, amount) {
+  if (f.ko) {
+    return;
+  }
+  const before = f.meter;
+  f.meter = Math.min(METER_MAX, f.meter + amount);
+  if (!f.meterFull && before < METER_MAX && f.meter >= METER_MAX) {
+    f.meterFull = true;
+    emitMeterFull();
+  }
+}
+
+export function onHitLanded(attacker, target, damage) {
+  attacker.comboCount += 1;
+  attacker.comboTimer = COMBO_WINDOW_FRAMES;
+  const comboBonus = Math.min(8, (attacker.comboCount - 1) * 1.5);
+  if (attacker.meterKind === "groove") {
+    addMeter(attacker, damage * 1.4 + comboBonus);
+  } else {
+    addMeter(attacker, damage * 1.6);
+    attacker.idleFrames = 0;
+  }
+  if (target.meterKind === "rage" && !target.ko) {
+    addMeter(target, damage * 1.2);
+    target.idleFrames = 0;
+  }
+}
+
+export function tickMeters(fighters) {
+  for (const f of fighters) {
+    if (f.comboTimer > 0) {
+      f.comboTimer--;
+      if (f.comboTimer === 0) {
+        f.comboCount = 0;
+      }
+    }
+    f.idleFrames++;
+    if (f.meterKind === "rage" && !f.ko && f.idleFrames > RAGE_IDLE_FRAMES && f.meter > 0) {
+      f.meter = Math.max(0, f.meter - RAGE_DECAY_PER_FRAME);
+      if (f.meter < METER_MAX) {
+        f.meterFull = false;
+      }
+    }
+    if (f.meterFull) {
+      f.glowPhase = (f.glowPhase + 0.12) % (Math.PI * 2);
+    } else {
+      f.glowPhase = 0;
+    }
+  }
+}
+
+export function resetMeters(f) {
+  f.meter = 0;
+  f.meterFull = false;
+  f.idleFrames = 0;
+  f.comboCount = 0;
+  f.comboTimer = 0;
+  f.glowPhase = 0;
+}

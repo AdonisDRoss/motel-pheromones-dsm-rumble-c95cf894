@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Motel Pheromones Rumble</title>
+<link href="https://fonts.googleapis.com/css2?family=Bangers&family=Special+Elite&display=swap" rel="stylesheet">
+<style>html,body{margin:0;height:100%;background:#14142b;overflow:hidden}#root{width:100%;height:100%}</style>
+</head><body><div id="root"></div><style id="mpr-fit">
+#root{position:fixed;left:0;top:0;transform-origin:0 0}
+html.mpr-fit .mpr-root{height:100%}
+@media (pointer: coarse){
+ html.mpr-fit .game-page,html.mpr-fit .game-shell{width:var(--fit-w) !important;height:var(--fit-h) !important;min-height:0 !important;max-height:var(--fit-h) !important;max-width:var(--fit-w) !important}
+ html.mpr-fit .game-canvas{width:var(--fit-w) !important;height:var(--fit-h) !important}
+ html.mpr-fit .mobile-controls .joystick-zone{width:50% !important}
+ html.mpr-fit [class*="w-screen"]{width:var(--fit-w) !important}
+}
+html.mpr-fit .game-shell.is-fullscreen{width:var(--fit-w) !important;height:var(--fit-h) !important;max-width:var(--fit-w) !important;max-height:var(--fit-h) !important}
+html.mpr-fit .game-shell.is-fullscreen .game-canvas{width:var(--fit-w) !important;height:var(--fit-h) !important;max-width:var(--fit-w) !important;max-height:var(--fit-h) !important}
+html.mpr-fit .max-h-\[90dvh\]{max-height:calc(var(--fit-h) * .9) !important}
+html.mpr-fit .max-h-\[60vh\]{max-height:calc(var(--fit-h) * .6) !important}
+html.mpr-fit [class*="h-[100dvh]"]{height:var(--fit-h) !important;max-height:var(--fit-h) !important}
+html.mpr-fit [class*="w-[100dvw]"]{width:var(--fit-w) !important;max-width:var(--fit-w) !important}
+html.mpr-fit [style*="safe-area-inset-left"],html.mpr-fit [style*="safe-area-inset-top"]{padding-left:0 !important;padding-right:0 !important;padding-top:0 !important;padding-bottom:0 !important}
+</style>
+<script>
+(function(){
+  var probe;
+  function insets(){
+    var m=/insets=([\d.]+),([\d.]+),([\d.]+),([\d.]+)/.exec(location.hash||"");
+    if(m)return{t:+m[1],r:+m[2],b:+m[3],l:+m[4]};
+    if(!probe){probe=document.createElement("div");probe.style.cssText="position:fixed;left:0;top:0;width:0;height:0;visibility:hidden;pointer-events:none;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)";document.documentElement.appendChild(probe);}
+    var cs=getComputedStyle(probe);
+    return{t:parseFloat(cs.paddingTop)||0,r:parseFloat(cs.paddingRight)||0,b:parseFloat(cs.paddingBottom)||0,l:parseFloat(cs.paddingLeft)||0};
+  }
+  function fit(){
+    var root=document.getElementById("root");if(!root)return;
+    var de=document.documentElement;
+    var vv=window.visualViewport;
+    var vw=vv?vv.width:window.innerWidth, vh=vv?vv.height:window.innerHeight;
+    var i=insets();
+    var aw=Math.max(100,vw-i.l-i.r), ah=Math.max(100,vh-i.t-i.b);
+    var coarse=window.matchMedia&&matchMedia("(pointer:coarse)").matches;
+    var minW=coarse?640:1040, minH=coarse?340:592;
+    var s=Math.min(1,aw/minW,ah/minH);
+    var lw=aw/s, lh=ah/s, offX=0;
+    if(!coarse){var maxW=lh*16/9; if(lw>maxW){offX=(aw-maxW*s)/2; lw=maxW;}}
+    root.style.left=(i.l+offX)+"px"; root.style.top=i.t+"px";
+    root.style.width=lw+"px"; root.style.height=lh+"px";
+    root.style.transform=s<1?"scale("+s+")":"none";
+    de.style.setProperty("--fit-w",lw+"px"); de.style.setProperty("--fit-h",lh+"px");
+    de.style.setProperty("--fit-s",s);
+    de.classList.add("mpr-fit");
+  }
+  window.addEventListener("resize",fit);
+  window.addEventListener("orientationchange",function(){setTimeout(fit,60);setTimeout(fit,400);});
+  if(window.visualViewport)visualViewport.addEventListener("resize",fit);
+  window.addEventListener("hashchange",fit);
+  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",fit);else fit();
+  setTimeout(fit,300);
+})();
+</script>
+<!--APP_SCRIPT--></body></html>

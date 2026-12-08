@@ -1,0 +1,149 @@
+import { emitTag } from "./events";
+import { makeFighter } from "./fighter";
+import { resetMeters } from "./meters";
+import { DEFAULT_HP, HEAL_PER_FRAME, STAGE_H, STAGE_W, TAG_COOLDOWN_FRAMES, TAG_INVULN_FRAMES } from "./types";
+
+const RUSH_FRAMES = 14;
+
+const RUSH_SPEED = 22;
+
+function configureRushIn(incoming, target, side) {
+  const groundY = STAGE_H - 80 - incoming.h;
+  const fromX = side === "P1" ? -incoming.w - 40 : STAGE_W + 40;
+  incoming.x = fromX;
+  incoming.y = groundY;
+  incoming.vx = side === "P1" ? RUSH_SPEED : -RUSH_SPEED;
+  incoming.vy = 0;
+  incoming.facing = side === "P1" ? 1 : -1;
+  incoming.hitstun = 0;
+  incoming.attackActive = 0;
+  incoming.attackCooldown = 0;
+  incoming.invuln = TAG_INVULN_FRAMES;
+  incoming.jumpsLeft = 2;
+  incoming.onGround = true;
+  incoming.tagRush = RUSH_FRAMES;
+  incoming.trail = [];
+  target.vx = side === "P1" ? -6 : 6;
+  target.vy = -8;
+  target.tagOutTimer = 18;
+}
+
+export function makeTeam(side, ids) {
+  if (ids.length === 0) {
+    throw new Error("makeTeam requires at least one fighter id");
+  }
+  const facing = side === "P1" ? 1 : -1;
+  const x = side === "P1" ? 220 : STAGE_W - 264;
+  const FLOOR_TOP = STAGE_H - 80;
+  const fighters = ids.map((id) => {
+    const f = makeFighter(id, x, FLOOR_TOP - 72, facing);
+    f.onGround = true;
+    f.vy = 0;
+    return f;
+  });
+  return { side, fighters, activeIndex: 0, tagCooldown: 0 };
+}
+
+export function activeFighter(team) {
+  return team.fighters[team.activeIndex];
+}
+
+export function tickTeam(team) {
+  if (team.tagCooldown > 0) {
+    team.tagCooldown--;
+  }
+  team.fighters.forEach((f, i) => {
+    if (!f.ko) {
+      if (i !== team.activeIndex) {
+        f.hp = Math.min(f.maxHp, f.hp + HEAL_PER_FRAME);
+        f.damage = Math.max(0, f.damage - 0.1);
+      }
+    }
+  });
+}
+
+export function tryTag(team) {
+  if (team.tagCooldown > 0) {
+    return false;
+  }
+  const active = activeFighter(team);
+  if (active.hitstun > 0) {
+    return false;
+  }
+  let next = -1;
+  for (let step = 1; step < team.fighters.length; step++) {
+    const idx = (team.activeIndex + step) % team.fighters.length;
+    if (!team.fighters[idx].ko) {
+      next = idx;
+      break;
+    }
+  }
+  if (next === -1) {
+    return false;
+  }
+  const incoming = team.fighters[next];
+  configureRushIn(incoming, active, team.side);
+  team.activeIndex = next;
+  team.tagCooldown = TAG_COOLDOWN_FRAMES;
+  emitTag();
+  return true;
+}
+
+export function autoTagIfDown(team) {
+  const active = activeFighter(team);
+  if (!active.ko) {
+    return false;
+  }
+  for (let step = 1; step < team.fighters.length; step++) {
+    const idx = (team.activeIndex + step) % team.fighters.length;
+    const f = team.fighters[idx];
+    if (!f.ko) {
+      configureRushIn(f, active, team.side);
+      f.invuln = TAG_INVULN_FRAMES + 12;
+      team.activeIndex = idx;
+      team.tagCooldown = TAG_COOLDOWN_FRAMES;
+      emitTag();
+      return true;
+    }
+  }
+  return false;
+}
+
+export function teamWiped(team) {
+  return team.fighters.every((f) => f.ko);
+}
+
+export function resetTeam(team, side) {
+  const facing = side === "P1" ? 1 : -1;
+  const x = side === "P1" ? 220 : STAGE_W - 264;
+  const FLOOR_TOP = STAGE_H - 80;
+  team.fighters.forEach((f) => {
+    f.x = x;
+    f.y = FLOOR_TOP - f.h;
+    f.vx = 0;
+    f.vy = 0;
+    f.facing = facing;
+    f.hp = DEFAULT_HP;
+    f.maxHp = DEFAULT_HP;
+    f.damage = 0;
+    f.hitstun = 0;
+    f.attackActive = 0;
+    f.attackCooldown = 0;
+    f.invuln = 0;
+    f.ko = false;
+    f.jumpsLeft = 2;
+    f.onGround = true;
+    f.dropThrough = 0;
+    f.damageOverlay = 0;
+    f.flashTimer = 0;
+    f.flashStage = "none";
+    f.lightChain = 0;
+    f.lightChainTimer = 0;
+    f.landTimer = 0;
+    f.tagOutTimer = 0;
+    f.tagRush = 0;
+    resetMeters(f);
+  });
+  team.activeIndex = 0;
+  team.tagCooldown = 0;
+}

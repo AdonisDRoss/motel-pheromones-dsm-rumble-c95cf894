@@ -1,0 +1,18 @@
+{
+  "name": "motel-pheromones-rumble",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "description": "Motel Pheromones DSM Rumble - standalone punk-comic 3v3 tag brawler (no Lovable).",
+  "scripts": {
+    "build": "node build.mjs",
+    "watch": "node build.mjs --watch"
+  },
+  "dependencies": {
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.0"
+  }
+}
