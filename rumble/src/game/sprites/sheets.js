@@ -216,9 +216,21 @@ import gregJumpLandImg from "../../assets/sprites/greg/jumpLand.webp";
 import gregCrouchEnterImg from "../../assets/sprites/greg/crouchEnter.webp";
 import gregCrouchIdleImg from "../../assets/sprites/greg/crouchIdle.webp";
 import gregBlockImg from "../../assets/sprites/greg/block.webp";
+import gregLightAttackImg from "../../assets/sprites/greg/lightAttack.webp";
+import gregLightAttack2Img from "../../assets/sprites/greg/lightAttack2.webp";
+import gregLightAttack3Img from "../../assets/sprites/greg/lightAttack3.webp";
+import gregHeavyAttackImg from "../../assets/sprites/greg/heavyAttack.webp";
+import gregCrouchLightImg from "../../assets/sprites/greg/crouchLight.webp";
+import gregCrouchHeavyImg from "../../assets/sprites/greg/crouchHeavy.webp";
+import gregSweepImg from "../../assets/sprites/greg/sweep.webp";
+import gregJumpPunchImg from "../../assets/sprites/greg/jumpPunch.webp";
+import gregJumpAttackImg from "../../assets/sprites/greg/jumpAttack.webp";
+import gregJumpKickImg from "../../assets/sprites/greg/jumpKick.webp";
+import gregRisingHeadstockImg from "../../assets/sprites/greg/risingHeadstock.webp";
+import gregRisingKneeImg from "../../assets/sprites/greg/risingKnee.webp";
 
-// Greg (LMNOP bassist): movement set. Attacks, specials, grabs and reactions are still to come;
-// until then those fall back through ANIM_FALLBACK to his idle.
+// Greg (LMNOP bassist): movement and normal attacks. Specials, grabs and reactions are still to come;
+// until then those fall back through ANIM_FALLBACK.
 const GREG_SHEETS = {
   idle: { url: gregIdleImg, frames: 4, dur: 12, loop: true, w: 120, h: 227 },
   walk: { url: gregWalkImg, frames: 8, dur: 6, loop: true, w: 110, h: 223 },
@@ -233,6 +245,18 @@ const GREG_SHEETS = {
   crouchExit: { url: gregCrouchEnterImg, frames: 1, dur: 4, loop: false, w: 134, h: 185 },
   crouchIdle: { url: gregCrouchIdleImg, frames: 2, dur: 12, loop: true, w: 132, h: 182 },
   crouch: { url: gregCrouchIdleImg, frames: 2, dur: 12, loop: true, w: 132, h: 182 },
+  lightAttack: { url: gregLightAttackImg, frames: 3, dur: 4, loop: false, w: 166, h: 219 },
+  lightAttack2: { url: gregLightAttack2Img, frames: 3, dur: 4, loop: false, w: 163, h: 221 },
+  lightAttack3: { url: gregLightAttack3Img, frames: 4, dur: 4, loop: false, w: 136, h: 222 },
+  heavyAttack: { url: gregHeavyAttackImg, frames: 4, dur: 4, loop: false, w: 191, h: 234 },
+  crouchLight: { url: gregCrouchLightImg, frames: 3, dur: 4, loop: false, w: 158, h: 182 },
+  crouchHeavy: { url: gregCrouchHeavyImg, frames: 3, dur: 4, loop: false, w: 182, h: 238 },
+  sweep: { url: gregSweepImg, frames: 4, dur: 4, loop: false, w: 143, h: 223 },
+  jumpPunch: { url: gregJumpPunchImg, frames: 2, dur: 4, loop: false, w: 149, h: 202 },
+  jumpAttack: { url: gregJumpAttackImg, frames: 3, dur: 4, loop: false, w: 178, h: 236 },
+  jumpKick: { url: gregJumpKickImg, frames: 2, dur: 4, loop: false, w: 126, h: 195 },
+  risingHeadstock: { url: gregRisingHeadstockImg, frames: 2, dur: 5, loop: false, w: 139, h: 251 },
+  risingKnee: { url: gregRisingKneeImg, frames: 2, dur: 5, loop: false, w: 126, h: 222 },
   block: { url: gregBlockImg, frames: 2, dur: 8, loop: true, w: 137, h: 189 },
 };
 
