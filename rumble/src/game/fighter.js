@@ -10,9 +10,9 @@ import { AIR_FRICTION, DEFAULT_HP, FRICTION, MAX_FALL, METER_KIND_BY_FIGHTER, ST
 // Per-fighter body scale so everyone stands the same height on screen.
 // The Dummy is the reference (1.0); the others were measured head-to-toe
 // in their idle pose and matched to it (Dummy ~103px tall at 1x).
-export const BODY_SCALE = { Dummy: 1, Hew: 1.19, Donny: 1.17, JT: 0.83, Jackson: 0.5 }; // Jackson's art is cut at 2x for sharpness
+export const BODY_SCALE = { Dummy: 1, Hew: 1.19, Donny: 1.17, JT: 0.83, Jackson: 0.5, Greg: 0.5 }; // Jackson's art is cut at 2x for sharpness
 
-export const FIGHTER_COLORS = { Dummy: "hsl(48, 100%, 55%)", JT: "hsl(330, 95%, 58%)", Bird: "hsl(200, 90%, 60%)", Hew: "hsl(90, 80%, 55%)", Amber: "hsl(35, 100%, 58%)", Donny: "hsl(280, 70%, 60%)", Jackson: "hsl(4, 85%, 58%)", "Stan Lee": "hsl(0, 85%, 58%)" };
+export const FIGHTER_COLORS = { Greg: "hsl(210, 90%, 60%)", Dummy: "hsl(48, 100%, 55%)", JT: "hsl(330, 95%, 58%)", Bird: "hsl(200, 90%, 60%)", Hew: "hsl(90, 80%, 55%)", Amber: "hsl(35, 100%, 58%)", Donny: "hsl(280, 70%, 60%)", Jackson: "hsl(4, 85%, 58%)", "Stan Lee": "hsl(0, 85%, 58%)" };
 
 export function makeFighter(id, x, y, facing = 1) {
   return { id, color: FIGHTER_COLORS[id], x, y, vx: 0, vy: 0, w: 44, h: 72, facing, onGround: false, jumpsLeft: 1, crouching: false, downHold: 0, aimDx: 1, aimDy: 0, jumpBuf: 0, jumpAge: 99, cancelWindow: 0, lastRank: 0, carriedBy: null, carrying: null, carryTimer: 0, cineBy: null, foe: null, blockstun: 0, dirHist: [], techAge: 99, attackStartup: 0, moveAnim: "", moveTotal: 0, move: null, damage: 0, hitstun: 0, attackCooldown: 0, attackActive: 0, dropThrough: 0, hp: DEFAULT_HP, maxHp: DEFAULT_HP, invuln: 0, ko: false, tagRush: 0, trail: [], meterKind: METER_KIND_BY_FIGHTER[id], meter: 0, meterFull: false, idleFrames: 0, comboCount: 0, comboTimer: 0, glowPhase: 0, attackKind: "none", blocking: false, dashTimer: 0, tauntTimer: 0, grooveActive: 0, damageOverlay: 0, flashTimer: 0, flashStage: "none", lightChain: 0, lightChainTimer: 0, landTimer: 0, tagOutTimer: 0 };

@@ -33,6 +33,14 @@ export const VICTORY_LINES = {
     "Practice, show up, get paid. You skipped step one.",
     "Comb's still in place. Can't say the same for you.",
   ],
+  // LMNOP bassist and screen printer: shy, quiet, tough, good with his hands
+  Greg: [
+    "Oh... sorry. You okay? ...Good. Stay down.",
+    "I'm not really a talker. I mostly just print shirts.",
+    "Got a rush order waiting. Can I... go now?",
+    "That's, uh... that's plastisol. It doesn't come out.",
+    "...make noise, break faces. That's the, um... the motto.",
+  ],
   Dummy: [
     "...",
     "*creak*",

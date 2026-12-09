@@ -8,7 +8,7 @@ export const RAGE_IDLE_FRAMES = 90;
 
 export const COMBO_WINDOW_FRAMES = 90;
 
-export const METER_KIND_BY_FIGHTER = { JT: "groove", Hew: "groove", Donny: "groove", Jackson: "groove", Amber: "groove", "Stan Lee": "groove", Bird: "rage" };
+export const METER_KIND_BY_FIGHTER = { JT: "groove", Hew: "groove", Donny: "groove", Jackson: "groove", Greg: "groove", Amber: "groove", "Stan Lee": "groove", Bird: "rage" };
 
 export const DEFAULT_HP = 120;
 
