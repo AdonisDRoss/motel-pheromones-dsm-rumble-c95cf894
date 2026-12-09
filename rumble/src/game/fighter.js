@@ -592,6 +592,12 @@ export function drawFighter(ctx, f) {
     ctx.save();
     const breathe = frame.key === "idle" ? Math.sin(performance.now() / 380) * 0.014 : 0;
     ctx.translate(drawX + drawW / 2, dy + drawH - bob);
+    if (frame.tilt) {
+      // stand-in for missing lying-down art: tip the pose over backward onto the floor
+      const t = frame.tilt / 90;
+      ctx.translate(f.facing * drawH * 0.42 * t, -drawW * frame.tiltLift * t);
+      ctx.rotate(-f.facing * frame.tilt * Math.PI / 180);
+    }
     ctx.scale(spinScale, 1 + breathe);
     if (f.meterFull) {
       const now = performance.now();
