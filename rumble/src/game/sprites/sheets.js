@@ -235,9 +235,15 @@ import gregGrabImg from "../../assets/sprites/greg/grab.webp";
 import gregThrowImg from "../../assets/sprites/greg/throw.webp";
 import gregCarryImg from "../../assets/sprites/greg/carry.webp";
 import gregSlamImg from "../../assets/sprites/greg/slam.webp";
+import gregKickImg from "../../assets/sprites/greg/kick.webp";
+import gregSpecial2Img from "../../assets/sprites/greg/special2.webp";
+import gregHitLightImg from "../../assets/sprites/greg/hitLight.webp";
+import gregHitHeavyImg from "../../assets/sprites/greg/hitHeavy.webp";
+import gregKnockdownImg from "../../assets/sprites/greg/knockdown.webp";
+import gregDownImg from "../../assets/sprites/greg/down.webp";
 
-// Greg (LMNOP bassist): movement, attacks, specials and grabs. Hit reactions, taunts, victory and
-// the ultimate are still to come; until then those fall back through ANIM_FALLBACK.
+// Greg (LMNOP bassist): movement, attacks, specials, grabs, ultimate, hit reactions and knockdown.
+// Get-up, tags, taunts and victory are still to come; until then those fall back through ANIM_FALLBACK.
 const GREG_SHEETS = {
   idle: { url: gregIdleImg, frames: 4, dur: 12, loop: true, w: 120, h: 227 },
   walk: { url: gregWalkImg, frames: 8, dur: 6, loop: true, w: 110, h: 223 },
@@ -253,7 +259,7 @@ const GREG_SHEETS = {
   crouchIdle: { url: gregCrouchIdleImg, frames: 2, dur: 12, loop: true, w: 132, h: 182 },
   crouch: { url: gregCrouchIdleImg, frames: 2, dur: 12, loop: true, w: 132, h: 182 },
   lightAttack: { url: gregLightAttackImg, frames: 3, dur: 4, loop: false, w: 166, h: 219 },
-  lightAttack2: { url: gregLightAttack2Img, frames: 3, dur: 4, loop: false, w: 163, h: 221 },
+  lightAttack2: { url: gregLightAttack2Img, frames: 3, dur: 4, loop: false, w: 149, h: 223 },
   lightAttack3: { url: gregLightAttack3Img, frames: 4, dur: 4, loop: false, w: 136, h: 222 },
   heavyAttack: { url: gregHeavyAttackImg, frames: 4, dur: 4, loop: false, w: 191, h: 234 },
   crouchLight: { url: gregCrouchLightImg, frames: 3, dur: 4, loop: false, w: 158, h: 182 },
@@ -271,6 +277,12 @@ const GREG_SHEETS = {
   throw: { url: gregThrowImg, frames: 4, dur: 4, loop: false, w: 130, h: 219 },
   carry: { url: gregCarryImg, frames: 4, dur: 8, loop: true, w: 122, h: 220 },
   slam: { url: gregSlamImg, frames: 6, dur: 5, loop: false, w: 134, h: 259 },
+  kick: { url: gregKickImg, frames: 3, dur: 4, loop: false, w: 181, h: 219 },
+  special2: { url: gregSpecial2Img, frames: 6, dur: 6, loop: false, w: 187, h: 228 },
+  hitLight: { url: gregHitLightImg, frames: 2, dur: 6, loop: false, w: 155, h: 219 },
+  hitHeavy: { url: gregHitHeavyImg, frames: 2, dur: 6, loop: false, w: 173, h: 214 },
+  knockdown: { url: gregKnockdownImg, frames: 3, dur: 6, loop: false, w: 211, h: 206 },
+  down: { url: gregDownImg, frames: 1, dur: 10, loop: true, w: 256, h: 130 },
   block: { url: gregBlockImg, frames: 2, dur: 8, loop: true, w: 137, h: 189 },
 };
 
