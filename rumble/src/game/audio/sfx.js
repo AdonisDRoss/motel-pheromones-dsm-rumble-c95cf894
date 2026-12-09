@@ -3,6 +3,19 @@ import koSample from "../../assets/audio/ko.mp3";
 import round1Call from "../../assets/audio/round1.mp3";
 import round2Call from "../../assets/audio/round2.mp3";
 import round3Call from "../../assets/audio/round3.mp3";
+import ann0 from "../../assets/audio/announcer/player-one.mp3";
+import ann1 from "../../assets/audio/announcer/player-two.mp3";
+import ann2 from "../../assets/audio/announcer/prepare-yourself.mp3";
+import ann3 from "../../assets/audio/announcer/final-round.mp3";
+import ann4 from "../../assets/audio/announcer/fight.mp3";
+import ann5 from "../../assets/audio/announcer/three.mp3";
+import ann6 from "../../assets/audio/announcer/two.mp3";
+import ann7 from "../../assets/audio/announcer/one.mp3";
+import ann8 from "../../assets/audio/announcer/winner.mp3";
+import ann9 from "../../assets/audio/announcer/the-winner.mp3";
+
+// announcer clips in use (the rest of the pack sits in assets/audio/announcer/, unused)
+const ANNOUNCER = { "player-one": ann0, "player-two": ann1, "prepare-yourself": ann2, "final-round": ann3, "fight": ann4, "three": ann5, "two": ann6, "one": ann7, "winner": ann8, "the-winner": ann9 };
 
 
 let ctx = null;
@@ -190,6 +203,7 @@ function loadKoSample(c) {
   decodeSample(c, koSample, (buf) => {
     koBuffer = buf;
   });
+  loadAnnouncer(c);
   // announcer: "Round one... FIGHT!" etc. (add a "final" clip here when there is one)
   const calls = { 1: round1Call, 2: round2Call, 3: round3Call };
   for (const n of Object.keys(calls)) {
@@ -215,6 +229,34 @@ function playBuffer(c, buf, gain) {
 }
 
 // round number 1..3; round 3 doubles as the final round until a "final round" clip exists
+const annBuffers = {};
+let pendingAnn = null;
+
+function loadAnnouncer(c) {
+  for (const name of Object.keys(ANNOUNCER)) {
+    decodeSample(c, ANNOUNCER[name], (buf) => {
+      annBuffers[name] = buf;
+      if (pendingAnn && pendingAnn.name === name && performance.now() - pendingAnn.t < 1200) {
+        pendingAnn = null;
+        playBuffer(c, buf, 1.6);
+      }
+    });
+  }
+}
+
+// one announcer line by name ("player-one", "prepare-yourself", "three", "winner", ...)
+export function sfxAnnounce(name) {
+  const c = ensure();
+  if (!c) {
+    return;
+  }
+  if (annBuffers[name]) {
+    playBuffer(c, annBuffers[name], 1.6);
+  } else {
+    pendingAnn = { name, t: performance.now() };
+  }
+}
+
 export function sfxRoundCall(n) {
   const c = ensure();
   if (!c) {

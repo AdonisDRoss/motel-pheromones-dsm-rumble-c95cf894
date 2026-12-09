@@ -2,7 +2,7 @@ import { useRef, useState, useEffect } from "react";
 import { Bug, Maximize2, Minimize2, Volume2, VolumeX } from "./icons";
 import { MobileGamepad } from "./MobileGamepad";
 import { makeAiBrain, tickAi } from "../../game/ai";
-import { isMuted, setMuted, sfxJab, sfxJump, sfxKO, sfxLand, sfxRoundCall, sfxMeterFull, sfxSpecial, sfxSuper, sfxTag, unlockAudio } from "../../game/audio/sfx";
+import { isMuted, setMuted, sfxJab, sfxJump, sfxAnnounce, sfxKO, sfxLand, sfxRoundCall, sfxMeterFull, sfxSpecial, sfxSuper, sfxTag, unlockAudio } from "../../game/audio/sfx";
 import { drawBeams, resetBeams, snapshotBeams, updateBeams } from "../../game/beams";
 import { playMusic, setMusicDuck, setMusicRate } from "../../game/audio/music";
 import { applyCamera, focusCamera, makeCamera, tickCamera } from "../../game/camera";
@@ -263,15 +263,41 @@ export function GameCanvas({ p1Roster = ["JT", "Hew", "Donny"], p2Roster = ["Bir
     const wins = { P1: 0, P2: 0 };
     let roundNo = 1;
     let matchOver = false;
-    // round intro: announcer calls the round, fighters hold still, "FIGHT!" lands on his word
-    const FIGHT_AT = { 1: 80, 2: 72, 3: 77 }; // frames until "fight" in each announcer clip
+    // round intro, timed in frames (60 = 1 s):
+    //   "Prepare yourself!" -> "Round N... FIGHT!" (round 3: "Final round... FIGHT!") -> "3, 2, 1" -> go
+    const PREP = 78;
+    const FIGHT_AT = { 1: 80, 2: 72 }; // where "fight" lands inside the round-one / round-two clips
     let introN = 0;
+    let introPlan = null;
+    let introText = "";
+    let introTextAt = 0;
     const announceRound = () => {
-      sfxRoundCall(roundNo);
+      const final = roundNo >= 3;
+      const fightAt = PREP + (final ? 96 : FIGHT_AT[roundNo] ?? 75);
+      const events = [
+        { at: 0, say: "prepare-yourself", text: "PREPARE YOURSELF" },
+        final ? { at: PREP, say: "final-round", text: "FINAL ROUND" } : { at: PREP, round: roundNo, text: `ROUND ${roundNo}` },
+        { at: fightAt, say: final ? "fight" : null, text: "FIGHT!" },
+        { at: fightAt + 48, say: "three", text: "3" },
+        { at: fightAt + 93, say: "two", text: "2" },
+        { at: fightAt + 138, say: "one", text: "1" },
+      ];
+      introPlan = { events, end: fightAt + 183 };
       introN = 0;
       phase = "intro";
     };
     const introStep = () => {
+      for (const ev of introPlan.events) {
+        if (ev.at === introN) {
+          if (ev.round) {
+            sfxRoundCall(ev.round);
+          } else if (ev.say) {
+            sfxAnnounce(ev.say);
+          }
+          introText = ev.text;
+          introTextAt = introN;
+        }
+      }
       introN++;
       for (const f of [activeFighter(teamP1), activeFighter(teamP2)]) {
         updateFighter(f, EMPTY_INPUT);
@@ -280,8 +306,7 @@ export function GameCanvas({ p1Roster = ["JT", "Hew", "Donny"], p2Roster = ["Bir
       tickSplashes();
       tickShake(FIXED_DT / 1e3);
       tickCamera(camera, [activeFighter(teamP1), activeFighter(teamP2)]);
-      if (introN >= (FIGHT_AT[Math.min(3, roundNo)] ?? 75)) {
-        splashAt(STAGE_W / 2, STAGE_H / 2 - 60, "ko", "FIGHT!");
+      if (introN >= introPlan.end) {
         phase = "play";
       }
     };
@@ -431,6 +456,7 @@ export function GameCanvas({ p1Roster = ["JT", "Hew", "Donny"], p2Roster = ["Bir
       }
       matchOver = !training && wins[side] >= ROUNDS_TO_WIN;
       victory = { fighter: f, side, line: pickVictoryLine(f.id), n: 0, match: matchOver };
+      sfxAnnounce(matchOver ? "the-winner" : "winner");
       phase = "victory";
       timeScale = 1;
       setMusicRate(1);
@@ -996,16 +1022,17 @@ export function GameCanvas({ p1Roster = ["JT", "Hew", "Donny"], p2Roster = ["Bir
       if (phase === "intro") {
         // big round title for the whole announcer call
         ctx.save();
-        const pop = Math.min(1, introN / 8);
+        const age = introN - introTextAt;
+        const pop = Math.min(1, age / 7);
+        const big = /^[0-9]$/.test(introText) ? 150 : introText === "FIGHT!" ? 110 : 88;
         ctx.textAlign = "center";
         ctx.textBaseline = "middle";
-        ctx.font = `bold ${Math.round(96 * (0.6 + 0.4 * pop))}px Bangers, Impact, sans-serif`;
+        ctx.font = `bold ${Math.round(big * (0.55 + 0.45 * pop))}px Bangers, Impact, sans-serif`;
         ctx.lineWidth = 12;
         ctx.strokeStyle = "#000";
-        const title = roundNo === 3 ? "FINAL ROUND" : `ROUND ${roundNo}`;
-        ctx.strokeText(title, STAGE_W / 2, STAGE_H / 2 - 50);
-        ctx.fillStyle = "hsl(48,100%,60%)";
-        ctx.fillText(title, STAGE_W / 2, STAGE_H / 2 - 50);
+        ctx.strokeText(introText, STAGE_W / 2, STAGE_H / 2 - 50);
+        ctx.fillStyle = introText === "FIGHT!" ? "hsl(350,100%,60%)" : "hsl(48,100%,60%)";
+        ctx.fillText(introText, STAGE_W / 2, STAGE_H / 2 - 50);
         ctx.restore();
       }
       ctx.save();

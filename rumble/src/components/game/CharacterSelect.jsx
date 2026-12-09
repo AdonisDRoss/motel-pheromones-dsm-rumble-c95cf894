@@ -1,3 +1,4 @@
+import { sfxAnnounce } from "../../game/audio/sfx";
 import { useState, useEffect } from "react";
 import { Trash2 } from "./icons";
 import { ImportFighterDialog } from "./ImportFighterDialog";
@@ -40,6 +41,9 @@ export function CharacterSelect({ onConfirm, onBack, mode = "3v3", training = fa
     }
     if (!(cur.length >= PICKS)) {
       set([...cur, id]);
+      if (cur.length + 1 === PICKS) {
+        sfxAnnounce(active === "P1" ? "player-one" : "player-two"); // team locked in
+      }
       if (cur.length + 1 === PICKS && (active === "P1" ? p2 : p1).length < PICKS) {
         setActive(active === "P1" ? "P2" : "P1");
       }
