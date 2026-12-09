@@ -5,7 +5,7 @@ import { makeAiBrain, tickAi } from "../../game/ai";
 import { isMuted, setMuted, sfxJab, sfxJump, sfxAnnounce, sfxKO, sfxLand, sfxRoundCall, sfxMeterFull, sfxSpecial, sfxSuper, sfxTag, unlockAudio } from "../../game/audio/sfx";
 import { drawBeams, resetBeams, snapshotBeams, updateBeams } from "../../game/beams";
 import { playMusic, setMusicDuck, setMusicRate } from "../../game/audio/music";
-import { applyCamera, focusCamera, makeCamera, tickCamera } from "../../game/camera";
+import { applyCamera, focusCamera, makeCamera, minZoomFor, tickCamera } from "../../game/camera";
 import { attachDebugHotkey, isDebug, onDebugChange, toggleDebug } from "../../game/debug";
 import { clearAllHandlers, emitHit, onHit, onJump, onLand, onMeterFull, onTag } from "../../game/events";
 import { FIGHTER_COLORS, applyHit, drawFighter, getActiveHitbox, getHurtbox, rectsOverlap, updateFighter } from "../../game/fighter";
@@ -247,6 +247,9 @@ export function GameCanvas({ p1Roster = ["JT", "Hew", "Donny"], p2Roster = ["Bir
     const aiBrainP2 = makeAiBrain();
     const camera = makeCamera();
     camera.cx = (WORLD.spawnP1 + WORLD.spawnP2) / 2 + 22;
+    camera.zoom = minZoomFor();
+    camera.cy = 400;
+    focusCamera(camera, camera.cx, camera.cy, camera.zoom, 1);
     const hazards = makeHazards();
     let raf = 0;
     let last = performance.now();

@@ -3,6 +3,7 @@
 import { applyHit } from "./fighter";
 import pressArt from "../assets/stages/lmnop-press.webp";
 import inkArt from "../assets/stages/lmnop-ink.webp";
+import { LMNOP_DRYER, LMNOP_PRESS } from "./stages/Stage_03_Lmnop";
 
 const load = (src) => {
   if (typeof Image === "undefined") {
@@ -19,13 +20,14 @@ const INK_CELL = { w: 214, h: 108 };
 
 // press cycle, in frames (60 = 1 s)
 const PRESS = { idle: 170, index: 36, lock: 54, stroke: 24, lift: 24 };
-const PRESS_REACH = 104; // half-width of the danger zone around the press centre
+const PS = LMNOP_PRESS.scale; // press art scale vs the cut sprite
+const PRESS_REACH = Math.round(98 * PS); // half-width of the danger zone around the press centre
 const DRYER = { off: 380, warn: 60, on: 90 };
 
 export function makeLmnopHazards() {
   return [
-    { kind: "press", stage: "lmnop", x: 196, footY: 474, phase: "idle", t: 140, hit: [] },
-    { kind: "dryer", stage: "lmnop", x: 160, w: 140, lampY: 84, phase: "off", t: 240, tick: 0 },
+    { kind: "press", stage: "lmnop", x: LMNOP_PRESS.x, footY: LMNOP_PRESS.footY, phase: "idle", t: 140, hit: [] },
+    { kind: "dryer", stage: "lmnop", x: LMNOP_DRYER.x, w: LMNOP_DRYER.w, lampY: LMNOP_DRYER.lampY, phase: "off", t: 240, tick: 0 },
   ];
 }
 
@@ -51,7 +53,7 @@ function tickPress(hz, list, fighters, out) {
     if (hz.phase === "index") {
       // arms swinging round: shove anyone standing in the press zone
       for (const f of fighters) {
-        if (!f.ko && f.invuln <= 0 && !hz.hit.includes(f.id) && f.y + f.h > hz.footY - 110 && overlapsZone(f, hz.x - PRESS_REACH, hz.x + PRESS_REACH)) {
+        if (!f.ko && f.invuln <= 0 && !hz.hit.includes(f.id) && f.y + f.h > hz.footY - 80 * PS && overlapsZone(f, hz.x - PRESS_REACH, hz.x + PRESS_REACH)) {
           hz.hit.push(f.id);
           hazardHit(f, hz, 4, 5.5, 0.35, out, "jab", false);
         }
@@ -66,13 +68,13 @@ function tickPress(hz, list, fighters, out) {
   if (next === "stroke") {
     // heads slam down: big hit + ink for anyone caught under them
     for (const f of fighters) {
-      if (!f.ko && f.invuln <= 0 && f.y + f.h > hz.footY - 130 && overlapsZone(f, hz.x - PRESS_REACH, hz.x + PRESS_REACH)) {
+      if (!f.ko && f.invuln <= 0 && f.y + f.h > hz.footY - 120 * PS && overlapsZone(f, hz.x - PRESS_REACH, hz.x + PRESS_REACH)) {
         hazardHit(f, hz, 14, 9, 0.9, out, "heavy", true);
         list.push({ kind: "ink", stage: "lmnop", x: f.x + f.w / 2, y: f.y + f.h * 0.4, age: 0, life: 30 });
       }
     }
-    list.push({ kind: "ink", stage: "lmnop", x: hz.x - 70, y: hz.footY - 95, age: 0, life: 24, small: true });
-    list.push({ kind: "ink", stage: "lmnop", x: hz.x + 70, y: hz.footY - 95, age: 0, life: 24, small: true });
+    list.push({ kind: "ink", stage: "lmnop", x: hz.x - 70 * PS, y: hz.footY - 95 * PS, age: 0, life: 24, small: true });
+    list.push({ kind: "ink", stage: "lmnop", x: hz.x + 70 * PS, y: hz.footY - 95 * PS, age: 0, life: 24, small: true });
   }
 }
 
@@ -147,8 +149,8 @@ export function drawLmnopHazards(ctx, list) {
         g.addColorStop(1, "hsla(10,100%,50%,0)");
         ctx.fillStyle = g;
         ctx.beginPath();
-        ctx.moveTo(hz.x - 40, hz.lampY);
-        ctx.lineTo(hz.x + 40, hz.lampY);
+        ctx.moveTo(hz.x - 22, hz.lampY);
+        ctx.lineTo(hz.x + 22, hz.lampY);
         ctx.lineTo(hz.x + hz.w / 2, 496);
         ctx.lineTo(hz.x - hz.w / 2, 496);
         ctx.closePath();
@@ -160,9 +162,9 @@ export function drawLmnopHazards(ctx, list) {
           for (let i = 0; i < 5; i++) {
             const lx = hz.x - hz.w / 2 + 14 + i * (hz.w - 28) / 4;
             ctx.beginPath();
-            for (let y = 140; y < 490; y += 12) {
+            for (let y = hz.lampY + 20; y < 490; y += 10) {
               const wob = Math.sin((y + hz.t * 4 + i * 30) / 14) * 4;
-              if (y === 140) {
+              if (y === hz.lampY + 20) {
                 ctx.moveTo(lx + wob, y);
               } else {
                 ctx.lineTo(lx + wob, y);
@@ -181,11 +183,11 @@ export function drawLmnopHazards(ctx, list) {
       if (hz.phase === "lock") {
         const a = Math.floor(hz.t / 6) % 2 ? 0.35 : 0.15;
         ctx.fillStyle = `hsla(0,100%,50%,${a})`;
-        ctx.fillRect(hz.x - PRESS_REACH, hz.footY + 8, PRESS_REACH * 2, 16);
+        ctx.fillRect(hz.x - PRESS_REACH, 490, PRESS_REACH * 2, 12);
       }
       if (pressImg?.complete && pressImg.naturalWidth) {
         const fr = pressFrame(hz);
-        ctx.drawImage(pressImg, fr * PRESS_CELL.w, 0, PRESS_CELL.w, PRESS_CELL.h, hz.x - PRESS_CELL.w / 2, hz.footY - PRESS_CELL.h + 4, PRESS_CELL.w, PRESS_CELL.h);
+        ctx.drawImage(pressImg, fr * PRESS_CELL.w, 0, PRESS_CELL.w, PRESS_CELL.h, hz.x - PRESS_CELL.w * PS / 2, hz.footY - PRESS_CELL.h * PS + 3, PRESS_CELL.w * PS, PRESS_CELL.h * PS);
       }
       if (hz.phase === "lock") {
         // control screen flashing red + air hiss
@@ -193,17 +195,17 @@ export function drawLmnopHazards(ctx, list) {
         ctx.globalCompositeOperation = "lighter";
         ctx.fillStyle = `hsla(0,100%,55%,${Math.floor(hz.t / 5) % 2 ? 0.6 : 0.2})`;
         ctx.beginPath();
-        ctx.arc(hz.x, hz.footY - 110, 16, 0, Math.PI * 2);
+        ctx.arc(hz.x, hz.footY - 110 * PS, 12 * PS, 0, Math.PI * 2);
         ctx.fill();
         ctx.restore();
         ctx.save();
-        ctx.font = "bold 20px Bangers, Impact, sans-serif";
+        ctx.font = "bold 16px Bangers, Impact, sans-serif";
         ctx.textAlign = "center";
         ctx.lineWidth = 5;
         ctx.strokeStyle = "#000";
-        ctx.strokeText("PSSSHH!", hz.x, hz.footY - 182);
+        ctx.strokeText("PSSSHH!", hz.x + 20, hz.footY - 186 * PS);
         ctx.fillStyle = "hsl(0,100%,62%)";
-        ctx.fillText("PSSSHH!", hz.x, hz.footY - 182);
+        ctx.fillText("PSSSHH!", hz.x + 20, hz.footY - 186 * PS);
         ctx.restore();
       }
     }
@@ -211,7 +213,7 @@ export function drawLmnopHazards(ctx, list) {
   for (const hz of list) {
     if (hz.kind === "ink" && inkImg?.complete && inkImg.naturalWidth) {
       const fr = Math.min(3, Math.floor(hz.age / hz.life * 4));
-      const s = hz.small ? 0.45 : 0.8;
+      const s = hz.small ? 0.3 : 0.6;
       ctx.save();
       ctx.globalAlpha = Math.min(1, 1.6 - hz.age / hz.life);
       ctx.drawImage(inkImg, fr * INK_CELL.w, 0, INK_CELL.w, INK_CELL.h, hz.x - INK_CELL.w * s / 2, hz.y - INK_CELL.h * s / 2, INK_CELL.w * s, INK_CELL.h * s);

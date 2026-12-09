@@ -25,7 +25,8 @@ export function setStage(def) {
     delete PLATFORM_INDEX[k];
   }
   Object.assign(PLATFORM_INDEX, def.platformIndex ?? {});
-  Object.assign(CAMERA_BOUNDS, { minX: 0, minY: 0, maxX: def.worldW, maxY: STAGE_H });
+  // cameraTop/minZoom let a stage keep the camera inside a painting smaller than the screen
+  Object.assign(CAMERA_BOUNDS, { minX: 0, minY: def.cameraTop ?? 0, maxX: def.worldW, maxY: def.cameraBottom ?? STAGE_H, minZoom: def.minZoom ?? 1, maxZoom: def.maxZoom ?? 1.6 });
   drawFn = def.draw;
 }
 

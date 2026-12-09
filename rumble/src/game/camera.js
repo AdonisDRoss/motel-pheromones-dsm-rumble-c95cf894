@@ -5,9 +5,6 @@ export function makeCamera() {
   return { cx: STAGE_W / 2, cy: STAGE_H / 2, zoom: 1 };
 }
 
-const MIN_ZOOM = 1;
-
-const MAX_ZOOM = 1.6;
 
 const PAD_X = 160;
 
@@ -35,7 +32,7 @@ export function tickCamera(cam, fighters) {
   const spanX = maxX - minX + PAD_X * 2;
   const spanY = maxY - minY + PAD_Y * 2;
   const fitZoom = Math.min(STAGE_W / spanX, STAGE_H / spanY);
-  const targetZoom = Math.max(MIN_ZOOM, Math.min(MAX_ZOOM, fitZoom));
+  const targetZoom = Math.max(CAMERA_BOUNDS.minZoom ?? 1, Math.min(CAMERA_BOUNDS.maxZoom ?? 1.6, fitZoom));
   focusCamera(cam, targetCx, targetCy, targetZoom, SMOOTH);
 }
 
@@ -44,6 +41,8 @@ export function focusCamera(cam, targetCx, targetCy, targetZoom, smooth = SMOOTH
   cam.cx += (targetCx - cam.cx) * smooth;
   cam.cy += (targetCy - cam.cy) * smooth;
   cam.zoom += (targetZoom - cam.zoom) * smooth;
+  // never zoom out past the edges of the stage
+  cam.zoom = Math.max(cam.zoom, minZoomFor());
   const halfW = STAGE_W / (2 * cam.zoom);
   const halfH = STAGE_H / (2 * cam.zoom);
   const minCx = CAMERA_BOUNDS.minX + halfW;
@@ -52,6 +51,11 @@ export function focusCamera(cam, targetCx, targetCy, targetZoom, smooth = SMOOTH
   const maxCy = CAMERA_BOUNDS.maxY - halfH;
   cam.cx = Math.max(minCx, Math.min(maxCx, cam.cx));
   cam.cy = Math.max(minCy, Math.min(maxCy, cam.cy));
+}
+
+export function minZoomFor() {
+  const b = CAMERA_BOUNDS;
+  return Math.max(b.minZoom ?? 1, STAGE_W / Math.max(1, b.maxX - b.minX), STAGE_H / Math.max(1, b.maxY - b.minY));
 }
 
 export function applyCamera(ctx, cam) {
