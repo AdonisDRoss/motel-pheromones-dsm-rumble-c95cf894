@@ -63,5 +63,5 @@ export const LMNOP_STAGE = {
   minZoom: 2,
   maxZoom: 2.3,
   draw,
-  music: "leftys",
+  music: "lmnop",
 };

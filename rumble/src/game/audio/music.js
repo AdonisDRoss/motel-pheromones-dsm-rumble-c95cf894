@@ -3,11 +3,14 @@
 // was blocked starts on the first input anywhere on the page.
 import titleTheme from "../../assets/audio/title-theme.mp3";
 import lastCoinStanding from "../../assets/audio/last-coin-standing.mp3";
+import oneFinalHit from "../../assets/audio/one-final-hit.mp3";
 
 const TRACKS = {
   title: { url: titleTheme, volume: 0.55 },
   // Lefty's stage
   leftys: { url: lastCoinStanding, volume: 0.42 },
+  // LMNOP warehouse ("One Final Hit", count-in trimmed off)
+  lmnop: { url: oneFinalHit, volume: 0.42 },
 };
 
 let el = null;
