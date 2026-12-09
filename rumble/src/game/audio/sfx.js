@@ -1,5 +1,8 @@
 import { setMusicMuted } from "./music";
 import koSample from "../../assets/audio/ko.mp3";
+import round1Call from "../../assets/audio/round1.mp3";
+import round2Call from "../../assets/audio/round2.mp3";
+import round3Call from "../../assets/audio/round3.mp3";
 
 
 let ctx = null;
@@ -152,28 +155,76 @@ export function sfxSuper() {
   noise(t + 0.06, 0.4, 0.3, 1500, 9e3);
 }
 
-// recorded KO hit (decoded once from the inlined mp3; the synth version is the fallback)
+// recorded samples, decoded once from the inlined mp3s (synth sounds are the fallback)
 let koBuffer = null;
+const roundBuffers = {};
+let pendingRound = null;
 
-function loadKoSample(c) {
+function decodeSample(c, url, done) {
   try {
-    const b64 = koSample.slice(koSample.indexOf(",") + 1);
+    const b64 = url.slice(url.indexOf(",") + 1);
     const bin = atob(b64);
     const bytes = new Uint8Array(bin.length);
     for (let i = 0; i < bin.length; i++) {
       bytes[i] = bin.charCodeAt(i);
     }
-    const done = (buf) => {
-      koBuffer = buf;
+    let called = false;
+    const once = (buf) => {
+      if (!called && buf) {
+        called = true;
+        done(buf);
+      }
     };
-    const p = c.decodeAudioData(bytes.buffer, done, () => {
+    const p = c.decodeAudioData(bytes.buffer, once, () => {
     });
     if (p && p.then) {
-      p.then(done).catch(() => {
+      p.then(once).catch(() => {
       });
     }
   }
   catch {
+  }
+}
+
+function loadKoSample(c) {
+  decodeSample(c, koSample, (buf) => {
+    koBuffer = buf;
+  });
+  // announcer: "Round one... FIGHT!" etc. (add a "final" clip here when there is one)
+  const calls = { 1: round1Call, 2: round2Call, 3: round3Call };
+  for (const n of Object.keys(calls)) {
+    decodeSample(c, calls[n], (buf) => {
+      roundBuffers[n] = buf;
+      // the first round can be called before its clip finished decoding
+      if (pendingRound && pendingRound.n === +n && performance.now() - pendingRound.t < 1200) {
+        pendingRound = null;
+        playBuffer(c, buf, 1.3);
+      }
+    });
+  }
+}
+
+function playBuffer(c, buf, gain) {
+  const src = c.createBufferSource();
+  src.buffer = buf;
+  const g = c.createGain();
+  g.gain.value = gain;
+  src.connect(g);
+  g.connect(master);
+  src.start();
+}
+
+// round number 1..3; round 3 doubles as the final round until a "final round" clip exists
+export function sfxRoundCall(n) {
+  const c = ensure();
+  if (!c) {
+    return;
+  }
+  const buf = roundBuffers[Math.min(3, n)];
+  if (buf) {
+    playBuffer(c, buf, 1.3);
+  } else {
+    pendingRound = { n: Math.min(3, n), t: performance.now() };
   }
 }
 

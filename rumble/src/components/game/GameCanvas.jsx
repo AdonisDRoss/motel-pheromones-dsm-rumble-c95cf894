@@ -2,7 +2,7 @@ import { useRef, useState, useEffect } from "react";
 import { Bug, Maximize2, Minimize2, Volume2, VolumeX } from "./icons";
 import { MobileGamepad } from "./MobileGamepad";
 import { makeAiBrain, tickAi } from "../../game/ai";
-import { isMuted, setMuted, sfxJab, sfxJump, sfxKO, sfxLand, sfxMeterFull, sfxSpecial, sfxSuper, sfxTag, unlockAudio } from "../../game/audio/sfx";
+import { isMuted, setMuted, sfxJab, sfxJump, sfxKO, sfxLand, sfxRoundCall, sfxMeterFull, sfxSpecial, sfxSuper, sfxTag, unlockAudio } from "../../game/audio/sfx";
 import { drawBeams, resetBeams, snapshotBeams, updateBeams } from "../../game/beams";
 import { playMusic, setMusicDuck, setMusicRate } from "../../game/audio/music";
 import { applyCamera, focusCamera, makeCamera, tickCamera } from "../../game/camera";
@@ -263,8 +263,27 @@ export function GameCanvas({ p1Roster = ["JT", "Hew", "Donny"], p2Roster = ["Bir
     const wins = { P1: 0, P2: 0 };
     let roundNo = 1;
     let matchOver = false;
+    // round intro: announcer calls the round, fighters hold still, "FIGHT!" lands on his word
+    const FIGHT_AT = { 1: 80, 2: 72, 3: 77 }; // frames until "fight" in each announcer clip
+    let introN = 0;
     const announceRound = () => {
-      splashAt(STAGE_W / 2, STAGE_H / 2 - 60, "super", roundNo === 3 ? "FINAL ROUND!" : `ROUND ${roundNo}`);
+      sfxRoundCall(roundNo);
+      introN = 0;
+      phase = "intro";
+    };
+    const introStep = () => {
+      introN++;
+      for (const f of [activeFighter(teamP1), activeFighter(teamP2)]) {
+        updateFighter(f, EMPTY_INPUT);
+      }
+      tickParticles();
+      tickSplashes();
+      tickShake(FIXED_DT / 1e3);
+      tickCamera(camera, [activeFighter(teamP1), activeFighter(teamP2)]);
+      if (introN >= (FIGHT_AT[Math.min(3, roundNo)] ?? 75)) {
+        splashAt(STAGE_W / 2, STAGE_H / 2 - 60, "ko", "FIGHT!");
+        phase = "play";
+      }
     };
     let koSeq = null;
     let replay = null;
@@ -904,7 +923,9 @@ export function GameCanvas({ p1Roster = ["JT", "Hew", "Donny"], p2Roster = ["Bir
         }
         const skip = skipTap || anyPressed(i1) || (!aiOpponent || training) && anyPressed(i2);
         skipTap = false;
-        if (phase === "ko") {
+        if (phase === "intro") {
+          introStep();
+        } else if (phase === "ko") {
           koStep();
         } else if (phase === "replay") {
           replayStep(skip);
@@ -971,6 +992,21 @@ export function GameCanvas({ p1Roster = ["JT", "Hew", "Donny"], p2Roster = ["Bir
       drawHud(ctx, teamP1, teamP2, training ? null : Math.max(0, Math.ceil(clock / 60)), roundNo);
       if (!training) {
         drawRoundPips();
+      }
+      if (phase === "intro") {
+        // big round title for the whole announcer call
+        ctx.save();
+        const pop = Math.min(1, introN / 8);
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.font = `bold ${Math.round(96 * (0.6 + 0.4 * pop))}px Bangers, Impact, sans-serif`;
+        ctx.lineWidth = 12;
+        ctx.strokeStyle = "#000";
+        const title = roundNo === 3 ? "FINAL ROUND" : `ROUND ${roundNo}`;
+        ctx.strokeText(title, STAGE_W / 2, STAGE_H / 2 - 50);
+        ctx.fillStyle = "hsl(48,100%,60%)";
+        ctx.fillText(title, STAGE_W / 2, STAGE_H / 2 - 50);
+        ctx.restore();
       }
       ctx.save();
       ctx.font = "12px 'Special Elite', monospace";
