@@ -2,7 +2,8 @@ import { isDebug } from "./debug";
 import { applyHit } from "./fighter";
 import { burstAt } from "./fx/particles";
 import { addTrauma } from "./fx/shake";
-import { PLATFORMS, PLATFORM_INDEX } from "./stages/Stage_02_LeftysRooftop";
+import { PLATFORMS, PLATFORM_INDEX, WORLD } from "./stages/current";
+import { drawLmnopHazards, makeLmnopHazards, tickLmnopHazards } from "./lmnopHazards";
 import { STAGE_H, STAGE_W } from "./types";
 
 const FLOOR_TOP = STAGE_H - 80;
@@ -42,6 +43,9 @@ const GIRDER_WARN = 40;
 const GIRDER_ON = 90;
 
 export function makeHazards() {
+  if (WORLD.id === "lmnop") {
+    return makeLmnopHazards();
+  }
   const suv = PLATFORMS[PLATFORM_INDEX.suv];
   const signX = Math.round(STAGE_W * 0.48);
   const ventX = Math.round(STAGE_W * 0.28);
@@ -72,6 +76,9 @@ function rectsOverlap(ax, ay, aw, ah, bx, by, bw, bh) {
 }
 
 export function tickHazards(list, fighters) {
+  if (WORLD.id === "lmnop") {
+    return tickLmnopHazards(list, fighters);
+  }
   const out = [];
   for (const hz of list) {
     switch (hz.kind) {
@@ -243,6 +250,10 @@ function tickGirder(hz, fighters, out) {
 }
 
 export function drawHazards(ctx, list) {
+  if (WORLD.id === "lmnop") {
+    drawLmnopHazards(ctx, list);
+    return;
+  }
   for (const hz of list) {
     switch (hz.kind) {
       case "sign":

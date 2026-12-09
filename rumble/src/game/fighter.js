@@ -3,7 +3,7 @@ import { emitHit, emitJump, emitLand } from "./events";
 import { GRAB_CARRY, GRAB_THROW, JT_BEAM, JUMPINS, SPECIALS, ULTIMATE, getMove, profileFor } from "./moves";
 import { spawnProjectile } from "./projectiles";
 import { getSpriteFrame, tickAnimator } from "./sprites/animator";
-import { PLATFORMS } from "./stages/Stage_02_LeftysRooftop";
+import { PLATFORMS, WORLD } from "./stages/current";
 import { TRAINING } from "./training";
 import { AIR_FRICTION, DEFAULT_HP, FRICTION, MAX_FALL, METER_KIND_BY_FIGHTER, STAGE_H, STAGE_W, WALK_MAX } from "./types";
 
@@ -302,8 +302,8 @@ export function updateFighter(f, input) {
     f.x = 0;
     f.vx = 0;
   }
-  if (f.x + f.w > STAGE_W) {
-    f.x = STAGE_W - f.w;
+  if (f.x + f.w > WORLD.w) {
+    f.x = WORLD.w - f.w;
     f.vx = 0;
   }
   const prevY = f.y;
@@ -333,7 +333,7 @@ export function updateFighter(f, input) {
   }
   if (f.y > STAGE_H + 200) {
     const floorTop = STAGE_H - 80;
-    f.x = STAGE_W / 2 - f.w / 2;
+    f.x = WORLD.w / 2 - f.w / 2;
     f.y = floorTop - f.h;
     f.vx = 0;
     f.vy = 0;
@@ -609,6 +609,13 @@ export function drawFighter(ctx, f) {
       tctx.globalCompositeOperation = "source-atop";
       tctx.fillStyle = f.flashStage === "white" ? "hsla(0,0%,100%,0.85)" : "hsla(0,90%,55%,0.7)";
       tctx.fillRect(0, 0, tint.width, tint.height);
+      tctx.globalCompositeOperation = "source-over";
+    }
+    if (f.inkTimer > 0) {
+      // fresh print-shop ink, fading off over a few seconds
+      tctx.globalCompositeOperation = "source-atop";
+      tctx.fillStyle = `rgba(150,8,16,${Math.min(0.45, f.inkTimer / 200 * 0.6)})`;
+      tctx.fillRect(0, tint.height * 0.15, tint.width, tint.height * 0.7);
       tctx.globalCompositeOperation = "source-over";
     }
     ctx.save();

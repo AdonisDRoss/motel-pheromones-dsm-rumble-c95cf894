@@ -1,4 +1,4 @@
-import { CAMERA_BOUNDS } from "./stages/Stage_02_LeftysRooftop";
+import { CAMERA_BOUNDS } from "./stages/current";
 import { STAGE_H, STAGE_W } from "./types";
 
 export function makeCamera() {

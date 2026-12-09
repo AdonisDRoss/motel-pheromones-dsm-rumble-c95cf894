@@ -49,6 +49,7 @@ Commit `docs/` after building so GitHub Pages serves the new version.
 | `src/game/audio/music.js`, `src/assets/audio/` | Title theme + Lefty's stage track ("Last Coin Standing"); add a level's track to `TRACKS` |
 | `src/game/victoryLines.js` | Winner quotes, 5 per fighter — edit freely |
 | Jackson | idle / walk / run / dash drawn (`src/assets/sprites/jackson/`); attacks borrow the dash lunge until his attack sheets arrive. Specials: Pick Shot, Slapback Echo, Duck Walk Rush |
+| Stages | `src/game/stages/index.js` lists them (shown on the stage select after fighter select); `stages/current.js` holds the active level's size/platforms. LMNOP Warehouse = `Stage_03_Lmnop.js` + `game/lmnopHazards.js` (carousel press, flash dryer, ink) |
 | Rounds | best two of three; round pips under the timer (`ROUNDS_TO_WIN` in `GameCanvas.jsx`) |
 | KO flow (in `GameCanvas.jsx`) | slow-mo KO cam → skippable replay (last 5 s are recorded every frame) → winner pose + speech bubble |
 | `src/styles/gameCss.js` | Pre-compiled Tailwind CSS for the UI |

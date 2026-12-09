@@ -51,15 +51,15 @@ export function tryFireSuper(team, enemyTeam) {
 }
 
 function buildComboBlowScene(side, active, partner, enemy) {
-  const fromX = side === "P1" ? -80 : STAGE_W + 80;
-  const toX = side === "P1" ? STAGE_W + 80 : -80;
+  const fromX = side === "P1" ? enemy.x - 620 : enemy.x + 620;
+  const toX = side === "P1" ? enemy.x + 620 : enemy.x - 620;
   const y = enemy.y + enemy.h / 2 - 20;
   return { kind: "combo_blow", attackerSide: side, totalFrames: 60, frame: 0, splashShown: false, enemyActive: enemy, hitDamage: 22, assists: [{ fighter: active, startX: fromX, endX: toX, y, hitFrame: 18, applied: false }, { fighter: partner, startX: fromX, endX: toX, y: y - 24, hitFrame: 32, applied: false }] };
 }
 
 function buildTripleSuperScene(side, team, enemy) {
-  const fromX = side === "P1" ? -100 : STAGE_W + 100;
-  const toX = side === "P1" ? STAGE_W + 100 : -100;
+  const fromX = side === "P1" ? enemy.x - 640 : enemy.x + 640;
+  const toX = side === "P1" ? enemy.x + 640 : enemy.x - 640;
   const y = enemy.y + enemy.h / 2 - 20;
   return { kind: "triple_super", attackerSide: side, totalFrames: 80, frame: 0, splashShown: false, enemyActive: enemy, hitDamage: 50, assists: team.map((f, i) => ({ fighter: f, startX: fromX, endX: toX, y: y - i * 22 + 22, hitFrame: 22 + i * 8, applied: false })) };
 }

@@ -20,7 +20,8 @@ import { onHitLanded, tickMeters } from "../../game/meters";
 import { COMBOS, JUMPINS, SPECIALS, getMove } from "../../game/moves";
 import { drawProjectiles, resetProjectiles, snapshotProjectiles, updateProjectiles } from "../../game/projectiles";
 import { getAnimState, preloadFighter, setAnimState } from "../../game/sprites/animator";
-import { drawStage } from "../../game/stages/Stage_02_LeftysRooftop";
+import { WORLD, drawStage } from "../../game/stages/current";
+import { selectStage } from "../../game/stages";
 import { drawSuperScene, endSuperScene, getSuperScene, isSuperSceneActive, resetSupers, snapshotSuperScene, tickSuperScene, tryFireSuper } from "../../game/supers";
 import { activeFighter, autoTagIfDown, makeTeam, resetTeam, tickTeam, tryTag } from "../../game/team";
 import { TRAINING } from "../../game/training";
@@ -51,7 +52,7 @@ function drawDebugBoxes(ctx, fighters) {
   ctx.restore();
 }
 
-export function GameCanvas({ p1Roster = ["JT", "Hew", "Donny"], p2Roster = ["Bird", "Amber", "Stan Lee"], aiOpponent = true, training = false, onExit }) {
+export function GameCanvas({ p1Roster = ["JT", "Hew", "Donny"], p2Roster = ["Bird", "Amber", "Stan Lee"], aiOpponent = true, training = false, stageId = "leftys", onExit }) {
   const canvasRef = useRef(null);
   const wrapRef = useRef(null);
   const [muted, setMutedState] = useState(false);
@@ -213,6 +214,7 @@ export function GameCanvas({ p1Roster = ["JT", "Hew", "Donny"], p2Roster = ["Bir
       addTrauma(0.2);
     });
     onMeterFull(() => sfxMeterFull());
+    selectStage(stageId); // before teams/hazards so spawns, platforms and size match the level
     const teamP1 = makeTeam("P1", p1Roster);
     const teamP2 = makeTeam("P2", p2Roster);
     // debug handle for automated tests / console tinkering: window.__mpr.teamP1.fighters[0].x = 400
@@ -223,7 +225,7 @@ export function GameCanvas({ p1Roster = ["JT", "Hew", "Donny"], p2Roster = ["Bir
     }, skip: () => {
       skipTap = true;
     } };
-    playMusic("leftys");
+    playMusic(WORLD.music);
     TRAINING.on = training;
     resetProjectiles();
     resetBeams();
@@ -244,6 +246,7 @@ export function GameCanvas({ p1Roster = ["JT", "Hew", "Donny"], p2Roster = ["Bir
     const i2 = makeInputState();
     const aiBrainP2 = makeAiBrain();
     const camera = makeCamera();
+    camera.cx = (WORLD.spawnP1 + WORLD.spawnP2) / 2 + 22;
     const hazards = makeHazards();
     let raf = 0;
     let last = performance.now();
@@ -377,7 +380,7 @@ export function GameCanvas({ p1Roster = ["JT", "Hew", "Donny"], p2Roster = ["Bir
           }
         }
       }
-      f.x = Math.max(4, Math.min(STAGE_W - f.w - 4, f.x));
+      f.x = Math.max(4, Math.min(WORLD.w - f.w - 4, f.x));
     };
     const koStep = () => {
       const { victim, killer } = koSeq;
@@ -923,7 +926,7 @@ export function GameCanvas({ p1Roster = ["JT", "Hew", "Donny"], p2Roster = ["Bir
       tickMeters([...teamP1.fighters, ...teamP2.fighters]);
       const hazardHits = tickHazards(hazards, [p1Active, p2Active]);
       for (const h of hazardHits) {
-        emitHit({ x: h.x, y: h.y, weight: h.fighter.hp <= 0 ? "ko" : "jab" });
+        emitHit({ x: h.x, y: h.y, weight: h.fighter.hp <= 0 ? "ko" : h.weight ?? "jab" });
       }
       // a fighter just went down: slow-mo KO cam first, tag the partner in after it
       const downed = [p1Active, p2Active].find((f) => f.ko && !f.koSeen);
@@ -1119,7 +1122,7 @@ export function GameCanvas({ p1Roster = ["JT", "Hew", "Donny"], p2Roster = ["Bir
       resetHitstop();
       resetSupers();
     };
-  }, [p1Roster, p2Roster]);
+  }, [p1Roster, p2Roster, stageId]);
   return <div ref={wrapRef} className={isFs ? "game-shell is-fullscreen" : "game-shell relative w-full max-w-[1024px] mx-auto"} onPointerDown={() => unlockAudio()}>
     {onExit && <button type="button" onClick={onExit} className="absolute top-3 left-3 z-30 bg-ink text-electric-yellow border-2 border-electric-yellow rounded px-3 py-1 font-display text-sm hover:bg-hot-pink hover:text-ink hover:border-ink transition-colors shadow-lg">
     ◀ MENU

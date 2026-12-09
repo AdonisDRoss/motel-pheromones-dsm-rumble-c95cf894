@@ -151,3 +151,14 @@ function drawRooftopBlock(ctx, p, height) {
   ctx.fillStyle = "hsl(320, 25%, 22%)";
   ctx.fillRect(x, y, p.w, 4);
 }
+
+export const LEFTYS_STAGE = {
+  id: "leftys",
+  name: "LEFTY'S BLOCK",
+  worldW: STAGE_W,
+  spawn: [220, STAGE_W - 264],
+  platforms: PLATFORMS,
+  platformIndex: PLATFORM_INDEX,
+  draw: drawStage,
+  music: "leftys",
+};

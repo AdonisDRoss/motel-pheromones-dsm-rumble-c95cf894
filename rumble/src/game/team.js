@@ -1,6 +1,7 @@
 import { emitTag } from "./events";
 import { makeFighter } from "./fighter";
 import { resetMeters } from "./meters";
+import { WORLD } from "./stages/current";
 import { DEFAULT_HP, HEAL_PER_FRAME, STAGE_H, STAGE_W, TAG_COOLDOWN_FRAMES, TAG_INVULN_FRAMES } from "./types";
 
 const RUSH_FRAMES = 14;
@@ -9,7 +10,8 @@ const RUSH_SPEED = 22;
 
 function configureRushIn(incoming, target, side) {
   const groundY = STAGE_H - 80 - incoming.h;
-  const fromX = side === "P1" ? -incoming.w - 40 : STAGE_W + 40;
+  // rush in from just off-screen on your side of the current fight (not the far end of a long stage)
+  const fromX = side === "P1" ? Math.max(-incoming.w - 40, target.x - 520) : Math.min(WORLD.w + 40, target.x + 520);
   incoming.x = fromX;
   incoming.y = groundY;
   incoming.vx = side === "P1" ? RUSH_SPEED : -RUSH_SPEED;
@@ -33,7 +35,7 @@ export function makeTeam(side, ids) {
     throw new Error("makeTeam requires at least one fighter id");
   }
   const facing = side === "P1" ? 1 : -1;
-  const x = side === "P1" ? 220 : STAGE_W - 264;
+  const x = side === "P1" ? WORLD.spawnP1 : WORLD.spawnP2;
   const FLOOR_TOP = STAGE_H - 80;
   const fighters = ids.map((id) => {
     const f = makeFighter(id, x, FLOOR_TOP - 72, facing);
@@ -115,7 +117,7 @@ export function teamWiped(team) {
 
 export function resetTeam(team, side) {
   const facing = side === "P1" ? 1 : -1;
-  const x = side === "P1" ? 220 : STAGE_W - 264;
+  const x = side === "P1" ? WORLD.spawnP1 : WORLD.spawnP2;
   const FLOOR_TOP = STAGE_H - 80;
   team.fighters.forEach((f) => {
     f.x = x;
@@ -135,6 +137,7 @@ export function resetTeam(team, side) {
     f.koSeen = false;
     f.victoryPose = false;
     f.noLabel = false;
+    f.inkTimer = 0;
     f.jumpsLeft = 2;
     f.onGround = true;
     f.dropThrough = 0;
