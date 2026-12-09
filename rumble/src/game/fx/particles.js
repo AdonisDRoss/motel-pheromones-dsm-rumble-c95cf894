@@ -73,8 +73,10 @@ export function tickParticles() {
   }
 }
 
-export function drawParticles(ctx) {
-  for (const p of pool) {
+export const snapshotParticles = () => pool.filter((p) => p.active).map((p) => ({ ...p }));
+
+export function drawParticles(ctx, list = pool) {
+  for (const p of list) {
     if (!p.active) {
       continue;
     }

@@ -46,6 +46,9 @@ Commit `docs/` after building so GitHub Pages serves the new version.
 | `src/game/stages/Stage_02_LeftysRooftop.js` | Lefty's Block stage, platforms, parallax |
 | `src/game/team.js`, `meters.js`, `ai.js`, `hazards.js`, `supers.js`, `camera.js` | Tagging, groove/rage meters, CPU opponent, stage hazards, team supers, camera |
 | `src/game/fx/*`, `src/game/audio/sfx.js` | Particles, screen shake, hit-stop, comic splashes, sound |
+| `src/game/audio/music.js`, `src/assets/audio/` | Title theme + Lefty's stage track ("Last Coin Standing"); add a level's track to `TRACKS` |
+| `src/game/victoryLines.js` | Winner quotes, 5 per fighter — edit freely |
+| KO flow (in `GameCanvas.jsx`) | slow-mo KO cam → skippable replay (last 5 s are recorded every frame) → winner pose + speech bubble |
 | `src/styles/gameCss.js` | Pre-compiled Tailwind CSS for the UI |
 | `src/shell.html` | Page shell: fonts and the fit-to-screen layer that scales the game to any screen |
 | `src/assets/` | Title art, cards, stage background, and every sprite strip (`sprites/<fighter>/<animation>.webp`) |

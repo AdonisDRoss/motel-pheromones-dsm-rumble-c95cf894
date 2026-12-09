@@ -3,27 +3,29 @@ import { Bug, Maximize2, Minimize2, Volume2, VolumeX } from "./icons";
 import { MobileGamepad } from "./MobileGamepad";
 import { makeAiBrain, tickAi } from "../../game/ai";
 import { isMuted, setMuted, sfxJab, sfxJump, sfxKO, sfxLand, sfxMeterFull, sfxSpecial, sfxSuper, sfxTag, unlockAudio } from "../../game/audio/sfx";
-import { drawBeams, resetBeams, updateBeams } from "../../game/beams";
-import { applyCamera, makeCamera, tickCamera } from "../../game/camera";
+import { drawBeams, resetBeams, snapshotBeams, updateBeams } from "../../game/beams";
+import { playMusic, setMusicDuck, setMusicRate } from "../../game/audio/music";
+import { applyCamera, focusCamera, makeCamera, tickCamera } from "../../game/camera";
 import { attachDebugHotkey, isDebug, onDebugChange, toggleDebug } from "../../game/debug";
 import { clearAllHandlers, emitHit, onHit, onJump, onLand, onMeterFull, onTag } from "../../game/events";
-import { applyHit, drawFighter, getActiveHitbox, getHurtbox, rectsOverlap, updateFighter } from "../../game/fighter";
+import { FIGHTER_COLORS, applyHit, drawFighter, getActiveHitbox, getHurtbox, rectsOverlap, updateFighter } from "../../game/fighter";
 import { consumeHitstop, freeze, resetHitstop } from "../../game/fx/hitstop";
-import { burstAt, drawParticles, resetParticles, tickParticles } from "../../game/fx/particles";
+import { burstAt, drawParticles, resetParticles, snapshotParticles, tickParticles } from "../../game/fx/particles";
 import { addTrauma, getShakeOffset, resetShake, tickShake } from "../../game/fx/shake";
-import { drawSplashes, resetSplashes, splashAt, tickSplashes } from "../../game/fx/splashes";
+import { drawSplashes, resetSplashes, snapshotSplashes, splashAt, tickSplashes } from "../../game/fx/splashes";
 import { drawHazards, makeHazards, resetHazards, tickHazards } from "../../game/hazards";
 import { drawHud } from "../../game/hud";
 import { InputManager, P1_KEYS, P2_KEYS, makeInputState } from "../../game/input";
 import { onHitLanded, tickMeters } from "../../game/meters";
 import { COMBOS, JUMPINS, SPECIALS, getMove } from "../../game/moves";
-import { drawProjectiles, resetProjectiles, updateProjectiles } from "../../game/projectiles";
-import { preloadFighter } from "../../game/sprites/animator";
+import { drawProjectiles, resetProjectiles, snapshotProjectiles, updateProjectiles } from "../../game/projectiles";
+import { getAnimState, preloadFighter, setAnimState } from "../../game/sprites/animator";
 import { drawStage } from "../../game/stages/Stage_02_LeftysRooftop";
-import { drawSuperScene, endSuperScene, getSuperScene, isSuperSceneActive, resetSupers, tickSuperScene, tryFireSuper } from "../../game/supers";
-import { activeFighter, autoTagIfDown, makeTeam, resetTeam, teamWiped, tickTeam, tryTag } from "../../game/team";
+import { drawSuperScene, endSuperScene, getSuperScene, isSuperSceneActive, resetSupers, snapshotSuperScene, tickSuperScene, tryFireSuper } from "../../game/supers";
+import { activeFighter, autoTagIfDown, makeTeam, resetTeam, tickTeam, tryTag } from "../../game/team";
 import { TRAINING } from "../../game/training";
 import { METER_MAX, STAGE_H, STAGE_W } from "../../game/types";
+import { pickVictoryLine } from "../../game/victoryLines";
 
 const FIXED_DT = 1e3 / 60;
 
@@ -211,7 +213,12 @@ export function GameCanvas({ p1Roster = ["JT", "Hew", "Donny"], p2Roster = ["Bir
     const teamP1 = makeTeam("P1", p1Roster);
     const teamP2 = makeTeam("P2", p2Roster);
     // debug handle for automated tests / console tinkering: window.__mpr.teamP1.fighters[0].x = 400
-    window.__mpr = { teamP1, teamP2 };
+    window.__mpr = { teamP1, teamP2, get phase() {
+      return phase;
+    }, skip: () => {
+      skipTap = true;
+    } };
+    playMusic("leftys");
     TRAINING.on = training;
     resetProjectiles();
     resetBeams();
@@ -225,7 +232,6 @@ export function GameCanvas({ p1Roster = ["JT", "Hew", "Donny"], p2Roster = ["Bir
     let clock = ROUND_FRAMES;
     let cine = null;
     let winner = null;
-    let roundEndTimer = 0;
     const input = new InputManager();
     input.attach();
     setInputMgr(input);
@@ -247,7 +253,386 @@ export function GameCanvas({ p1Roster = ["JT", "Hew", "Donny"], p2Roster = ["Bir
       burstAt(cx, cy, 1);
       splashAt(cx, f.y - 30, "special", `${f.id.toUpperCase()} IN!`);
     };
-    const step = () => {
+    // ---- KO slow-mo -> replay -> victory quote --------------------------------
+    // phase: "play" (normal fight), "ko" (slow-motion KO cam), "replay" (skippable
+    // replay of the final KO), "victory" (winner's pose + speech bubble)
+    let phase = "play";
+    let koSeq = null;
+    let replay = null;
+    let victory = null;
+    let timeScale = 1;
+    let skipTap = false;
+    const REC_MAX = 300; // 5 seconds of recorded frames for the replay
+    const REPLAY_LEAD = 150; // how much fight to show before the KO hit
+    const rec = [];
+    const EMPTY_INPUT = makeInputState();
+    const anyPressed = (i) => i.attackPressed || i.lightPressed || i.heavyPressed || i.kickPressed || i.grabPressed || i.superPressed || i.tagPressed;
+    const FLOOR_Y = STAGE_H - 80;
+    const cloneFighter = (f) => ({ ...f, trail: f.trail.map((t) => ({ ...t })), foe: null, carriedBy: null, carrying: null, anim: getAnimState(f) });
+    const recordFrame = () => {
+      const fighters = [activeFighter(teamP1), activeFighter(teamP2)];
+      const sh = getShakeOffset();
+      rec.push({ fighters: fighters.map(cloneFighter), cam: { ...camera }, sh: { ...sh }, hz: hazards.map((h) => ({ ...h })), proj: snapshotProjectiles(), beams: snapshotBeams(), parts: snapshotParticles(), splashes: snapshotSplashes(), sup: snapshotSuperScene(), cine: !!cine });
+      if (rec.length > REC_MAX) {
+        rec.shift();
+      }
+    };
+    const startKo = (victim, killer, victimTeam) => {
+      const final = victimTeam.fighters.every((m) => m.ko);
+      victim.koShow = true;
+      victim.koSeen = true;
+      victim.carriedBy = null;
+      // make sure the knockout sends them flying, even off a light hit
+      const away = victim.x + victim.w / 2 >= killer.x + killer.w / 2 ? 1 : -1;
+      if (Math.abs(victim.vx) < 6) {
+        victim.vx = away * 7;
+      }
+      victim.vy = Math.min(victim.vy, -8.5);
+      victim.onGround = false;
+      koSeq = { victim, killer, victimTeam, final, n: 0, dur: final ? 72 : 40 };
+      if (final) {
+        resetSplashes(); // the big K.O. title takes over from the small hit words
+      }
+      phase = "ko";
+      timeScale = final ? 0.28 : 0.4;
+      setMusicRate(final ? 0.6 : 0.78);
+    };
+    // simple ragdoll arc for the KO'd fighter: fly, bounce once, slide to a stop
+    const koPhysics = (f) => {
+      if (f.onGround) {
+        f.vx *= 0.82;
+        f.x += f.vx;
+      } else {
+        f.vy += 0.55;
+        f.x += f.vx;
+        f.y += f.vy;
+        if (f.y + f.h >= FLOOR_Y) {
+          f.y = FLOOR_Y - f.h;
+          if (f.vy > 5) {
+            f.vy *= -0.35;
+            f.vx *= 0.6;
+            addTrauma(0.35);
+            burstAt(f.x + f.w / 2, FLOOR_Y, 1);
+          } else {
+            f.vy = 0;
+            f.onGround = true;
+          }
+        }
+      }
+      f.x = Math.max(4, Math.min(STAGE_W - f.w - 4, f.x));
+    };
+    const koStep = () => {
+      const { victim, killer } = koSeq;
+      koSeq.n++;
+      killer.foe = victim;
+      updateFighter(killer, EMPTY_INPUT);
+      koPhysics(victim);
+      updateProjectiles([], () => {
+      }, getHurtbox);
+      tickParticles();
+      tickSplashes();
+      tickShake(FIXED_DT / 1e3);
+      const vx = victim.x + victim.w / 2;
+      const vy = victim.y + victim.h / 2;
+      const kx = killer.x + killer.w / 2;
+      const ky = killer.y + killer.h / 2;
+      focusCamera(camera, vx * 0.65 + kx * 0.35, vy * 0.65 + ky * 0.35 - 10, koSeq.final ? 1.65 : 1.45, 0.1);
+      recordFrame();
+      if (koSeq.n >= koSeq.dur) {
+        timeScale = 1;
+        setMusicRate(1);
+        if (koSeq.final) {
+          winner = koSeq.victimTeam === teamP1 ? "P2" : "P1";
+          startReplay();
+        } else {
+          koSeq.victim.koShow = false;
+          if (autoTagIfDown(koSeq.victimTeam)) {
+            onTagSwap(koSeq.victimTeam);
+          }
+          koSeq = null;
+          phase = "play";
+        }
+      }
+    };
+    const startReplay = () => {
+      const koAt = rec.length - koSeq.n - 1;
+      const from = Math.max(0, koAt - REPLAY_LEAD);
+      replay = { frames: rec.slice(from), koAt: koAt - from, cursor: 0, hold: 0, n: 0 };
+      phase = "replay";
+      setMusicDuck(0.45);
+    };
+    const replayStep = (skip) => {
+      replay.n++;
+      // full speed up to the knockout, then slow motion for the hit and the fall
+      replay.cursor += replay.cursor < replay.koAt - 12 ? 1 : 0.4;
+      if (replay.cursor >= replay.frames.length - 1) {
+        replay.cursor = replay.frames.length - 1;
+        replay.hold++;
+      }
+      if (replay.hold > 40 || skip && replay.n > 20) {
+        replay = null;
+        startVictory(winner);
+      }
+    };
+    const startVictory = (side) => {
+      const team = side === "P1" ? teamP1 : teamP2;
+      let f = activeFighter(team);
+      if (f.ko) {
+        f = team.fighters.find((m) => !m.ko) ?? f;
+      }
+      f.victoryPose = true;
+      activeFighter(teamP1).noLabel = true;
+      activeFighter(teamP2).noLabel = true;
+      f.noLabel = true;
+      f.attackKind = "none";
+      f.moveAnim = "";
+      f.attackActive = 0;
+      f.attackCooldown = 0;
+      f.hitstun = 0;
+      f.blocking = false;
+      f.crouching = false;
+      f.tauntTimer = 0;
+      f.dashTimer = 0;
+      f.vx = 0;
+      f.carrying = null;
+      resetProjectiles();
+      resetBeams();
+      victory = { fighter: f, side, line: pickVictoryLine(f.id), n: 0 };
+      phase = "victory";
+      timeScale = 1;
+      setMusicRate(1);
+      setMusicDuck(0.6);
+    };
+    const victoryStep = (skip) => {
+      const f = victory.fighter;
+      victory.n++;
+      if (!f.onGround) {
+        f.vy += 0.55;
+        f.y += f.vy;
+        if (f.y + f.h >= FLOOR_Y) {
+          f.y = FLOOR_Y - f.h;
+          f.vy = 0;
+          f.onGround = true;
+        }
+      }
+      if (koSeq?.victim) {
+        koPhysics(koSeq.victim);
+      }
+      tickParticles();
+      tickSplashes();
+      tickShake(FIXED_DT / 1e3);
+      focusCamera(camera, f.x + f.w / 2, f.y + f.h / 2 - 40, 1.55, 0.08);
+      if (victory.n > 480 || skip && victory.n > 50) {
+        newRound();
+      }
+    };
+    const newRound = () => {
+      resetTeam(teamP1, "P1");
+      resetTeam(teamP2, "P2");
+      resetHazards(hazards);
+      resetProjectiles();
+      resetBeams();
+      winner = null;
+      clock = ROUND_FRAMES;
+      phase = "play";
+      koSeq = null;
+      replay = null;
+      victory = null;
+      rec.length = 0;
+      timeScale = 1;
+      setMusicRate(1);
+      setMusicDuck(1);
+    };
+    const onCanvasTap = () => {
+      if (phase === "replay" || phase === "victory") {
+        skipTap = true;
+      }
+    };
+    const onSkipKey = (e) => {
+      if ((e.code === "Enter" || e.code === "Space") && (phase === "replay" || phase === "victory")) {
+        skipTap = true;
+      }
+    };
+    canvas.addEventListener("pointerdown", onCanvasTap);
+    window.addEventListener("keydown", onSkipKey);
+    const wrapText = (text, maxW) => {
+      const words = text.split(" ");
+      const lines = [];
+      let line = "";
+      for (const w of words) {
+        const next = line ? line + " " + w : w;
+        if (line && ctx.measureText(next).width > maxW) {
+          lines.push(line);
+          line = w;
+        } else {
+          line = next;
+        }
+      }
+      if (line) {
+        lines.push(line);
+      }
+      return lines;
+    };
+    const toScreen = (x, y) => ({ x: (x - camera.cx) * camera.zoom + STAGE_W / 2, y: (y - camera.cy) * camera.zoom + STAGE_H / 2 });
+    const drawLetterbox = (amount) => {
+      const barH = 46 * amount;
+      ctx.fillStyle = "#000";
+      ctx.fillRect(0, 0, STAGE_W, barH);
+      ctx.fillRect(0, STAGE_H - barH, STAGE_W, barH);
+    };
+    const drawKoOverlay = () => {
+      const t = Math.min(1, koSeq.n / 10);
+      ctx.save();
+      const g = ctx.createRadialGradient(STAGE_W / 2, STAGE_H / 2, STAGE_H * 0.3, STAGE_W / 2, STAGE_H / 2, STAGE_W * 0.7);
+      g.addColorStop(0, "rgba(0,0,0,0)");
+      g.addColorStop(1, `rgba(20,0,10,${0.55 * t})`);
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 0, STAGE_W, STAGE_H);
+      drawLetterbox(t);
+      if (koSeq.final) {
+        const pop = Math.min(1, koSeq.n / 8);
+        const size = 150 * (0.6 + 0.4 * pop) + Math.sin(koSeq.n / 4) * 3;
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.font = `bold ${size}px Bangers, Impact, sans-serif`;
+        ctx.lineWidth = 14;
+        ctx.strokeStyle = "#000";
+        ctx.strokeText("K.O.", STAGE_W / 2, STAGE_H / 2 - 60);
+        ctx.fillStyle = koSeq.n % 8 < 4 ? "hsl(48,100%,60%)" : "hsl(350,100%,60%)";
+        ctx.fillText("K.O.", STAGE_W / 2, STAGE_H / 2 - 60);
+      }
+      ctx.restore();
+    };
+    const drawReplayOverlay = () => {
+      ctx.save();
+      ctx.fillStyle = "rgba(40,20,70,0.16)";
+      ctx.fillRect(0, 0, STAGE_W, STAGE_H);
+      ctx.fillStyle = "rgba(0,0,0,0.12)";
+      for (let y = 0; y < STAGE_H; y += 4) {
+        ctx.fillRect(0, y, STAGE_W, 2);
+      }
+      drawLetterbox(1);
+      ctx.textBaseline = "middle";
+      ctx.textAlign = "left";
+      const rx = STAGE_W / 2 - 110;
+      if (replay.n % 40 < 26) {
+        ctx.fillStyle = "hsl(0,100%,55%)";
+        ctx.beginPath();
+        ctx.arc(rx, 23, 9, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.font = "bold 30px Bangers, Impact, sans-serif";
+      ctx.fillStyle = "#fff";
+      ctx.fillText("REPLAY", rx + 18, 25);
+      if (replay.cursor >= replay.koAt - 12) {
+        ctx.fillStyle = "hsl(48,100%,60%)";
+        ctx.fillText("SLOW-MO", rx + 130, 25);
+      }
+      ctx.textAlign = "right";
+      ctx.font = "14px 'Special Elite', monospace";
+      ctx.fillStyle = "hsla(45, 25%, 94%, 0.85)";
+      ctx.fillText("TAP OR PRESS ANY BUTTON TO SKIP ▶▶", STAGE_W - 24, STAGE_H - 23);
+      ctx.restore();
+    };
+    const drawVictoryOverlay = () => {
+      const f = victory.fighter;
+      const n = victory.n;
+      ctx.save();
+      const g = ctx.createRadialGradient(STAGE_W / 2, STAGE_H / 2, STAGE_H * 0.25, STAGE_W / 2, STAGE_H / 2, STAGE_W * 0.65);
+      g.addColorStop(0, "rgba(0,0,0,0)");
+      g.addColorStop(1, "rgba(10,0,20,0.6)");
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 0, STAGE_W, STAGE_H);
+      // winner banner along the bottom
+      const bannerIn = Math.min(1, n / 14);
+      const bh = 76;
+      const by = STAGE_H - bh * bannerIn;
+      ctx.fillStyle = "rgba(8,6,18,0.92)";
+      ctx.fillRect(0, by, STAGE_W, bh);
+      ctx.fillStyle = victory.side === "P1" ? "hsl(330, 95%, 62%)" : "hsl(200, 90%, 65%)";
+      ctx.fillRect(0, by, STAGE_W, 5);
+      ctx.textBaseline = "middle";
+      ctx.textAlign = "left";
+      ctx.font = "bold 50px Bangers, Impact, sans-serif";
+      ctx.lineWidth = 8;
+      ctx.strokeStyle = "#000";
+      const title = `${victory.side} WINS!`;
+      ctx.strokeText(title, 32, by + bh / 2 + 3);
+      ctx.fillText(title, 32, by + bh / 2 + 3);
+      if (n > 50 && n % 50 < 34) {
+        ctx.textAlign = "right";
+        ctx.font = "15px 'Special Elite', monospace";
+        ctx.fillStyle = "hsla(45, 25%, 94%, 0.85)";
+        ctx.fillText("PRESS ANY BUTTON ▶", STAGE_W - 28, by + bh / 2 + 2);
+      }
+      // speech bubble from the winner's head
+      if (n > 16) {
+        const head = toScreen(f.x + f.w / 2, f.y + f.h - 118);
+        const pop = Math.min(1, (n - 16) / 8);
+        const chars = Math.max(1, Math.floor((n - 18) * 0.9));
+        const shown = victory.line.slice(0, chars);
+        ctx.font = "26px Bangers, Impact, sans-serif";
+        const lines = wrapText(victory.line, 380);
+        const lh = 30;
+        const padX = 20;
+        const padY = 14;
+        const bw = Math.max(150, Math.max(...lines.map((l) => ctx.measureText(l).width)) + padX * 2);
+        const bhh = lines.length * lh + padY * 2;
+        const side = head.x > STAGE_W * 0.55 ? -1 : 1;
+        let bx = head.x + side * 56 - (side < 0 ? bw : 0);
+        bx = Math.max(16, Math.min(STAGE_W - bw - 16, bx));
+        let byy = head.y - bhh - 56;
+        byy = Math.max(30, byy);
+        const tipX = head.x + side * 6;
+        const tipY = head.y - 4;
+        ctx.save();
+        ctx.translate(tipX, tipY);
+        ctx.scale(pop, pop);
+        ctx.translate(-tipX, -tipY);
+        ctx.fillStyle = "#fffdf2";
+        ctx.strokeStyle = "#000";
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.roundRect(bx, byy, bw, bhh, 18);
+        ctx.fill();
+        ctx.stroke();
+        // tail
+        const baseX = Math.max(bx + 24, Math.min(bx + bw - 48, tipX - side * 10));
+        ctx.beginPath();
+        ctx.moveTo(baseX, byy + bhh - 3);
+        ctx.lineTo(tipX, tipY);
+        ctx.lineTo(baseX + 26, byy + bhh - 3);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = "#fffdf2";
+        ctx.fillRect(baseX + 2, byy + bhh - 7, 23, 6);
+        // name tab
+        ctx.font = "bold 18px Bangers, Impact, sans-serif";
+        const name = f.id.toUpperCase();
+        const nw = ctx.measureText(name).width + 18;
+        ctx.fillStyle = FIGHTER_COLORS[f.id] ?? "hsl(330, 95%, 62%)";
+        ctx.fillRect(bx + 14, byy - 13, nw, 24);
+        ctx.strokeStyle = "#000";
+        ctx.lineWidth = 3;
+        ctx.strokeRect(bx + 14, byy - 13, nw, 24);
+        ctx.fillStyle = "#000";
+        ctx.textAlign = "left";
+        ctx.fillText(name, bx + 23, byy);
+        // typed-out line
+        ctx.font = "26px Bangers, Impact, sans-serif";
+        ctx.fillStyle = "#111";
+        let left = shown.length;
+        lines.forEach((l, i) => {
+          const part = l.slice(0, Math.max(0, left));
+          left -= l.length + 1;
+          ctx.fillText(part, bx + padX, byy + padY + lh / 2 + i * lh + 2);
+        });
+        ctx.restore();
+      }
+      ctx.restore();
+    };
+    const playStep = () => {
       input.read(P1_KEYS, i1);
       if (cine) {
         cine.n++;
@@ -292,37 +677,23 @@ export function GameCanvas({ p1Roster = ["JT", "Hew", "Donny"], p2Roster = ["Bir
           console.log("[touch-input] game loop P1", JSON.parse(p1InputTrace));
         }
       }
-      if (winner) {
-        roundEndTimer++;
-        if (roundEndTimer > 240) {
-          resetTeam(teamP1, "P1");
-          resetTeam(teamP2, "P2");
-          resetHazards(hazards);
-          winner = null;
-          roundEndTimer = 0;
-          clock = ROUND_FRAMES;
-        }
-        input.endFrame();
-        tickParticles();
-        tickSplashes();
-        tickShake(FIXED_DT / 1e3);
-        return;
-      }
       if (isSuperSceneActive()) {
         const result = tickSuperScene();
         if (result?.justHit) {
           emitHit({ x: result.hitX, y: result.hitY, weight: getSuperScene()?.kind === "triple_super" ? "super" : "special" });
         }
+        const superEnemy = getSuperScene()?.attackerSide === "P1" ? teamP2 : teamP1;
+        const superVictim = activeFighter(superEnemy);
+        if (superVictim.ko) {
+          superVictim.koShow = true; // keep the KO'd fighter on screen through the rest of the super
+        }
         if (result?.finished) {
-          const enemy = getSuperScene()?.attackerSide === "P1" ? teamP2 : teamP1;
-          endSuperScene(enemy);
-          if (enemy && enemy.fighters[enemy.activeIndex]) {
-            teamWiped(enemy);
-          }
-          if (teamWiped(teamP1)) {
-            winner = "P2";
-          } else if (teamWiped(teamP2)) {
-            winner = "P1";
+          const attackerTeam = superEnemy === teamP1 ? teamP2 : teamP1;
+          if (superVictim.ko && !superVictim.koSeen) {
+            endSuperScene(null);
+            startKo(superVictim, activeFighter(attackerTeam), superEnemy);
+          } else {
+            endSuperScene(superEnemy);
           }
         }
         input.endFrame();
@@ -446,34 +817,63 @@ export function GameCanvas({ p1Roster = ["JT", "Hew", "Donny"], p2Roster = ["Bir
           }
         }
       }
-      if (autoTagIfDown(teamP1)) {
-        onTagSwap(teamP1);
-      }
-      if (autoTagIfDown(teamP2)) {
-        onTagSwap(teamP2);
-      }
       tickMeters([...teamP1.fighters, ...teamP2.fighters]);
       const hazardHits = tickHazards(hazards, [p1Active, p2Active]);
       for (const h of hazardHits) {
         emitHit({ x: h.x, y: h.y, weight: h.fighter.hp <= 0 ? "ko" : "jab" });
       }
-      if (!winner && !training && !cine && (clock--, clock <= 0)) {
-        const teamHealth = (team) => team.fighters.reduce((sum, m) => sum + Math.max(0, m.hp) / Math.max(1, m.maxHp), 0);
-        winner = teamHealth(teamP2) > teamHealth(teamP1) ? "P2" : "P1";
-      }
-      if (teamWiped(teamP1)) {
-        winner = "P2";
-      } else if (teamWiped(teamP2)) {
-        winner = "P1";
+      // a fighter just went down: slow-mo KO cam first, tag the partner in after it
+      const downed = [p1Active, p2Active].find((f) => f.ko && !f.koSeen);
+      if (downed) {
+        startKo(downed, downed === p1Active ? p2Active : p1Active, downed === p1Active ? teamP1 : teamP2);
+      } else {
+        if (autoTagIfDown(teamP1)) {
+          onTagSwap(teamP1);
+        }
+        if (autoTagIfDown(teamP2)) {
+          onTagSwap(teamP2);
+        }
+        if (!winner && !training && !cine && (clock--, clock <= 0)) {
+          const teamHealth = (team) => team.fighters.reduce((sum, m) => sum + Math.max(0, m.hp) / Math.max(1, m.maxHp), 0);
+          winner = teamHealth(teamP2) > teamHealth(teamP1) ? "P2" : "P1";
+          splashAt(STAGE_W / 2, STAGE_H / 2 - 40, "ko", "TIME!");
+          startVictory(winner);
+        }
       }
       input.endFrame();
       tickParticles();
       tickSplashes();
       tickShake(FIXED_DT / 1e3);
-      tickCamera(camera, [p1Active, p2Active]);
+      if (phase === "play") {
+        tickCamera(camera, [p1Active, p2Active]);
+      }
     };
-    const render = () => {
-      const sh = getShakeOffset();
+    const step = () => {
+      if (phase === "play") {
+        playStep();
+        if (phase === "play" || phase === "ko") {
+          recordFrame();
+        }
+      } else {
+        input.read(P1_KEYS, i1);
+        if (!aiOpponent || training) {
+          input.read(P2_KEYS, i2);
+        }
+        const skip = skipTap || anyPressed(i1) || (!aiOpponent || training) && anyPressed(i2);
+        skipTap = false;
+        if (phase === "ko") {
+          koStep();
+        } else if (phase === "replay") {
+          replayStep(skip);
+        } else if (phase === "victory") {
+          victoryStep(skip);
+        }
+        input.endFrame();
+      }
+    };
+    // draws the arena from either the live game or a recorded replay frame
+    const drawWorld = (w) => {
+      const sh = w.sh;
       ctx.save();
       ctx.translate(sh.x, sh.y);
       if (sh.rot) {
@@ -482,27 +882,49 @@ export function GameCanvas({ p1Roster = ["JT", "Hew", "Donny"], p2Roster = ["Bir
         ctx.translate(-STAGE_W / 2, -STAGE_H / 2);
       }
       ctx.save();
-      applyCamera(ctx, camera);
-      drawStage(ctx, camera);
-      drawHazards(ctx, hazards);
-      const onstage = [activeFighter(teamP1), activeFighter(teamP2)].sort((a, b) => a.y - b.y);
-      if (cine) {
+      applyCamera(ctx, w.cam);
+      drawStage(ctx, w.cam);
+      drawHazards(ctx, w.hz);
+      const onstage = [...w.fighters].sort((a, b) => a.y - b.y);
+      if (w.cine) {
         ctx.fillStyle = "rgba(12,0,24,0.55)";
         ctx.fillRect(-3e3, -3e3, 9e3, 9e3);
       }
       for (const f of onstage) {
         drawFighter(ctx, f);
       }
-      drawProjectiles(ctx);
-      drawBeams(ctx);
-      drawSuperScene(ctx);
-      drawParticles(ctx);
-      drawSplashes(ctx);
-      if (isDebug()) {
-        drawDebugBoxes(ctx, [activeFighter(teamP1), activeFighter(teamP2)]);
+      drawProjectiles(ctx, w.proj);
+      drawBeams(ctx, w.beams);
+      drawSuperScene(ctx, w.sup);
+      drawParticles(ctx, w.parts);
+      drawSplashes(ctx, w.splashes);
+      if (w.live && isDebug()) {
+        drawDebugBoxes(ctx, w.fighters);
       }
       ctx.restore();
       ctx.restore();
+    };
+    const render = () => {
+      if (phase === "replay") {
+        const snap = replay.frames[Math.floor(replay.cursor)];
+        const fighters = snap.fighters.map((c) => {
+          const f = { ...c, trail: c.trail.map((t) => ({ ...t })) };
+          setAnimState(f, c.anim);
+          return f;
+        });
+        drawWorld({ ...snap, fighters });
+        drawReplayOverlay();
+        return;
+      }
+      drawWorld({ live: true, sh: getShakeOffset(), cam: camera, hz: hazards, fighters: [activeFighter(teamP1), activeFighter(teamP2)], cine: !!cine });
+      if (phase === "victory") {
+        drawVictoryOverlay();
+        return;
+      }
+      if (phase === "ko") {
+        drawKoOverlay();
+        return;
+      }
       drawHud(ctx, teamP1, teamP2, training ? null : Math.max(0, Math.ceil(clock / 60)));
       ctx.save();
       ctx.font = "12px 'Special Elite', monospace";
@@ -525,22 +947,6 @@ export function GameCanvas({ p1Roster = ["JT", "Hew", "Donny"], p2Roster = ["Bir
         ctx.fillText("ULTIMATE!", STAGE_W / 2 + wobble, STAGE_H / 2 - 80);
         ctx.restore();
       }
-      if (winner) {
-        ctx.save();
-        ctx.fillStyle = "hsla(0, 0%, 0%, 0.65)";
-        ctx.fillRect(0, 0, STAGE_W, STAGE_H);
-        ctx.textAlign = "center";
-        ctx.font = "bold 88px Bangers, Impact, sans-serif";
-        ctx.lineWidth = 10;
-        ctx.strokeStyle = "hsl(0,0%,8%)";
-        ctx.strokeText(`${winner} WINS!`, STAGE_W / 2, STAGE_H / 2 - 10);
-        ctx.fillStyle = winner === "P1" ? "hsl(330, 95%, 62%)" : "hsl(200, 90%, 65%)";
-        ctx.fillText(`${winner} WINS!`, STAGE_W / 2, STAGE_H / 2 - 10);
-        ctx.font = "bold 22px Bangers, Impact, sans-serif";
-        ctx.fillStyle = "hsl(52, 100%, 60%)";
-        ctx.fillText("New round in a moment...", STAGE_W / 2, STAGE_H / 2 + 36);
-        ctx.restore();
-      }
     };
     const loop = (now) => {
       if (!alive) {
@@ -554,7 +960,7 @@ export function GameCanvas({ p1Roster = ["JT", "Hew", "Donny"], p2Roster = ["Bir
       }
       const elapsed = now - last;
       last = now;
-      acc += elapsed;
+      acc += elapsed * timeScale; // < 1 during the KO slow-motion
       if (acc > 250) {
         acc = 250;
       }
@@ -571,6 +977,10 @@ export function GameCanvas({ p1Roster = ["JT", "Hew", "Donny"], p2Roster = ["Bir
       alive = false;
       cancelAnimationFrame(raf);
       input.detach();
+      canvas.removeEventListener("pointerdown", onCanvasTap);
+      window.removeEventListener("keydown", onSkipKey);
+      setMusicRate(1);
+      setMusicDuck(1);
       setInputMgr(null);
       clearAllHandlers();
       resetParticles();

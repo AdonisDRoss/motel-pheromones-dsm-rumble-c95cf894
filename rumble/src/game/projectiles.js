@@ -57,8 +57,11 @@ export function updateProjectiles(fighters, onHit, hurtboxOf) {
   }
 }
 
-export function drawProjectiles(ctx) {
-  for (const p of projectiles) {
+// copy of the live projectiles for the KO replay recorder
+export const snapshotProjectiles = () => projectiles.map((p) => ({ ...p }));
+
+export function drawProjectiles(ctx, list = projectiles) {
+  for (const p of list) {
     const anim = DRAWN.has(p.anim) ? null : FIGHTER_ANIMS[p.owner.id]?.[p.anim];
     if (!anim && p.anim === "hat") {
       ctx.save();

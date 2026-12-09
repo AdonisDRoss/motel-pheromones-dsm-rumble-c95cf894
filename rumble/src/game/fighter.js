@@ -475,7 +475,8 @@ function drawWireframe(ctx, f) {
 }
 
 export function drawFighter(ctx, f) {
-  if (f.ko) {
+  // KO'd fighters vanish, except while the KO slow-mo / replay is showing them fall
+  if (f.ko && !f.koShow) {
     return;
   }
   if (f.isDummy && TRAINING.on && TRAINING.wire) {
@@ -636,6 +637,9 @@ export function drawFighter(ctx, f) {
     }
   }
   ctx.restore();
+  if (f.noLabel) {
+    return; // victory screen: the speech bubble replaces the name tag
+  }
   // labels sit a fixed distance above the feet, so every fighter's tag lines up
   // now that all bodies are the same height (sprite cells have uneven headroom)
   const spriteTop = frame ? f.y + f.h - 120 : f.y;

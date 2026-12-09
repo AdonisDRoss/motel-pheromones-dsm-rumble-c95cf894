@@ -45,8 +45,10 @@ export function updateBeams(fighters, onHit, hurtboxOf) {
   }
 }
 
-export function drawBeams(ctx) {
-  for (const b of beams) {
+export const snapshotBeams = () => beams.map((b) => ({ ...b }));
+
+export function drawBeams(ctx, list = beams) {
+  for (const b of list) {
     const x1 = b.x0 + b.dx * 2e3;
     const y1 = b.y0 + b.dy * 2e3;
     ctx.save();

@@ -5,9 +5,24 @@ import { WALK_MAX } from "../types";
 
 const states = /* @__PURE__ */ new WeakMap();
 
+// KO replay support: copy / restore a fighter's animation playhead
+export const getAnimState = (f) => {
+  const s = states.get(f);
+  return s ? { ...s } : null;
+};
+
+export const setAnimState = (f, s) => {
+  if (s) {
+    states.set(f, { ...s });
+  }
+};
+
 function pickAnim(f) {
   if (f.ko) {
-    return "knockdown";
+    return f.onGround ? "down" : "knockdown";
+  }
+  if (f.victoryPose) {
+    return "victory";
   }
   if (f.tagOutTimer > 0) {
     return "tagOut";

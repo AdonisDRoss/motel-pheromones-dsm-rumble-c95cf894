@@ -88,11 +88,18 @@ export function tickSuperScene() {
 }
 
 export function endSuperScene(enemyTeam) {
-  autoTagIfDown(enemyTeam);
+  // null = the KO sequence will handle tagging the next fighter in
+  if (enemyTeam) {
+    autoTagIfDown(enemyTeam);
+  }
   scene = null;
 }
 
-export function drawSuperScene(ctx) {
+export const snapshotSuperScene = () => scene ? { ...scene, assists: scene.assists.map((a) => ({ ...a })) } : null;
+
+const liveScene = () => scene;
+
+export function drawSuperScene(ctx, scene = liveScene()) {
   if (!scene) {
     return;
   }

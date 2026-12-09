@@ -1,3 +1,4 @@
+import { setMusicMuted } from "./music";
 
 
 let ctx = null;
@@ -42,6 +43,7 @@ export function unlockAudio() {
 
 export function setMuted(m) {
   muted = m;
+  setMusicMuted(m);
   if (master && ctx) {
     master.gain.value = m ? 0 : 0.5;
     if (m) {

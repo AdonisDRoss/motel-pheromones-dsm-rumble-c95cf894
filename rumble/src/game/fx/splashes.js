@@ -55,8 +55,10 @@ export function tickSplashes() {
   }
 }
 
-export function drawSplashes(ctx) {
-  for (const s of splashPool) {
+export const snapshotSplashes = () => splashPool.filter((s) => s.active).map((s) => ({ ...s }));
+
+export function drawSplashes(ctx, list = splashPool) {
+  for (const s of list) {
     if (!s.active) {
       continue;
     }

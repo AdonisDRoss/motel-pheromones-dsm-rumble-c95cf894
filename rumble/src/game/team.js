@@ -131,6 +131,10 @@ export function resetTeam(team, side) {
     f.attackCooldown = 0;
     f.invuln = 0;
     f.ko = false;
+    f.koShow = false;
+    f.koSeen = false;
+    f.victoryPose = false;
+    f.noLabel = false;
     f.jumpsLeft = 2;
     f.onGround = true;
     f.dropThrough = 0;

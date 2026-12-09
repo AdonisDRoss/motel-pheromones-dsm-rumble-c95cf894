@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { playMusic } from "../../game/audio/music";
 import { CharacterSelect } from "./CharacterSelect";
 import { ControlsScreen } from "./ControlsScreen";
 import { GameCanvas } from "./GameCanvas";
@@ -9,6 +10,12 @@ export function SceneController() {
   const [mode, setMode] = useState("3v3");
   const [p1, setP1] = useState(["JT", "Hew", "Donny"]);
   const [p2, setP2] = useState(["Bird", "Amber", "Stan Lee"]);
+  // title theme everywhere outside a fight; the stage starts its own track
+  useEffect(() => {
+    if (scene !== "fight") {
+      playMusic("title");
+    }
+  }, [scene]);
   return scene === "title" ? <TitleScreen onStart={(m) => {
       setMode(m);
       setScene("select");

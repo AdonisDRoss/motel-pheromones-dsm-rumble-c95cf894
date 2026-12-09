@@ -13,7 +13,7 @@ const watch = args.includes("--watch");
 const options = {
   entryPoints: [path.join(root, "src/main.jsx")], bundle: true, minify: true, format: "iife", write: false,
   target: ["es2020"], jsx: "automatic", define: { "process.env.NODE_ENV": '"production"' },
-  loader: { ".webp": "dataurl", ".png": "dataurl", ".jpg": "dataurl", ".jpeg": "dataurl", ".gif": "dataurl" },
+  loader: { ".webp": "dataurl", ".png": "dataurl", ".jpg": "dataurl", ".jpeg": "dataurl", ".gif": "dataurl", ".mp3": "dataurl" },
   logLevel: "warning",
 };
 function writeOut(js) {

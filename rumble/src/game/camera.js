@@ -36,9 +36,14 @@ export function tickCamera(cam, fighters) {
   const spanY = maxY - minY + PAD_Y * 2;
   const fitZoom = Math.min(STAGE_W / spanX, STAGE_H / spanY);
   const targetZoom = Math.max(MIN_ZOOM, Math.min(MAX_ZOOM, fitZoom));
-  cam.cx += (targetCx - cam.cx) * SMOOTH;
-  cam.cy += (targetCy - cam.cy) * SMOOTH;
-  cam.zoom += (targetZoom - cam.zoom) * SMOOTH;
+  focusCamera(cam, targetCx, targetCy, targetZoom, SMOOTH);
+}
+
+// ease the camera toward a point and zoom (KO slow-mo and victory shots use this directly)
+export function focusCamera(cam, targetCx, targetCy, targetZoom, smooth = SMOOTH) {
+  cam.cx += (targetCx - cam.cx) * smooth;
+  cam.cy += (targetCy - cam.cy) * smooth;
+  cam.zoom += (targetZoom - cam.zoom) * smooth;
   const halfW = STAGE_W / (2 * cam.zoom);
   const halfH = STAGE_H / (2 * cam.zoom);
   const minCx = CAMERA_BOUNDS.minX + halfW;
