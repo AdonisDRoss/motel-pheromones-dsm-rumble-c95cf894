@@ -1,3 +1,4 @@
+import { carryPoseFor, slamSeqFor } from "./grabPoses";
 import { spawnBeam } from "./beams";
 import { emitHit, emitJump, emitLand } from "./events";
 import { GRAB_CARRY, GRAB_THROW, JT_BEAM, JUMPINS, SPECIALS, ULTIMATE, getMove, profileFor } from "./moves";
@@ -27,19 +28,72 @@ const TOSSES = {
   auto: { anim: "throw", dmg: 10, vx: 8.5, vy: -9, stun: 32 },
 };
 
+// put a held fighter where the carrier's pose table says, in the carrier's facing
+function placeHeld(f, carrier, pose) {
+  const dir = carrier.facing;
+  const cx = carrier.x + carrier.w / 2 + dir * pose.x;
+  const cy = carrier.y + carrier.h + pose.y;
+  f.x = cx - f.w / 2;
+  f.y = cy - f.h / 2;
+  f.facing = pose.flip ? dir : -dir;
+  f.pose = { anim: pose.anim ?? "hitHeavy", frame: pose.frame ?? 1, rot: pose.rot * dir };
+  f.vx = 0;
+  f.vy = 0;
+  f.onGround = false;
+  f.hitstun = Math.max(f.hitstun, 3);
+}
+
+function landToss(f, carrier, toss, behind) {
+  f.hp = Math.max(0, f.hp - toss.dmg);
+  f.damage += toss.dmg;
+  if (f.hp <= 0) {
+    f.ko = true;
+  }
+  f.vx = carrier.facing * toss.vx * (behind ? -1 : 1);
+  f.vy = toss.vy;
+  f.hitstun = toss.stun;
+  f.invuln = 10;
+  f.flashTimer = 6;
+  f.flashStage = "white";
+  // heavy tosses leave them on the floor for a moment before they get up
+  if (toss.heavy) {
+    f.floorTimer = 34;
+  }
+  emitHit({ x: f.x + f.w / 2, y: f.y + f.h / 2, weight: f.ko ? "ko" : toss.heavy ? "heavy" : "jab" });
+}
+
 export function updateFighter(f, input) {
+  if (f.slamBy) {
+    // mid-slam: ride the carrier's slam frames, then hit the floor on the impact frame
+    const carrier = f.slamBy;
+    const seq = slamSeqFor(carrier.id);
+    const k = Math.floor((f.slamT ?? 0) / 5);
+    f.slamT = (f.slamT ?? 0) + 1;
+    if (k < seq.impact && !carrier.ko && carrier.moveAnim === "slam") {
+      placeHeld(f, carrier, seq.keys[Math.min(k, seq.keys.length - 1)]);
+      return;
+    }
+    f.slamBy = null;
+    f.pose = null;
+    if (!carrier.ko) {
+      const dir = carrier.facing;
+      f.x = carrier.x + carrier.w / 2 + dir * seq.land - f.w / 2;
+      f.y = carrier.y + carrier.h - f.h;
+      f.facing = seq.land < 0 ? dir : -dir;
+      landToss(f, carrier, { ...TOSSES.slam, vx: 1.2, vy: -3, stun: 44 }, seq.land < 0);
+      f.floorTimer = 44;
+      f.invuln = 44;
+    }
+    return;
+  }
   if (f.carriedBy) {
     const carrier = f.carriedBy;
     f.carryTimer--;
-    f.x = carrier.x + carrier.facing * 46;
-    f.y = carrier.y - 20;
-    f.vx = 0;
-    f.vy = 0;
-    f.onGround = false;
-    f.hitstun = 3;
+    placeHeld(f, carrier, carryPoseFor(carrier.id));
     if (f.carryTimer <= 0 || carrier.ko) {
       // the carrier picked a toss with A / B / X / Y (or held too long and it defaults)
-      const toss = TOSSES[f.tossKind] ?? TOSSES.auto;
+      const kind = f.tossKind;
+      const toss = TOSSES[kind] ?? TOSSES.auto;
       f.tossKind = null;
       f.carriedBy = null;
       carrier.carrying = null;
@@ -53,23 +107,29 @@ export function updateFighter(f, input) {
         carrier.attackCooldown = toss.cd ?? 18;
         carrier.moveTotal = toss.cd ?? 18;
       }
+      if (kind === "slam" && !carrier.ko) {
+        // the slam carries them through the animation; damage lands on the impact frame
+        f.slamBy = carrier;
+        f.slamT = 0;
+        return;
+      }
+      f.pose = null;
+      f.y = carrier.y;
       if (toss.behind) {
         f.x = carrier.x - carrier.facing * 40;
+      } else {
+        f.x = carrier.x + carrier.facing * 46;
       }
-      f.hp = Math.max(0, f.hp - toss.dmg);
-      f.damage += toss.dmg;
-      if (f.hp <= 0) {
-        f.ko = true;
-      }
-      f.vx = carrier.facing * toss.vx * (toss.behind ? -1 : 1);
-      f.vy = toss.vy;
-      f.hitstun = toss.stun;
-      f.invuln = 10;
-      f.flashTimer = 6;
-      f.flashStage = "white";
-      emitHit({ x: f.x + f.w / 2, y: f.y + f.h / 2, weight: f.ko ? "ko" : toss.heavy ? "heavy" : "jab" });
+      landToss(f, carrier, toss, toss.behind);
     }
     return;
+  }
+  if (f.floorTimer > 0) {
+    // knocked flat: can't act; the timer only runs once they've hit the floor
+    f.hitstun = Math.max(f.hitstun, 2);
+    if (f.onGround) {
+      f.floorTimer--;
+    }
   }
   if (f.hitstun > 0) {
     f.hitstun--;
@@ -144,7 +204,8 @@ export function updateFighter(f, input) {
     f.blockstun--;
   }
   const canAct = f.hitstun === 0 && !inBlockstun && !f.isDummy && input !== null;
-  if (f.foe && f.onGround && f.attackCooldown === 0 && f.hitstun === 0 && !inBlockstun) {
+  // (a carrier keeps the way he's facing: the held fighter can sit right on top of him)
+  if (f.foe && f.onGround && f.attackCooldown === 0 && f.hitstun === 0 && !inBlockstun && !f.carrying) {
     f.facing = f.foe.x + f.foe.w / 2 >= f.x + f.w / 2 ? 1 : -1;
   }
   if (!f.onGround || f.hitstun > 0) {
@@ -437,6 +498,9 @@ export function applyHit(target, hb) {
   if (target.hp <= 0) {
     target.ko = true;
   }
+  if (isGrab) {
+    target.floorTimer = 30;
+  }
   const scale = 1 + target.damage / 40;
   const power = kb * scale;
   target.vx = Math.cos(hb.angle) * power;
@@ -518,13 +582,16 @@ export function drawFighter(ctx, f) {
     ctx.fill();
   }
   ctx.globalAlpha = 1;
-  ctx.fillStyle = "hsla(0,0%,0%,0.35)";
-  ctx.beginPath();
-  ctx.ellipse(f.x + f.w / 2, f.y + f.h + 4, f.w / 2, 6, 0, 0, Math.PI * 2);
-  ctx.fill();
-  const hitFlash = f.hitstun > 0 && f.hitstun % 4 < 2;
+  if (!f.pose) {
+    ctx.fillStyle = "hsla(0,0%,0%,0.35)";
+    ctx.beginPath();
+    ctx.ellipse(f.x + f.w / 2, f.y + f.h + 4, f.w / 2, 6, 0, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  // no hit flicker while held in a grab or lying on the floor
+  const hitFlash = f.hitstun > 0 && f.hitstun % 4 < 2 && !f.pose && !f.floorTimer;
   const invulnFlash = f.invuln > 0 && f.invuln % 6 < 3;
-  ctx.globalAlpha = f.invuln > 0 ? 0.7 : 1;
+  ctx.globalAlpha = f.invuln > 0 && !f.pose && !f.floorTimer ? 0.7 : 1;
   if (f.flashTimer > 0) {
     f.flashTimer--;
     if (f.flashTimer > 3) {
@@ -622,6 +689,12 @@ export function drawFighter(ctx, f) {
     ctx.save();
     const breathe = frame.key === "idle" ? Math.sin(performance.now() / 380) * 0.014 : 0;
     ctx.translate(drawX + drawW / 2, dy + drawH - bob);
+    if (f.pose && f.pose.rot) {
+      // held by a grab: turn the hit pose about the middle of the body
+      ctx.translate(0, -f.h * 0.6);
+      ctx.rotate(f.pose.rot * Math.PI / 180);
+      ctx.translate(0, f.h * 0.6);
+    }
     if (frame.tilt) {
       // stand-in for missing lying-down art: tip the pose over backward onto the floor
       const t = frame.tilt / 90;

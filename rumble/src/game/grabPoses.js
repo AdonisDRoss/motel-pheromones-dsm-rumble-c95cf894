@@ -1,0 +1,66 @@
+// How the grabbed fighter is held and moved during each carrier's carry and slam.
+// Written for a carrier facing right with the victim in front of him; mirrored for the
+// other direction. The victim is drawn with their own hit-reaction sprite, rotated:
+//   x, y  victim body centre from the carrier's feet (x forward, y up is negative), world px
+//   rot   degrees, clockwise; positive leans the victim back (away), negative folds them
+//         toward the carrier, -90 lies them across with the head behind the carrier, 180 is upside down
+//   anim / frame  which of the victim's own sheets to hold (default hitHeavy, frame 1)
+
+const SHOULDER = { rot: -90, x: -2, y: -64 };
+
+export const CARRY_POSE = {
+  Hew: SHOULDER, // slung over the shoulder
+  Greg: SHOULDER, // like a box of shirts
+  Jackson: { rot: -90, x: 0, y: -86 }, // held up overhead
+  Donny: { rot: -75, x: 20, y: -30 }, // side headlock, bent over at his hip
+  JT: { anim: "hitLight", frame: 0, rot: 6, x: 16, y: -40 }, // front bear hug, feet off the floor
+};
+
+// keys: one pose per slam-sheet frame until `impact`; then the victim is dropped at `land`
+export const SLAM_SEQ = {
+  // Jumping Pile Driver: upside down against his chest, up into the jump, head first into the floor
+  Hew: {
+    impact: 4, land: 24, keys: [
+      { rot: 180, x: 14, y: -44 },
+      { rot: 180, x: 14, y: -38 },
+      { rot: 180, x: 14, y: -76 },
+      { rot: 180, x: 14, y: -86 },
+    ],
+  },
+  // Showstopper DDT: headlock, hop back, head driven into the floor
+  Donny: {
+    impact: 3, land: 26, keys: [
+      { rot: -80, x: 20, y: -30 },
+      { rot: -85, x: 17, y: -40 },
+      { rot: -125, x: 20, y: -30 },
+    ],
+  },
+  // Psycho Spinout Powerbomb: overhead, a full spin, driven down in front
+  Jackson: {
+    impact: 4, land: 34, keys: [
+      { rot: -90, x: 0, y: -82 },
+      { rot: -90, x: 0, y: -92 },
+      { rot: -90, x: -4, y: -90 },
+      { rot: 90, x: 4, y: -90, flip: true },
+    ],
+  },
+  // Back Suplex: lifted from the waist, arched over his head, dropped behind him
+  JT: {
+    impact: 4, land: -38, keys: [
+      { anim: "hitLight", frame: 0, rot: 0, x: 15, y: -32 },
+      { anim: "hitLight", frame: 0, rot: -25, x: 11, y: -46 },
+      { rot: -100, x: -3, y: -80 },
+      { rot: -160, x: -28, y: -46 },
+    ],
+  },
+  // Heat Press: hoisted overhead, slammed flat in front, then pressed
+  Greg: {
+    impact: 2, land: 34, keys: [
+      { rot: -90, x: 0, y: -82 },
+      { rot: -90, x: 0, y: -94 },
+    ],
+  },
+};
+
+export const carryPoseFor = (id) => CARRY_POSE[id] ?? SHOULDER;
+export const slamSeqFor = (id) => SLAM_SEQ[id] ?? SLAM_SEQ.Hew;

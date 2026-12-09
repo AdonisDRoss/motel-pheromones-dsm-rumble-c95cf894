@@ -21,6 +21,14 @@ function pickAnim(f) {
   if (f.ko) {
     return f.onGround ? "down" : "knockdown";
   }
+  // held in a grab: the carrier's pose table picks the sheet
+  if (f.pose) {
+    return f.pose.anim;
+  }
+  // knocked flat by a slam or throw: falling, lying there, then getting up
+  if (f.floorTimer > 0) {
+    return f.onGround ? f.floorTimer < 16 ? "getUp" : "down" : "knockdown";
+  }
   if (f.victoryPose) {
     return "victory";
   }
@@ -100,6 +108,16 @@ export function tickAnimator(f) {
   let s = states.get(f);
   const def = getDef(f, desired) ?? getDef(f, "idle");
   if (!def) {
+    return;
+  }
+  if (f.pose) {
+    // a held pose shows one fixed frame of the victim's sheet
+    s = { key: desired, frame: Math.min(f.pose.frame ?? 0, def.frames - 1), ticks: 0, done: false };
+    states.set(f, s);
+    if (!getKeyedSprite(def.url)) {
+      loadKeyedSprite(def.url).catch(() => {
+      });
+    }
     return;
   }
   if (!s || s.key !== desired) {

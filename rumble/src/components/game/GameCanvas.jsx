@@ -336,7 +336,7 @@ export function GameCanvas({ p1Roster = ["JT", "Hew", "Donny"], p2Roster = ["Bir
     const EMPTY_INPUT = makeInputState();
     const anyPressed = (i) => i.attackPressed || i.lightPressed || i.heavyPressed || i.kickPressed || i.grabPressed || i.superPressed || i.tagPressed;
     const FLOOR_Y = STAGE_H - 80;
-    const cloneFighter = (f) => ({ ...f, trail: f.trail.map((t) => ({ ...t })), foe: null, carriedBy: null, carrying: null, anim: getAnimState(f) });
+    const cloneFighter = (f) => ({ ...f, trail: f.trail.map((t) => ({ ...t })), foe: null, carriedBy: null, carrying: null, slamBy: null, anim: getAnimState(f) });
     const recordFrame = () => {
       const fighters = [activeFighter(teamP1), activeFighter(teamP2)];
       const sh = getShakeOffset();
@@ -350,6 +350,9 @@ export function GameCanvas({ p1Roster = ["JT", "Hew", "Donny"], p2Roster = ["Bir
       victim.koShow = true;
       victim.koSeen = true;
       victim.carriedBy = null;
+      victim.slamBy = null;
+      victim.pose = null;
+      victim.floorTimer = 0;
       // make sure the knockout sends them flying, even off a light hit
       const away = victim.x + victim.w / 2 >= killer.x + killer.w / 2 ? 1 : -1;
       if (Math.abs(victim.vx) < 6) {
@@ -464,6 +467,10 @@ export function GameCanvas({ p1Roster = ["JT", "Hew", "Donny"], p2Roster = ["Bir
       f.dashTimer = 0;
       f.vx = 0;
       f.carrying = null;
+      f.carriedBy = null;
+      f.slamBy = null;
+      f.pose = null;
+      f.floorTimer = 0;
       resetProjectiles();
       resetBeams();
       if (!training) {
@@ -861,7 +868,9 @@ export function GameCanvas({ p1Roster = ["JT", "Hew", "Donny"], p2Roster = ["Bir
       if (training) {
         TRAINING.hitAge++;
         const dummy = p2Active;
-        dummy.facing = p1Active.x < dummy.x ? -1 : 1;
+        if (!dummy.pose && !dummy.floorTimer) {
+          dummy.facing = p1Active.x < dummy.x ? -1 : 1;
+        }
         dummy.crouching = TRAINING.behavior === "crouch" && dummy.onGround && dummy.hitstun === 0;
         dummy.blocking = TRAINING.behavior === "block" && dummy.hitstun === 0;
         if (TRAINING.infinite) {
@@ -1004,7 +1013,8 @@ export function GameCanvas({ p1Roster = ["JT", "Hew", "Donny"], p2Roster = ["Bir
       applyCamera(ctx, w.cam);
       drawStage(ctx, w.cam);
       drawHazards(ctx, w.hz);
-      const onstage = [...w.fighters].sort((a, b) => a.y - b.y);
+      // a fighter held in a grab draws over the one holding them
+      const onstage = [...w.fighters].sort((a, b) => (a.pose ? 1 : 0) - (b.pose ? 1 : 0) || a.y - b.y);
       if (w.cine) {
         ctx.fillStyle = "rgba(12,0,24,0.55)";
         ctx.fillRect(-3e3, -3e3, 9e3, 9e3);
