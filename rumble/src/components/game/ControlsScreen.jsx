@@ -44,7 +44,7 @@ export function ControlsScreen({ onBack }) {
         </Panel>
         <Panel accent="electric-yellow" title="ATTACKS">
           <div className="grid grid-cols-2 gap-3">
-            <ButtonRow color="hsl(52 100% 60%)" label="Y = GRAB" sub="Grapple / throw" />
+            <ButtonRow color="hsl(52 100% 60%)" label="Y = GRAB" sub="→+Y carry · ←+Y throw" />
             <ButtonRow color="hsl(200 90% 60%)" label="X = KICK" sub="Quick kick attack" />
             <ButtonRow color="hsl(0 90% 60%)" label="B = HEAVY" sub="Slow heavy strike" />
             <ButtonRow color="hsl(110 80% 55%)" label="A = LIGHT" sub="Fast light strike" />

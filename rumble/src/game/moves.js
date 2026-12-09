@@ -51,9 +51,9 @@ export const ANIM_FALLBACK = { crouchLight: "lightAttack", crouchHeavy: "heavyAt
 
 export const SPECIALS = { Donny: { kick: { ...makeMove("spinKick", 5, 24, 14, 14, 7, 54, 54, 6, 0.5), vx: 6.4, vy: -8.4, spin: true }, light: { ...makeMove("hatThrow", 10, 1, 18, 0, 0, 0, 0, 0, 0), proj: { anim: "hat", speed: 4.4, dmg: 8, kb: 4.5, life: 150, w: 44, h: 38, yOff: 20 } }, heavy: { ...makeMove("scream", 12, 1, 18, 0, 0, 0, 0, 0, 0), proj: { anim: "wave", speed: 7.5, dmg: 9, kb: 5, life: 80, w: 56, h: 74, yOff: 6 } } }, JT: { light: { ...makeMove("lightAttack", 10, 1, 18, 0, 0, 0, 0, 0, 0), proj: { anim: "stickThrow", speed: 7.2, dmg: 8, kb: 4.5, life: 90, w: 40, h: 14, yOff: 28 } } }, Hew: { light: { ...makeMove("bassToss", 10, 1, 18, 0, 0, 0, 0, 0, 0), proj: { anim: "bassToss", speed: 6.2, dmg: 9, kb: 5, life: 140, w: 60, h: 40, yOff: 24 } }, heavy: makeMove("groundSlam", 12, 6, 24, 18, 9.5, 78, 36, 38, 1.42) } };
 
-export const GRAB_CARRY = { ...makeMove("grab", 6, 6, 16, 3, 0, 52, 60, 6, 0), throwKind: "carry" };
+export const GRAB_CARRY = { ...makeMove("grab", 6, 6, 12, 3, 0, 72, 60, 6, 0), throwKind: "carry" };
 
-export const GRAB_THROW = { ...makeMove("throw", 6, 6, 24, 14, 9, 52, 60, 6, 0), throwKind: "throw" };
+export const GRAB_THROW = { ...makeMove("throw", 6, 6, 16, 14, 9, 72, 60, 6, 0), throwKind: "throw" };
 
 export const ULTIMATE = { ...makeMove("special2", 16, 8, 30, 0, 0, 110, 70, 2, 0.3), ultimate: true };
 

@@ -21,7 +21,7 @@ function pickAnim(f) {
   if (f.tauntTimer > 0) {
     return f.grooveActive > 0 ? "tauntB" : "taunt";
   }
-  // holding someone overhead after a Y+B carry grab
+  // holding someone after a carry grab (Y / forward + Y)
   if (f.carrying) {
     return "grab";
   }

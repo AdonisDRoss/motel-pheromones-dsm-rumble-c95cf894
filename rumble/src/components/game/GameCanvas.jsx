@@ -210,6 +210,8 @@ export function GameCanvas({ p1Roster = ["JT", "Hew", "Donny"], p2Roster = ["Bir
     onMeterFull(() => sfxMeterFull());
     const teamP1 = makeTeam("P1", p1Roster);
     const teamP2 = makeTeam("P2", p2Roster);
+    // debug handle for automated tests / console tinkering: window.__mpr.teamP1.fighters[0].x = 400
+    window.__mpr = { teamP1, teamP2 };
     TRAINING.on = training;
     resetProjectiles();
     resetBeams();
@@ -506,7 +508,7 @@ export function GameCanvas({ p1Roster = ["JT", "Hew", "Donny"], p2Roster = ["Bir
       ctx.font = "12px 'Special Elite', monospace";
       ctx.fillStyle = "hsla(45, 25%, 94%, 0.85)";
       ctx.textAlign = "left";
-      ctx.fillText("P1: WASD \xB7 F=A G=B R=X \xB7 T+B carry \xB7 T+X throw \xB7 Q ultimate \xB7 H tag", 20, STAGE_H - 14);
+      ctx.fillText("P1: WASD \xB7 F=A G=B R=X T=Y \xB7 \u2192+T carry \xB7 \u2190+T throw \xB7 Q ultimate \xB7 H tag", 20, STAGE_H - 14);
       ctx.textAlign = "right";
       ctx.fillText("Arrows \xB7 J=A K=B U=X I=Y \xB7 L tag :P2", STAGE_W - 20, STAGE_H - 14);
       ctx.restore();
@@ -615,8 +617,8 @@ export function GameCanvas({ p1Roster = ["JT", "Hew", "Donny"], p2Roster = ["Bir
             rows.push([`\u2193 \u2192 + ${btn === "kick" ? "X" : btn === "light" ? "A" : "B"}`, MOVE_NAMES[s.anim] ?? s.anim, s.proj ? `Ranged \xB7 ${s.proj.dmg} dmg` : `S${s.startup} A${s.active} R${s.recovery} \xB7 ${s.damage} dmg`]);
           }
         });
-        rows.push(["Y + B", "Carry", "walk, any button tosses \xB7 12 dmg"]);
-        rows.push(["Y + X", "Throw", "over the shoulder \xB7 14 dmg"]);
+        rows.push(["\u2192 + Y", "Carry", "walk, any button tosses \xB7 12 dmg"]);
+        rows.push(["\u2190 + Y", "Throw", "over the shoulder \xB7 14 dmg"]);
         rows.push(["Q / L", shown === "JT" ? "Holy Light" : "Ultimate", shown === "JT" ? "aim with stick \xB7 40%" : "full groove \xB7 40%"]);
         return <div className="fixed inset-0 z-[60] h-[100dvh] bg-ink/95 text-paper font-punk flex flex-col pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)]">
           <div className="flex flex-wrap items-center gap-2 py-2 border-b-2 border-hot-pink shrink-0 pl-[max(0.75rem,env(safe-area-inset-left))] pr-[max(0.75rem,env(safe-area-inset-right))]">

@@ -45,8 +45,8 @@ export const InputManager = class {
     this.held.delete(code);
   }
   read(keys, into) {
-    into.left = this.held.has(keys.left);
-    into.right = this.held.has(keys.right);
+    into.left = this.held.has(keys.left) || this.justPressed.has(keys.left); // a quick tap still counts this frame
+    into.right = this.held.has(keys.right) || this.justPressed.has(keys.right);
     into.up = this.held.has(keys.up);
     into.down = this.held.has(keys.down);
     into.attack = this.held.has(keys.attack);

@@ -179,14 +179,17 @@ export function updateFighter(f, input) {
     }
     const canCancel = f.cancelWindow > 0 && f.attackKind !== "none" && f.onGround && f.tauntTimer === 0;
     // Pressing the second grab button a hair late (touch screens!) turns a just-started normal into the grab.
-    const lateGrab = (input.grabCarryPressed || input.grabThrowPressed) && f.onGround && f.attackKind !== "grab" && f.attackStartup > 0 && !f.move?.ultimate && f.moveTotal - f.attackCooldown <= 6;
+    const grabInput = input.grabPressed || input.grabCarryPressed || input.grabThrowPressed;
+    const lateGrab = grabInput && f.onGround && f.attackKind !== "grab" && f.attackStartup > 0 && !f.move?.ultimate && f.moveTotal - f.attackCooldown <= 6;
     if (f.carrying) {
       // while holding someone: any attack button tosses them right away
       if (input.lightPressed || input.heavyPressed || input.kickPressed || input.grabPressed) {
         f.carrying.carryTimer = Math.min(f.carrying.carryTimer, 1);
       }
     } else if (free || canCancel || lateGrab) {
-      const grabKind = input.grabCarryPressed ? "carry" : input.grabThrowPressed ? "throw" : null;
+      // Grabs: Y or forward + Y = grab and carry, back + Y = over-the-shoulder throw (Y+B / Y+X still work too)
+      const holdingBack = f.facing === 1 && input.left || f.facing === -1 && input.right;
+      const grabKind = input.grabCarryPressed ? "carry" : input.grabThrowPressed ? "throw" : input.grabPressed ? holdingBack ? "throw" : "carry" : null;
       const ult = input.specialPressed && f.meterFull;
       const btn = grabKind ? "grab" : ult || input.heavyPressed ? "heavy" : input.kickPressed && !(f.facing === 1 && input.left || f.facing === -1 && input.right) ? "kick" : input.lightPressed || input.attackPressed ? "light" : null;
       const pos = f.onGround ? f.crouching ? "crouch" : "stand" : "air";
