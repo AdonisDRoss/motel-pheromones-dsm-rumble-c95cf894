@@ -200,7 +200,6 @@ export function GameCanvas({ p1Roster = ["JT", "Hew", "Donny"], p2Roster = ["Bir
         splashAt(e.x, e.y - 30, "ko");
         addTrauma(1);
         freeze(160);
-        sfxKO();
       }
     });
     onJump(() => sfxJump());
@@ -215,6 +214,8 @@ export function GameCanvas({ p1Roster = ["JT", "Hew", "Donny"], p2Roster = ["Bir
     // debug handle for automated tests / console tinkering: window.__mpr.teamP1.fighters[0].x = 400
     window.__mpr = { teamP1, teamP2, get phase() {
       return phase;
+    }, get score() {
+      return { ...wins, round: roundNo, matchOver };
     }, skip: () => {
       skipTap = true;
     } };
@@ -257,6 +258,14 @@ export function GameCanvas({ p1Roster = ["JT", "Hew", "Donny"], p2Roster = ["Bir
     // phase: "play" (normal fight), "ko" (slow-motion KO cam), "replay" (skippable
     // replay of the final KO), "victory" (winner's pose + speech bubble)
     let phase = "play";
+    // best two out of three rounds
+    const ROUNDS_TO_WIN = 2;
+    const wins = { P1: 0, P2: 0 };
+    let roundNo = 1;
+    let matchOver = false;
+    const announceRound = () => {
+      splashAt(STAGE_W / 2, STAGE_H / 2 - 60, "super", roundNo === 3 ? "FINAL ROUND!" : `ROUND ${roundNo}`);
+    };
     let koSeq = null;
     let replay = null;
     let victory = null;
@@ -290,6 +299,7 @@ export function GameCanvas({ p1Roster = ["JT", "Hew", "Donny"], p2Roster = ["Bir
       victim.vy = Math.min(victim.vy, -8.5);
       victim.onGround = false;
       koSeq = { victim, killer, victimTeam, final, n: 0, dur: final ? 72 : 40 };
+      sfxKO(); // every knockout, however it happened (hit, projectile, throw, super, hazard)
       if (final) {
         resetSplashes(); // the big K.O. title takes over from the small hit words
       }
@@ -397,7 +407,11 @@ export function GameCanvas({ p1Roster = ["JT", "Hew", "Donny"], p2Roster = ["Bir
       f.carrying = null;
       resetProjectiles();
       resetBeams();
-      victory = { fighter: f, side, line: pickVictoryLine(f.id), n: 0 };
+      if (!training) {
+        wins[side]++;
+      }
+      matchOver = !training && wins[side] >= ROUNDS_TO_WIN;
+      victory = { fighter: f, side, line: pickVictoryLine(f.id), n: 0, match: matchOver };
       phase = "victory";
       timeScale = 1;
       setMusicRate(1);
@@ -427,6 +441,15 @@ export function GameCanvas({ p1Roster = ["JT", "Hew", "Donny"], p2Roster = ["Bir
       }
     };
     const newRound = () => {
+      if (matchOver) {
+        // new match: wipe the round score
+        wins.P1 = 0;
+        wins.P2 = 0;
+        roundNo = 1;
+        matchOver = false;
+      } else if (!training) {
+        roundNo++;
+      }
       resetTeam(teamP1, "P1");
       resetTeam(teamP2, "P2");
       resetHazards(hazards);
@@ -442,6 +465,9 @@ export function GameCanvas({ p1Roster = ["JT", "Hew", "Donny"], p2Roster = ["Bir
       timeScale = 1;
       setMusicRate(1);
       setMusicDuck(1);
+      if (!training) {
+        announceRound();
+      }
     };
     const onCanvasTap = () => {
       if (phase === "replay" || phase === "victory") {
@@ -534,6 +560,23 @@ export function GameCanvas({ p1Roster = ["JT", "Hew", "Donny"], p2Roster = ["Bir
       ctx.fillText("TAP OR PRESS ANY BUTTON TO SKIP ▶▶", STAGE_W - 24, STAGE_H - 23);
       ctx.restore();
     };
+    // round wins under the timer: P1's pips on the left, P2's on the right
+    const drawRoundPips = () => {
+      ctx.save();
+      for (const side of ["P1", "P2"]) {
+        for (let i = 0; i < ROUNDS_TO_WIN; i++) {
+          const x = STAGE_W / 2 + (side === "P1" ? -1 : 1) * (14 + i * 20);
+          ctx.beginPath();
+          ctx.arc(x, 92, 6.5, 0, Math.PI * 2);
+          ctx.fillStyle = i < wins[side] ? "hsl(52,100%,55%)" : "hsla(0,0%,0%,0.6)";
+          ctx.fill();
+          ctx.lineWidth = 2;
+          ctx.strokeStyle = "hsl(52,100%,55%)";
+          ctx.stroke();
+        }
+      }
+      ctx.restore();
+    };
     const drawVictoryOverlay = () => {
       const f = victory.fighter;
       const n = victory.n;
@@ -556,7 +599,7 @@ export function GameCanvas({ p1Roster = ["JT", "Hew", "Donny"], p2Roster = ["Bir
       ctx.font = "bold 50px Bangers, Impact, sans-serif";
       ctx.lineWidth = 8;
       ctx.strokeStyle = "#000";
-      const title = `${victory.side} WINS!`;
+      const title = training ? `${victory.side} WINS!` : victory.match ? `${victory.side} WINS THE MATCH!` : `${victory.side} TAKES ROUND ${roundNo}`;
       ctx.strokeText(title, 32, by + bh / 2 + 3);
       ctx.fillText(title, 32, by + bh / 2 + 3);
       if (n > 50 && n % 50 < 34) {
@@ -925,7 +968,10 @@ export function GameCanvas({ p1Roster = ["JT", "Hew", "Donny"], p2Roster = ["Bir
         drawKoOverlay();
         return;
       }
-      drawHud(ctx, teamP1, teamP2, training ? null : Math.max(0, Math.ceil(clock / 60)));
+      drawHud(ctx, teamP1, teamP2, training ? null : Math.max(0, Math.ceil(clock / 60)), roundNo);
+      if (!training) {
+        drawRoundPips();
+      }
       ctx.save();
       ctx.font = "12px 'Special Elite', monospace";
       ctx.fillStyle = "hsla(45, 25%, 94%, 0.85)";
@@ -948,6 +994,9 @@ export function GameCanvas({ p1Roster = ["JT", "Hew", "Donny"], p2Roster = ["Bir
         ctx.restore();
       }
     };
+    if (!training) {
+      announceRound();
+    }
     const loop = (now) => {
       if (!alive) {
         return;
@@ -1007,7 +1056,7 @@ export function GameCanvas({ p1Roster = ["JT", "Hew", "Donny"], p2Roster = ["Bir
     {paused && (() => {
         const roster = Array.from(/* @__PURE__ */ new Set([...p1Roster, ...training ? [] : p2Roster]));
         const shown = roster[Math.min(moveTab, roster.length - 1)];
-        const MOVE_NAMES = { lightAttack: "Jab", heavyAttack: "Instrument Swing", kick: "Kick", grab: "Grab", crouchLight: "Low Jab", crouchHeavy: "Low Swing", sweep: "Sweep", jumpPunch: "Air Punch", jumpAttack: "Air Swing", jumpKick: "Air Kick", spinKick: "Spin Kick", scream: "Scream Wave", groundSlam: "Ground Slam", hatThrow: "Hat Throw", bassSpin: "Bass Spin", uppercut: "Spinning Uppercut", karateKick: "Karate Kick", supermanPunch: "Superman Punch", risingKnee: "Rising Knee", stickThrow: "Stick Throw", crashSlam: "Crash Slam", kickRush: "Kick Drum Rush", cymbalLeap: "Cymbal Leap", bassToss: "Bass Toss", holyLight: "Holy Light" };
+        const MOVE_NAMES = { lightAttack: "Jab", heavyAttack: "Instrument Swing", kick: "Kick", grab: "Grab", crouchLight: "Low Jab", crouchHeavy: "Low Swing", sweep: "Sweep", jumpPunch: "Air Punch", jumpAttack: "Air Swing", jumpKick: "Air Kick", spinKick: "Spin Kick", scream: "Scream Wave", groundSlam: "Ground Slam", hatThrow: "Hat Throw", bassSpin: "Bass Spin", uppercut: "Spinning Uppercut", karateKick: "Karate Kick", supermanPunch: "Superman Punch", risingKnee: "Rising Knee", stickThrow: "Stick Throw", crashSlam: "Crash Slam", kickRush: "Kick Drum Rush", cymbalLeap: "Cymbal Leap", bassToss: "Bass Toss", holyLight: "Holy Light", pickShot: "Pick Shot", slapbackEcho: "Slapback Echo", duckWalk: "Duck Walk Rush", upstroke: "Upstroke Uppercut", scissorKick: "Scissor Kick" };
         const rows = [];
         ["stand", "crouch", "air"].forEach((pos) => ["light", "heavy", "kick"].forEach((btn) => {
           const m = getMove(shown, pos, btn);

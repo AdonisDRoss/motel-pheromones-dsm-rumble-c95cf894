@@ -25,6 +25,14 @@ export const VICTORY_LINES = {
     "Go in peace.",
     "I keep the beat. He keeps the time.",
   ],
+  // rhythm guitarist: technical, organized, career-driven, totally sure of himself
+  Jackson: [
+    "Downstrokes, eighth notes, no wasted motion. That's the job.",
+    "I had you penciled in for two minutes. You took ninety seconds.",
+    "Tight is a choice. Sloppy is a habit.",
+    "Practice, show up, get paid. You skipped step one.",
+    "Comb's still in place. Can't say the same for you.",
+  ],
   Dummy: [
     "...",
     "*creak*",

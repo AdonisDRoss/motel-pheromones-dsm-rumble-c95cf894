@@ -3,7 +3,7 @@ import { FIGHTER_ANIMS } from "./sprites/manifest";
 import drumstickArt from "../assets/sprites/jt/new/drumstick.webp";
 
 // Projectiles drawn in code (never looked up in the fighter's sprite sheet, so they can't pick up a character frame).
-const DRAWN = new Set(["bassToss", "drumstick", "shockwave", "hat"]);
+const DRAWN = new Set(["bassToss", "drumstick", "shockwave", "hat", "pick", "echo"]);
 const drumstickImg = typeof Image !== "undefined" ? new Image() : null;
 if (drumstickImg) {
   drumstickImg.src = drumstickArt;
@@ -102,6 +102,61 @@ export function drawProjectiles(ctx, list = projectiles) {
         ctx.roundRect(-22, -4, 44, 8, 4);
         ctx.fill();
         ctx.stroke();
+      }
+      ctx.restore();
+      continue;
+    }
+    if (!anim && p.anim === "pick") {
+      // Jackson's Pick Shot: a spinning guitar pick with a hot red trail
+      const cx = p.x + p.w / 2;
+      const cy = p.y + p.h / 2;
+      const dir = p.vx < 0 ? -1 : 1;
+      ctx.save();
+      ctx.globalCompositeOperation = "lighter";
+      for (let i = 1; i <= 4; i++) {
+        ctx.fillStyle = `hsla(${8 + i * 6},100%,60%,${0.35 - i * 0.07})`;
+        ctx.beginPath();
+        ctx.arc(cx - dir * i * 9, cy, 9 - i * 1.4, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.rotate(p.age * 0.5 * dir);
+      ctx.beginPath();
+      ctx.moveTo(0, 11);
+      ctx.bezierCurveTo(-13, -2, -9, -11, 0, -11);
+      ctx.bezierCurveTo(9, -11, 13, -2, 0, 11);
+      ctx.fillStyle = "hsl(28,75%,42%)";
+      ctx.fill();
+      ctx.lineWidth = 2.5;
+      ctx.strokeStyle = "#140a06";
+      ctx.stroke();
+      ctx.fillStyle = "hsla(40,90%,75%,0.8)";
+      ctx.beginPath();
+      ctx.ellipse(-3, -4, 3, 2, -0.6, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+      continue;
+    }
+    if (!anim && p.anim === "echo") {
+      // Jackson's Slapback Echo: a sound ring, then a smaller echo ring trailing it
+      const dir = p.vx < 0 ? -1 : 1;
+      const cx = p.x + p.w / 2;
+      const cy = p.y + p.h / 2;
+      const fade = Math.max(0, 1 - p.age / p.life);
+      ctx.save();
+      ctx.globalCompositeOperation = "lighter";
+      const rings = [[0, 1], [-dir * 30, 0.6]];
+      for (const [off, sc] of rings) {
+        for (let i = 0; i < 3; i++) {
+          const r = (26 + i * 9) * sc + Math.sin(p.age * 0.5 + i) * 2;
+          ctx.strokeStyle = `hsla(${350 + i * 10},100%,${65 - i * 6}%,${0.9 * fade * sc})`;
+          ctx.lineWidth = (6 - i * 1.6) * sc;
+          ctx.beginPath();
+          ctx.ellipse(cx + off - dir * i * 6, cy, r * 0.45, r, 0, dir > 0 ? -Math.PI / 2 : Math.PI / 2, dir > 0 ? Math.PI / 2 : Math.PI * 1.5);
+          ctx.stroke();
+        }
       }
       ctx.restore();
       continue;

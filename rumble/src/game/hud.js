@@ -2,7 +2,7 @@ import { FIGHTER_COLORS } from "./fighter";
 import { activeFighter } from "./team";
 import { METER_MAX, STAGE_W } from "./types";
 
-export function drawHud(ctx, p1, p2, timeSec = null) {
+export function drawHud(ctx, p1, p2, timeSec = null, round = 1) {
   const rightBarsX = STAGE_W - 14 - 64 - 10;
   const barsAreaW = (STAGE_W - 96) / 2 - 88 - 8;
   ctx.save();
@@ -23,7 +23,7 @@ export function drawHud(ctx, p1, p2, timeSec = null) {
   drawPortrait(ctx, activeFighter(p2), STAGE_W - 14 - 64, 10, 64, "right");
   drawSideBars(ctx, p1, "left", 88, 16, barsAreaW, 22, 12, 4, 14);
   drawSideBars(ctx, p2, "right", rightBarsX - barsAreaW, 16, barsAreaW, 22, 12, 4, 14);
-  drawCenterPlate(ctx, STAGE_W / 2, 10, 96, 64, timeSec);
+  drawCenterPlate(ctx, STAGE_W / 2, 10, 96, 64, timeSec, round);
   drawTeammateChips(ctx, p1, 14, 78, 64, "left");
   drawTeammateChips(ctx, p2, STAGE_W - 14 - 64, 78, 64, "right");
 }
@@ -139,7 +139,7 @@ function drawMeterBar(ctx, f, side, x, y, w, h) {
   ctx.restore();
 }
 
-function drawCenterPlate(ctx, cx, top, w, h, timeSec) {
+function drawCenterPlate(ctx, cx, top, w, h, timeSec, round = 1) {
   const x = cx - w / 2;
   const y = top;
   ctx.save();
@@ -162,7 +162,7 @@ function drawCenterPlate(ctx, cx, top, w, h, timeSec) {
   ctx.fillText(a, cx, y + h / 2 - 2);
   ctx.font = "bold 10px 'Special Elite', monospace";
   ctx.fillStyle = "hsl(45,25%,94%)";
-  ctx.fillText("ROUND 1", cx, y + h - 10);
+  ctx.fillText(`ROUND ${round}`, cx, y + h - 10);
   ctx.restore();
 }
 

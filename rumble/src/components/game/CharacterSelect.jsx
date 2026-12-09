@@ -4,7 +4,7 @@ import { ImportFighterDialog } from "./ImportFighterDialog";
 import { deleteCustomFighter } from "../../game/sprites/customFightersStore";
 import { CARD_ART, TEAM_FACTIONS, isCustomFighter, listCustomFighters, onCustomFightersChange } from "../../game/sprites/manifest";
 
-const BUILTIN_FIGHTERS = ["JT", "Hew", "Donny", "Bird", "Amber", "Stan Lee"];
+const BUILTIN_FIGHTERS = ["JT", "Hew", "Donny", "Jackson", "Bird", "Amber", "Stan Lee"];
 
 function cardArtFor(id) {
   return CARD_ART[id] ?? "";
