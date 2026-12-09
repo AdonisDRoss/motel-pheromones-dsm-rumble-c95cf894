@@ -1139,7 +1139,11 @@ export function GameCanvas({ p1Roster = ["JT", "Hew", "Donny"], p2Roster = ["Bir
             rows.push([`\u2193 \u2192 + ${btn === "kick" ? "X" : btn === "light" ? "A" : "B"}`, MOVE_NAMES[s.anim] ?? s.anim, s.proj ? `Ranged \xB7 ${s.proj.dmg} dmg` : `S${s.startup} A${s.active} R${s.recovery} \xB7 ${s.damage} dmg`]);
           }
         });
-        rows.push(["\u2192 + Y", "Carry", "walk, any button tosses \xB7 12 dmg"]);
+        rows.push(["\u2192 + Y", "Carry", "walk with them, then pick a toss:"]);
+        rows.push(["  then A", "Shove", "quick push away \xB7 8 dmg"]);
+        rows.push(["  then B", "Power Slam", "high launch \xB7 16 dmg"]);
+        rows.push(["  then X", "Punt", "kick them across the floor \xB7 12 dmg"]);
+        rows.push(["  then Y", "Toss Behind", "throw them behind you \xB7 12 dmg"]);
         rows.push(["\u2190 + Y", "Throw", "over the shoulder \xB7 14 dmg"]);
         rows.push(["Q / L", shown === "JT" ? "Holy Light" : "Ultimate", shown === "JT" ? "aim with stick \xB7 40%" : "full groove \xB7 40%"]);
         return <div className="fixed inset-0 z-[60] h-[100dvh] bg-ink/95 text-paper font-punk flex flex-col pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)]">

@@ -1,5 +1,5 @@
 import { spawnBeam } from "./beams";
-import { emitJump, emitLand } from "./events";
+import { emitHit, emitJump, emitLand } from "./events";
 import { GRAB_CARRY, GRAB_THROW, JT_BEAM, JUMPINS, SPECIALS, ULTIMATE, getMove, profileFor } from "./moves";
 import { spawnProjectile } from "./projectiles";
 import { getSpriteFrame, tickAnimator } from "./sprites/animator";
@@ -18,6 +18,15 @@ export function makeFighter(id, x, y, facing = 1) {
   return { id, color: FIGHTER_COLORS[id], x, y, vx: 0, vy: 0, w: 44, h: 72, facing, onGround: false, jumpsLeft: 1, crouching: false, downHold: 0, aimDx: 1, aimDy: 0, jumpBuf: 0, jumpAge: 99, cancelWindow: 0, lastRank: 0, carriedBy: null, carrying: null, carryTimer: 0, cineBy: null, foe: null, blockstun: 0, dirHist: [], techAge: 99, attackStartup: 0, moveAnim: "", moveTotal: 0, move: null, damage: 0, hitstun: 0, attackCooldown: 0, attackActive: 0, dropThrough: 0, hp: DEFAULT_HP, maxHp: DEFAULT_HP, invuln: 0, ko: false, tagRush: 0, trail: [], meterKind: METER_KIND_BY_FIGHTER[id], meter: 0, meterFull: false, idleFrames: 0, comboCount: 0, comboTimer: 0, glowPhase: 0, attackKind: "none", blocking: false, dashTimer: 0, tauntTimer: 0, grooveActive: 0, damageOverlay: 0, flashTimer: 0, flashStage: "none", lightChain: 0, lightChainTimer: 0, landTimer: 0, tagOutTimer: 0 };
 }
 
+// What happens when a carried fighter is released. dmg = damage, vx/vy = launch, stun = hitstun frames.
+const TOSSES = {
+  shove: { anim: "throw", dmg: 8, vx: 7, vy: -5, stun: 24 },
+  slam: { anim: "heavyAttack", dmg: 16, vx: 3, vy: -13, stun: 40, heavy: true },
+  punt: { anim: "kick", dmg: 12, vx: 12.5, vy: -7, stun: 34, heavy: true },
+  behind: { anim: "throw", dmg: 12, vx: 8.5, vy: -9, stun: 32, behind: true, heavy: true },
+  auto: { anim: "throw", dmg: 10, vx: 8.5, vy: -9, stun: 32 },
+};
+
 export function updateFighter(f, input) {
   if (f.carriedBy) {
     const carrier = f.carriedBy;
@@ -29,29 +38,35 @@ export function updateFighter(f, input) {
     f.onGround = false;
     f.hitstun = 3;
     if (f.carryTimer <= 0 || carrier.ko) {
+      // the carrier picked a toss with A / B / X / Y (or held too long and it defaults)
+      const toss = TOSSES[f.tossKind] ?? TOSSES.auto;
+      f.tossKind = null;
       f.carriedBy = null;
       carrier.carrying = null;
       if (!carrier.ko) {
-        // carrier plays the toss
         carrier.attackKind = "grab";
         carrier.move = GRAB_THROW;
-        carrier.moveAnim = "throw";
+        carrier.moveAnim = toss.anim;
         carrier.attackStartup = 0;
         carrier.attackActive = 0;
-        carrier.attackCooldown = 16;
-        carrier.moveTotal = 16;
+        carrier.attackCooldown = 18;
+        carrier.moveTotal = 18;
       }
-      f.hp = Math.max(0, f.hp - 12);
-      f.damage += 12;
+      if (toss.behind) {
+        f.x = carrier.x - carrier.facing * 40;
+      }
+      f.hp = Math.max(0, f.hp - toss.dmg);
+      f.damage += toss.dmg;
       if (f.hp <= 0) {
         f.ko = true;
       }
-      f.vx = carrier.facing * 8.5;
-      f.vy = -9;
-      f.hitstun = 32;
+      f.vx = carrier.facing * toss.vx * (toss.behind ? -1 : 1);
+      f.vy = toss.vy;
+      f.hitstun = toss.stun;
       f.invuln = 10;
       f.flashTimer = 6;
       f.flashStage = "white";
+      emitHit({ x: f.x + f.w / 2, y: f.y + f.h / 2, weight: f.ko ? "ko" : toss.heavy ? "heavy" : "jab" });
     }
     return;
   }
@@ -187,9 +202,12 @@ export function updateFighter(f, input) {
     const grabInput = input.grabPressed || input.grabCarryPressed || input.grabThrowPressed;
     const lateGrab = grabInput && f.onGround && f.attackKind !== "grab" && f.attackStartup > 0 && !f.move?.ultimate && f.moveTotal - f.attackCooldown <= 6;
     if (f.carrying) {
-      // while holding someone: any attack button tosses them right away
-      if (input.lightPressed || input.heavyPressed || input.kickPressed || input.grabPressed) {
-        f.carrying.carryTimer = Math.min(f.carrying.carryTimer, 1);
+      // while holding someone, the button picks the toss:
+      //   A = quick shove, B = power slam, X = punt (kick them away), Y = toss behind you
+      const pick = input.lightPressed ? "shove" : input.heavyPressed ? "slam" : input.kickPressed ? "punt" : input.grabPressed || input.grabCarryPressed || input.grabThrowPressed ? "behind" : null;
+      if (pick && f.carrying.carryTimer > 1) {
+        f.carrying.tossKind = pick;
+        f.carrying.carryTimer = 1;
       }
     } else if (free || canCancel || lateGrab) {
       // Grabs: Y or forward + Y = grab and carry, back + Y = over-the-shoulder throw (Y+B / Y+X still work too)
@@ -377,7 +395,7 @@ export function applyHit(target, hb) {
   if (isGrab && hb.owner.move?.throwKind === "carry") {
     target.carriedBy = hb.owner;
     hb.owner.carrying = target;
-    target.carryTimer = 46;
+    target.carryTimer = 120; // up to 2 s to pick a toss before he auto-throws
     hb.owner.attackActive = 0;
     hb.owner.attackCooldown = Math.min(hb.owner.attackCooldown, 8);
     return;
