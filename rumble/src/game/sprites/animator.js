@@ -79,7 +79,8 @@ function pickAnim(f) {
     return "dash";
   }
   const speed = Math.abs(f.vx);
-  return speed > WALK_MAX * 0.85 ? "run" : speed > 0.6 ? "walk" : "idle";
+  // normal forward walking (up to ~1.05x WALK_MAX) uses the walk cycle; run is for faster movement (tag rushes etc.)
+  return speed > WALK_MAX * 1.15 ? "run" : speed > 0.6 ? "walk" : "idle";
 }
 
 function getDef(f, key) {
