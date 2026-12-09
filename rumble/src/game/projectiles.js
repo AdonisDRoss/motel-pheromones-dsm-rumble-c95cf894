@@ -1,5 +1,13 @@
 import { getKeyedSprite, loadKeyedSprite } from "./sprites/loader";
 import { FIGHTER_ANIMS } from "./sprites/manifest";
+import drumstickArt from "../assets/sprites/jt/new/drumstick.webp";
+
+// Projectiles drawn in code (never looked up in the fighter's sprite sheet, so they can't pick up a character frame).
+const DRAWN = new Set(["bassToss", "drumstick", "shockwave", "hat"]);
+const drumstickImg = typeof Image !== "undefined" ? new Image() : null;
+if (drumstickImg) {
+  drumstickImg.src = drumstickArt;
+}
 
 const projectiles = [];
 
@@ -51,7 +59,7 @@ export function updateProjectiles(fighters, onHit, hurtboxOf) {
 
 export function drawProjectiles(ctx) {
   for (const p of projectiles) {
-    const anim = p.anim === "bassToss" ? null : FIGHTER_ANIMS[p.owner.id]?.[p.anim];
+    const anim = DRAWN.has(p.anim) ? null : FIGHTER_ANIMS[p.owner.id]?.[p.anim];
     if (!anim && p.anim === "hat") {
       ctx.save();
       ctx.translate(p.x + p.w / 2, p.y + p.h / 2);
@@ -75,18 +83,56 @@ export function drawProjectiles(ctx) {
       ctx.restore();
       continue;
     }
-    if (!anim && p.anim === "stickThrow") {
+    if (!anim && p.anim === "drumstick") {
+      // JT's thrown drumstick, spinning end over end
       ctx.save();
       ctx.translate(p.x + p.w / 2, p.y + p.h / 2);
       ctx.scale(p.vx < 0 ? -1 : 1, 1);
       ctx.rotate(p.age * 0.5);
-      ctx.fillStyle = "#e9d7a8";
-      ctx.strokeStyle = "#1a1408";
-      ctx.lineWidth = 2;
+      if (drumstickImg && drumstickImg.complete && drumstickImg.naturalWidth) {
+        ctx.drawImage(drumstickImg, -24, -24, 48, 48);
+      } else {
+        ctx.fillStyle = "#e9d7a8";
+        ctx.strokeStyle = "#1a1408";
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.roundRect(-22, -4, 44, 8, 4);
+        ctx.fill();
+        ctx.stroke();
+      }
+      ctx.restore();
+      continue;
+    }
+    if (!anim && p.anim === "shockwave") {
+      // JT's Crash Slam: a golden shockwave rolling along the floor
+      const t = p.age;
+      const dir = p.vx < 0 ? -1 : 1;
+      const baseX = p.x + p.w / 2;
+      const baseY = p.y + p.h;
+      const fade = Math.max(0, 1 - t / p.life);
+      ctx.save();
+      ctx.globalCompositeOperation = "lighter";
+      for (let i = 0; i < 3; i++) {
+        const r = 18 + i * 10 + Math.sin(t * 0.6 + i) * 3;
+        ctx.strokeStyle = `hsla(${46 - i * 8},100%,${70 - i * 8}%,${0.85 * fade})`;
+        ctx.lineWidth = 6 - i * 1.5;
+        ctx.beginPath();
+        ctx.ellipse(baseX - dir * i * 8, baseY, r * 0.7, r, 0, dir > 0 ? -Math.PI / 2 : Math.PI / 2, dir > 0 ? Math.PI / 2 : Math.PI * 1.5, false);
+        ctx.stroke();
+      }
+      const glow = ctx.createRadialGradient(baseX, baseY - 8, 0, baseX, baseY - 8, 34);
+      glow.addColorStop(0, `hsla(50,100%,85%,${0.7 * fade})`);
+      glow.addColorStop(1, "hsla(45,100%,60%,0)");
+      ctx.fillStyle = glow;
       ctx.beginPath();
-      ctx.roundRect(-22, -4, 44, 8, 4);
+      ctx.arc(baseX, baseY - 8, 34, 0, Math.PI * 2);
       ctx.fill();
-      ctx.stroke();
+      for (let i = 0; i < 6; i++) {
+        const sx = baseX - dir * (i * 9 + (t * 3) % 9);
+        const sy = baseY - ((t * 2 + i * 13) % 22);
+        ctx.fillStyle = `hsla(40,100%,75%,${0.8 * fade})`;
+        ctx.fillRect(sx, sy, 3, 3);
+      }
       ctx.restore();
       continue;
     }
