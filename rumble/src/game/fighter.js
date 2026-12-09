@@ -7,6 +7,11 @@ import { PLATFORMS } from "./stages/Stage_02_LeftysRooftop";
 import { TRAINING } from "./training";
 import { AIR_FRICTION, DEFAULT_HP, FRICTION, MAX_FALL, METER_KIND_BY_FIGHTER, STAGE_H, STAGE_W, WALK_MAX } from "./types";
 
+// Per-fighter body scale so everyone stands the same height on screen.
+// The Dummy is the reference (1.0); the others were measured head-to-toe
+// in their idle pose and matched to it (Dummy ~103px tall at 1x).
+export const BODY_SCALE = { Dummy: 1, Hew: 1.19, Donny: 1.17, JT: 0.83 };
+
 export const FIGHTER_COLORS = { Dummy: "hsl(48, 100%, 55%)", JT: "hsl(330, 95%, 58%)", Bird: "hsl(200, 90%, 60%)", Hew: "hsl(90, 80%, 55%)", Amber: "hsl(35, 100%, 58%)", Donny: "hsl(280, 70%, 60%)", "Stan Lee": "hsl(0, 85%, 58%)" };
 
 export function makeFighter(id, x, y, facing = 1) {
@@ -530,8 +535,7 @@ export function drawFighter(ctx, f) {
   const frame = getSpriteFrame(f);
   let dy = f.y;
   if (frame) {
-    const SIZE_FIX = { JT: 1 };
-    const drawH = (f.h + 28) * 1.22 * Math.max(1, frame.sh / 128) * (SIZE_FIX[f.id] ?? 1) * frame.scale;
+    const drawH = (f.h + 28) * 1.22 * Math.max(1, frame.sh / 128) * (BODY_SCALE[f.id] ?? 1) * frame.scale;
     const drawW = drawH * (frame.sw / frame.sh);
     const drawX = f.x + f.w / 2 - drawW / 2;
     dy = f.y + f.h - drawH;
@@ -632,7 +636,9 @@ export function drawFighter(ctx, f) {
     }
   }
   ctx.restore();
-  const spriteTop = frame ? dy : f.y;
+  // labels sit a fixed distance above the feet, so every fighter's tag lines up
+  // now that all bodies are the same height (sprite cells have uneven headroom)
+  const spriteTop = frame ? f.y + f.h - 120 : f.y;
   const labelBottom = Math.max(30, spriteTop - 6);
   const nameRowY = labelBottom - 22;
   const dmgRowY = labelBottom;
