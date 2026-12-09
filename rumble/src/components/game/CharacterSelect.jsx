@@ -209,7 +209,7 @@ function TeamPanel({ side, picks, slots, active, onClick, compact }) {
           const id = picks[i];
           return <div key={i} className="aspect-[3/4] rounded border border-ink/40 bg-night/40 overflow-hidden flex items-end justify-center">
             {id ? <div className="relative w-full h-full">
-            <img src={cardArtFor(id)} alt={labelFor(id)} className="w-full h-full object-cover object-top" />
+            <img src={cardArtFor(id)} alt={labelFor(id)} className={`w-full h-full ${slotIdxs.length === 1 ? "object-contain" : "object-cover object-top"}`} />
             <div className="absolute inset-x-0 bottom-0 bg-ink/80 text-paper font-display text-[8px] text-center">
               {labelFor(id).toUpperCase()}
             </div>
