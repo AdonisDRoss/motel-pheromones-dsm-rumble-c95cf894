@@ -147,6 +147,18 @@ import jacksonIdleImg from "../../assets/sprites/jackson/idle.webp";
 import jacksonWalkImg from "../../assets/sprites/jackson/walk.webp";
 import jacksonRunImg from "../../assets/sprites/jackson/run.webp";
 import jacksonDashImg from "../../assets/sprites/jackson/dash.webp";
+import jacksonB2DownImg from "../../assets/sprites/jackson/down.webp";
+import jacksonB2PickShotImg from "../../assets/sprites/jackson/pickShot.webp";
+import jacksonB2SlapbackEchoImg from "../../assets/sprites/jackson/slapbackEcho.webp";
+import jacksonB2DuckWalkImg from "../../assets/sprites/jackson/duckWalk.webp";
+import jacksonB2GrabImg from "../../assets/sprites/jackson/grab.webp";
+import jacksonB2ThrowImg from "../../assets/sprites/jackson/throw.webp";
+import jacksonB2Special2Img from "../../assets/sprites/jackson/special2.webp";
+import jacksonB2HitLightImg from "../../assets/sprites/jackson/hitLight.webp";
+import jacksonB2HitHeavyImg from "../../assets/sprites/jackson/hitHeavy.webp";
+import jacksonB2KnockdownImg from "../../assets/sprites/jackson/knockdown.webp";
+import jacksonB2GetUpImg from "../../assets/sprites/jackson/getUp.webp";
+import jacksonB2TagOutImg from "../../assets/sprites/jackson/tagOut.webp";
 import jacksonAtkLightAttackImg from "../../assets/sprites/jackson/lightAttack.webp";
 import jacksonAtkLightAttack2Img from "../../assets/sprites/jackson/lightAttack2.webp";
 import jacksonAtkLightAttack3Img from "../../assets/sprites/jackson/lightAttack3.webp";
@@ -170,7 +182,8 @@ import jtNewHolyLightImg from "../../assets/sprites/jt/new/holyLight.webp";
 import jtNewDownImg from "../../assets/sprites/jt/new/down.webp";
 
 // Jackson: movement, crouch, block and all normal attacks + jump-ins are drawn.
-// Specials, grabs and hit reactions still borrow the closest normal move.
+// Specials, grabs, ultimate, hit reactions, KO, get-up and tag-out are drawn too.
+// Still missing: taunt, tauntB, victory, tagIn (tagIn uses the dash).
 const JACKSON_DASH = { url: jacksonDashImg, frames: 3, dur: 4, loop: false, w: 186, h: 173 };
 const JACKSON_SHEETS = {
   idle: { url: jacksonIdleImg, frames: 4, dur: 12, loop: true, w: 154, h: 223 },
@@ -187,9 +200,19 @@ const JACKSON_SHEETS = {
   crouchEnter: { url: jacksonCrouchEnterImg, frames: 1, dur: 4, loop: false, w: 164, h: 208 },
   crouchExit: { url: jacksonCrouchEnterImg, frames: 1, dur: 4, loop: false, w: 164, h: 208 },
   block: { url: jacksonBlockImg, frames: 2, dur: 8, loop: true, w: 181, h: 226 },
-  // no knockdown art yet: tip the idle pose over
-  knockdown: { url: jacksonIdleImg, frames: 4, dur: 999, loop: false, w: 154, h: 223, tilt: 40, tiltLift: 0.42 },
-  down: { url: jacksonIdleImg, frames: 4, dur: 999, loop: false, w: 154, h: 223, tilt: 90, tiltLift: 0.42 },
+  down: { url: jacksonB2DownImg, frames: 1, dur: 30, loop: true, w: 242, h: 130 },
+  pickShot: { url: jacksonB2PickShotImg, frames: 3, dur: 4, loop: false, w: 176, h: 222 },
+  slapbackEcho: { url: jacksonB2SlapbackEchoImg, frames: 4, dur: 6, loop: false, w: 177, h: 210 },
+  duckWalk: { url: jacksonB2DuckWalkImg, frames: 4, dur: 5, loop: true, w: 147, h: 175 },
+  grab: { url: jacksonB2GrabImg, frames: 2, dur: 4, loop: false, w: 220, h: 221 },
+  throw: { url: jacksonB2ThrowImg, frames: 5, dur: 4, loop: false, w: 185, h: 228 },
+  special2: { url: jacksonB2Special2Img, frames: 6, dur: 9, loop: false, w: 169, h: 267 },
+  hitLight: { url: jacksonB2HitLightImg, frames: 2, dur: 5, loop: false, w: 199, h: 226 },
+  hurt: { url: jacksonB2HitLightImg, frames: 2, dur: 5, loop: false, w: 199, h: 226 },
+  hitHeavy: { url: jacksonB2HitHeavyImg, frames: 2, dur: 6, loop: false, w: 240, h: 220 },
+  knockdown: { url: jacksonB2KnockdownImg, frames: 3, dur: 8, loop: false, w: 291, h: 214 },
+  getUp: { url: jacksonB2GetUpImg, frames: 3, dur: 7, loop: false, w: 194, h: 205 },
+  tagOut: { url: jacksonB2TagOutImg, frames: 2, dur: 6, loop: false, w: 189, h: 227 },
   lightAttack: { url: jacksonAtkLightAttackImg, frames: 3, dur: 4, loop: false, w: 179, h: 223 },
   lightAttack2: { url: jacksonAtkLightAttack2Img, frames: 3, dur: 4, loop: false, w: 177, h: 221 },
   lightAttack3: { url: jacksonAtkLightAttack3Img, frames: 4, dur: 4, loop: false, w: 185, h: 219 },

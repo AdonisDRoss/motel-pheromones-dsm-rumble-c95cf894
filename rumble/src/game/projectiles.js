@@ -1,8 +1,13 @@
 import { getKeyedSprite, loadKeyedSprite } from "./sprites/loader";
 import { FIGHTER_ANIMS } from "./sprites/manifest";
 import drumstickArt from "../assets/sprites/jt/new/drumstick.webp";
+import pickArt from "../assets/sprites/jackson/pick.webp";
 
 // Projectiles drawn in code (never looked up in the fighter's sprite sheet, so they can't pick up a character frame).
+const pickImg = typeof Image !== "undefined" ? new Image() : null;
+if (pickImg) {
+  pickImg.src = pickArt;
+}
 const DRAWN = new Set(["bassToss", "drumstick", "shockwave", "hat", "pick", "echo"]);
 const drumstickImg = typeof Image !== "undefined" ? new Image() : null;
 if (drumstickImg) {
@@ -107,10 +112,18 @@ export function drawProjectiles(ctx, list = projectiles) {
       continue;
     }
     if (!anim && p.anim === "pick") {
-      // Jackson's Pick Shot: a spinning guitar pick with a hot red trail
+      // Jackson's Pick Shot: a flaming tortoiseshell pick (drawn art; flips with direction)
       const cx = p.x + p.w / 2;
       const cy = p.y + p.h / 2;
       const dir = p.vx < 0 ? -1 : 1;
+      if (pickImg && pickImg.complete && pickImg.naturalWidth) {
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.scale(dir, 1);
+        ctx.drawImage(pickImg, -40, -pickImg.naturalHeight / 2, 64, pickImg.naturalHeight);
+        ctx.restore();
+        continue;
+      }
       ctx.save();
       ctx.globalCompositeOperation = "lighter";
       for (let i = 1; i <= 4; i++) {
