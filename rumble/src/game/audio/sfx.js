@@ -1,4 +1,5 @@
 import { setMusicMuted } from "./music";
+import koSample from "../../assets/audio/ko.mp3";
 
 
 let ctx = null;
@@ -29,6 +30,7 @@ function ensure() {
       data[i] = Math.random() * 2 - 1;
     }
     noiseBuffer = buf;
+    loadKoSample(ctx);
   }
   if (ctx.state === "suspended" && !muted) {
     ctx.resume().catch(() => {
@@ -150,9 +152,44 @@ export function sfxSuper() {
   noise(t + 0.06, 0.4, 0.3, 1500, 9e3);
 }
 
+// recorded KO hit (decoded once from the inlined mp3; the synth version is the fallback)
+let koBuffer = null;
+
+function loadKoSample(c) {
+  try {
+    const b64 = koSample.slice(koSample.indexOf(",") + 1);
+    const bin = atob(b64);
+    const bytes = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) {
+      bytes[i] = bin.charCodeAt(i);
+    }
+    const done = (buf) => {
+      koBuffer = buf;
+    };
+    const p = c.decodeAudioData(bytes.buffer, done, () => {
+    });
+    if (p && p.then) {
+      p.then(done).catch(() => {
+      });
+    }
+  }
+  catch {
+  }
+}
+
 export function sfxKO() {
   const c = ensure();
   if (!c) {
+    return;
+  }
+  if (koBuffer) {
+    const src = c.createBufferSource();
+    src.buffer = koBuffer;
+    const g = c.createGain();
+    g.gain.value = 1.4;
+    src.connect(g);
+    g.connect(master);
+    src.start();
     return;
   }
   const t = c.currentTime;

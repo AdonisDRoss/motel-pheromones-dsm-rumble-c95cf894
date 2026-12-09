@@ -95,8 +95,12 @@ export function setMusicMuted(m) {
 }
 
 if (typeof window !== "undefined") {
+  // Phones only let audio start from a finished tap (touchend / click), not
+  // from touchstart or pointerdown, so listen for all of them.
   const kick = () => tryPlay();
-  window.addEventListener("pointerdown", kick, { passive: true });
-  window.addEventListener("keydown", kick);
-  window.addEventListener("touchstart", kick, { passive: true });
+  for (const type of ["pointerdown", "pointerup", "touchend", "click", "keydown"]) {
+    window.addEventListener(type, kick, { capture: true, passive: true });
+  }
+  // test hook: is music actually playing?
+  window.__mprMusic = () => ({ track: current, playing: !!el && !el.paused });
 }
