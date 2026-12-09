@@ -2,6 +2,7 @@ import { useRef, useState, useEffect } from "react";
 import { Bug, Maximize2, Minimize2, Volume2, VolumeX } from "./icons";
 import { MobileGamepad } from "./MobileGamepad";
 import { makeAiBrain, tickAi } from "../../game/ai";
+import { DifficultyPicker } from "./OptionsScreen";
 import { isMuted, setMuted, sfxJab, sfxJump, sfxAnnounce, sfxKO, sfxLand, sfxRoundCall, sfxMeterFull, sfxSpecial, sfxSuper, sfxTag, unlockAudio } from "../../game/audio/sfx";
 import { drawBeams, resetBeams, snapshotBeams, updateBeams } from "../../game/beams";
 import { playMusic, setMusicDuck, setMusicRate } from "../../game/audio/music";
@@ -1181,6 +1182,10 @@ export function GameCanvas({ p1Roster = ["JT", "Hew", "Donny"], p2Roster = ["Bir
           {id.toUpperCase()}
         </button>)}
             </div>
+            {aiOpponent && !training && <span className="font-display text-sm" style={{ display: "inline-flex", alignItems: "center", gap: "0.3em", border: "2px solid hsl(var(--hot-pink))", padding: "0 0.4em", letterSpacing: "0.05em" }}>
+          <span style={{ color: "hsl(var(--hot-pink))" }}>CPU</span>
+          <DifficultyPicker compact />
+        </span>}
             <button type="button" onClick={togglePause} className="bg-electric-yellow text-ink font-display px-3 py-0.5 border-2 border-ink text-sm">
               RESUME
             </button>

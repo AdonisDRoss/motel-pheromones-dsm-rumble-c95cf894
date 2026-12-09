@@ -3,6 +3,7 @@ import { playMusic } from "../../game/audio/music";
 import { CharacterSelect } from "./CharacterSelect";
 import { ControlsScreen } from "./ControlsScreen";
 import { GameCanvas } from "./GameCanvas";
+import { OptionsScreen } from "./OptionsScreen";
 import { StageSelect } from "./StageSelect";
 import { TitleScreen } from "./TitleScreen";
 
@@ -21,7 +22,7 @@ export function SceneController() {
   return scene === "title" ? <TitleScreen onStart={(m) => {
       setMode(m);
       setScene("select");
-    }} onControls={() => setScene("controls")} /> : scene === "controls" ? <ControlsScreen onBack={() => setScene("title")} /> : scene === "select" ? <CharacterSelect mode={mode === "training" ? "1v1" : mode} training={mode === "training"} onBack={() => setScene("title")} onConfirm={(a, b) => {
+    }} onControls={() => setScene("controls")} onOptions={() => setScene("options")} /> : scene === "options" ? <OptionsScreen onBack={() => setScene("title")} /> : scene === "controls" ? <ControlsScreen onBack={() => setScene("title")} /> : scene === "select" ? <CharacterSelect mode={mode === "training" ? "1v1" : mode} training={mode === "training"} onBack={() => setScene("title")} onConfirm={(a, b) => {
       setP1(a);
       setP2(b);
       setScene("stage");

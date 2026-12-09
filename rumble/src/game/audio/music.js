@@ -18,6 +18,7 @@ let current = null;
 let muted = false;
 let duck = 1;
 let rate = 1;
+let userVol = 0.8;
 
 function audio() {
   if (!el && typeof Audio !== "undefined") {
@@ -37,7 +38,7 @@ function apply() {
   if (!a || !current) {
     return;
   }
-  a.volume = Math.max(0, Math.min(1, TRACKS[current].volume * duck));
+  a.volume = Math.max(0, Math.min(1, TRACKS[current].volume * duck * userVol));
   a.playbackRate = rate;
 }
 
@@ -106,4 +107,10 @@ if (typeof window !== "undefined") {
   }
   // test hook: is music actually playing?
   window.__mprMusic = () => ({ track: current, playing: !!el && !el.paused });
+}
+
+// player's music volume from the options menu, 0..1
+export function setMusicVolume(v) {
+  userVol = v;
+  apply();
 }

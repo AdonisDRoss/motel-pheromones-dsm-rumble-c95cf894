@@ -1,4 +1,5 @@
 import { activeFighter } from "./team";
+import { difficultyProfile } from "./settings";
 
 // CPU opponent. Instead of walking in and jabbing forever, it reads the
 // distance and what the player is doing, then picks a short "plan" (a few
@@ -131,7 +132,9 @@ export function tickAi(brain, selfTeam, enemyTeam, into) {
     brain.plan = [];
     return;
   }
+  const diff = difficultyProfile();
   const style = STYLES[me.id] ?? DEFAULT_STYLE;
+  const chance = (p) => Math.min(0.97, p * diff.react);
   const dx = foe.x + foe.w / 2 - (me.x + me.w / 2);
   const adx = Math.abs(dx);
   const toward = dx >= 0 ? "right" : "left";
@@ -155,13 +158,25 @@ export function tickAi(brain, selfTeam, enemyTeam, into) {
   const foeAttacking = foe.attackStartup > 0 || foe.attackActive > 0;
   const foeRecovering = foe.attackCooldown > 0 && foe.attackStartup === 0 && foe.attackActive === 0 && foe.attackKind !== "none";
   const foeDiving = !foe.onGround && foe.vy > -2 && adx < 150 && foe.y < me.y;
-  if (!meBusy && brain.reactAt !== foe.moveTotal + ":" + foe.attackKind) {
-    if (foeAttacking && adx < 110 && foe.onGround && Math.random() < style.block) {
+  // it needs a few frames to notice a new attack (more on easier settings)
+  const atkKey = foe.moveTotal + ":" + foe.attackKind;
+  if (foeAttacking && brain.seenKey !== atkKey) {
+    brain.seenKey = atkKey;
+    brain.seenAt = brain.frame;
+  }
+  const noticed = brain.frame - (brain.seenAt ?? 0) >= diff.delay;
+  if (!meBusy && brain.reactAt !== atkKey) {
+    // one block roll per attack (rolling every frame made it block nearly always)
+    const blockRoll = foeAttacking && noticed && adx < 110 && foe.onGround && brain.blockRolled !== atkKey;
+    if (blockRoll) {
+      brain.blockRolled = atkKey;
+    }
+    if (blockRoll && Math.random() < chance(style.block)) {
       brain.plan = buildPlan("block", style);
-      brain.reactAt = foe.moveTotal + ":" + foe.attackKind;
-    } else if (foeDiving && Math.random() < style.antiAir * 0.08) {
+      brain.reactAt = atkKey;
+    } else if (foeDiving && Math.random() < chance(style.antiAir) * 0.08) {
       brain.plan = buildPlan("jumpIn:light", style);
-    } else if (foeRecovering && adx < 90 && Math.random() < style.punish * 0.25) {
+    } else if (foeRecovering && adx < 90 && Math.random() < chance(style.punish) * 0.25) {
       brain.plan = buildPlan(adx < 60 ? "heavy" : "kick", style);
       brain.reactAt = foe.moveTotal + ":" + foe.attackKind;
     }
@@ -179,12 +194,18 @@ export function tickAi(brain, selfTeam, enemyTeam, into) {
       return;
     }
     let choice;
-    if (me.meterFull && adx < (me.id === "JT" ? 260 : 90) && Math.random() < 0.6) {
+    if (diff.slip && Math.random() < diff.slip) {
+      // easier CPUs lose the thread now and then
+      brain.plan = buildPlan("wait", style);
+      brain.wait = Math.floor(style.patience * diff.patience);
+      return;
+    }
+    if (me.meterFull && adx < (me.id === "JT" ? 260 : 90) && Math.random() < diff.ult) {
       choice = "ultimate";
     } else if (adx < 70) {
       choice = pickWeighted(style.close);
     } else if (adx < 200) {
-      choice = Math.random() < style.aggro ? pickWeighted(style.mid) : pickWeighted([["wait", 2], ...style.mid]);
+      choice = Math.random() < Math.min(0.95, style.aggro * diff.aggro) ? pickWeighted(style.mid) : pickWeighted([["wait", 2], ...style.mid]);
     } else {
       choice = pickWeighted(style.far);
     }
@@ -194,7 +215,7 @@ export function tickAi(brain, selfTeam, enemyTeam, into) {
     }
     brain.lastPlan = choice;
     brain.plan = buildPlan(choice, style);
-    brain.wait = Math.floor(style.patience * (0.5 + Math.random()));
+    brain.wait = Math.floor(style.patience * diff.patience * (0.5 + Math.random()));
   }
 
   const step = brain.plan.shift();

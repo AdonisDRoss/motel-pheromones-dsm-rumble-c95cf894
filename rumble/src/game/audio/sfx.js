@@ -24,6 +24,8 @@ let master = null;
 
 let muted = false;
 
+let sfxVol = 0.8;
+
 let noiseBuffer = null;
 
 function ensure() {
@@ -37,7 +39,7 @@ function ensure() {
     }
     ctx = new AC();
     master = ctx.createGain();
-    master.gain.value = muted ? 0 : 0.5;
+    master.gain.value = muted ? 0 : 0.5 * sfxVol;
     master.connect(ctx.destination);
     const len = ctx.sampleRate;
     const buf = ctx.createBuffer(1, len, ctx.sampleRate);
@@ -63,7 +65,7 @@ export function setMuted(m) {
   muted = m;
   setMusicMuted(m);
   if (master && ctx) {
-    master.gain.value = m ? 0 : 0.5;
+    master.gain.value = m ? 0 : 0.5 * sfxVol;
     if (m) {
       ctx.suspend().catch(() => {
       });
@@ -329,4 +331,12 @@ export function sfxLand() {
   const t = c.currentTime;
   noise(t, 0.05, 0.18, 0, 600);
   tone(140, 70, "sine", t, 0.06, 0.2);
+}
+
+// player's sound-effect volume from the options menu, 0..1
+export function setSfxVolume(v) {
+  sfxVol = v;
+  if (master && !muted) {
+    master.gain.value = 0.5 * sfxVol;
+  }
 }
