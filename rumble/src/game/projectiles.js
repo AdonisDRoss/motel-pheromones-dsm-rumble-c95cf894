@@ -2,8 +2,13 @@ import { getKeyedSprite, loadKeyedSprite } from "./sprites/loader";
 import { FIGHTER_ANIMS } from "./sprites/manifest";
 import drumstickArt from "../assets/sprites/jt/new/drumstick.webp";
 import pickArt from "../assets/sprites/jackson/pick.webp";
+import hatArt from "../assets/sprites/donny/hat.webp";
 
 // Projectiles drawn in code (never looked up in the fighter's sprite sheet, so they can't pick up a character frame).
+const hatImg = typeof Image !== "undefined" ? new Image() : null;
+if (hatImg) {
+  hatImg.src = hatArt;
+}
 const pickImg = typeof Image !== "undefined" ? new Image() : null;
 if (pickImg) {
   pickImg.src = pickArt;
@@ -69,25 +74,26 @@ export function drawProjectiles(ctx, list = projectiles) {
   for (const p of list) {
     const anim = DRAWN.has(p.anim) ? null : FIGHTER_ANIMS[p.owner.id]?.[p.anim];
     if (!anim && p.anim === "hat") {
+      // Donny's hat: 6-frame spin from his art, with his purple energy outline
       ctx.save();
       ctx.translate(p.x + p.w / 2, p.y + p.h / 2);
-      ctx.rotate(p.age * 0.45);
+      if (p.vx < 0) {
+        ctx.scale(-1, 1);
+      }
       ctx.shadowColor = "hsl(290,100%,65%)";
-      ctx.shadowBlur = 18;
-      ctx.strokeStyle = "hsl(300,100%,72%)";
-      ctx.lineWidth = 3;
-      ctx.fillStyle = "#101010";
-      ctx.beginPath();
-      ctx.ellipse(0, 4, 24, 7, 0, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.stroke();
-      ctx.beginPath();
-      ctx.rect(-12, -12, 24, 16);
-      ctx.fill();
-      ctx.stroke();
-      ctx.shadowBlur = 0;
-      ctx.fillStyle = "hsl(330,95%,62%)";
-      ctx.fillRect(-12, -2, 24, 3);
+      ctx.shadowBlur = 16;
+      if (hatImg && hatImg.complete && hatImg.naturalWidth) {
+        const cw = hatImg.naturalWidth / 6;
+        const fr = Math.floor(p.age / 4) % 6;
+        const dw = 62;
+        const dh = dw * hatImg.naturalHeight / cw;
+        ctx.drawImage(hatImg, fr * cw, 0, cw, hatImg.naturalHeight, -dw / 2, -dh / 2, dw, dh);
+      } else {
+        ctx.fillStyle = "#101010";
+        ctx.beginPath();
+        ctx.ellipse(0, 4, 24, 7, 0, 0, Math.PI * 2);
+        ctx.fill();
+      }
       ctx.restore();
       continue;
     }
