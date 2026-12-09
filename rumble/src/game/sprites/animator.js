@@ -38,7 +38,7 @@ function pickAnim(f) {
   }
   // holding someone after a carry grab (Y / forward + Y)
   if (f.carrying) {
-    return "grab";
+    return "carry";
   }
   if (f.attackKind !== "none" && f.moveAnim) {
     if (f.attackKind === "light" && f.onGround && !f.crouching) {
@@ -112,6 +112,11 @@ export function tickAnimator(f) {
     return;
   }
   s.ticks++;
+  // the carry walk only steps while the carrier is actually moving
+  if (desired === "carry" && Math.abs(f.vx) < 0.3) {
+    s.ticks = 0;
+    return;
+  }
   const ticksPer = f.attackKind !== "none" && f.moveTotal > 0 ? Math.max(2, Math.round(f.moveTotal / def.frames)) : def.dur;
   if (s.ticks >= ticksPer) {
     s.ticks = 0;

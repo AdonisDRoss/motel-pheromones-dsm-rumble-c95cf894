@@ -21,7 +21,7 @@ export function makeFighter(id, x, y, facing = 1) {
 // What happens when a carried fighter is released. dmg = damage, vx/vy = launch, stun = hitstun frames.
 const TOSSES = {
   shove: { anim: "throw", dmg: 8, vx: 7, vy: -5, stun: 24 },
-  slam: { anim: "heavyAttack", dmg: 16, vx: 3, vy: -13, stun: 40, heavy: true },
+  slam: { anim: "slam", dmg: 16, vx: 3, vy: -13, stun: 40, heavy: true, cd: 30 },
   punt: { anim: "kick", dmg: 12, vx: 12.5, vy: -7, stun: 34, heavy: true },
   behind: { anim: "throw", dmg: 12, vx: 8.5, vy: -9, stun: 32, behind: true, heavy: true },
   auto: { anim: "throw", dmg: 10, vx: 8.5, vy: -9, stun: 32 },
@@ -49,8 +49,9 @@ export function updateFighter(f, input) {
         carrier.moveAnim = toss.anim;
         carrier.attackStartup = 0;
         carrier.attackActive = 0;
-        carrier.attackCooldown = 18;
-        carrier.moveTotal = 18;
+        // each fighter's own slam sheet runs longer than a quick toss
+        carrier.attackCooldown = toss.cd ?? 18;
+        carrier.moveTotal = toss.cd ?? 18;
       }
       if (toss.behind) {
         f.x = carrier.x - carrier.facing * 40;
