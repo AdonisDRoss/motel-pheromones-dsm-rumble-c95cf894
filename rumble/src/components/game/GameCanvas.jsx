@@ -60,6 +60,10 @@ export function GameCanvas({ p1Roster = ["JT", "Hew", "Donny"], p2Roster = ["Bir
   const [debugOn, setDebugOn] = useState(isDebug());
   const [, bumpUi] = useState(0);
   const [paused, setPaused] = useState(false);
+  // end-of-match menu: { side, score } while showing, null otherwise
+  const [matchMenu, setMatchMenu] = useState(null);
+  const [matchSel, setMatchSel] = useState(0);
+  const rematchRef = useRef(null);
   const pausedRef = useRef(false);
   const [moveTab, setMoveTab] = useState(0);
   const togglePause = () => {
@@ -482,7 +486,14 @@ export function GameCanvas({ p1Roster = ["JT", "Hew", "Donny"], p2Roster = ["Bir
       tickShake(FIXED_DT / 1e3);
       focusCamera(camera, f.x + f.w / 2, f.y + f.h / 2 - 40, 1.55, 0.08);
       if (victory.n > 480 || skip && victory.n > 50) {
-        newRound();
+        if (victory.match) {
+          // best of three is over: ask rematch / character select
+          phase = "matchEnd";
+          setMatchSel(0);
+          setMatchMenu({ side: victory.side, score: `${wins.P1} \u2013 ${wins.P2}` });
+        } else {
+          newRound();
+        }
       }
     };
     const newRound = () => {
@@ -513,6 +524,10 @@ export function GameCanvas({ p1Roster = ["JT", "Hew", "Donny"], p2Roster = ["Bir
       if (!training) {
         announceRound();
       }
+    };
+    rematchRef.current = () => {
+      setMatchMenu(null);
+      newRound(); // matchOver is still set, so this wipes the score and starts round 1
     };
     const onCanvasTap = () => {
       if (phase === "replay" || phase === "victory") {
@@ -957,6 +972,9 @@ export function GameCanvas({ p1Roster = ["JT", "Hew", "Donny"], p2Roster = ["Bir
           replayStep(skip);
         } else if (phase === "victory") {
           victoryStep(skip);
+        } else if (phase === "matchEnd") {
+          tickParticles();
+          tickSplashes();
         }
         input.endFrame();
       }
@@ -1009,6 +1027,9 @@ export function GameCanvas({ p1Roster = ["JT", "Hew", "Donny"], p2Roster = ["Bir
       drawWorld({ live: true, sh: getShakeOffset(), cam: camera, hz: hazards, fighters: [activeFighter(teamP1), activeFighter(teamP2)], cine: !!cine });
       if (phase === "victory") {
         drawVictoryOverlay();
+        return;
+      }
+      if (phase === "matchEnd") {
         return;
       }
       if (phase === "ko") {
@@ -1116,6 +1137,7 @@ export function GameCanvas({ p1Roster = ["JT", "Hew", "Donny"], p2Roster = ["Bir
     <button type="button" onClick={togglePause} aria-label="Pause" title="Pause (P / Esc)" className="absolute top-3 right-[9rem] z-40 bg-ink text-electric-yellow border-2 border-electric-yellow rounded-full px-3 py-1.5 font-display text-sm hover:bg-hot-pink hover:text-ink hover:border-ink transition-colors shadow-lg">
       II
     </button>
+    {matchMenu && <MatchEndMenu menu={matchMenu} sel={matchSel} setSel={setMatchSel} onRematch={() => rematchRef.current?.()} onSelect={() => onExit?.()} />}
     {paused && (() => {
         const roster = Array.from(/* @__PURE__ */ new Set([...p1Roster, ...training ? [] : p2Roster]));
         const shown = roster[Math.min(moveTab, roster.length - 1)];
@@ -1219,5 +1241,32 @@ export function GameCanvas({ p1Roster = ["JT", "Hew", "Donny"], p2Roster = ["Bir
     <div className="hidden [@media(pointer:coarse)]:block">
       {!paused && <MobileGamepad input={inputMgr} />}
     </div>
+  </div>;
+}
+
+// shown after a best-of-three ends: rematch with the same teams, or go pick new fighters
+function MatchEndMenu({ menu, sel, setSel, onRematch, onSelect }) {
+  const choose = (i) => i === 0 ? onRematch() : onSelect();
+  useEffect(() => {
+    const onKey = (e) => {
+      if (["ArrowUp", "ArrowDown", "KeyW", "KeyS"].includes(e.code)) {
+        e.preventDefault();
+        setSel((v) => v === 0 ? 1 : 0);
+      } else if (["Enter", "Space", "KeyF", "KeyJ", "KeyG", "KeyK"].includes(e.code)) {
+        e.preventDefault();
+        choose(sel);
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [sel]);
+  const btn = (i, label) => <button type="button" onClick={() => choose(i)} onPointerEnter={() => setSel(i)} style={{ width: "min(320px, 70%)", padding: "12px 0", fontFamily: "Bangers, Impact, sans-serif", fontSize: 30, letterSpacing: 2, whiteSpace: "nowrap", borderRadius: 6, border: `4px solid ${sel === i ? "hsl(52,100%,55%)" : "hsl(330,95%,62%)"}`, background: sel === i ? "hsl(330,95%,62%)" : "rgba(10,8,20,0.92)", color: sel === i ? "#0a0814" : "hsl(330,95%,62%)", transform: sel === i ? "scale(1.06)" : "none", transition: "transform 0.1s", cursor: "pointer" }}>
+      {label}
+    </button>;
+  return <div style={{ position: "absolute", inset: 0, zIndex: 40, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 16, background: "rgba(8,6,18,0.78)" }}>
+    <div style={{ fontFamily: "Bangers, Impact, sans-serif", fontSize: "clamp(34px, 6vw, 60px)", color: "hsl(52,100%,55%)", textShadow: "4px 4px 0 #000", letterSpacing: 2 }}>{menu.side} WINS THE MATCH</div>
+    <div style={{ fontFamily: "Bangers, Impact, sans-serif", fontSize: 28, color: "rgba(245,240,225,0.85)", marginTop: -10 }}>{menu.score}</div>
+    {btn(0, "REMATCH")}
+    {btn(1, "CHARACTER SELECT")}
   </div>;
 }
