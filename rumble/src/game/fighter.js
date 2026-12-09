@@ -124,6 +124,9 @@ export function updateFighter(f, input) {
     }
     return;
   }
+  if (f.gregInk > 0) {
+    f.gregInk--;
+  }
   if (f.floorTimer > 0) {
     // knocked flat: can't act; the timer only runs once they've hit the floor
     f.hitstun = Math.max(f.hitstun, 2);
@@ -230,7 +233,7 @@ export function updateFighter(f, input) {
       if (!f.foe) {
         f.facing = dir;
       }
-      const speed = WALK_MAX * (backing ? prof.back : prof.walk) * (f.dashTimer > 0 ? 1.7 : 1);
+      const speed = WALK_MAX * (backing ? prof.back : prof.walk) * (f.dashTimer > 0 ? 1.7 : 1) * (f.gregInk > 0 ? 0.7 : 1);
       f.vx = dir * speed;
     }
     if (input.upPressed && f.jumpsLeft > 0 && f.onGround && !locked && !f.crouching) {
@@ -684,6 +687,13 @@ export function drawFighter(ctx, f) {
       tctx.globalCompositeOperation = "source-atop";
       tctx.fillStyle = `rgba(150,8,16,${Math.min(0.45, f.inkTimer / 200 * 0.6)})`;
       tctx.fillRect(0, tint.height * 0.15, tint.width, tint.height * 0.7);
+      tctx.globalCompositeOperation = "source-over";
+    }
+    if (f.gregInk > 0) {
+      // Greg's black plastisol, wearing off
+      tctx.globalCompositeOperation = "source-atop";
+      tctx.fillStyle = `rgba(8,8,12,${Math.min(0.55, f.gregInk / 150 * 0.6)})`;
+      tctx.fillRect(0, tint.height * 0.2, tint.width, tint.height * 0.6);
       tctx.globalCompositeOperation = "source-over";
     }
     ctx.save();

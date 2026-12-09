@@ -48,8 +48,8 @@ const STYLES = {
   Greg: {
     range: 140, patience: 20, block: 0.55, antiAir: 0.4, punish: 0.7, aggro: 0.3,
     close: [["heavy", 3], ["backOff", 3], ["jab3", 2], ["grab", 1]],
-    mid: [["heavy", 2], ["kick", 2], ["backOff", 2], ["wait", 2]],
-    far: [["walkIn", 3], ["wait", 3]],
+    mid: [["special:heavy", 3], ["special:kick", 2], ["heavy", 2], ["backOff", 2]],
+    far: [["special:light", 4], ["special:kick", 2], ["walkIn", 2], ["wait", 2]],
     toss: "heavy",
   },
 };

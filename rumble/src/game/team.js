@@ -138,6 +138,7 @@ export function resetTeam(team, side) {
     f.victoryPose = false;
     f.noLabel = false;
     f.inkTimer = 0;
+    f.gregInk = 0;
     f.jumpsLeft = 2;
     f.onGround = true;
     f.dropThrough = 0;

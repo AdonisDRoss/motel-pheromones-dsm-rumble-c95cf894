@@ -3,8 +3,20 @@ import { FIGHTER_ANIMS } from "./sprites/manifest";
 import drumstickArt from "../assets/sprites/jt/new/drumstick.webp";
 import pickArt from "../assets/sprites/jackson/pick.webp";
 import hatArt from "../assets/sprites/donny/hat.webp";
+import shirtArt from "../assets/sprites/greg/flamingShirt.webp";
+import inkGlobArt from "../assets/sprites/greg/inkGlob.webp";
 
 // Projectiles drawn in code (never looked up in the fighter's sprite sheet, so they can't pick up a character frame).
+// Greg's projectile art: a spinning flaming shirt and a wobbling ink glob
+const loadImg = (src) => {
+  if (typeof Image === "undefined") {
+    return null;
+  }
+  const im = new Image();
+  im.src = src;
+  return im;
+};
+const ART = { shirt: { img: loadImg(shirtArt), frames: 4, w: 58, every: 4 }, inkGlob: { img: loadImg(inkGlobArt), frames: 3, w: 74, every: 5 } };
 const hatImg = typeof Image !== "undefined" ? new Image() : null;
 if (hatImg) {
   hatImg.src = hatArt;
@@ -13,7 +25,7 @@ const pickImg = typeof Image !== "undefined" ? new Image() : null;
 if (pickImg) {
   pickImg.src = pickArt;
 }
-const DRAWN = new Set(["bassToss", "drumstick", "shockwave", "hat", "pick", "echo"]);
+const DRAWN = new Set(["bassToss", "drumstick", "shockwave", "hat", "pick", "echo", "shirt", "inkGlob"]);
 const drumstickImg = typeof Image !== "undefined" ? new Image() : null;
 if (drumstickImg) {
   drumstickImg.src = drumstickArt;
@@ -27,7 +39,7 @@ export const resetProjectiles = () => {
 
 export function spawnProjectile(owner, spec) {
   const dir = owner.facing;
-  projectiles.push({ x: dir === 1 ? owner.x + owner.w : owner.x - spec.w, y: owner.y + spec.yOff, w: spec.w, h: spec.h, vx: dir * spec.speed, damage: spec.dmg, knockback: spec.kb, life: spec.life, age: 0, owner, anim: spec.anim });
+  projectiles.push({ x: dir === 1 ? owner.x + owner.w : owner.x - spec.w, y: owner.y + spec.yOff, w: spec.w, h: spec.h, vx: dir * spec.speed, damage: spec.dmg, knockback: spec.kb, life: spec.life, age: 0, owner, anim: spec.anim, ink: spec.ink, hue: spec.hue });
 }
 
 export function updateProjectiles(fighters, onHit, hurtboxOf) {
@@ -56,6 +68,10 @@ export function updateProjectiles(fighters, onHit, hurtboxOf) {
         if (hb && p.x < hb.x + hb.w && p.x + p.w > hb.x && p.y < hb.y + hb.h && p.y + p.h > hb.y) {
           const angle = p.vx > 0 ? -0.35 : Math.PI + 0.35;
           onHit(p.owner, f, { x: p.x, y: p.y, w: p.w, h: p.h, damage: p.damage, knockback: p.knockback, angle, owner: p.owner });
+          if (p.ink) {
+            // Greg's plastisol: sticks for a few seconds and slows their walk
+            f.gregInk = 150;
+          }
           dead = true;
           break;
         }
@@ -73,6 +89,29 @@ export const snapshotProjectiles = () => projectiles.map((p) => ({ ...p }));
 export function drawProjectiles(ctx, list = projectiles) {
   for (const p of list) {
     const anim = DRAWN.has(p.anim) ? null : FIGHTER_ANIMS[p.owner.id]?.[p.anim];
+    if (!anim && ART[p.anim]) {
+      const a = ART[p.anim];
+      ctx.save();
+      ctx.translate(p.x + p.w / 2, p.y + p.h / 2);
+      if (p.vx < 0) {
+        ctx.scale(-1, 1);
+      }
+      if (p.anim === "shirt") {
+        ctx.shadowColor = "hsl(25,100%,55%)";
+        ctx.shadowBlur = 14;
+      }
+      if (a.img && a.img.complete && a.img.naturalWidth) {
+        const cw = a.img.naturalWidth / a.frames;
+        const fr = Math.floor(p.age / a.every) % a.frames;
+        const dh = a.w * a.img.naturalHeight / cw;
+        ctx.drawImage(a.img, fr * cw, 0, cw, a.img.naturalHeight, -a.w / 2, -dh / 2, a.w, dh);
+      } else {
+        ctx.fillStyle = "#111";
+        ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+      }
+      ctx.restore();
+      continue;
+    }
     if (!anim && p.anim === "hat") {
       // Donny's hat: 6-frame spin from his art, with his purple energy outline
       ctx.save();
@@ -191,15 +230,15 @@ export function drawProjectiles(ctx, list = projectiles) {
       ctx.globalCompositeOperation = "lighter";
       for (let i = 0; i < 3; i++) {
         const r = 18 + i * 10 + Math.sin(t * 0.6 + i) * 3;
-        ctx.strokeStyle = `hsla(${46 - i * 8},100%,${70 - i * 8}%,${0.85 * fade})`;
+        ctx.strokeStyle = `hsla(${(p.hue ?? 46) - i * 8},100%,${70 - i * 8}%,${0.85 * fade})`;
         ctx.lineWidth = 6 - i * 1.5;
         ctx.beginPath();
         ctx.ellipse(baseX - dir * i * 8, baseY, r * 0.7, r, 0, dir > 0 ? -Math.PI / 2 : Math.PI / 2, dir > 0 ? Math.PI / 2 : Math.PI * 1.5, false);
         ctx.stroke();
       }
       const glow = ctx.createRadialGradient(baseX, baseY - 8, 0, baseX, baseY - 8, 34);
-      glow.addColorStop(0, `hsla(50,100%,85%,${0.7 * fade})`);
-      glow.addColorStop(1, "hsla(45,100%,60%,0)");
+      glow.addColorStop(0, `hsla(${(p.hue ?? 46) + 4},100%,85%,${0.7 * fade})`);
+      glow.addColorStop(1, `hsla(${p.hue ?? 46},100%,60%,0)`);
       ctx.fillStyle = glow;
       ctx.beginPath();
       ctx.arc(baseX, baseY - 8, 34, 0, Math.PI * 2);
@@ -207,7 +246,7 @@ export function drawProjectiles(ctx, list = projectiles) {
       for (let i = 0; i < 6; i++) {
         const sx = baseX - dir * (i * 9 + (t * 3) % 9);
         const sy = baseY - ((t * 2 + i * 13) % 22);
-        ctx.fillStyle = `hsla(40,100%,75%,${0.8 * fade})`;
+        ctx.fillStyle = `hsla(${(p.hue ?? 46) - 6},100%,75%,${0.8 * fade})`;
         ctx.fillRect(sx, sy, 3, 3);
       }
       ctx.restore();

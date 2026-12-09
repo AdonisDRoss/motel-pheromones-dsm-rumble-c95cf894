@@ -228,9 +228,16 @@ import gregJumpAttackImg from "../../assets/sprites/greg/jumpAttack.webp";
 import gregJumpKickImg from "../../assets/sprites/greg/jumpKick.webp";
 import gregRisingHeadstockImg from "../../assets/sprites/greg/risingHeadstock.webp";
 import gregRisingKneeImg from "../../assets/sprites/greg/risingKnee.webp";
+import gregMadeToOrderImg from "../../assets/sprites/greg/madeToOrder.webp";
+import gregInkSplashImg from "../../assets/sprites/greg/inkSplash.webp";
+import gregBassBlastImg from "../../assets/sprites/greg/bassBlast.webp";
+import gregGrabImg from "../../assets/sprites/greg/grab.webp";
+import gregThrowImg from "../../assets/sprites/greg/throw.webp";
+import gregCarryImg from "../../assets/sprites/greg/carry.webp";
+import gregSlamImg from "../../assets/sprites/greg/slam.webp";
 
-// Greg (LMNOP bassist): movement and normal attacks. Specials, grabs and reactions are still to come;
-// until then those fall back through ANIM_FALLBACK.
+// Greg (LMNOP bassist): movement, attacks, specials and grabs. Hit reactions, taunts, victory and
+// the ultimate are still to come; until then those fall back through ANIM_FALLBACK.
 const GREG_SHEETS = {
   idle: { url: gregIdleImg, frames: 4, dur: 12, loop: true, w: 120, h: 227 },
   walk: { url: gregWalkImg, frames: 8, dur: 6, loop: true, w: 110, h: 223 },
@@ -257,6 +264,13 @@ const GREG_SHEETS = {
   jumpKick: { url: gregJumpKickImg, frames: 2, dur: 4, loop: false, w: 126, h: 195 },
   risingHeadstock: { url: gregRisingHeadstockImg, frames: 2, dur: 5, loop: false, w: 139, h: 251 },
   risingKnee: { url: gregRisingKneeImg, frames: 2, dur: 5, loop: false, w: 126, h: 222 },
+  madeToOrder: { url: gregMadeToOrderImg, frames: 4, dur: 4, loop: false, w: 142, h: 229 },
+  inkSplash: { url: gregInkSplashImg, frames: 4, dur: 4, loop: false, w: 147, h: 220 },
+  bassBlast: { url: gregBassBlastImg, frames: 4, dur: 4, loop: false, w: 149, h: 223 },
+  grab: { url: gregGrabImg, frames: 2, dur: 4, loop: false, w: 141, h: 219 },
+  throw: { url: gregThrowImg, frames: 4, dur: 4, loop: false, w: 130, h: 219 },
+  carry: { url: gregCarryImg, frames: 4, dur: 8, loop: true, w: 122, h: 220 },
+  slam: { url: gregSlamImg, frames: 6, dur: 5, loop: false, w: 134, h: 259 },
   block: { url: gregBlockImg, frames: 2, dur: 8, loop: true, w: 137, h: 189 },
 };
 
