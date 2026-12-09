@@ -378,6 +378,10 @@ export function applyHit(target, hb) {
   if (target.invuln > 0 || target.ko) {
     return;
   }
+  // an ultimate can't be interrupted: its frames play out start to finish
+  if (target.attackKind !== "none" && target.attackCooldown > 0 && (target.move?.ultimate || target.move?.beam)) {
+    return;
+  }
   const dmg = hb.damage;
   const kb = hb.knockback;
   const facingAttacker = hb.owner.x + hb.owner.w / 2 < target.x + target.w / 2 && target.facing === -1 || hb.owner.x + hb.owner.w / 2 > target.x + target.w / 2 && target.facing === 1;
