@@ -2,7 +2,7 @@ import { FIGHTER_COLORS } from "./fighter";
 import { activeFighter } from "./team";
 import { METER_MAX, STAGE_W } from "./types";
 
-export function drawHud(ctx, p1, p2, timeSec = null, round = 1) {
+export function drawHud(ctx, p1, p2, timeSec = null, round = 1, wins = null) {
   const rightBarsX = STAGE_W - 14 - 64 - 10;
   const barsAreaW = (STAGE_W - 96) / 2 - 88 - 8;
   ctx.save();
@@ -26,6 +26,32 @@ export function drawHud(ctx, p1, p2, timeSec = null, round = 1) {
   drawCenterPlate(ctx, STAGE_W / 2, 10, 96, 64, timeSec, round);
   drawTeammateChips(ctx, p1, 14, 78, 64, "left");
   drawTeammateChips(ctx, p2, STAGE_W - 14 - 64, 78, 64, "right");
+  if (wins) {
+    drawRoundDots(ctx, wins.P1, "left", 88 + 7, 76);
+    drawRoundDots(ctx, wins.P2, "right", rightBarsX - 7, 76);
+  }
+}
+
+// three small dots under each side's bars: grey = round not won yet, pink = round won
+function drawRoundDots(ctx, won, side, x, y) {
+  ctx.save();
+  for (let i = 0; i < 3; i++) {
+    const cx = side === "left" ? x + i * 15 : x - i * 15;
+    ctx.beginPath();
+    ctx.arc(cx, y, 5, 0, Math.PI * 2);
+    ctx.fillStyle = i < won ? "hsl(330, 95%, 62%)" : "hsl(0, 0%, 42%)";
+    ctx.fill();
+    ctx.lineWidth = 1.5;
+    ctx.strokeStyle = i < won ? "hsl(330, 100%, 82%)" : "hsl(0, 0%, 18%)";
+    ctx.stroke();
+    if (i < won) {
+      ctx.fillStyle = "hsla(0, 0%, 100%, 0.55)";
+      ctx.beginPath();
+      ctx.arc(cx - 1.5, y - 1.5, 1.6, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+  ctx.restore();
 }
 
 function drawPortrait(ctx, f, x, y, size, side) {

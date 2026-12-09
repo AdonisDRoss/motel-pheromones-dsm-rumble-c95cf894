@@ -1036,10 +1036,7 @@ export function GameCanvas({ p1Roster = ["JT", "Hew", "Donny"], p2Roster = ["Bir
         drawKoOverlay();
         return;
       }
-      drawHud(ctx, teamP1, teamP2, training ? null : Math.max(0, Math.ceil(clock / 60)), roundNo);
-      if (!training) {
-        drawRoundPips();
-      }
+      drawHud(ctx, teamP1, teamP2, training ? null : Math.max(0, Math.ceil(clock / 60)), roundNo, training ? null : wins);
       if (phase === "intro") {
         // big round title for the whole announcer call
         ctx.save();
