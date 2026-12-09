@@ -21,6 +21,10 @@ function pickAnim(f) {
   if (f.tauntTimer > 0) {
     return f.grooveActive > 0 ? "tauntB" : "taunt";
   }
+  // holding someone overhead after a Y+B carry grab
+  if (f.carrying) {
+    return "grab";
+  }
   if (f.attackKind !== "none" && f.moveAnim) {
     if (f.attackKind === "light" && f.onGround && !f.crouching) {
       if (f.lightChain >= 3) {
@@ -137,7 +141,8 @@ export function getSpriteFrame(f) {
   }
   const sw = Math.floor(img.width / def.frames);
   const sh = img.height;
-  const out = { img, sx: sw * frame, sy: 0, sw, sh, idx: frame, frames: def.frames, key };
+  // scale: per-strip size correction so every animation draws the fighter at the same body size
+  const out = { img, sx: sw * frame, sy: 0, sw, sh, idx: frame, frames: def.frames, key, scale: def.scale ?? 1 };
   if ((key === "walk" || key === "run") && def.loop && def.frames > 1) {
     out.nsx = sw * ((frame + 1) % def.frames);
     out.blend = Math.min(1, s.ticks / Math.max(1, def.dur));

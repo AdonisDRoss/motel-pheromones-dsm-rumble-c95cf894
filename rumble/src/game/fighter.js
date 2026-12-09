@@ -10,7 +10,7 @@ import { AIR_FRICTION, DEFAULT_HP, FRICTION, MAX_FALL, METER_KIND_BY_FIGHTER, ST
 export const FIGHTER_COLORS = { Dummy: "hsl(48, 100%, 55%)", JT: "hsl(330, 95%, 58%)", Bird: "hsl(200, 90%, 60%)", Hew: "hsl(90, 80%, 55%)", Amber: "hsl(35, 100%, 58%)", Donny: "hsl(280, 70%, 60%)", "Stan Lee": "hsl(0, 85%, 58%)" };
 
 export function makeFighter(id, x, y, facing = 1) {
-  return { id, color: FIGHTER_COLORS[id], x, y, vx: 0, vy: 0, w: 44, h: 72, facing, onGround: false, jumpsLeft: 1, crouching: false, downHold: 0, aimDx: 1, aimDy: 0, jumpBuf: 0, cancelWindow: 0, lastRank: 0, carriedBy: null, carryTimer: 0, cineBy: null, foe: null, blockstun: 0, dirHist: [], techAge: 99, attackStartup: 0, moveAnim: "", moveTotal: 0, move: null, damage: 0, hitstun: 0, attackCooldown: 0, attackActive: 0, dropThrough: 0, hp: DEFAULT_HP, maxHp: DEFAULT_HP, invuln: 0, ko: false, tagRush: 0, trail: [], meterKind: METER_KIND_BY_FIGHTER[id], meter: 0, meterFull: false, idleFrames: 0, comboCount: 0, comboTimer: 0, glowPhase: 0, attackKind: "none", blocking: false, dashTimer: 0, tauntTimer: 0, grooveActive: 0, damageOverlay: 0, flashTimer: 0, flashStage: "none", lightChain: 0, lightChainTimer: 0, landTimer: 0, tagOutTimer: 0 };
+  return { id, color: FIGHTER_COLORS[id], x, y, vx: 0, vy: 0, w: 44, h: 72, facing, onGround: false, jumpsLeft: 1, crouching: false, downHold: 0, aimDx: 1, aimDy: 0, jumpBuf: 0, jumpAge: 99, cancelWindow: 0, lastRank: 0, carriedBy: null, carrying: null, carryTimer: 0, cineBy: null, foe: null, blockstun: 0, dirHist: [], techAge: 99, attackStartup: 0, moveAnim: "", moveTotal: 0, move: null, damage: 0, hitstun: 0, attackCooldown: 0, attackActive: 0, dropThrough: 0, hp: DEFAULT_HP, maxHp: DEFAULT_HP, invuln: 0, ko: false, tagRush: 0, trail: [], meterKind: METER_KIND_BY_FIGHTER[id], meter: 0, meterFull: false, idleFrames: 0, comboCount: 0, comboTimer: 0, glowPhase: 0, attackKind: "none", blocking: false, dashTimer: 0, tauntTimer: 0, grooveActive: 0, damageOverlay: 0, flashTimer: 0, flashStage: "none", lightChain: 0, lightChainTimer: 0, landTimer: 0, tagOutTimer: 0 };
 }
 
 export function updateFighter(f, input) {
@@ -25,6 +25,17 @@ export function updateFighter(f, input) {
     f.hitstun = 3;
     if (f.carryTimer <= 0 || carrier.ko) {
       f.carriedBy = null;
+      carrier.carrying = null;
+      if (!carrier.ko) {
+        // carrier plays the toss
+        carrier.attackKind = "grab";
+        carrier.move = GRAB_THROW;
+        carrier.moveAnim = "throw";
+        carrier.attackStartup = 0;
+        carrier.attackActive = 0;
+        carrier.attackCooldown = 16;
+        carrier.moveTotal = 16;
+      }
       f.hp = Math.max(0, f.hp - 12);
       f.damage += 12;
       if (f.hp <= 0) {
@@ -69,6 +80,7 @@ export function updateFighter(f, input) {
   if (f.dashTimer > 0) {
     f.dashTimer--;
   }
+  f.jumpAge = f.onGround ? 99 : Math.min(99, f.jumpAge + 1);
   if (f.tauntTimer > 0) {
     f.tauntTimer--;
   }
@@ -145,6 +157,7 @@ export function updateFighter(f, input) {
     if (f.jumpBuf > 0) {
       f.jumpBuf--;
       if (f.jumpBuf === 0 && f.jumpsLeft > 0 && f.onGround && !locked) {
+        f.jumpAge = 0;
         f.vy = prof.jumpVy;
         f.vx = dir * WALK_MAX * prof.walk * prof.drift * 1.1;
         if (dir !== 0 && !f.foe) {
@@ -165,7 +178,14 @@ export function updateFighter(f, input) {
       f.meter = Math.min(100, f.meter + 35);
     }
     const canCancel = f.cancelWindow > 0 && f.attackKind !== "none" && f.onGround && f.tauntTimer === 0;
-    if (free || canCancel) {
+    // Pressing the second grab button a hair late (touch screens!) turns a just-started normal into the grab.
+    const lateGrab = (input.grabCarryPressed || input.grabThrowPressed) && f.onGround && f.attackKind !== "grab" && f.attackStartup > 0 && !f.move?.ultimate && f.moveTotal - f.attackCooldown <= 6;
+    if (f.carrying) {
+      // while holding someone: any attack button tosses them right away
+      if (input.lightPressed || input.heavyPressed || input.kickPressed || input.grabPressed) {
+        f.carrying.carryTimer = Math.min(f.carrying.carryTimer, 1);
+      }
+    } else if (free || canCancel || lateGrab) {
       const grabKind = input.grabCarryPressed ? "carry" : input.grabThrowPressed ? "throw" : null;
       const ult = input.specialPressed && f.meterFull;
       const btn = grabKind ? "grab" : ult || input.heavyPressed ? "heavy" : input.kickPressed && !(f.facing === 1 && input.left || f.facing === -1 && input.right) ? "kick" : input.lightPressed || input.attackPressed ? "light" : null;
@@ -174,7 +194,9 @@ export function updateFighter(f, input) {
         let m = getMove(f.id, pos, btn);
         const special = SPECIALS[f.id]?.[btn];
         let rank = btn === "heavy" ? 3 : btn === "kick" ? 2 : btn === "light" ? 1 : 0;
-        const jumpIn = f.jumpBuf > 0 && pos === "stand" && (btn === "light" || btn === "kick") ? JUMPINS[f.id]?.[btn] : undefined;
+        // Up + A / Up + X: pressed together, or within the first 8 frames of the jump while still rising
+        const risingJump = pos === "air" && f.jumpAge <= 8 && f.vy < 0;
+        const jumpIn = (f.jumpBuf > 0 && pos === "stand" || risingJump) && (btn === "light" || btn === "kick") ? JUMPINS[f.id]?.[btn] : undefined;
         if (jumpIn) {
           m = jumpIn;
           rank = 3;
@@ -198,7 +220,7 @@ export function updateFighter(f, input) {
             rank = 4;
           }
         }
-        if (free || rank > 0 && f.lastRank > 0 && (rank > f.lastRank || rank === 1 && f.lastRank === 1 && f.lightChain < 3)) {
+        if (free || lateGrab && btn === "grab" || rank > 0 && f.lastRank > 0 && (rank > f.lastRank || rank === 1 && f.lastRank === 1 && f.lightChain < 3)) {
           if (ult) {
             f.meterFull = false;
             f.meter = 0;
@@ -346,6 +368,7 @@ export function applyHit(target, hb) {
   }
   if (isGrab && hb.owner.move?.throwKind === "carry") {
     target.carriedBy = hb.owner;
+    hb.owner.carrying = target;
     target.carryTimer = 46;
     hb.owner.attackActive = 0;
     hb.owner.attackCooldown = Math.min(hb.owner.attackCooldown, 8);
@@ -505,7 +528,7 @@ export function drawFighter(ctx, f) {
   let dy = f.y;
   if (frame) {
     const SIZE_FIX = { JT: 1 };
-    const drawH = (f.h + 28) * 1.22 * Math.max(1, frame.sh / 128) * (SIZE_FIX[f.id] ?? 1);
+    const drawH = (f.h + 28) * 1.22 * Math.max(1, frame.sh / 128) * (SIZE_FIX[f.id] ?? 1) * frame.scale;
     const drawW = drawH * (frame.sw / frame.sh);
     const drawX = f.x + f.w / 2 - drawW / 2;
     dy = f.y + f.h - drawH;
@@ -576,6 +599,12 @@ export function drawFighter(ctx, f) {
     }
     ctx.drawImage(tint, -drawW / 2, -drawH);
     ctx.restore();
+    if (frame.key === "supermanPunch") {
+      // the fist sits at ~82% across / 50% down the sprite cell; flip with facing
+      const fistX = drawX + drawW * (f.facing === 1 ? 0.83 : 0.17);
+      const fistY = dy + drawH * 0.6;
+      drawFistFlame(ctx, fistX, fistY, drawH * 0.07, f.facing);
+    }
   } else {
     ctx.fillStyle = hitFlash ? "hsl(0, 0%, 100%)" : invulnFlash ? "hsl(200, 90%, 75%)" : f.color;
     roundedRect(ctx, f.x, f.y, f.w, f.h, 14);
@@ -703,4 +732,57 @@ function hasQcf(f) {
     }
   }
   return false;
+}
+
+// Flaming, crackling energy fist (Hew's Superman punch). size ~ fist radius in stage pixels.
+export function drawFistFlame(ctx, x, y, size, facing) {
+  const t = performance.now() / 1000;
+  ctx.save();
+  ctx.globalCompositeOperation = "lighter";
+  // trailing flame tongues streaming back behind the fist
+  for (let i = 0; i < 7; i++) {
+    const phase = t * 9 + i * 1.7;
+    const len = size * (1.4 + 0.6 * Math.sin(phase) + i * 0.12);
+    const wob = Math.sin(phase * 1.3) * size * 0.25;
+    const bx = x - facing * len;
+    const by = y + (i - 3) * size * 0.12 + wob;
+    const g = ctx.createLinearGradient(x, y, bx, by);
+    g.addColorStop(0, "hsla(50,100%,70%,0.85)");
+    g.addColorStop(0.45, "hsla(28,100%,55%,0.55)");
+    g.addColorStop(1, "hsla(85,100%,55%,0)");
+    ctx.fillStyle = g;
+    ctx.beginPath();
+    ctx.moveTo(x, y - size * 0.45);
+    ctx.quadraticCurveTo(x - facing * len * 0.5, by - size * 0.4, bx, by);
+    ctx.quadraticCurveTo(x - facing * len * 0.5, by + size * 0.4, x, y + size * 0.45);
+    ctx.closePath();
+    ctx.fill();
+  }
+  // energy halo in Hew's acid green
+  const halo = ctx.createRadialGradient(x, y, 0, x, y, size * 1.7);
+  halo.addColorStop(0, "hsla(85,100%,75%,0.6)");
+  halo.addColorStop(0.5, "hsla(85,100%,55%,0.3)");
+  halo.addColorStop(1, "hsla(85,100%,50%,0)");
+  ctx.fillStyle = halo;
+  ctx.beginPath();
+  ctx.arc(x, y, size * 1.7, 0, Math.PI * 2);
+  ctx.fill();
+  // white-hot core covers the hand
+  const flick = 1 + 0.12 * Math.sin(t * 31);
+  const core = ctx.createRadialGradient(x, y, 0, x, y, size * flick);
+  core.addColorStop(0, "hsla(60,100%,97%,1)");
+  core.addColorStop(0.55, "hsla(48,100%,65%,0.95)");
+  core.addColorStop(1, "hsla(25,100%,55%,0)");
+  ctx.fillStyle = core;
+  ctx.beginPath();
+  ctx.arc(x, y, size * flick, 0, Math.PI * 2);
+  ctx.fill();
+  // a few sparks
+  for (let i = 0; i < 5; i++) {
+    const a = t * 7 + i * 1.26;
+    const r = size * (1.2 + (i % 3) * 0.4);
+    ctx.fillStyle = "hsla(55,100%,80%,0.9)";
+    ctx.fillRect(x + Math.cos(a) * r - facing * size * 0.4, y + Math.sin(a) * r, 2.5, 2.5);
+  }
+  ctx.restore();
 }
