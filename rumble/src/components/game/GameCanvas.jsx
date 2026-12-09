@@ -1,6 +1,7 @@
 import { useRef, useState, useEffect } from "react";
 import { Bug, Maximize2, Minimize2, Volume2, VolumeX } from "./icons";
 import { MobileGamepad } from "./MobileGamepad";
+import { isGamepadConnected, onGamepadChange } from "../../game/gamepad";
 import { makeAiBrain, tickAi } from "../../game/ai";
 import { DifficultyPicker } from "./OptionsScreen";
 import { isMuted, setMuted, sfxJab, sfxJump, sfxAnnounce, sfxKO, sfxLand, sfxRoundCall, sfxMeterFull, sfxSpecial, sfxSuper, sfxTag, unlockAudio } from "../../game/audio/sfx";
@@ -54,6 +55,9 @@ function drawDebugBoxes(ctx, fighters) {
 }
 
 export function GameCanvas({ p1Roster = ["JT", "Hew", "Donny"], p2Roster = ["Bird", "Amber", "Stan Lee"], aiOpponent = true, training = false, stageId = "leftys", onExit }) {
+  // a connected controller replaces the on-screen buttons
+  const [padOn, setPadOn] = useState(isGamepadConnected());
+  useEffect(() => onGamepadChange(setPadOn), []);
   const canvasRef = useRef(null);
   const wrapRef = useRef(null);
   const [muted, setMutedState] = useState(false);
@@ -542,7 +546,7 @@ export function GameCanvas({ p1Roster = ["JT", "Hew", "Donny"], p2Roster = ["Bir
       }
     };
     const onSkipKey = (e) => {
-      if ((e.code === "Enter" || e.code === "Space") && (phase === "replay" || phase === "victory")) {
+      if (["Enter", "Space", "KeyF", "KeyJ"].includes(e.code) && (phase === "replay" || phase === "victory")) {
         skipTap = true;
       }
     };
@@ -1247,7 +1251,7 @@ export function GameCanvas({ p1Roster = ["JT", "Hew", "Donny"], p2Roster = ["Bir
       <Bug className="w-5 h-5" />
     </button>
     <div className="hidden [@media(pointer:coarse)]:block">
-      {!paused && <MobileGamepad input={inputMgr} />}
+      {!paused && !padOn && <MobileGamepad input={inputMgr} />}
     </div>
   </div>;
 }

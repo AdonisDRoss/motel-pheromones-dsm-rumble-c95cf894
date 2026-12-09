@@ -3,6 +3,7 @@ import { useState, useEffect } from "react";
 import { Trash2 } from "./icons";
 import { ImportFighterDialog } from "./ImportFighterDialog";
 import { deleteCustomFighter } from "../../game/sprites/customFightersStore";
+import { isGamepadConnected } from "../../game/gamepad";
 import { CARD_ART, TEAM_FACTIONS, isCustomFighter, listCustomFighters, onCustomFightersChange } from "../../game/sprites/manifest";
 
 const BUILTIN_FIGHTERS = ["JT", "Hew", "Donny", "Jackson", "Greg", "Bird", "Amber", "Stan Lee"];
@@ -29,6 +30,11 @@ export function CharacterSelect({ onConfirm, onBack, mode = "3v3", training = fa
   }, []);
   const allFighters = [...BUILTIN_FIGHTERS, ...customs.map((cf) => cf.id)];
   const ready = p1.length === PICKS && p2.length === PICKS;
+  // keyboard / controller cursor over the fighter grid (3 columns)
+  const [cur, setCur] = useState(0);
+  const [showCur, setShowCur] = useState(isGamepadConnected());
+  const cursorId = allFighters[Math.min(cur, allFighters.length - 1)];
+  const shownCursor = showCur ? cursorId : null;
   const toggle = (id) => {
     if (training && active === "P2") {
       return;
@@ -59,6 +65,55 @@ export function CharacterSelect({ onConfirm, onBack, mode = "3v3", training = fa
       onConfirm(p1, p2);
     }
   };
+  const undo = () => {
+    // B / Esc takes back the last pick; with nothing picked it goes back to the title
+    const mine = active === "P1" ? p1 : p2;
+    const other = active === "P1" ? p2 : p1;
+    const lockedOther = training && active === "P1";
+    if (mine.length && !(training && active === "P2")) {
+      (active === "P1" ? setP1 : setP2)(mine.slice(0, -1));
+    } else if (other.length && !lockedOther && !(training && active === "P1")) {
+      setActive(active === "P1" ? "P2" : "P1");
+      (active === "P1" ? setP2 : setP1)(other.slice(0, -1));
+    } else {
+      onBack();
+    }
+  };
+  useEffect(() => {
+    const onKey = (e) => {
+      if (importOpen) {
+        return;
+      }
+      const n = allFighters.length;
+      const nav = ["ArrowLeft", "KeyA", "ArrowRight", "KeyD", "ArrowUp", "KeyW", "ArrowDown", "KeyS"].includes(e.code);
+      if (nav && !showCur) {
+        setShowCur(true); // first press just shows the cursor
+        return;
+      }
+      if (["ArrowLeft", "KeyA"].includes(e.code)) {
+        setCur((c) => Math.max(0, c - 1));
+      } else if (["ArrowRight", "KeyD"].includes(e.code)) {
+        setCur((c) => Math.min(n - 1, c + 1));
+      } else if (["ArrowUp", "KeyW"].includes(e.code)) {
+        setCur((c) => c - 3 >= 0 ? c - 3 : c);
+      } else if (["ArrowDown", "KeyS"].includes(e.code)) {
+        setCur((c) => c + 3 < n ? c + 3 : c);
+      } else if (["Enter", "Space", "KeyF", "KeyJ"].includes(e.code)) {
+        e.preventDefault();
+        if (ready) {
+          start();
+        } else if (showCur) {
+          toggle(cursorId);
+        } else {
+          setShowCur(true);
+        }
+      } else if (["Escape", "Backspace", "KeyG", "KeyK"].includes(e.code)) {
+        undo();
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  });
   const removeCustom = async (id) => {
     setP1((p) => p.filter((x) => x !== id));
     if (!training) {
@@ -95,7 +150,7 @@ export function CharacterSelect({ onConfirm, onBack, mode = "3v3", training = fa
     </div>
     <div className="flex-1 min-h-0 grid gap-2 p-2 sm:p-3 grid-cols-[1fr_auto_1fr] [@media(pointer:coarse)_and_(orientation:landscape)]:hidden">
       <TeamPanel side="P1" picks={p1} slots={PICKS} active={active === "P1"} onClick={() => setActive("P1")} />
-      <CenterColumn active={active} p1={p1} p2={p2} allFighters={allFighters} onRemoveCustom={removeCustom} onToggle={toggle} onStart={start} ready={ready} />
+      <CenterColumn cursorId={shownCursor} active={active} p1={p1} p2={p2} allFighters={allFighters} onRemoveCustom={removeCustom} onToggle={toggle} onStart={start} ready={ready} />
       <TeamPanel side="P2" picks={p2} slots={PICKS} active={active === "P2"} onClick={() => setActive("P2")} />
     </div>
     <div className="hidden [@media(pointer:coarse)_and_(orientation:landscape)]:grid flex-1 min-h-0 grid-cols-[96px_1fr_96px] gap-1 p-1">
@@ -108,7 +163,7 @@ export function CharacterSelect({ onConfirm, onBack, mode = "3v3", training = fa
           </span>
         </div>
         <div className="flex-1 min-h-0 grid grid-cols-3 gap-1 px-1 pb-1 overflow-y-auto auto-rows-[1fr]">
-          {allFighters.map((id) => <FighterCard key={id} id={id} inP1={p1.includes(id)} inP2={p2.includes(id)} selected={active === "P1" && p1.includes(id) || active === "P2" && p2.includes(id)} onClick={() => toggle(id)} onRemove={isCustomFighter(id) ? () => removeCustom(id) : undefined} variant="landscape" />)}
+          {allFighters.map((id) => <FighterCard key={id} id={id} inP1={p1.includes(id)} inP2={p2.includes(id)} selected={active === "P1" && p1.includes(id) || active === "P2" && p2.includes(id)} cursor={shownCursor === id} onClick={() => toggle(id)} onRemove={isCustomFighter(id) ? () => removeCustom(id) : undefined} variant="landscape" />)}
         </div>
         <button type="button" onClick={start} disabled={!ready} className={["absolute right-1 font-display text-sm border-2 border-ink rounded px-3 py-1 transition-transform z-10", ready ? "bg-electric-yellow text-ink shadow-[3px_3px_0_hsl(var(--hot-pink))] active:translate-x-0.5 active:translate-y-0.5" : "bg-paper/30 text-paper/50"].join(" ")} style={{ bottom: "calc(env(safe-area-inset-bottom) + 0.25rem)" }}>
           {ready ? "FIGHT!" : `PICK ${PICKS * 2 - p1.length - p2.length}`}
@@ -129,7 +184,7 @@ export function CharacterSelect({ onConfirm, onBack, mode = "3v3", training = fa
       </div>
       <div className="flex-1 min-h-0 overflow-y-auto">
         <div className="grid grid-cols-3 gap-1.5">
-          {allFighters.map((id) => <FighterCard key={id} id={id} inP1={p1.includes(id)} inP2={p2.includes(id)} selected={active === "P1" && p1.includes(id) || active === "P2" && p2.includes(id)} onClick={() => toggle(id)} onRemove={isCustomFighter(id) ? () => removeCustom(id) : undefined} variant="portrait" />)}
+          {allFighters.map((id) => <FighterCard key={id} id={id} inP1={p1.includes(id)} inP2={p2.includes(id)} selected={active === "P1" && p1.includes(id) || active === "P2" && p2.includes(id)} cursor={shownCursor === id} onClick={() => toggle(id)} onRemove={isCustomFighter(id) ? () => removeCustom(id) : undefined} variant="portrait" />)}
         </div>
       </div>
       <div className="shrink-0 flex items-center justify-center" style={{ paddingBottom: "calc(env(safe-area-inset-bottom) + 0.25rem)" }}>
@@ -142,7 +197,7 @@ export function CharacterSelect({ onConfirm, onBack, mode = "3v3", training = fa
   </div>;
 }
 
-function CenterColumn({ active, p1, p2, allFighters, onToggle, onRemoveCustom, onStart, ready }) {
+function CenterColumn({ cursorId, active, p1, p2, allFighters, onToggle, onRemoveCustom, onStart, ready }) {
   return <div className="flex flex-col items-center justify-start min-w-0">
     <div className="font-punk text-xs text-paper/70 mb-1">
       {"Selecting: "}
@@ -151,7 +206,7 @@ function CenterColumn({ active, p1, p2, allFighters, onToggle, onRemoveCustom, o
       </span>
     </div>
     <div className="grid grid-cols-3 gap-2 max-h-[60vh] overflow-y-auto">
-      {allFighters.map((id) => <FighterCard key={id} id={id} inP1={p1.includes(id)} inP2={p2.includes(id)} selected={active === "P1" && p1.includes(id) || active === "P2" && p2.includes(id)} onClick={() => onToggle(id)} onRemove={isCustomFighter(id) ? () => onRemoveCustom(id) : undefined} variant="desktop" />)}
+      {allFighters.map((id) => <FighterCard key={id} id={id} inP1={p1.includes(id)} inP2={p2.includes(id)} selected={active === "P1" && p1.includes(id) || active === "P2" && p2.includes(id)} cursor={cursorId === id} onClick={() => onToggle(id)} onRemove={isCustomFighter(id) ? () => onRemoveCustom(id) : undefined} variant="desktop" />)}
     </div>
     <button type="button" onClick={onStart} disabled={!ready} className={["mt-3 font-display text-2xl border-4 border-ink rounded px-6 py-2 transition-transform", ready ? "bg-electric-yellow text-ink shadow-[5px_5px_0_hsl(var(--hot-pink))] hover:translate-x-0.5 hover:translate-y-0.5 hover:shadow-[2px_2px_0_hsl(var(--hot-pink))]" : "bg-paper/20 text-paper/40 cursor-not-allowed"].join(" ")}>
       FIGHT!
@@ -159,11 +214,11 @@ function CenterColumn({ active, p1, p2, allFighters, onToggle, onRemoveCustom, o
   </div>;
 }
 
-function FighterCard({ id, inP1, inP2, selected, onClick, onRemove, variant }) {
+function FighterCard({ id, inP1, inP2, selected, cursor, onClick, onRemove, variant }) {
   const dims = variant === "desktop" ? "w-24 h-32" : variant === "portrait" ? "w-full aspect-[3/4]" : "w-full h-full min-h-0 min-w-0";
   const label = labelFor(id);
   const isCustom = isCustomFighter(id);
-  return <div className={`relative ${dims}`}>
+  return <div className={`relative ${dims}`} style={cursor ? { outline: "3px solid #fff", outlineOffset: 2, borderRadius: 4 } : undefined}>
     <button type="button" onClick={onClick} className={["relative w-full h-full rounded border-2 overflow-hidden transition-transform", selected ? "border-electric-yellow shadow-[0_0_0_3px_hsl(var(--hot-pink))] -translate-y-0.5" : "border-ink hover:border-hot-pink"].join(" ")}>
       {cardArtFor(id) ? <img src={cardArtFor(id)} alt={label} className="w-full h-full object-cover object-top" /> : <div className="w-full h-full bg-night flex items-center justify-center font-display text-paper/40 text-xs">
     ?
