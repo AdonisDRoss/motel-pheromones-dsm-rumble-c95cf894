@@ -218,7 +218,7 @@ const JACKSON_SHEETS = {
   pickShot: { url: jacksonB2PickShotImg, frames: 3, dur: 4, loop: false, w: 176, h: 222 },
   slapbackEcho: { url: jacksonB2SlapbackEchoImg, frames: 4, dur: 6, loop: false, w: 207, h: 228 },
   duckWalk: { url: jacksonB2DuckWalkImg, frames: 4, dur: 5, loop: true, w: 137, h: 185 },
-  grab: { url: jacksonB2GrabImg, frames: 2, dur: 4, loop: false, w: 220, h: 221 },
+  grab: { url: jacksonB2GrabImg, frames: 2, dur: 4, loop: false, w: 185, h: 213 },
   throw: { url: jacksonB2ThrowImg, frames: 5, dur: 4, loop: false, w: 185, h: 228 },
   special2: { url: jacksonB2Special2Img, frames: 6, dur: 9, loop: false, w: 169, h: 267 },
   hitLight: { url: jacksonB2HitLightImg, frames: 2, dur: 5, loop: false, w: 199, h: 226 },
