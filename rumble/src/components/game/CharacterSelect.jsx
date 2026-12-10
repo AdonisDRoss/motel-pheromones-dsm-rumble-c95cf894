@@ -137,9 +137,9 @@ export function CharacterSelect({ onConfirm, onBack, mode = "3v3", training = fa
         ◀ TITLE
       </button>
       <div className="font-display text-base sm:text-2xl text-paper [@media(pointer:coarse)_and_(orientation:landscape)]:text-sm">
-        {spectate ? "PICK BOTH CREWS" : mode === "1v1" ? "PICK YOUR FIGHTER" : "PICK YOUR CREW"}
+        {spectate ? mode === "1v1" ? "PICK BOTH FIGHTERS" : "PICK BOTH CREWS" : mode === "1v1" ? "PICK YOUR FIGHTER" : "PICK YOUR CREW"}
         <span className="ml-2 font-punk text-xs text-electric-yellow">
-          {spectate ? "CPU VS CPU" : mode.toUpperCase()}
+          {spectate ? `CPU VS CPU \xB7 ${mode.toUpperCase()}` : mode.toUpperCase()}
         </span>
       </div>
       <div className="flex items-center gap-2">

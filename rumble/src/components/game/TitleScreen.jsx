@@ -2,14 +2,25 @@ import { useState, useEffect } from "react";
 import titleArt from "../../assets/title.jpg";
 
 export function TitleScreen({ onStart, onControls, onOptions }) {
-  const items = [{ label: "3V3 RUMBLE", run: () => onStart("3v3") }, { label: "1V1 DUEL", run: () => onStart("1v1") }, { label: "SPECTATE", run: () => onStart("spectate") }, { label: "TRAINING", run: () => onStart("training") }, ...onOptions ? [{ label: "OPTIONS", run: onOptions }] : [], ...onControls ? [{ label: "CONTROLS", run: onControls }] : []];
+  // SPECTATE opens a second menu: CPU vs CPU as a 3v3 or a 1v1
+  const [sub, setSub] = useState(null);
   const [selected, setSelected] = useState(0);
+  const items = sub === "spectate" ? [{ label: "3V3 RUMBLE", run: () => onStart("3v3", true) }, { label: "1V1 DUEL", run: () => onStart("1v1", true) }, { label: "\u25C0 BACK", run: () => {
+      setSub(null);
+      setSelected(2);
+    } }] : [{ label: "3V3 RUMBLE", run: () => onStart("3v3") }, { label: "1V1 DUEL", run: () => onStart("1v1") }, { label: "SPECTATE", run: () => {
+      setSub("spectate");
+      setSelected(0);
+    } }, { label: "TRAINING", run: () => onStart("training") }, ...onOptions ? [{ label: "OPTIONS", run: onOptions }] : [], ...onControls ? [{ label: "CONTROLS", run: onControls }] : []];
   useEffect(() => {
     const onKey = (e) => {
       if (["ArrowDown", "KeyS"].includes(e.code)) {
         setSelected((n) => (n + 1) % items.length);
       } else if (["ArrowUp", "KeyW"].includes(e.code)) {
         setSelected((n) => (n + items.length - 1) % items.length);
+      } else if (sub && ["Escape", "Backspace"].includes(e.code)) {
+        setSub(null);
+        setSelected(2);
       } else if (["Enter", "Space", "KeyF", "KeyJ"].includes(e.code)) {
         e.preventDefault();
         items[selected].run();
@@ -27,6 +38,9 @@ export function TitleScreen({ onStart, onControls, onOptions }) {
     `}>
     <img src={titleArt} alt="Motel Pheromones DSM Rumble" className="absolute inset-0 w-full h-full object-cover" />
     <div className="absolute flex flex-col gap-1 sm:gap-2" style={{ left: "6%", bottom: "12%" }}>
+      {sub === "spectate" && <div className="font-punk text-sm sm:text-lg text-electric-yellow tracking-widest" style={{ textShadow: "2px 2px 0 #000" }}>
+          SPECTATE · CPU VS CPU
+        </div>}
       {items.map((item, index) => {
           const isSelected = index === selected;
           return <button key={item.label} type="button" onMouseEnter={() => setSelected(index)} onPointerDown={() => setSelected(index)} onClick={item.run} className={["font-display text-left tracking-widest transition-colors", "text-xl sm:text-3xl landscape:[@media(pointer:coarse)]:text-xl", isSelected ? "text-white" : "text-hot-pink"].join(" ")} style={{ textShadow: isSelected ? "0 0 10px hsl(var(--hot-pink)), 0 0 22px hsl(var(--hot-pink)), 2px 2px 0 #000" : "2px 2px 0 #000" }}>
