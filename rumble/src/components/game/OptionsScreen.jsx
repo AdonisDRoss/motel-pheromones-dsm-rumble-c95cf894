@@ -91,7 +91,7 @@ export function OptionsScreen({ onBack }) {
         </div>)}
       </div>
       <p className="font-punk" style={{ color: "rgba(255,255,255,0.7)", fontSize: "clamp(0.7rem, 2.2vh, 0.95rem)", textAlign: "center", margin: 0, minHeight: "2.6em", maxWidth: 520 }}>
-        {rows[sel]?.label === "TV SOUND" ? "Turn ON when your phone is plugged into a TV (HDMI adapter) and the sound goes wonky. Plays every effect through the same player as the music." : desc}<br />
+        {rows[sel]?.label === "TV SOUND" ? "Turn ON when your phone is plugged into a TV (HDMI adapter) and the sound goes wonky. Plays music and effects through one sound stream." : desc}<br />
         <span style={{ color: "rgba(255,255,255,0.45)" }}>{"↑↓"} choose · {"←→"} change · Esc back</span>
       </p>
     </div>

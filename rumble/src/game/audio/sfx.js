@@ -1,4 +1,4 @@
-import { setMusicMuted } from "./music";
+import { setMusicEngine, setMusicMuted } from "./music";
 import koSample from "../../assets/audio/ko.mp3";
 import round1Call from "../../assets/audio/round1.mp3";
 import round2Call from "../../assets/audio/round2.mp3";
@@ -14,15 +14,14 @@ import ann7 from "../../assets/audio/announcer/one.mp3";
 import ann8 from "../../assets/audio/announcer/winner.mp3";
 import ann9 from "../../assets/audio/announcer/the-winner.mp3";
 
-// Sound effects and announcer.
+// Sound effects and announcer, played by a Web Audio engine.
 //
-// Two ways to play them:
-//  - normal: a Web Audio engine (low latency, synthesised hits + decoded voice clips)
-//  - TV sound (Options): no live Web Audio at all. Every effect is rendered once, offline,
-//    into a small WAV with the volume baked in, and played through plain <audio> elements,
-//    the same kind of player the music uses. iPhones sent to a TV over an HDMI adapter
-//    garble the sound as soon as a Web Audio engine runs next to the music; with only
-//    <audio> players there is one kind of sound going out and nothing to fight over.
+// Normal: the engine runs at 44.1 kHz (every clip and song is 44.1 kHz) next to the music's
+// own <audio> element. That's what sounds right on a phone speaker.
+// TV sound (Options): iPhones sent to a TV over an HDMI adapter garble everything (slow,
+// deep, choppy) as soon as a second audio stream opens next to the music. So in TV mode
+// the music moves INTO this engine (music.js setMusicEngine) and the engine runs at the
+// phone's own rate: one stream, nothing to fight over.
 
 // announcer clips in use (the rest of the pack sits in assets/audio/announcer/, unused)
 const ANNOUNCER = { "player-one": ann0, "player-two": ann1, "prepare-yourself": ann2, "final-round": ann3, "fight": ann4, "three": ann5, "two": ann6, "one": ann7, "winner": ann8, "the-winner": ann9 };
@@ -38,7 +37,6 @@ let noiseBuffer = null;
 let tvMode = false;
 
 const AC = () => (typeof window > "u" ? null : window.AudioContext || window.webkitAudioContext || null);
-const OAC = () => (typeof window > "u" ? null : window.OfflineAudioContext || window.webkitOfflineAudioContext || null);
 
 function makeNoise(c) {
   const len = c.sampleRate;
@@ -52,9 +50,6 @@ function makeNoise(c) {
 
 // ---------- normal mode: live Web Audio engine ----------
 function ensure() {
-  if (tvMode) {
-    return null;
-  }
   if (!ctx) {
     const C = AC();
     if (!C) {
@@ -63,7 +58,7 @@ function ensure() {
     // every clip and song is 44.1 kHz; running the engine at the same rate stops iPhones
     // from switching hardware rates mid-game, which left voices playing deep and slow
     try {
-      ctx = new C({ sampleRate: 44100 });
+      ctx = tvMode ? new C() : new C({ sampleRate: 44100 });
     } catch {
       ctx = new C();
     }
@@ -88,11 +83,7 @@ function ensure() {
 }
 
 export function unlockAudio() {
-  if (tvMode) {
-    unlockTv();
-  } else {
-    ensure();
-  }
+  ensure();
 }
 
 export function setMuted(m) {
@@ -264,191 +255,31 @@ function playBuffer(buf, gain) {
   src.start();
 }
 
-// ---------- TV sound: pre-rendered WAVs through <audio> players ----------
-const RATE = 44100;
-const tv = {}; // name -> { els: [Audio], i, url }
-let tvBuild = 0;
-const POOL = { jab: 4, land: 3, jump: 3, special: 2, super: 2 };
-
-function wavUrl(buf) {
-  const data = buf.getChannelData(0);
-  const n = data.length;
-  const ab = new ArrayBuffer(44 + n * 2);
-  const v = new DataView(ab);
-  const str = (o, s) => {
-    for (let i = 0; i < s.length; i++) {
-      v.setUint8(o + i, s.charCodeAt(i));
-    }
-  };
-  str(0, "RIFF");
-  v.setUint32(4, 36 + n * 2, true);
-  str(8, "WAVE");
-  str(12, "fmt ");
-  v.setUint32(16, 16, true);
-  v.setUint16(20, 1, true);
-  v.setUint16(22, 1, true);
-  v.setUint32(24, buf.sampleRate, true);
-  v.setUint32(28, buf.sampleRate * 2, true);
-  v.setUint16(32, 2, true);
-  v.setUint16(34, 16, true);
-  str(36, "data");
-  v.setUint32(40, n * 2, true);
-  for (let i = 0; i < n; i++) {
-    const s = Math.max(-1, Math.min(1, data[i]));
-    v.setInt16(44 + i * 2, s < 0 ? s * 32768 : s * 32767, true);
-  }
-  return URL.createObjectURL(new Blob([ab], { type: "audio/wav" }));
-}
-
-// run a recipe through an offline engine (never touches the speakers) and keep the result
-async function renderSynth(dur, recipe) {
-  const O = OAC();
-  const off = new O(1, Math.ceil(RATE * dur), RATE);
-  const keep = [ctx, master, noiseBuffer];
-  ctx = off;
-  master = off.createGain();
-  master.gain.value = 0.5 * sfxVol;
-  master.connect(off.destination);
-  noiseBuffer = makeNoise(off);
-  try {
-    recipe(0.005);
-  } finally {
-    [ctx, master, noiseBuffer] = keep;
-  }
-  return off.startRendering();
-}
-async function renderClip(url, gain) {
-  const O = OAC();
-  const probe = new O(1, RATE, RATE);
-  const src = await decode(probe, await fetchBytes(url));
-  const off = new O(1, src.length, RATE);
-  const s = off.createBufferSource();
-  s.buffer = src;
-  const g = off.createGain();
-  g.gain.value = gain * 0.5 * sfxVol;
-  s.connect(g);
-  g.connect(off.destination);
-  s.start();
-  return off.startRendering();
-}
-function setTvSound(name, buf, build) {
-  if (build !== tvBuild) {
-    return;
-  }
-  const url = wavUrl(buf);
-  let slot = tv[name];
-  if (!slot) {
-    slot = tv[name] = { els: Array.from({ length: POOL[name] ?? 1 }, () => {
-      const a = new Audio();
-      a.preload = "auto";
-      a.unlocked = false;
-      return a;
-    }), i: 0, url: null };
-  }
-  if (slot.url) {
-    URL.revokeObjectURL(slot.url);
-  }
-  slot.url = url;
-  for (const a of slot.els) {
-    a.src = url;
-  }
-}
-function prepareTv() {
-  if (!OAC()) {
-    return;
-  }
-  const build = ++tvBuild;
-  for (const [name, [dur, recipe]] of Object.entries(SYNTH)) {
-    renderSynth(dur, recipe).then((b) => setTvSound(name, b, build)).catch(() => {
-    });
-  }
-  for (const [name, [url, gain]] of Object.entries(CLIPS)) {
-    renderClip(url, gain).then((b) => setTvSound(name, b, build)).catch(() => {
-    });
-  }
-}
-// iPhones only let an <audio> player make sound later if it was started once from a tap
-function unlockTv() {
-  for (const slot of Object.values(tv)) {
-    for (const a of slot.els) {
-      if (a.unlocked || !a.src) {
-        continue;
-      }
-      a.muted = true;
-      const p = a.play();
-      a.unlocked = true;
-      (p && p.then ? p : Promise.resolve()).then(() => {
-        a.pause();
-        a.currentTime = 0;
-        a.muted = false;
-      }).catch(() => {
-        a.unlocked = false;
-        a.muted = false;
-      });
-    }
-  }
-}
-function playTv(name) {
-  const slot = tv[name];
-  if (!slot || muted || sfxVol <= 0) {
-    return false;
-  }
-  const a = slot.els[slot.i++ % slot.els.length];
-  try {
-    a.currentTime = 0;
-  } catch {
-  }
-  a.play().catch(() => {
-  });
-  return true;
-}
-if (typeof window !== "undefined") {
-  for (const t of ["pointerdown", "touchend", "click", "keydown"]) {
-    window.addEventListener(t, () => {
-      if (tvMode) {
-        unlockTv();
-      }
-    }, { capture: true, passive: true });
-  }
-}
-
-// TV sound on/off (from settings)
+// ---------- TV sound on/off (from settings) ----------
 export function setTvAudio(on) {
   if (on === tvMode) {
     return;
   }
   tvMode = on;
-  if (on) {
-    // shut the live engine down completely: nothing but <audio> players from here on
-    if (ctx) {
-      const old = ctx;
-      ctx = null;
-      master = null;
-      old.close?.().catch(() => {
-      });
-    }
-    prepareTv();
+  // start over with a fresh engine at the right rate (made on the next sound or tap)
+  if (ctx) {
+    const old = ctx;
+    ctx = null;
+    master = null;
+    old.close?.().catch(() => {
+    });
   }
+  setMusicEngine(on ? () => ensure() : null);
 }
 
 // ---------- what the game calls ----------
 function play(name) {
-  if (tvMode) {
-    playTv(name);
-    return;
-  }
   const c = ensure();
   if (c) {
     SYNTH[name][1](c.currentTime);
   }
 }
 function playClip(name, fallback) {
-  if (tvMode) {
-    if (!playTv(name) && fallback) {
-      playTv(fallback);
-    }
-    return;
-  }
   const c = ensure();
   if (!c) {
     return;
@@ -476,15 +307,9 @@ export const sfxAnnounce = (name) => playClip("ann:" + name);
 export const sfxRoundCall = (n) => playClip("round" + Math.min(3, n));
 
 // player's sound-effect volume from the options menu, 0..1
-let volTimer = null;
 export function setSfxVolume(v) {
   sfxVol = v;
   if (master && !muted) {
     master.gain.value = 0.5 * sfxVol;
-  }
-  // TV sound bakes the volume into its WAVs (iPhones ignore <audio> volume): re-render
-  if (tvMode) {
-    clearTimeout(volTimer);
-    volTimer = setTimeout(prepareTv, 250);
   }
 }
