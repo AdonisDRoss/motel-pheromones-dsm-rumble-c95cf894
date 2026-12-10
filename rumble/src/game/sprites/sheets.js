@@ -241,15 +241,19 @@ import gregHitLightImg from "../../assets/sprites/greg/hitLight.webp";
 import gregHitHeavyImg from "../../assets/sprites/greg/hitHeavy.webp";
 import gregKnockdownImg from "../../assets/sprites/greg/knockdown.webp";
 import gregDownImg from "../../assets/sprites/greg/down.webp";
+import gregGetUpImg from "../../assets/sprites/greg/getUp.webp";
+import gregTagInImg from "../../assets/sprites/greg/tagIn.webp";
+import gregTagOutImg from "../../assets/sprites/greg/tagOut.webp";
+import gregTauntImg from "../../assets/sprites/greg/taunt.webp";
+import gregTauntBImg from "../../assets/sprites/greg/tauntB.webp";
+import gregVictoryImg from "../../assets/sprites/greg/victory.webp";
 
-// Greg (LMNOP bassist): movement, attacks, specials, grabs, ultimate, hit reactions and knockdown.
-// Get-up, tags, taunts and victory are still to come; until then those fall back through ANIM_FALLBACK.
+// Greg (LMNOP bassist): complete set.
 const GREG_SHEETS = {
   idle: { url: gregIdleImg, frames: 4, dur: 12, loop: true, w: 120, h: 227 },
   walk: { url: gregWalkImg, frames: 8, dur: 6, loop: true, w: 110, h: 223 },
   run: { url: gregRunImg, frames: 6, dur: 4, loop: true, w: 140, h: 211 },
   dash: { url: gregDashImg, frames: 3, dur: 4, loop: false, w: 169, h: 208 },
-  tagIn: { ...{ url: gregDashImg, frames: 3, dur: 4, loop: true, w: 169, h: 208 } },
   jumpStart: { url: gregJumpStartImg, frames: 1, dur: 5, loop: false, w: 150, h: 185 },
   jumpAir: { url: gregJumpAirImg, frames: 3, dur: 7, loop: true, w: 170, h: 227 },
   jump: { url: gregJumpAirImg, frames: 3, dur: 7, loop: true, w: 170, h: 227 },
@@ -283,6 +287,12 @@ const GREG_SHEETS = {
   hitHeavy: { url: gregHitHeavyImg, frames: 2, dur: 6, loop: false, w: 173, h: 214 },
   knockdown: { url: gregKnockdownImg, frames: 3, dur: 6, loop: false, w: 211, h: 206 },
   down: { url: gregDownImg, frames: 1, dur: 10, loop: true, w: 256, h: 130 },
+  getUp: { url: gregGetUpImg, frames: 3, dur: 6, loop: false, w: 212, h: 222 },
+  tagIn: { url: gregTagInImg, frames: 3, dur: 6, loop: false, w: 186, h: 219 },
+  tagOut: { url: gregTagOutImg, frames: 2, dur: 6, loop: false, w: 156, h: 219 },
+  taunt: { url: gregTauntImg, frames: 3, dur: 10, loop: true, w: 138, h: 219 },
+  tauntB: { url: gregTauntBImg, frames: 3, dur: 8, loop: true, w: 164, h: 219 },
+  victory: { url: gregVictoryImg, frames: 2, dur: 16, loop: true, w: 119, h: 220 },
   block: { url: gregBlockImg, frames: 2, dur: 8, loop: true, w: 137, h: 189 },
 };
 
