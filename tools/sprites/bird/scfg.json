@@ -382,5 +382,49 @@
    2,
    3
   ]
+ },
+ "lightAttack2": {
+  "src": "s_la2.png",
+  "out": "lightAttack2",
+  "k": 0.69,
+  "near": 20,
+  "frames": [
+   0,
+   1,
+   2
+  ]
+ },
+ "jumpPunch": {
+  "src": "s_jp.png",
+  "out": "jumpPunch",
+  "k": 0.69,
+  "near": 20,
+  "frames": [
+   0,
+   1,
+   2
+  ]
+ },
+ "jumpAttack": {
+  "src": "s_ja.png",
+  "out": "jumpAttack",
+  "k": 0.69,
+  "near": 20,
+  "frames": [
+   0,
+   1,
+   2
+  ]
+ },
+ "jumpKick": {
+  "src": "s_jk.png",
+  "out": "jumpKick",
+  "k": 0.69,
+  "near": 20,
+  "frames": [
+   0,
+   1,
+   2
+  ]
  }
 }

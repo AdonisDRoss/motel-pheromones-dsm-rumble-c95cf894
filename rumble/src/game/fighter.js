@@ -747,6 +747,9 @@ export function drawFighter(ctx, f) {
       tctx.fillRect(0, tint.height * 0.2, tint.width, tint.height * 0.6);
       tctx.globalCompositeOperation = "source-over";
     }
+    if (f.id === "Bird") {
+      drawMicCable(ctx, f, drawX, dy, drawW, drawH);
+    }
     ctx.save();
     const breathe = frame.key === "idle" ? Math.sin(performance.now() / 380) * 0.014 : 0;
     ctx.translate(drawX + drawW / 2, dy + drawH - bob);
@@ -921,6 +924,37 @@ function hasQcf(f) {
 }
 
 // Flaming, crackling energy fist (Hew's Superman punch). size ~ fist radius in stage pixels.
+// Bird's mic cable: from behind his hip down to the floor and off the edge of the stage he started on
+function drawMicCable(ctx, f, drawX, dy, drawW, drawH) {
+  if (f.onGround) {
+    f.cableFloor = f.y + f.h;
+  }
+  const floorY = f.cableFloor ?? f.y + f.h;
+  f.cableSide = f.cableSide ?? (f.facing === 1 ? -1 : 1);
+  const cx = drawX + drawW / 2;
+  const sx = cx - f.facing * drawW * 0.16;
+  const sy = dy + drawH * 0.8;
+  const back = f.cableSide;
+  const touch = cx + back * Math.max(40, drawW * 0.45);
+  const edge = back < 0 ? -600 : WORLD.w + 600;
+  const t = performance.now() / 1000;
+  ctx.save();
+  ctx.lineCap = "round";
+  ctx.lineJoin = "round";
+  for (const [w, col] of [[4.5, "hsl(0,0%,4%)"], [1.5, "hsla(0,0%,45%,0.7)"]]) {
+    ctx.lineWidth = w;
+    ctx.strokeStyle = col;
+    ctx.beginPath();
+    ctx.moveTo(sx, sy);
+    ctx.quadraticCurveTo(sx + back * 18, floorY - 2, touch, floorY - 2);
+    // a little slack lying on the floor
+    const mid = (touch + edge) / 2;
+    ctx.bezierCurveTo(touch + back * 60, floorY - 2 + Math.sin(t * 1.3) * 1.5, mid, floorY - 1, edge, floorY - 1);
+    ctx.stroke();
+  }
+  ctx.restore();
+}
+
 function drawHealAura(ctx, cx, cy, h, f) {
   const t = performance.now() / 1000;
   ctx.save();
