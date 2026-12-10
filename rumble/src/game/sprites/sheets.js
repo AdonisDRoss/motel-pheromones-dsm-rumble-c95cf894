@@ -314,6 +314,7 @@ import johnnyNewTauntBImg from "../../assets/sprites/johnny/tauntB.webp";
 import johnnyNewVictoryImg from "../../assets/sprites/johnny/victory.webp";
 import johnnyNewSlamImg from "../../assets/sprites/johnny/slam.webp";
 import johnnyNewCarryImg from "../../assets/sprites/johnny/carry.webp";
+import johnnyTauntAImg from "../../assets/sprites/johnny/taunt.webp";
 import johnnyIdleImg from "../../assets/sprites/johnny/idle.webp";
 import johnnyWalkImg from "../../assets/sprites/johnny/walk.webp";
 import johnnyRunImg from "../../assets/sprites/johnny/run.webp";
@@ -384,7 +385,7 @@ const JOHNNY_SHEETS = {
   tagIn: { url: johnnyNewTagInImg, frames: 3, dur: 6, loop: false, w: 205, h: 228 },
   tagOut: { url: johnnyNewTagOutImg, frames: 3, dur: 6, loop: false, w: 148, h: 228 },
   tauntB: { url: johnnyNewTauntBImg, frames: 3, dur: 10, loop: true, w: 150, h: 235 },
-  taunt: { url: johnnyNewTauntBImg, frames: 3, dur: 10, loop: true, w: 150, h: 235 },
+  taunt: { url: johnnyTauntAImg, frames: 3, dur: 12, loop: true, w: 165, h: 229 },
   victory: { url: johnnyNewVictoryImg, frames: 2, dur: 16, loop: true, w: 192, h: 273 },
   slam: { url: johnnyNewSlamImg, frames: 6, dur: 5, loop: false, w: 150, h: 277 },
   carry: { url: johnnyNewCarryImg, frames: 4, dur: 9, loop: true, w: 118, h: 228 }
