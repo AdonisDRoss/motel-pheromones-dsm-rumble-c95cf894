@@ -1,11 +1,11 @@
 // The Chicken Coop: DIY skate shed venue. Same scale rule as LMNOP: the painting is
-// drawn at 0.38 so the props match the fighters, and the camera keeps it filling the screen.
+// drawn at 0.30 (props in this painting run big) so they match the fighters, and the camera keeps it filling the screen.
 // A skater drops in off the half pipe on the right and rides across the floor (coopHazards.js).
 import { STAGE_H } from "../types";
 import coopBg from "../../assets/stages/coop-bg.jpg";
 
 const FLOOR_TOP = STAGE_H - 80;
-export const COOP_S = 0.38; // world px per px of the original 2057x764 painting
+export const COOP_S = 0.30; // world px per px of the original 2057x764 painting
 const PAINT_W = 2057 * COOP_S;
 const PAINT_H = 764 * COOP_S;
 // the concrete floor where people stand (y=712 in the painting) lands on the fighters' floor
@@ -46,13 +46,14 @@ export const COOP_STAGE = {
   id: "coop",
   name: "THE CHICKEN COOP",
   worldW: COOP_W,
-  spawn: [280, 480],
+  spawn: [Math.round(737 * COOP_S), Math.round(1263 * COOP_S)], // painting x 737 / 1263
   platforms: PLATFORMS,
   platformIndex: { floor: 0 },
   cameraTop: Math.round(COOP_BG_Y),
   cameraBottom: Math.round(COOP_BG_Y + PAINT_H) - 2,
-  minZoom: 2,
-  maxZoom: 2.3,
+  // zoom limits scale with the painting so it always fills the screen
+  minZoom: 2 * 0.38 / COOP_S,
+  maxZoom: 2.3 * 0.38 / COOP_S,
   draw,
   music: "coop",
 };

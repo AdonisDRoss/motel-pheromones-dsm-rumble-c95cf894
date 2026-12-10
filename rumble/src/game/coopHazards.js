@@ -119,7 +119,7 @@ export function tickCoopHazards(list, fighters) {
       hz.y = COOP_FLOOR;
       hz.frame = 2 + (Math.floor(hz.t / 6) % 2);
       // a kickflip around the middle of the room
-      if (!hz.flipped && hz.x < 330) {
+      if (!hz.flipped && hz.x < coopAt(868, 0).x) {
         hz.flipped = true;
         hz.flipT = 0;
       }
@@ -129,7 +129,7 @@ export function tickCoopHazards(list, fighters) {
         hz.frame = hz.flipT < 10 ? 4 : hz.flipT < 22 ? 5 : 6;
         hz.flipT++;
       }
-      if (hz.x < 70) {
+      if (hz.x < coopAt(184, 0).x) {
         hz.frame = 7;
       }
       if (hz.x < -80) {
