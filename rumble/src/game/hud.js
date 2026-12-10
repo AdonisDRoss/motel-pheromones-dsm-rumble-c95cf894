@@ -136,11 +136,13 @@ function drawHpBar(ctx, f, side, x, y, w, h) {
   const pct = Math.max(0, f.hp / f.maxHp);
   const fillW = w * pct;
   const fillX = side === "left" ? x + (w - fillW) : x;
-  // layered bar: green drains to yellow (first half of the health), then yellow drains to red; all red = KO
-  const top = pct > 0.5 ? (pct - 0.5) / 0.5 : pct / 0.5;
-  ctx.fillStyle = pct > 0.5 ? "hsl(50, 100%, 52%)" : "hsl(0, 85%, 42%)";
+  // layered bar in thirds: green drains to yellow, yellow drains to red, red drains to empty; empty = KO
+  const tier = pct > 2 / 3 ? 2 : pct > 1 / 3 ? 1 : 0;
+  const top = (pct - tier / 3) * 3;
+  const TIERS = ["hsl(0, 85%, 45%)", "hsl(50, 100%, 52%)", "hsl(120, 80%, 45%)"];
+  ctx.fillStyle = tier > 0 ? TIERS[tier - 1] : "hsl(0,0%,8%)";
   ctx.fillRect(x, y, w, h);
-  const fillColor = f.ko ? "hsl(0,0%,30%)" : pct > 0.5 ? "hsl(120, 80%, 45%)" : "hsl(50, 100%, 52%)";
+  const fillColor = f.ko ? "hsl(0,0%,30%)" : TIERS[tier];
   const fillW2 = w * top;
   const fillX2 = side === "left" ? x + (w - fillW2) : x;
   const g = ctx.createLinearGradient(0, y, 0, y + h);
@@ -240,10 +242,12 @@ function drawTeammateChips(ctx, team, x, y, portraitSize, side) {
     ctx.textBaseline = "middle";
     const hpPct = Math.max(0, r.f.hp / r.f.maxHp);
     ctx.fillStyle = "hsla(0,0%,0%,0.6)";
-    ctx.fillStyle = hpPct > 0.5 ? "hsl(50,100%,52%)" : "hsl(0, 85%, 42%)";
+    const ct = hpPct > 2 / 3 ? 2 : hpPct > 1 / 3 ? 1 : 0;
+    const CT = ["hsl(0,85%,45%)", "hsl(50,100%,52%)", "hsl(120,80%,45%)"];
+    ctx.fillStyle = ct > 0 ? CT[ct - 1] : "hsl(0,0%,8%)";
     ctx.fillRect(cx, y + chip + 1, chip, 3);
-    ctx.fillStyle = r.f.ko ? "hsl(0,0%,30%)" : hpPct > 0.5 ? "hsl(120,80%,45%)" : "hsl(50,100%,52%)";
-    ctx.fillRect(cx, y + chip + 1, chip * (hpPct > 0.5 ? (hpPct - 0.5) / 0.5 : hpPct / 0.5), 3);
+    ctx.fillStyle = r.f.ko ? "hsl(0,0%,30%)" : CT[ct];
+    ctx.fillRect(cx, y + chip + 1, chip * (hpPct - ct / 3) * 3, 3);
     if (r.f.ko) {
       ctx.font = "bold 7px Bangers, Impact, sans-serif";
       ctx.fillStyle = "hsl(0,95%,65%)";

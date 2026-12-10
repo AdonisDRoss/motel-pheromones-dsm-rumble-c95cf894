@@ -347,5 +347,40 @@
    2,
    3
   ]
+ },
+ "crouchHeavy": {
+  "src": "s_ch.png",
+  "out": "crouchHeavy",
+  "k": 0.756,
+  "near": 20,
+  "frames": [
+   0,
+   1,
+   2,
+   3
+  ]
+ },
+ "crouchLight": {
+  "src": "s_cl.png",
+  "out": "crouchLight",
+  "k": 0.644,
+  "near": 20,
+  "frames": [
+   0,
+   1,
+   2
+  ]
+ },
+ "kick": {
+  "src": "s_kick.png",
+  "out": "kick",
+  "k": 0.74,
+  "near": 20,
+  "frames": [
+   0,
+   1,
+   2,
+   3
+  ]
  }
 }

@@ -16,7 +16,7 @@ done = 0
 for dirpath, _, files in os.walk(src):
     for f in files:
         ext = f.lower().rsplit('.', 1)[-1]
-        if ext not in ('jpg', 'jpeg', 'webp', 'png'):
+        if ext not in ('jpg', 'jpeg', 'webp', 'png', 'mp3'):
             continue
         sp = os.path.join(dirpath, f)
         dp = os.path.join(cache, os.path.relpath(sp, src))
@@ -25,6 +25,16 @@ for dirpath, _, files in os.walk(src):
         if os.path.exists(dp) and os.path.exists(dp + '.stamp') and open(dp + '.stamp').read() == stamp:
             continue
         os.makedirs(os.path.dirname(dp), exist_ok=True)
+        if ext == 'mp3':
+            # long music tracks: re-encode at a lower bitrate for the chat copy only
+            if st.st_size > 300_000:
+                import subprocess
+                subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-i', sp, '-b:a', '44k', '-ac', '2', dp], check=True)
+            else:
+                open(dp, 'wb').write(open(sp, 'rb').read())
+            open(dp + '.stamp', 'w').write(stamp)
+            done += 1
+            continue
         im = Image.open(sp)
         resized = False
         if ext in ('jpg', 'jpeg'):

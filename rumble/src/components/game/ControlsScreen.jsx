@@ -96,7 +96,7 @@ export function ControlsScreen({ onBack }) {
         <Panel accent="electric-yellow" title="CONTROLLER">
           <ul className="text-sm space-y-1.5 text-paper/80 list-disc pl-4">
             <li>D-pad or left stick: move. A: jab, B: special, X: kick, Y: grab.</li>
-            <li>LB / LT: ultimate. RB / RT: tag. Start: pause (confirm in menus).</li>
+            <li>LB / LT: tap for ultimate, hold 3 seconds to heal (needs full groove). RB / RT: tag. Start: pause (confirm in menus).</li>
             <li>In menus, A picks and B goes back. A second controller plays P2.</li>
             <li>On-screen buttons hide while a controller is connected.</li>
           </ul>

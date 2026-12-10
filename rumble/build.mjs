@@ -7,7 +7,7 @@
 //        node build.mjs --chat       -> chat build only
 //        node build.mjs --watch      -> rebuild the GitHub build on every change in src/
 // Chat compression knobs (raise/lower if the chat file goes over the limit):
-//        --jpg 64 --webp 50 --maxh 0   (maxh > 0 also shrinks taller sprite sheets to that height)
+//        --jpg 72 --webp 66 --maxh 0   (maxh > 0 also shrinks taller sprite sheets to that height)
 import * as esbuild from "esbuild";
 import fs from "node:fs";
 import path from "node:path";
@@ -52,7 +52,7 @@ function writeFull(result) {
 // ---- chat: one file, lighter images ----
 function chatPlugin(cache) {
   return { name: "chat-assets", setup(b) {
-    b.onLoad({ filter: IMG }, (a) => {
+    b.onLoad({ filter: /\.(webp|png|jpe?g|gif|mp3)$/i }, (a) => {
       const rel = path.relative(path.join(root, "src/assets"), a.path);
       const c = path.join(cache, rel);
       return { contents: fs.readFileSync(fs.existsSync(c) ? c : a.path), loader: "dataurl" };
@@ -79,7 +79,7 @@ if (watch) {
   }
   if (!onlyFull) {
     const cache = path.join(root, "dist/chat-assets");
-    execFileSync("python3", [path.join(root, "tools/compress_for_chat.py"), path.join(root, "src/assets"), cache, arg("--jpg", "64"), arg("--webp", "50"), arg("--maxh", "0")], { stdio: "inherit" });
+    execFileSync("python3", [path.join(root, "tools/compress_for_chat.py"), path.join(root, "src/assets"), cache, arg("--jpg", "72"), arg("--webp", "66"), arg("--maxh", "0")], { stdio: "inherit" });
     const r = await esbuild.build({ ...base, plugins: [chatPlugin(cache)], loader: { ".mp3": "dataurl", ".webp": "dataurl", ".png": "dataurl", ".jpg": "dataurl", ".jpeg": "dataurl", ".gif": "dataurl" } });
     writeChat(r.outputFiles[0].text);
   }

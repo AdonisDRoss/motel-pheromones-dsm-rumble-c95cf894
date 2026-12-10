@@ -415,6 +415,9 @@ import birdStageDiveImg from "../../assets/sprites/bird/stageDive.webp";
 import birdCordSnagImg from "../../assets/sprites/bird/cordSnag.webp";
 import birdMicWhipImg from "../../assets/sprites/bird/micWhip.webp";
 import birdSweepImg from "../../assets/sprites/bird/sweep.webp";
+import birdKickImg from "../../assets/sprites/bird/kick.webp";
+import birdCrouchLightImg from "../../assets/sprites/bird/crouchLight.webp";
+import birdCrouchHeavyImg from "../../assets/sprites/bird/crouchHeavy.webp";
 import amberIdleImg from "../../assets/sprites/amber/idle.webp";
 import amberWalkImg from "../../assets/sprites/amber/walk.webp";
 import amberDashImg from "../../assets/sprites/amber/dash.webp";
@@ -686,7 +689,9 @@ const BIRD_SHEETS = {
   micWhip: { url: birdMicWhipImg, frames: 6, dur: 4, loop: false, w: 218, h: 298 },
   sweep: { url: birdSweepImg, frames: 4, dur: 4, loop: false, w: 333, h: 226 },
   hurt: { url: birdHitLightImg, frames: 2, dur: 6, loop: false, w: 209, h: 238 },
-  kick: { url: birdHeavyAttackImg, frames: 4, dur: 4, loop: false, w: 195, h: 229 },
+  kick: { url: birdKickImg, frames: 4, dur: 4, loop: false, w: 210, h: 239 },
+  crouchLight: { url: birdCrouchLightImg, frames: 3, dur: 4, loop: false, w: 234, h: 227 },
+  crouchHeavy: { url: birdCrouchHeavyImg, frames: 4, dur: 5, loop: false, w: 161, h: 303 },
   jumpKick: { url: birdJumpAirImg, frames: 3, dur: 5, loop: false, w: 159, h: 248 },
   jumpAttack: { url: birdJumpAirImg, frames: 3, dur: 5, loop: false, w: 159, h: 248 }
 };

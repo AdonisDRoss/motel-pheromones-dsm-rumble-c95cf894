@@ -20,4 +20,4 @@ Branch: `standalone-jsx-build`. Game source: `rumble/`. Pages serves `docs/`.
 ## Status
 - Stan Lee: complete (all sheets in, including reactions). Chat build now uses --webp 55 to fit under 16 MB.
   Rolling Ruin (↓→B ball roll), Floor Tom (↓→X butt drop), Bear Hug grab, Drum Roll ultimate (bouncing ball). Tank: slower, heavier.
-- Bird: playable. Missing sheets (stand-ins now): light attack 2 (backhand swat), kick, crouch light, crouch heavy, jump punch, jump attack, jump kick. Chat build: --jpg 64 --webp 50 (right at the 16 MB limit).
+- Bird: playable. Missing sheets (stand-ins now): light attack 2 (backhand swat), jump punch, jump attack, jump kick. Chat build: --jpg 72 --webp 66, music re-encoded to 44k for chat only (14.5 MB).

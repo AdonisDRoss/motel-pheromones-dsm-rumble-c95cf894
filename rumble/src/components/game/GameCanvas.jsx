@@ -1195,7 +1195,8 @@ export function GameCanvas({ p1Roster = ["JT", "Hew", "Donny"], p2Roster = ["Jac
         rows.push(["  then X", "Punt", "kick them across the floor \xB7 12 dmg"]);
         rows.push(["  then Y", "Toss Behind", "throw them behind you \xB7 12 dmg"]);
         rows.push(["\u2190 + Y", "Throw", "over the shoulder \xB7 14 dmg"]);
-        rows.push(["Q / L", shown === "JT" ? "Holy Light" : shown === "Johnny" ? "Smoko" : shown === "Amber" ? "Best in Show" : shown === "Stan Lee" ? "Drum Roll" : shown === "Bird" ? "Wall of Death" : "Ultimate", shown === "JT" ? "aim with stick \xB7 40%" : "full groove \xB7 40%"]);
+        rows.push(["Q / L", shown === "JT" ? "Holy Light" : shown === "Johnny" ? "Smoko" : shown === "Amber" ? "Best in Show" : shown === "Stan Lee" ? "Drum Roll" : shown === "Bird" ? "Wall of Death" : "Ultimate", shown === "JT" ? "tap \xB7 aim with stick \xB7 40%" : "tap \xB7 full groove \xB7 40%"]);
+        rows.push(["Hold Q / L", "Groove Heal", "hold 3 s \xB7 full groove \xB7 heals half of lost health"]);
         return <div className="fixed inset-0 z-[60] h-[100dvh] bg-ink/95 text-paper font-punk flex flex-col pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)]">
           <div className="flex flex-wrap items-center gap-2 py-2 border-b-2 border-hot-pink shrink-0 pl-[max(0.75rem,env(safe-area-inset-left))] pr-[max(0.75rem,env(safe-area-inset-right))]">
             <h2 className="font-display text-xl sm:text-3xl text-hot-pink tracking-widest mr-2">
