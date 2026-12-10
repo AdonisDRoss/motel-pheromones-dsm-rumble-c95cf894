@@ -1,0 +1,54 @@
+{
+ "idle": {
+  "src": "s_idle.png",
+  "out": "idle",
+  "norm": 1
+ },
+ "walk": {
+  "src": "s_walk.png",
+  "out": "walk",
+  "norm": 1
+ },
+ "run": {
+  "src": "s_run.png",
+  "out": "run",
+  "norm": 1,
+  "k": 1.0
+ },
+ "dash": {
+  "src": "s_dash.png",
+  "out": "dash",
+  "k": 0.95
+ },
+ "jumpStart": {
+  "src": "s_jump.png",
+  "out": "jumpStart",
+  "frames": [
+   0
+  ],
+  "k": 0.97
+ },
+ "jumpAir": {
+  "src": "s_jump.png",
+  "out": "jumpAir",
+  "frames": [
+   1,
+   2,
+   3
+  ],
+  "k": 0.97
+ },
+ "jumpLand": {
+  "src": "s_jump.png",
+  "out": "jumpLand",
+  "frames": [
+   4
+  ],
+  "k": 0.97
+ },
+ "block": {
+  "src": "s_block.png",
+  "out": "block",
+  "k": 0.72
+ }
+}
