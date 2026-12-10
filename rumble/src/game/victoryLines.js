@@ -41,6 +41,14 @@ export const VICTORY_LINES = {
     "That's, uh... that's plastisol. It doesn't come out.",
     "...make noise, break faces. That's the, um... the motto.",
   ],
+  // LMNOP lead guitar: quick-witted, crude, cocky shredder
+  Johnny: [
+    "Don't feel bad. Your mom said it was over fast too.",
+    "That was a guitar solo. You were just the backing track.",
+    "I'd sign your face, but it's already been autographed.",
+    "Hold my cigarette. ...Never mind, I'm done.",
+    "Make noise. Break faces. Get your ass kicked by a guy in a hoodie.",
+  ],
   Dummy: [
     "...",
     "*creak*",

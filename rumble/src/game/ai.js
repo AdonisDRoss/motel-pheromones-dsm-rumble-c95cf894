@@ -52,6 +52,14 @@ const STYLES = {
     far: [["special:light", 4], ["special:kick", 2], ["walkIn", 2], ["wait", 2]],
     toss: "heavy",
   },
+  // shredder: fast, aggressive, mixes up pressure and never lets up
+  Johnny: {
+    range: 70, patience: 10, block: 0.4, antiAir: 0.5, punish: 0.8, aggro: 0.8,
+    close: [["jab3", 3], ["heavy", 2], ["kick", 2], ["grab", 1]],
+    mid: [["walkIn", 3], ["kick", 2], ["heavy", 1]],
+    far: [["walkIn", 4], ["wait", 1]],
+    toss: "slam",
+  },
 };
 
 const DEFAULT_STYLE = {

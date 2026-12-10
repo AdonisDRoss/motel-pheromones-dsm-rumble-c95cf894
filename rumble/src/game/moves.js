@@ -36,9 +36,12 @@ const JACKSON_MOVES = scaleMoves(DONNY_MOVES, { s: -1, r: -1, dmg: 0.95, kb: 1 }
 // Greg: steady, heavy-handed print-shop bassist; a bit slower than Donny, hits a bit harder, longer reach
 const GREG_MOVES = scaleMoves(DONNY_MOVES, { s: 1, r: 2, dmg: 1.08, kb: 1.08 });
 
-const MOVES = { Donny: DONNY_MOVES, Hew: HEW_MOVES, JT: JT_MOVES, Jackson: JACKSON_MOVES, Greg: GREG_MOVES };
+// Johnny: fast, flashy shredder; quicker than Donny, a little lighter on damage
+const JOHNNY_MOVES = scaleMoves(DONNY_MOVES, { s: -1, r: 1, dmg: 0.95, kb: 1 });
 
-const PROFILES = { Donny: { walk: 1, back: 0.8, jumpVy: -13, gravity: 0.62, drift: 1 }, Hew: { walk: 0.82, back: 0.7, jumpVy: -12.2, gravity: 0.66, drift: 0.85 }, JT: { walk: 1, back: 0.8, jumpVy: -12.8, gravity: 0.62, drift: 1 }, Jackson: { walk: 1.05, back: 0.85, jumpVy: -12.8, gravity: 0.62, drift: 1 }, Greg: { walk: 0.92, back: 0.78, jumpVy: -12.5, gravity: 0.64, drift: 0.92 } };
+const MOVES = { Donny: DONNY_MOVES, Hew: HEW_MOVES, JT: JT_MOVES, Jackson: JACKSON_MOVES, Greg: GREG_MOVES, Johnny: JOHNNY_MOVES };
+
+const PROFILES = { Donny: { walk: 1, back: 0.8, jumpVy: -13, gravity: 0.62, drift: 1 }, Hew: { walk: 0.82, back: 0.7, jumpVy: -12.2, gravity: 0.66, drift: 0.85 }, JT: { walk: 1, back: 0.8, jumpVy: -12.8, gravity: 0.62, drift: 1 }, Jackson: { walk: 1.05, back: 0.85, jumpVy: -12.8, gravity: 0.62, drift: 1 }, Greg: { walk: 0.92, back: 0.78, jumpVy: -12.5, gravity: 0.64, drift: 0.92 }, Johnny: { walk: 1.12, back: 0.9, jumpVy: -13, gravity: 0.62, drift: 1.05 } };
 
 export const profileFor = (id) => PROFILES[id] ?? DEFAULT_PROFILE;
 

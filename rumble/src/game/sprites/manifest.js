@@ -7,12 +7,13 @@ import amberCard from "../../assets/cards/amber-card.jpg";
 import stanCard from "../../assets/cards/stanlee-card.jpg";
 import jacksonCard from "../../assets/cards/jackson-card.jpg";
 import gregCard from "../../assets/cards/greg-card.jpg";
+import johnnyCard from "../../assets/cards/johnny-card.jpg";
 import factionMP from "../../assets/factions/motel-pheromones.jpg";
 import factionLM from "../../assets/factions/lmnop.jpg";
 
-export const CARD_ART = { JT: jtCard, Donny: donnyCard, Hew: hewCard, Jackson: jacksonCard, Greg: gregCard, Dummy: dummyCard, Bird: birdCard, Amber: amberCard, "Stan Lee": stanCard };
+export const CARD_ART = { JT: jtCard, Donny: donnyCard, Hew: hewCard, Jackson: jacksonCard, Greg: gregCard, Johnny: johnnyCard, Dummy: dummyCard, Bird: birdCard, Amber: amberCard, "Stan Lee": stanCard };
 
-export const FIGHTER_ANIMS = { JT: {}, Donny: {}, Hew: {}, Jackson: {}, Greg: {}, Bird: {}, Amber: {}, "Stan Lee": {} };
+export const FIGHTER_ANIMS = { JT: {}, Donny: {}, Hew: {}, Jackson: {}, Greg: {}, Johnny: {}, Bird: {}, Amber: {}, "Stan Lee": {} };
 
 export const TEAM_FACTIONS = { P1: { name: "MOTEL PHEROMONES", art: factionMP }, P2: { name: "LMNOP", art: factionLM } };
 
