@@ -9,7 +9,7 @@ export function TitleScreen({ onStart, onControls, onOptions, onMulti }) {
     setSub(null);
     setSelected(n);
   };
-  const items = sub === "multi" ? [{ label: "SAME SCREEN 3V3", run: () => onMulti("local3v3") }, { label: "SAME SCREEN 1V1", run: () => onMulti("local1v1") }, { label: "HOST A ROOM", run: () => onMulti("host") }, { label: "JOIN A ROOM", run: () => onMulti("join") }, { label: "\u25C0 BACK", run: back(2) }] : sub === "spectate" ? [{ label: "3V3 RUMBLE", run: () => onStart("3v3", true) }, { label: "1V1 DUEL", run: () => onStart("1v1", true) }, { label: "\u25C0 BACK", run: () => {
+  const items = sub === "multi" ? [{ label: "SAME SCREEN 1V1", run: () => onMulti("local1v1") }, { label: "SAME SCREEN 3V3", run: () => onMulti("local3v3") }, { label: "HOST A ROOM", run: () => onMulti("host") }, { label: "JOIN A ROOM", run: () => onMulti("join") }, { label: "\u25C0 BACK", run: back(2) }] : sub === "spectate" ? [{ label: "3V3 RUMBLE", run: () => onStart("3v3", true) }, { label: "1V1 DUEL", run: () => onStart("1v1", true) }, { label: "\u25C0 BACK", run: () => {
       setSub(null);
       setSelected(3);
     } }] : [{ label: "3V3 RUMBLE", run: () => onStart("3v3") }, { label: "1V1 DUEL", run: () => onStart("1v1") }, ...onMulti ? [{ label: "MULTIPLAYER", run: () => {

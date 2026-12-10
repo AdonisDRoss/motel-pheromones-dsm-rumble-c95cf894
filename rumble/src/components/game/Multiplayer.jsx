@@ -47,8 +47,8 @@ export function HostLobby({ onStart, onBack }) {
     return onHost(setSnap);
   }, []);
   const items = [
-    { label: "START 3V3", run: () => onStart("3v3") },
     { label: "START 1V1", run: () => onStart("1v1") },
+    { label: "START 3V3", run: () => onStart("3v3") },
     { label: `THIS SCREEN PLAYS P1: ${snap?.hostPlays === false ? "NO" : "YES"}`, run: () => setHostPlays(!(snap?.hostPlays !== false)) },
     { label: "◀ CLOSE ROOM", run: onBack }
   ];
