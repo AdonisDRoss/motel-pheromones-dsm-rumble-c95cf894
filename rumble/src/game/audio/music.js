@@ -4,6 +4,7 @@
 import titleTheme from "../../assets/audio/title-theme.mp3";
 import lastCoinStanding from "../../assets/audio/last-coin-standing.mp3";
 import oneFinalHit from "../../assets/audio/one-final-hit.mp3";
+import skateShedSlam from "../../assets/audio/skate-shed-slam.mp3";
 
 const TRACKS = {
   title: { url: titleTheme, volume: 0.55 },
@@ -11,6 +12,7 @@ const TRACKS = {
   leftys: { url: lastCoinStanding, volume: 0.42 },
   // LMNOP warehouse ("One Final Hit", count-in trimmed off)
   lmnop: { url: oneFinalHit, volume: 0.42 },
+  coop: { url: skateShedSlam, volume: 0.42 },
 };
 
 let el = null;
