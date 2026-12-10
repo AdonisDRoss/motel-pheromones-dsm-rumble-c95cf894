@@ -1,11 +1,4 @@
-// Background music, swapped per scene.
-//
-// Normal: one looping <audio> element.
-// TV sound (Options): the song plays inside the same Web Audio engine as the sound
-// effects (sfx.js hands us that engine with setMusicEngine), so the phone only ever has
-// ONE audio stream open. iPhones sent to a TV over an HDMI adapter garble everything
-// (slow, deep, choppy) the moment a second stream starts next to the music.
-//
+// Background music: one looping <audio> element, swapped per scene.
 // Browsers only start audio after a tap/key press, so a wanted track that
 // was blocked starts on the first input anywhere on the page.
 import titleTheme from "../../assets/audio/title-theme.mp3";
@@ -29,10 +22,6 @@ let duck = 1;
 let rate = 1;
 let userVol = 0.8;
 
-// ---- engine mode (TV sound) ----
-let engine = null; // () => AudioContext (creates / resumes it), set by sfx.js
-const wa = { ctx: null, src: null, gain: null, track: null, buffers: {}, loading: {} };
-
 function audio() {
   if (!el && typeof Audio !== "undefined") {
     el = new Audio();
@@ -46,121 +35,16 @@ function audio() {
   return el;
 }
 
-const level = () => (current ? Math.max(0, Math.min(1, TRACKS[current].volume * duck * userVol)) : 0);
-
 function apply() {
-  if (engine) {
-    if (wa.gain) {
-      wa.gain.gain.value = level();
-    }
-    if (wa.src) {
-      wa.src.playbackRate.value = rate;
-    }
-    return;
-  }
   const a = audio();
   if (!a || !current) {
     return;
   }
-  a.volume = level();
+  a.volume = Math.max(0, Math.min(1, TRACKS[current].volume * duck * userVol));
   a.playbackRate = rate;
 }
 
-function fetchBytes(url) {
-  if (url.startsWith("data:")) {
-    const bin = atob(url.slice(url.indexOf(",") + 1));
-    const bytes = new Uint8Array(bin.length);
-    for (let i = 0; i < bin.length; i++) {
-      bytes[i] = bin.charCodeAt(i);
-    }
-    return Promise.resolve(bytes.buffer);
-  }
-  return fetch(url).then((r) => r.arrayBuffer());
-}
-function decode(c, ab) {
-  return new Promise((resolve, reject) => {
-    try {
-      const p = c.decodeAudioData(ab, resolve, reject);
-      if (p && p.then) {
-        p.then(resolve, reject);
-      }
-    } catch (e) {
-      reject(e);
-    }
-  });
-}
-
-function stopEngineSong() {
-  if (wa.src) {
-    try {
-      wa.src.stop();
-    } catch {
-    }
-    wa.src.disconnect();
-  }
-  wa.src = null;
-  wa.track = null;
-}
-
-function startEngineSong() {
-  const c = engine?.();
-  if (!c || !current || muted) {
-    return;
-  }
-  if (wa.ctx !== c) {
-    // new engine: decoded songs belong to the old one
-    stopEngineSong();
-    wa.ctx = c;
-    wa.buffers = {};
-    wa.loading = {};
-    wa.gain = c.createGain();
-    wa.gain.connect(c.destination);
-  }
-  if (wa.src && wa.track === current) {
-    return;
-  }
-  const name = current;
-  const buf = wa.buffers[name];
-  if (!buf) {
-    if (!wa.loading[name]) {
-      wa.loading[name] = fetchBytes(TRACKS[name].url).then((ab) => decode(c, ab)).then((b) => {
-        if (wa.ctx !== c) {
-          return;
-        }
-        // keep the title theme and the song in use; drop others (a decoded song is big)
-        for (const k of Object.keys(wa.buffers)) {
-          if (k !== "title" && k !== name) {
-            delete wa.buffers[k];
-          }
-        }
-        wa.buffers[name] = b;
-        delete wa.loading[name];
-        if (current === name) {
-          startEngineSong();
-        }
-      }).catch(() => {
-        delete wa.loading[name];
-      });
-    }
-    return;
-  }
-  stopEngineSong();
-  const src = c.createBufferSource();
-  src.buffer = buf;
-  src.loop = true;
-  src.playbackRate.value = rate;
-  src.connect(wa.gain);
-  src.start();
-  wa.src = src;
-  wa.track = name;
-  apply();
-}
-
 function tryPlay() {
-  if (engine) {
-    startEngineSong();
-    return;
-  }
   const a = audio();
   if (!a || !current || muted || !a.paused) {
     return;
@@ -169,48 +53,9 @@ function tryPlay() {
   });
 }
 
-// sfx.js switches the music into its engine (TV sound) or back to the <audio> element (null)
-export function setMusicEngine(getCtx) {
-  if (getCtx === engine) {
-    return;
-  }
-  if (getCtx) {
-    el?.pause();
-  } else {
-    stopEngineSong();
-    wa.ctx = null;
-    wa.gain = null;
-    wa.buffers = {};
-    wa.loading = {};
-  }
-  engine = getCtx;
-  if (!engine && el && current) {
-    // back to the element: pick the song up where it is
-    if (el.src !== TRACKS[current].url) {
-      el.src = TRACKS[current].url;
-    }
-  }
-  apply();
-  tryPlay();
-}
-
 export function playMusic(name) {
-  if (!TRACKS[name]) {
-    return;
-  }
-  if (engine) {
-    if (current !== name) {
-      current = name;
-      stopEngineSong();
-    }
-    duck = 1;
-    rate = 1;
-    apply();
-    tryPlay();
-    return;
-  }
   const a = audio();
-  if (!a) {
+  if (!a || !TRACKS[name]) {
     return;
   }
   if (current !== name) {
@@ -228,7 +73,6 @@ export function stopMusic() {
   if (el) {
     el.pause();
   }
-  stopEngineSong();
   current = null;
 }
 
@@ -246,14 +90,6 @@ export function setMusicRate(r) {
 
 export function setMusicMuted(m) {
   muted = m;
-  if (engine) {
-    if (m) {
-      stopEngineSong();
-    } else {
-      tryPlay();
-    }
-    return;
-  }
   if (!el) {
     return;
   }
@@ -272,7 +108,7 @@ if (typeof window !== "undefined") {
     window.addEventListener(type, kick, { capture: true, passive: true });
   }
   // test hook: is music actually playing?
-  window.__mprMusic = () => ({ track: current, playing: engine ? !!wa.src && wa.track === current : !!el && !el.paused, engine: !!engine });
+  window.__mprMusic = () => ({ track: current, playing: !!el && !el.paused });
 }
 
 // player's music volume from the options menu, 0..1

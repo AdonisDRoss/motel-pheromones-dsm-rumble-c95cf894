@@ -1,7 +1,7 @@
 // Player options: CPU difficulty plus music / sound-effect volume.
 // Saved in the browser when it can be (private windows may refuse, that's fine).
 import { setMusicVolume } from "./audio/music";
-import { setSfxVolume, setTvAudio } from "./audio/sfx";
+import { setSfxVolume } from "./audio/sfx";
 
 // How the CPU plays at each level.
 //   react:    multiplier on its block / anti-air / punish chances
@@ -18,8 +18,7 @@ export const DIFFICULTIES = [
 ];
 
 const KEY = "mpr-settings";
-// tvAudio: play effects through plain <audio> players (for phones sent to a TV over HDMI)
-const state = { difficulty: "normal", music: 8, sfx: 8, tvAudio: false };
+const state = { difficulty: "normal", music: 8, sfx: 8 };
 const listeners = new Set();
 
 try {
@@ -32,13 +31,11 @@ try {
       state[k] = Math.max(0, Math.min(10, Math.round(saved[k])));
     }
   }
-  state.tvAudio = saved.tvAudio === true;
 } catch {
   // no storage available, keep defaults
 }
 setMusicVolume(state.music / 10);
 setSfxVolume(state.sfx / 10);
-setTvAudio(state.tvAudio);
 
 export function getSettings() {
   return { ...state };
@@ -52,7 +49,6 @@ export function updateSettings(patch) {
   Object.assign(state, patch);
   setMusicVolume(state.music / 10);
   setSfxVolume(state.sfx / 10);
-  setTvAudio(state.tvAudio);
   try {
     localStorage.setItem(KEY, JSON.stringify(state));
   } catch {

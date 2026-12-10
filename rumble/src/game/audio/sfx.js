@@ -1,4 +1,4 @@
-import { setMusicEngine, setMusicMuted } from "./music";
+import { setMusicMuted } from "./music";
 import koSample from "../../assets/audio/ko.mp3";
 import round1Call from "../../assets/audio/round1.mp3";
 import round2Call from "../../assets/audio/round2.mp3";
@@ -14,14 +14,8 @@ import ann7 from "../../assets/audio/announcer/one.mp3";
 import ann8 from "../../assets/audio/announcer/winner.mp3";
 import ann9 from "../../assets/audio/announcer/the-winner.mp3";
 
-// Sound effects and announcer, played by a Web Audio engine.
-//
-// Normal: the engine runs at 44.1 kHz (every clip and song is 44.1 kHz) next to the music's
-// own <audio> element. That's what sounds right on a phone speaker.
-// TV sound (Options): iPhones sent to a TV over an HDMI adapter garble everything (slow,
-// deep, choppy) as soon as a second audio stream opens next to the music. So in TV mode
-// the music moves INTO this engine (music.js setMusicEngine) and the engine runs at the
-// phone's own rate: one stream, nothing to fight over.
+// Sound effects and announcer, played by a Web Audio engine running at 44.1 kHz (the rate
+// every clip and song is at) next to the music's own <audio> element.
 
 // announcer clips in use (the rest of the pack sits in assets/audio/announcer/, unused)
 const ANNOUNCER = { "player-one": ann0, "player-two": ann1, "prepare-yourself": ann2, "final-round": ann3, "fight": ann4, "three": ann5, "two": ann6, "one": ann7, "winner": ann8, "the-winner": ann9 };
@@ -34,7 +28,6 @@ let master = null;
 let muted = false;
 let sfxVol = 0.8;
 let noiseBuffer = null;
-let tvMode = false;
 
 const AC = () => (typeof window > "u" ? null : window.AudioContext || window.webkitAudioContext || null);
 
@@ -58,7 +51,7 @@ function ensure() {
     // every clip and song is 44.1 kHz; running the engine at the same rate stops iPhones
     // from switching hardware rates mid-game, which left voices playing deep and slow
     try {
-      ctx = tvMode ? new C() : new C({ sampleRate: 44100 });
+      ctx = new C({ sampleRate: 44100 });
     } catch {
       ctx = new C();
     }
@@ -253,23 +246,6 @@ function playBuffer(buf, gain) {
   src.connect(g);
   g.connect(master);
   src.start();
-}
-
-// ---------- TV sound on/off (from settings) ----------
-export function setTvAudio(on) {
-  if (on === tvMode) {
-    return;
-  }
-  tvMode = on;
-  // start over with a fresh engine at the right rate (made on the next sound or tap)
-  if (ctx) {
-    const old = ctx;
-    ctx = null;
-    master = null;
-    old.close?.().catch(() => {
-    });
-  }
-  setMusicEngine(on ? () => ensure() : null);
 }
 
 // ---------- what the game calls ----------
