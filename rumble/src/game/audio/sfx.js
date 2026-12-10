@@ -1,4 +1,4 @@
-import { onMusicStart, setMusicMuted } from "./music";
+import { onBeforeMusic, onMusicStart, setMusicMuted } from "./music";
 import koSample from "../../assets/audio/ko.mp3";
 import round1Call from "../../assets/audio/round1.mp3";
 import round2Call from "../../assets/audio/round2.mp3";
@@ -115,6 +115,34 @@ export function checkAudioRoute() {
   }
 }
 if (typeof window !== "undefined") {
+  // Tell iOS this page plays game audio (Safari 16.4+). Otherwise the phone flips audio
+  // modes the moment the first sound effect plays over the music, which glitches the
+  // sound, worst of all through an HDMI adapter to a TV.
+  try {
+    if (navigator.audioSession) {
+      navigator.audioSession.type = "playback";
+    }
+  } catch {
+  }
+  // start the effects engine in the same tap that starts the music (title screen), so any
+  // audio setup the phone does happens once, up front, not mid-song at fighter select
+  onBeforeMusic(() => {
+    if (!ctx) {
+      ensure();
+    }
+  });
+  // and wake it (resume) on the very first tap or key press, wherever that happens
+  const wake = () => {
+    ensure();
+    if (ctx && ctx.state === "running") {
+      for (const t of ["pointerdown", "pointerup", "touchend", "click", "keydown"]) {
+        window.removeEventListener(t, wake, true);
+      }
+    }
+  };
+  for (const t of ["pointerdown", "pointerup", "touchend", "click", "keydown"]) {
+    window.addEventListener(t, wake, { capture: true, passive: true });
+  }
   // a new song changing the hardware rate, a cable/headphones going in, coming back to the tab
   onMusicStart(() => setTimeout(checkAudioRoute, 500));
   navigator.mediaDevices?.addEventListener?.("devicechange", () => setTimeout(checkAudioRoute, 300));
