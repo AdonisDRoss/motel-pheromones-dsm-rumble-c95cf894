@@ -40,6 +40,11 @@ export const resetProjectiles = () => {
   projectiles.length = 0;
 };
 
+// true while this fighter has a projectile of this kind in the air (Hew's guitar, say)
+export function hasProjectile(owner, anim) {
+  return projectiles.some((p) => p.owner === owner && p.anim === anim);
+}
+
 export function spawnProjectile(owner, spec) {
   const dir = owner.facing;
   projectiles.push({ x: dir === 1 ? owner.x + owner.w : owner.x - spec.w, y: owner.y + spec.yOff, w: spec.w, h: spec.h, vx: dir * spec.speed, damage: spec.dmg, knockback: spec.kb, life: spec.life, age: 0, owner, anim: spec.anim, ink: spec.ink, hue: spec.hue });

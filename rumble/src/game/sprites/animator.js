@@ -2,6 +2,7 @@ import { ANIM_FALLBACK } from "../moves";
 import { getKeyedSprite, loadKeyedSprite } from "./loader";
 import { FIGHTER_ANIMS } from "./manifest";
 import { WALK_MAX } from "../types";
+import { hasProjectile } from "../projectiles";
 
 const states = /* @__PURE__ */ new WeakMap();
 
@@ -49,6 +50,10 @@ function pickAnim(f) {
     return "carry";
   }
   if (f.attackKind !== "none" && f.moveAnim) {
+    // Hew lets go of his guitar on release: empty hands for the follow-through
+    if (f.moveAnim === "bassToss" && f.attackStartup <= 0) {
+      return "tossEmpty";
+    }
     if (f.attackKind === "light" && f.onGround && !f.crouching) {
       if (f.lightChain >= 3) {
         return "lightAttack3";
@@ -88,7 +93,12 @@ function pickAnim(f) {
   }
   const speed = Math.abs(f.vx);
   // normal forward walking (up to ~1.05x WALK_MAX) uses the walk cycle; run is for faster movement (tag rushes etc.)
-  return speed > WALK_MAX * 1.15 ? "run" : speed > 0.6 ? "walk" : "idle";
+  const still = speed > WALK_MAX * 1.15 ? "run" : speed > 0.6 ? "walk" : "idle";
+  // standing around while his guitar is still flying: no guitar in his hands
+  if (still === "idle" && f.id === "Hew" && hasProjectile(f, "bassToss")) {
+    return "tossEmpty";
+  }
+  return still;
 }
 
 function getDef(f, key) {
