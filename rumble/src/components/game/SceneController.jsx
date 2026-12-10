@@ -18,7 +18,7 @@ export function SceneController() {
   // online: P2 is playing on their own phone from a video stream and picks on their device
   const [online, setOnline] = useState(false);
   const [p1, setP1] = useState(["JT", "Hew", "Donny"]);
-  const [p2, setP2] = useState(["Bird", "Amber", "Stan Lee"]);
+  const [p2, setP2] = useState(["Jackson", "Amber", "Johnny"]);
   const [stageId, setStageId] = useState("leftys");
   // title theme everywhere outside a fight; the stage starts its own track
   useEffect(() => {

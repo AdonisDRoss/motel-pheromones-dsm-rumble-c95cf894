@@ -54,7 +54,7 @@ function drawDebugBoxes(ctx, fighters) {
   ctx.restore();
 }
 
-export function GameCanvas({ p1Roster = ["JT", "Hew", "Donny"], p2Roster = ["Bird", "Amber", "Stan Lee"], aiOpponent = true, training = false, spectate = false, stageId = "leftys", onExit }) {
+export function GameCanvas({ p1Roster = ["JT", "Hew", "Donny"], p2Roster = ["Jackson", "Amber", "Johnny"], aiOpponent = true, training = false, spectate = false, stageId = "leftys", onExit }) {
   // a connected controller replaces the on-screen buttons
   const [padOn, setPadOn] = useState(isGamepadConnected());
   useEffect(() => onGamepadChange(setPadOn), []);
