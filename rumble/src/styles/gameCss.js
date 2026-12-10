@@ -1705,13 +1705,13 @@ initial-value: 1;
 .mobile-controls .shoulder-l {
   position: absolute;
   left: max(16px, env(safe-area-inset-left));
-  top: max(12px, env(safe-area-inset-top));
+  top: calc(19% + 4px); /* just under the health bars so the fighter photos stay visible */
   pointer-events: auto;
 }
 .mobile-controls .shoulder-r {
   position: absolute;
   right: max(16px, env(safe-area-inset-right));
-  top: max(12px, env(safe-area-inset-top));
+  top: calc(19% + 4px); /* just under the health bars so the fighter photos stay visible */
   pointer-events: auto;
 }
 }

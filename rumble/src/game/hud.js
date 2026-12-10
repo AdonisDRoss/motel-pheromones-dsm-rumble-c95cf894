@@ -1,6 +1,47 @@
 import { FIGHTER_COLORS } from "./fighter";
 import { activeFighter } from "./team";
 import { METER_MAX, STAGE_W } from "./types";
+import { PORTRAIT_ART } from "./sprites/manifest";
+
+// face photos, loaded once; fighters without one keep their initials tile
+const faceCache = {};
+function faceFor(id) {
+  const url = PORTRAIT_ART[id];
+  if (!url || typeof Image === "undefined") {
+    return null;
+  }
+  if (!faceCache[id]) {
+    faceCache[id] = new Image();
+    faceCache[id].src = url;
+  }
+  const img = faceCache[id];
+  return img.complete && img.naturalWidth ? img : null;
+}
+
+// photo (or initials) clipped to a square; greyed out when KO'd
+function drawFace(ctx, f, x, y, size, fontPx) {
+  const img = faceFor(f.id);
+  if (img) {
+    ctx.drawImage(img, x, y, size, size);
+    if (f.ko) {
+      ctx.fillStyle = "hsla(0, 0%, 10%, 0.65)";
+      ctx.fillRect(x, y, size, size);
+    }
+    return;
+  }
+  ctx.fillStyle = f.ko ? "hsl(0,0%,22%)" : FIGHTER_COLORS[f.id] ?? f.color;
+  ctx.fillRect(x, y, size, size);
+  const g = ctx.createLinearGradient(x, y, x, y + size);
+  g.addColorStop(0, "hsla(0, 0%, 100%, 0.25)");
+  g.addColorStop(1, "hsla(0,0%,0%,0.25)");
+  ctx.fillStyle = g;
+  ctx.fillRect(x, y, size, size);
+  ctx.fillStyle = "hsl(0,0%,8%)";
+  ctx.font = `bold ${fontPx}px Bangers, Impact, sans-serif`;
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.fillText(initialsFor(f.id), x + size / 2, y + size / 2 + 1);
+}
 
 export function drawHud(ctx, p1, p2, timeSec = null, round = 1, wins = null) {
   const rightBarsX = STAGE_W - 14 - 64 - 10;
@@ -61,18 +102,7 @@ function drawPortrait(ctx, f, x, y, size, side) {
     ctx.fillStyle = f.meterKind === "rage" ? `hsla(0, 95%, 60%, ${0.3 + 0.4 * pulse})` : `hsla(195, 90%, 60%, ${0.3 + 0.4 * pulse})`;
     ctx.fillRect(x - 3, y - 3, size + 6, size + 6);
   }
-  ctx.fillStyle = f.ko ? "hsl(0,0%,22%)" : FIGHTER_COLORS[f.id] ?? f.color;
-  ctx.fillRect(x, y, size, size);
-  const g = ctx.createLinearGradient(x, y, x, y + size);
-  g.addColorStop(0, "hsla(0, 0%, 100%, 0.25)");
-  g.addColorStop(1, "hsla(0,0%,0%,0.25)");
-  ctx.fillStyle = g;
-  ctx.fillRect(x, y, size, size);
-  ctx.fillStyle = "hsl(0,0%,8%)";
-  ctx.font = "bold 28px Bangers, Impact, sans-serif";
-  ctx.textAlign = "center";
-  ctx.textBaseline = "middle";
-  ctx.fillText(initialsFor(f.id), x + size / 2, y + size / 2);
+  drawFace(ctx, f, x, y, size, 28);
   ctx.lineWidth = 3;
   ctx.strokeStyle = "hsl(52,100%,55%)";
   ctx.strokeRect(x, y, size, size);
@@ -194,20 +224,16 @@ function drawCenterPlate(ctx, cx, top, w, h, timeSec, round = 1) {
 
 function drawTeammateChips(ctx, team, x, y, portraitSize, side) {
   ctx.save();
-  const chip = 14;
+  const chip = 20;
   const gap = 4;
   team.fighters.map((f, i) => ({ f, i })).filter((r) => r.i !== team.activeIndex).forEach((r, idx) => {
     const cx = side === "left" ? x + idx * (chip + gap) : x + portraitSize - chip - idx * (chip + gap);
-    ctx.fillStyle = r.f.ko ? "hsl(0,0%,22%)" : FIGHTER_COLORS[r.f.id] ?? r.f.color;
-    ctx.fillRect(cx, y, chip, chip);
+    drawFace(ctx, r.f, cx, y, chip, 8);
     ctx.lineWidth = 1.5;
     ctx.strokeStyle = "hsl(52,100%,55%)";
     ctx.strokeRect(cx, y, chip, chip);
-    ctx.font = "bold 8px Bangers, Impact, sans-serif";
-    ctx.fillStyle = "hsl(0,0%,8%)";
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
-    ctx.fillText(initialsFor(r.f.id), cx + chip / 2, cx ? y + chip / 2 + 1 : y + chip / 2);
     const hpPct = Math.max(0, r.f.hp / r.f.maxHp);
     ctx.fillStyle = "hsla(0,0%,0%,0.6)";
     ctx.fillRect(cx, y + chip + 1, chip, 3);

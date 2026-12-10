@@ -1089,8 +1089,8 @@ export function GameCanvas({ p1Roster = ["JT", "Hew", "Donny"], p2Roster = ["Bir
       ctx.font = "12px 'Special Elite', monospace";
       ctx.fillStyle = "hsla(45, 25%, 94%, 0.85)";
       if (spectate) {
-        ctx.textAlign = "center";
-        ctx.fillText("SPECTATING \xB7 CPU VS CPU \xB7 ESC / P to pause \xB7 difficulty in pause menu", STAGE_W / 2, STAGE_H - 14);
+        ctx.textAlign = "left";
+        ctx.fillText("SPECTATING \xB7 CPU VS CPU \xB7 ESC / P to pause", 20, STAGE_H - 14);
       } else {
       ctx.textAlign = "left";
       ctx.fillText("P1: WASD \xB7 F=A G=B R=X T=Y \xB7 \u2192+T carry \xB7 \u2190+T throw \xB7 Q ultimate \xB7 H tag", 20, STAGE_H - 14);
@@ -1158,19 +1158,11 @@ export function GameCanvas({ p1Roster = ["JT", "Hew", "Donny"], p2Roster = ["Bir
     };
   }, [p1Roster, p2Roster, stageId]);
   return <div ref={wrapRef} className={isFs ? "game-shell is-fullscreen" : "game-shell relative w-full max-w-[1024px] mx-auto"} onPointerDown={() => unlockAudio()}>
-    {onExit && <button type="button" onClick={onExit} className="absolute top-3 left-3 z-30 bg-ink text-electric-yellow border-2 border-electric-yellow rounded px-3 py-1 font-display text-sm hover:bg-hot-pink hover:text-ink hover:border-ink transition-colors shadow-lg">
-    ◀ MENU
-  </button>}
     <canvas ref={canvasRef} width={STAGE_W} height={STAGE_H} className={isFs ? "game-canvas bg-night" : "game-canvas w-full h-auto border-4 border-ink rounded-md shadow-2xl bg-night"} style={{ imageRendering: "pixelated" }} />
-    <button type="button" onClick={toggleFullscreen} aria-label={isFs ? "Exit full screen" : "Enter full screen"} className="absolute top-3 right-14 z-30 bg-ink text-electric-yellow border-2 border-electric-yellow rounded-full p-2 hover:bg-hot-pink hover:text-ink hover:border-ink transition-colors shadow-lg">
-      {isFs ? <Minimize2 className="w-5 h-5" /> : <Maximize2 className="w-5 h-5" />}
-    </button>
-    <button type="button" onClick={toggleMute} aria-label={muted ? "Unmute" : "Mute"} className="absolute top-3 right-3 z-30 bg-ink text-electric-yellow border-2 border-electric-yellow rounded-full p-2 hover:bg-hot-pink hover:text-ink hover:border-ink transition-colors shadow-lg">
-      {muted ? <VolumeX className="w-5 h-5" /> : <Volume2 className="w-5 h-5" />}
-    </button>
-    <button type="button" onClick={togglePause} aria-label="Pause" title="Pause (P / Esc)" className="absolute top-3 right-[9rem] z-40 bg-ink text-electric-yellow border-2 border-electric-yellow rounded-full px-3 py-1.5 font-display text-sm hover:bg-hot-pink hover:text-ink hover:border-ink transition-colors shadow-lg">
+    {/* one small pause button, bottom centre between the touch clusters; menu, sound, full screen and hitboxes live in the pause screen */}
+    {!paused && <button type="button" onClick={togglePause} aria-label="Pause" title="Pause (P / Esc)" className="absolute bg-ink text-electric-yellow border-2 border-electric-yellow rounded-full px-3 py-1 font-display text-sm hover:bg-hot-pink hover:text-ink transition-colors shadow-lg" style={{ left: "50%", transform: "translateX(-50%)", zIndex: 120, opacity: 0.8, bottom: "calc(env(safe-area-inset-bottom) + 0.6rem)" }}>
       II
-    </button>
+    </button>}
     {matchMenu && <MatchEndMenu menu={matchMenu} sel={matchSel} setSel={setMatchSel} onRematch={() => rematchRef.current?.()} onSelect={() => onExit?.()} />}
     {paused && (() => {
         const roster = Array.from(/* @__PURE__ */ new Set([...p1Roster, ...training ? [] : p2Roster]));
@@ -1218,6 +1210,18 @@ export function GameCanvas({ p1Roster = ["JT", "Hew", "Donny"], p2Roster = ["Bir
         </span>}
             <button type="button" onClick={togglePause} className="bg-electric-yellow text-ink font-display px-3 py-0.5 border-2 border-ink text-sm">
               RESUME
+            </button>
+            <button type="button" onClick={toggleMute} aria-label={muted ? "Unmute" : "Mute"} className="inline-flex items-center gap-1 border-2 border-electric-yellow text-electric-yellow px-2 py-0.5 font-display text-sm">
+              {muted ? <VolumeX className="w-4 h-4" /> : <Volume2 className="w-4 h-4" />}
+              {muted ? "SOUND OFF" : "SOUND ON"}
+            </button>
+            <button type="button" onClick={toggleFullscreen} className="inline-flex items-center gap-1 border-2 border-electric-yellow text-electric-yellow px-2 py-0.5 font-display text-sm">
+              {isFs ? <Minimize2 className="w-4 h-4" /> : <Maximize2 className="w-4 h-4" />}
+              {isFs ? "EXIT FULL SCREEN" : "FULL SCREEN"}
+            </button>
+            <button type="button" onClick={() => toggleDebug()} className={"inline-flex items-center gap-1 border-2 px-2 py-0.5 font-display text-sm " + (debugOn ? "bg-hot-pink text-ink border-hot-pink" : "border-electric-yellow text-electric-yellow")}>
+              <Bug className="w-4 h-4" />
+              {debugOn ? "HITBOXES ON" : "HITBOXES"}
             </button>
             {onExit && <button type="button" onClick={onExit} className="border-2 border-hot-pink text-hot-pink px-2 py-0.5 font-display text-sm">
           MENU
@@ -1273,9 +1277,6 @@ export function GameCanvas({ p1Roster = ["JT", "Hew", "Donny"], p2Roster = ["Bir
               </span>
             </button>)}
       </div>}
-    <button type="button" onClick={() => toggleDebug()} aria-label={debugOn ? "Hide debug overlays" : "Show debug overlays"} title="Debug overlays (F3)" className={"absolute top-3 right-[6.25rem] z-30 border-2 rounded-full p-2 transition-colors shadow-lg " + (debugOn ? "bg-hot-pink text-ink border-ink" : "bg-ink text-electric-yellow border-electric-yellow hover:bg-hot-pink hover:text-ink hover:border-ink")}>
-      <Bug className="w-5 h-5" />
-    </button>
     <div className="hidden [@media(pointer:coarse)]:block">
       {!paused && !padOn && !spectate && <MobileGamepad input={inputMgr} />}
     </div>
