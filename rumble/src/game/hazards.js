@@ -4,6 +4,7 @@ import { burstAt } from "./fx/particles";
 import { addTrauma } from "./fx/shake";
 import { PLATFORMS, PLATFORM_INDEX, WORLD } from "./stages/current";
 import { drawLmnopHazards, makeLmnopHazards, tickLmnopHazards } from "./lmnopHazards";
+import { drawCoopHazards, makeCoopHazards, tickCoopHazards } from "./coopHazards";
 import { STAGE_H, STAGE_W } from "./types";
 
 const FLOOR_TOP = STAGE_H - 80;
@@ -46,6 +47,9 @@ export function makeHazards() {
   if (WORLD.id === "lmnop") {
     return makeLmnopHazards();
   }
+  if (WORLD.id === "coop") {
+    return makeCoopHazards();
+  }
   const suv = PLATFORMS[PLATFORM_INDEX.suv];
   const signX = Math.round(STAGE_W * 0.48);
   const ventX = Math.round(STAGE_W * 0.28);
@@ -78,6 +82,9 @@ function rectsOverlap(ax, ay, aw, ah, bx, by, bw, bh) {
 export function tickHazards(list, fighters) {
   if (WORLD.id === "lmnop") {
     return tickLmnopHazards(list, fighters);
+  }
+  if (WORLD.id === "coop") {
+    return tickCoopHazards(list, fighters);
   }
   const out = [];
   for (const hz of list) {
@@ -252,6 +259,10 @@ function tickGirder(hz, fighters, out) {
 export function drawHazards(ctx, list) {
   if (WORLD.id === "lmnop") {
     drawLmnopHazards(ctx, list);
+    return;
+  }
+  if (WORLD.id === "coop") {
+    drawCoopHazards(ctx, list);
     return;
   }
   for (const hz of list) {
