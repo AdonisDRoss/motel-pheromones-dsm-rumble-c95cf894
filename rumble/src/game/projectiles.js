@@ -5,6 +5,7 @@ import pickArt from "../assets/sprites/jackson/pick.webp";
 import hatArt from "../assets/sprites/donny/hat.webp";
 import shirtArt from "../assets/sprites/greg/flamingShirt.webp";
 import inkGlobArt from "../assets/sprites/greg/inkGlob.webp";
+import guitarTossArt from "../assets/sprites/hew/guitarToss.png";
 
 // Projectiles drawn in code (never looked up in the fighter's sprite sheet, so they can't pick up a character frame).
 // Greg's projectile art: a spinning flaming shirt and a wobbling ink glob
@@ -17,6 +18,8 @@ const loadImg = (src) => {
   return im;
 };
 const ART = { shirt: { img: loadImg(shirtArt), frames: 4, w: 58, every: 4 }, inkGlob: { img: loadImg(inkGlobArt), frames: 3, w: 74, every: 5 } };
+// Hew's thrown guitar: pixel art made from the photo of his real guitar, spun in code
+const guitarImg = loadImg(guitarTossArt);
 const hatImg = typeof Image !== "undefined" ? new Image() : null;
 if (hatImg) {
   hatImg.src = hatArt;
@@ -249,6 +252,20 @@ export function drawProjectiles(ctx, list = projectiles) {
         ctx.fillStyle = `hsla(${(p.hue ?? 46) - 6},100%,75%,${0.8 * fade})`;
         ctx.fillRect(sx, sy, 3, 3);
       }
+      ctx.restore();
+      continue;
+    }
+    if (!anim && p.anim === "bassToss" && guitarImg?.complete && guitarImg.naturalWidth) {
+      ctx.save();
+      ctx.translate(p.x + p.w / 2, p.y + p.h / 2);
+      ctx.scale(p.vx < 0 ? -1 : 1, 1);
+      ctx.rotate(p.age * 0.3);
+      ctx.imageSmoothingEnabled = false;
+      ctx.shadowColor = "hsla(85,100%,60%,0.8)";
+      ctx.shadowBlur = 10;
+      const gh = 64; // about as long as Hew is tall from waist up
+      const gw = gh * (guitarImg.naturalWidth / guitarImg.naturalHeight);
+      ctx.drawImage(guitarImg, -gw / 2, -gh / 2, gw, gh);
       ctx.restore();
       continue;
     }
