@@ -9,7 +9,7 @@ import leftysBg from "../../assets/stages/leftys-bg.jpg";
 import leftysSky from "../../assets/stages/leftys-sky.jpg";
 
 const FLOOR_TOP = STAGE_H - 80;
-export const LEFTYS_S = 0.4; // world px per painting px (door is a bit taller than a fighter)
+export const LEFTYS_S = 0.44; // world px per painting px (door comfortably taller than a fighter)
 const PAINT_W = 2056 * LEFTYS_S;
 const PAINT_H = 765 * LEFTYS_S;
 const FLOOR_PY = 612; // the sidewalk in the painting
@@ -79,8 +79,9 @@ export const LEFTYS_STAGE = {
   platformIndex: PLATFORM_INDEX,
   cameraTop: Math.round(LEFTYS_BG_Y - SKY_EXT),
   cameraBottom: Math.round(LEFTYS_BG_Y + PAINT_H) - 2,
-  minZoom: 1.9,
-  maxZoom: 2.3,
+  // zoom limits scale with the painting so the framing stays the same
+  minZoom: 1.9 * 0.4 / LEFTYS_S,
+  maxZoom: 2.3 * 0.4 / LEFTYS_S,
   draw: drawStage,
   music: "leftys",
 };

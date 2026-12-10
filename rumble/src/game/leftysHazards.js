@@ -30,7 +30,7 @@ const load = (src) => {
 };
 // strip layouts from the cutter: frame size, anchor point inside a frame, world units per strip px
 const SIGN = { img: load(signArt), frames: 6, w: 139, h: 161, ax: 137, ay: 160, k: 0.72 };
-const VENT = { img: load(ventArt), frames: 5, w: 109, h: 233, ax: 54, ay: 232, k: 0.84 };
+const VENT = { img: load(ventArt), frames: 5, w: 109, h: 233, ax: 54, ay: 232, k: 0.92 };
 const WIRE = { img: load(wireArt), frames: 4, w: 177, h: 82, ax: 1, ay: 81, k: 0.56 };
 const GIRDER = { img: load(girderArt), frames: 4, w: 175, h: 57, ax: 87, ay: 56, k: 0.68, top: 25 };
 const EARL = { img: load(earlArt), frames: 8, w: 141, h: 160, ax: 55, ay: 159, k: 0.57 };
