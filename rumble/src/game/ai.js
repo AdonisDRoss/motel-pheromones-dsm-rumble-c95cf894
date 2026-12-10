@@ -2,6 +2,7 @@ import { activeFighter } from "./team";
 import { difficultyProfile } from "./settings";
 import { profileFor } from "./moves";
 import { PLATFORMS } from "./stages/current";
+import { WALK_MAX } from "./types";
 
 // CPU opponent. Instead of walking in and jabbing forever, it reads the
 // distance and what the player is doing, then picks a short "plan" (a few
@@ -263,20 +264,42 @@ function navigate(brain, me, foe, into, diff, style) {
   }
   // where can it stand right now? (anywhere on the floor, or along its current ledge)
   const sup = ledgeUnder(me);
-  const sx0 = sup && sup.passThrough ? sup.x - me.w + 8 : 0;
-  const sx1 = sup && sup.passThrough ? sup.x + sup.w - 8 : 1e9;
-  // where would it have to be to go straight up into the ledge?
-  const lo = Math.max(sx0, step.x + 10);
-  const hi = Math.min(sx1, step.x + step.w - me.w - 10);
+  const sx0 = sup && sup.passThrough ? sup.x - me.w + 10 : 0;
+  const sx1 = sup && sup.passThrough ? sup.x + sup.w - 10 : 1e9;
+  // straight up works if it can stand somewhere that also overlaps the ledge above
+  const lo = Math.max(sx0, step.x - me.w + 16);
+  const hi = Math.min(sx1, step.x + step.w - 16);
   let goalX;
   let dirJump = 0;
   if (lo <= hi) {
     goalX = Math.max(lo, Math.min(hi, foeCx - me.w / 2));
   } else {
-    // ledges don't overlap: run to the edge nearest the next ledge and jump across
-    dirJump = step.x + step.w / 2 > meCx ? 1 : -1;
-    // take off a step back from the lip: jump fires 3 frames after the press, still walking
-    goalX = dirJump > 0 ? sx1 - 16 : sx0 + 16;
+    // no air control once airborne, so pick the takeoff spot that lands a running jump on it
+    const pr = profileFor(me.id);
+    const v = -pr.jumpVy;
+    const up = meFeet - step.y;
+    const t = (v + Math.sqrt(Math.max(0, v * v - 2 * pr.gravity * up))) / pr.gravity;
+    const travel = WALK_MAX * pr.walk * pr.drift * 1.1 * t;
+    const buf = WALK_MAX * pr.walk * 3; // still walking during the 3-frame jump buffer
+    // anywhere it lands overlapping the ledge is fine; aim for the middle when it can
+    const landLo = step.x - me.w + 14;
+    const landHi = step.x + step.w - 14;
+    const landMid = step.x + step.w / 2 - me.w / 2;
+    const opts = [1, -1].map((d) => {
+      const shift = d * (travel + buf);
+      const a = Math.max(sx0, Math.min(landLo, landHi) - shift);
+      const b = Math.min(sx1, Math.max(landLo, landHi) - shift);
+      return a <= b ? { d, x: Math.max(a, Math.min(b, landMid - shift)) } : null;
+    }).filter(Boolean);
+    const pick = opts.sort((a, b) => Math.abs(a.x - me.x) - Math.abs(b.x - me.x))[0];
+    if (pick) {
+      dirJump = pick.d;
+      goalX = pick.x;
+    } else {
+      // can't land it cleanly from here: best effort from the nearest lip
+      dirJump = step.x + step.w / 2 > meCx ? 1 : -1;
+      goalX = dirJump > 0 ? sx1 - 16 : sx0 + 16;
+    }
   }
   if (Math.abs(me.x - goalX) > (dirJump ? 6 : 10)) {
     into[goalX > me.x ? "right" : "left"] = true;
