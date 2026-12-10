@@ -46,6 +46,8 @@ function writeFull(result) {
   }
   const html = page(js);
   fs.writeFileSync(path.join(docs, "index.html"), html);
+  // home-screen icons (Add to Home Screen on iPhone / Android)
+  for (const f of fs.readdirSync(path.join(root, "src/icons"))) fs.copyFileSync(path.join(root, "src/icons", f), path.join(docs, f));
   console.log("wrote docs/index.html", mb(html.length), "+ docs/assets", mb(bytes), "(GitHub, full quality)");
 }
 
