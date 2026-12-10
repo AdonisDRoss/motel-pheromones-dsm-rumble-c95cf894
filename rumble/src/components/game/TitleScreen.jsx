@@ -2,7 +2,7 @@ import { useState, useEffect } from "react";
 import titleArt from "../../assets/title.jpg";
 
 export function TitleScreen({ onStart, onControls, onOptions }) {
-  const items = [{ label: "3V3 RUMBLE", run: () => onStart("3v3") }, { label: "1V1 DUEL", run: () => onStart("1v1") }, { label: "TRAINING", run: () => onStart("training") }, ...onOptions ? [{ label: "OPTIONS", run: onOptions }] : [], ...onControls ? [{ label: "CONTROLS", run: onControls }] : []];
+  const items = [{ label: "3V3 RUMBLE", run: () => onStart("3v3") }, { label: "1V1 DUEL", run: () => onStart("1v1") }, { label: "SPECTATE", run: () => onStart("spectate") }, { label: "TRAINING", run: () => onStart("training") }, ...onOptions ? [{ label: "OPTIONS", run: onOptions }] : [], ...onControls ? [{ label: "CONTROLS", run: onControls }] : []];
   const [selected, setSelected] = useState(0);
   useEffect(() => {
     const onKey = (e) => {

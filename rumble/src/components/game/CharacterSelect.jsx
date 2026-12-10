@@ -16,7 +16,7 @@ function labelFor(id) {
   return BUILTIN_FIGHTERS.includes(id) ? id : listCustomFighters().find((custom) => custom.id === id)?.name ?? id;
 }
 
-export function CharacterSelect({ onConfirm, onBack, mode = "3v3", training = false }) {
+export function CharacterSelect({ onConfirm, onBack, mode = "3v3", training = false, spectate = false }) {
   const PICKS = mode === "1v1" ? 1 : 3;
   const [p1, setP1] = useState([]);
   const [p2, setP2] = useState(training ? ["Dummy"] : []);
@@ -137,9 +137,9 @@ export function CharacterSelect({ onConfirm, onBack, mode = "3v3", training = fa
         ◀ TITLE
       </button>
       <div className="font-display text-base sm:text-2xl text-paper [@media(pointer:coarse)_and_(orientation:landscape)]:text-sm">
-        {mode === "1v1" ? "PICK YOUR FIGHTER" : "PICK YOUR CREW"}
+        {spectate ? "PICK BOTH CREWS" : mode === "1v1" ? "PICK YOUR FIGHTER" : "PICK YOUR CREW"}
         <span className="ml-2 font-punk text-xs text-electric-yellow">
-          {mode.toUpperCase()}
+          {spectate ? "CPU VS CPU" : mode.toUpperCase()}
         </span>
       </div>
       <div className="flex items-center gap-2">

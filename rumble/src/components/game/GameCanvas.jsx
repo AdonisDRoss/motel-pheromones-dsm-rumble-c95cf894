@@ -54,7 +54,7 @@ function drawDebugBoxes(ctx, fighters) {
   ctx.restore();
 }
 
-export function GameCanvas({ p1Roster = ["JT", "Hew", "Donny"], p2Roster = ["Bird", "Amber", "Stan Lee"], aiOpponent = true, training = false, stageId = "leftys", onExit }) {
+export function GameCanvas({ p1Roster = ["JT", "Hew", "Donny"], p2Roster = ["Bird", "Amber", "Stan Lee"], aiOpponent = true, training = false, spectate = false, stageId = "leftys", onExit }) {
   // a connected controller replaces the on-screen buttons
   const [padOn, setPadOn] = useState(isGamepadConnected());
   useEffect(() => onGamepadChange(setPadOn), []);
@@ -250,6 +250,8 @@ export function GameCanvas({ p1Roster = ["JT", "Hew", "Donny"], p2Roster = ["Bir
     const i1 = makeInputState();
     const i2 = makeInputState();
     const aiBrainP2 = makeAiBrain();
+    const aiBrainP1 = makeAiBrain(); // spectator mode: P1 plays itself too
+    let matchEndN = 0;
     const camera = makeCamera();
     camera.cx = (WORLD.spawnP1 + WORLD.spawnP2) / 2 + 22;
     camera.zoom = minZoomFor();
@@ -544,6 +546,7 @@ export function GameCanvas({ p1Roster = ["JT", "Hew", "Donny"], p2Roster = ["Bir
       }
     };
     rematchRef.current = () => {
+      matchEndN = 0;
       setMatchMenu(null);
       newRound(); // matchOver is still set, so this wipes the score and starts round 1
     };
@@ -755,6 +758,9 @@ export function GameCanvas({ p1Roster = ["JT", "Hew", "Donny"], p2Roster = ["Bir
     };
     const playStep = () => {
       input.read(P1_KEYS, i1);
+      if (spectate) {
+        tickAi(aiBrainP1, teamP1, teamP2, i1);
+      }
       if (cine) {
         cine.n++;
         const { a: attacker, t: victim } = cine;
@@ -995,6 +1001,11 @@ export function GameCanvas({ p1Roster = ["JT", "Hew", "Donny"], p2Roster = ["Bir
         } else if (phase === "matchEnd") {
           tickParticles();
           tickSplashes();
+          // spectator mode keeps running: rematch by itself after a few seconds
+          if (spectate && ++matchEndN > 600) {
+            matchEndN = 0;
+            rematchRef.current?.();
+          }
         }
         input.endFrame();
       }
@@ -1077,10 +1088,15 @@ export function GameCanvas({ p1Roster = ["JT", "Hew", "Donny"], p2Roster = ["Bir
       ctx.save();
       ctx.font = "12px 'Special Elite', monospace";
       ctx.fillStyle = "hsla(45, 25%, 94%, 0.85)";
+      if (spectate) {
+        ctx.textAlign = "center";
+        ctx.fillText("SPECTATING \xB7 CPU VS CPU \xB7 ESC / P to pause \xB7 difficulty in pause menu", STAGE_W / 2, STAGE_H - 14);
+      } else {
       ctx.textAlign = "left";
       ctx.fillText("P1: WASD \xB7 F=A G=B R=X T=Y \xB7 \u2192+T carry \xB7 \u2190+T throw \xB7 Q ultimate \xB7 H tag", 20, STAGE_H - 14);
       ctx.textAlign = "right";
       ctx.fillText("Arrows \xB7 J=A K=B U=X I=Y \xB7 L tag :P2", STAGE_W - 20, STAGE_H - 14);
+      }
       ctx.restore();
       if (cine) {
         ctx.save();
@@ -1261,7 +1277,7 @@ export function GameCanvas({ p1Roster = ["JT", "Hew", "Donny"], p2Roster = ["Bir
       <Bug className="w-5 h-5" />
     </button>
     <div className="hidden [@media(pointer:coarse)]:block">
-      {!paused && !padOn && <MobileGamepad input={inputMgr} />}
+      {!paused && !padOn && !spectate && <MobileGamepad input={inputMgr} />}
     </div>
   </div>;
 }

@@ -22,12 +22,12 @@ export function SceneController() {
   return scene === "title" ? <TitleScreen onStart={(m) => {
       setMode(m);
       setScene("select");
-    }} onControls={() => setScene("controls")} onOptions={() => setScene("options")} /> : scene === "options" ? <OptionsScreen onBack={() => setScene("title")} /> : scene === "controls" ? <ControlsScreen onBack={() => setScene("title")} /> : scene === "select" ? <CharacterSelect mode={mode === "training" ? "1v1" : mode} training={mode === "training"} onBack={() => setScene("title")} onConfirm={(a, b) => {
+    }} onControls={() => setScene("controls")} onOptions={() => setScene("options")} /> : scene === "options" ? <OptionsScreen onBack={() => setScene("title")} /> : scene === "controls" ? <ControlsScreen onBack={() => setScene("title")} /> : scene === "select" ? <CharacterSelect mode={mode === "training" ? "1v1" : mode === "spectate" ? "3v3" : mode} training={mode === "training"} spectate={mode === "spectate"} onBack={() => setScene("title")} onConfirm={(a, b) => {
       setP1(a);
       setP2(b);
       setScene("stage");
     }} /> : scene === "stage" ? <StageSelect initial={stageId} onBack={() => setScene("select")} onConfirm={(id) => {
       setStageId(id);
       setScene("fight");
-    }} /> : <GameCanvas p1Roster={p1} p2Roster={p2} stageId={stageId} training={mode === "training"} onExit={() => setScene("select")} />;
+    }} /> : <GameCanvas p1Roster={p1} p2Roster={p2} stageId={stageId} training={mode === "training"} spectate={mode === "spectate"} onExit={() => setScene("select")} />;
 }
