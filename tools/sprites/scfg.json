@@ -177,5 +177,99 @@
    992
   ],
   "k": 0.8
+ },
+ "hitLight": {
+  "src": "s_hl.png",
+  "out": "hitLight",
+  "k": 0.63
+ },
+ "hitHeavy": {
+  "src": "s_hh.png",
+  "out": "hitHeavy",
+  "k": 0.96,
+  "near": 30
+ },
+ "knockdown": {
+  "src": "s_kd.png",
+  "out": "knockdown",
+  "k": 1.08,
+  "near": 30,
+  "minmain": 20000
+ },
+ "down": {
+  "src": "s_dn.png",
+  "out": "down",
+  "k": 0.62
+ },
+ "getUp": {
+  "src": "s_gu.png",
+  "out": "getUp",
+  "k": 0.95,
+  "near": 40,
+  "minmain": 20000
+ },
+ "taunt": {
+  "src": "s_tv.png",
+  "out": "taunt",
+  "k": 1.84,
+  "frames": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "minmain": 3000,
+  "near": 20
+ },
+ "tauntB": {
+  "src": "s_tv.png",
+  "out": "tauntB",
+  "k": 1.84,
+  "frames": [
+   4,
+   5,
+   6,
+   7
+  ],
+  "minmain": 3000,
+  "near": 20
+ },
+ "victory": {
+  "src": "s_tv.png",
+  "out": "victory",
+  "k": 1.84,
+  "frames": [
+   8,
+   9,
+   10,
+   11
+  ],
+  "minmain": 3000,
+  "near": 20
+ },
+ "tagIn": {
+  "src": "s_tag.png",
+  "out": "tagIn",
+  "k": 1.04,
+  "frames": [
+   0,
+   1,
+   2
+  ],
+  "minmain": 3000,
+  "near": 20
+ },
+ "tagOut": {
+  "src": "s_tag.png",
+  "out": "tagOut",
+  "k": 1.04,
+  "frames": [
+   3,
+   4,
+   5,
+   6
+  ],
+  "minmain": 3000,
+  "near": 20
  }
 }

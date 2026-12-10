@@ -18,6 +18,6 @@ Branch: `standalone-jsx-build`. Game source: `rumble/`. Pages serves `docs/`.
   and remove the fighter from `LOCKED_FIGHTERS` in CharacterSelect.jsx.
 
 ## Status
-- Stan Lee: playable. All moves wired; hit reactions, tag, taunts and victory use stand-in frames until batch 5 (reactions) arrives.
+- Stan Lee: complete (all sheets in, including reactions). Chat build now uses --webp 55 to fit under 16 MB.
   Rolling Ruin (↓→B ball roll), Floor Tom (↓→X butt drop), Bear Hug grab, Drum Roll ultimate (bouncing ball). Tank: slower, heavier.
 - Bird: not started, locked.
