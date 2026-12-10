@@ -29,8 +29,9 @@ export function tickCamera(cam, fighters) {
   }
   const targetCx = (minX + maxX) / 2;
   const targetCy = (minY + maxY) / 2;
-  const spanX = maxX - minX + PAD_X * 2;
-  const spanY = maxY - minY + PAD_Y * 2;
+  // a stage can tighten the framing (Lefty's does, so fighters fill more of the screen)
+  const spanX = maxX - minX + (CAMERA_BOUNDS.padX ?? PAD_X) * 2;
+  const spanY = maxY - minY + (CAMERA_BOUNDS.padY ?? PAD_Y) * 2;
   const fitZoom = Math.min(STAGE_W / spanX, STAGE_H / spanY);
   const targetZoom = Math.max(CAMERA_BOUNDS.minZoom ?? 1, Math.min(CAMERA_BOUNDS.maxZoom ?? 1.6, fitZoom));
   focusCamera(cam, targetCx, targetCy, targetZoom, SMOOTH);

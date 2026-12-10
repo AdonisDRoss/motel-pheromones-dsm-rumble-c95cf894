@@ -26,7 +26,7 @@ export function setStage(def) {
   }
   Object.assign(PLATFORM_INDEX, def.platformIndex ?? {});
   // cameraTop/minZoom let a stage keep the camera inside a painting smaller than the screen
-  Object.assign(CAMERA_BOUNDS, { minX: 0, minY: def.cameraTop ?? 0, maxX: def.worldW, maxY: def.cameraBottom ?? STAGE_H, minZoom: def.minZoom ?? 1, maxZoom: def.maxZoom ?? 1.6 });
+  Object.assign(CAMERA_BOUNDS, { minX: 0, minY: def.cameraTop ?? 0, maxX: def.worldW, maxY: def.cameraBottom ?? STAGE_H, minZoom: def.minZoom ?? 1, maxZoom: def.maxZoom ?? 1.6, padX: def.padX, padY: def.padY });
   drawFn = def.draw;
 }
 

@@ -160,5 +160,9 @@ export const LEFTYS_STAGE = {
   platforms: PLATFORMS,
   platformIndex: PLATFORM_INDEX,
   draw: drawStage,
+  // tighter camera: close in like the other stages, still pulls back for the rooftops
+  maxZoom: 1.95,
+  padX: 100,
+  padY: 70,
   music: "leftys",
 };
