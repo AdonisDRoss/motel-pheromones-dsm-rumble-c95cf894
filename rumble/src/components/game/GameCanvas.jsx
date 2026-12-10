@@ -223,7 +223,9 @@ export function GameCanvas({ p1Roster = ["JT", "Hew", "Donny"], p2Roster = ["Bir
     const teamP1 = makeTeam("P1", p1Roster);
     const teamP2 = makeTeam("P2", p2Roster);
     // debug handle for automated tests / console tinkering: window.__mpr.teamP1.fighters[0].x = 400
-    window.__mpr = { teamP1, teamP2, get phase() {
+    window.__mpr = { teamP1, teamP2, get hazards() {
+      return hazards;
+    }, get phase() {
       return phase;
     }, get score() {
       return { ...wins, round: roundNo, matchOver };

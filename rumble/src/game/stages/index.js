@@ -3,11 +3,11 @@ import { LMNOP_STAGE } from "./Stage_03_Lmnop";
 import { COOP_STAGE } from "./Stage_04_ChickenCoop";
 import coopThumb from "../../assets/stages/coop-thumb.jpg";
 import { setStage } from "./current";
-import leftysThumb from "../../assets/stages/leftys-block.jpg";
+import leftysThumb from "../../assets/stages/leftys-thumb.jpg";
 import lmnopThumb from "../../assets/stages/lmnop-thumb.jpg";
 
 export const STAGES = [
-  { ...LEFTYS_STAGE, thumb: leftysThumb, blurb: "Neon street block outside Lefty's. Falling signs, steam vents, live wires." },
+  { ...LEFTYS_STAGE, thumb: leftysThumb, blurb: "Out front of Lefty's Live Music. Falling sign, steam vent, live wire, and Big Earl tossing drunks out the door." },
   { ...LMNOP_STAGE, thumb: lmnopThumb, blurb: "DIY warehouse venue + print shop. Watch the carousel press and the flash dryer." },
   { ...COOP_STAGE, thumb: coopThumb, blurb: "Skate shed punk venue. Look out for the skater dropping in off the half pipe." },
 ];

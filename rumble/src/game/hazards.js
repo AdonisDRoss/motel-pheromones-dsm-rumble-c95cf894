@@ -5,6 +5,7 @@ import { addTrauma } from "./fx/shake";
 import { PLATFORMS, PLATFORM_INDEX, WORLD } from "./stages/current";
 import { drawLmnopHazards, makeLmnopHazards, tickLmnopHazards } from "./lmnopHazards";
 import { drawCoopHazards, makeCoopHazards, tickCoopHazards } from "./coopHazards";
+import { drawLeftysHazards, makeLeftysHazards, tickLeftysHazards } from "./leftysHazards";
 import { STAGE_H, STAGE_W } from "./types";
 
 const FLOOR_TOP = STAGE_H - 80;
@@ -50,6 +51,9 @@ export function makeHazards() {
   if (WORLD.id === "coop") {
     return makeCoopHazards();
   }
+  if (WORLD.id === "leftys") {
+    return makeLeftysHazards();
+  }
   const suv = PLATFORMS[PLATFORM_INDEX.suv];
   const signX = Math.round(STAGE_W * 0.48);
   const ventX = Math.round(STAGE_W * 0.28);
@@ -85,6 +89,9 @@ export function tickHazards(list, fighters) {
   }
   if (WORLD.id === "coop") {
     return tickCoopHazards(list, fighters);
+  }
+  if (WORLD.id === "leftys") {
+    return tickLeftysHazards(list, fighters);
   }
   const out = [];
   for (const hz of list) {
@@ -263,6 +270,13 @@ export function drawHazards(ctx, list) {
   }
   if (WORLD.id === "coop") {
     drawCoopHazards(ctx, list);
+    return;
+  }
+  if (WORLD.id === "leftys") {
+    drawLeftysHazards(ctx, list);
+    if (isDebug()) {
+      drawHazardDebug(ctx, list);
+    }
     return;
   }
   for (const hz of list) {
