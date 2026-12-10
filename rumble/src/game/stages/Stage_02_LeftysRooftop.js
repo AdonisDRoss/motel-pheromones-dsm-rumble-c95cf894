@@ -5,6 +5,8 @@
 // fire escape, and Big Earl the bouncer throwing people out of the door).
 import { STAGE_H } from "../types";
 import leftysBg from "../../assets/stages/leftys-bg.jpg";
+// painted night sky that sits above the painting (2056x525, blended into its top edge)
+import leftysSky from "../../assets/stages/leftys-sky.jpg";
 
 const FLOOR_TOP = STAGE_H - 80;
 export const LEFTYS_S = 0.4; // world px per painting px (door is a bit taller than a fighter)
@@ -27,6 +29,11 @@ if (bgImg) {
   };
   bgImg.src = leftysBg;
 }
+const skyImg = typeof Image !== "undefined" ? new Image() : null;
+if (skyImg) {
+  skyImg.src = leftysSky;
+}
+const SKY_H = 525 * LEFTYS_S;
 
 // [painting x0, x1, y] for each jump-through ledge
 const LEDGE = { dumpster: [100, 275, 405], fireEscape: [345, 635, 192], roof: [640, 1455, 92], suv: [1785, 1960, 398] };
@@ -46,28 +53,16 @@ export const PLATFORMS = [
 export const PLATFORM_INDEX = { street: 0, floor: 0, dumpster: 1, fireEscape: 2, roof: 3, suv: 4 };
 
 export function drawStage(ctx) {
-  ctx.fillStyle = "#120c1c";
+  ctx.fillStyle = "#0a0a2a";
   ctx.fillRect(-200, LEFTYS_BG_Y - 200, LEFTYS_W + 400, STAGE_H + 400);
   if (!bgReady) {
     return;
   }
   const iw = bgImg.naturalWidth;
   const ih = bgImg.naturalHeight;
-  // above the painting: its top rows stretched upward, fading into night sky
-  const top = LEFTYS_BG_Y - SKY_EXT - 60;
-  ctx.drawImage(bgImg, 0, 0, iw, Math.round(ih * 0.03), 0, top, PAINT_W, LEFTYS_BG_Y - top + 1);
-  const sky = ctx.createLinearGradient(0, top, 0, LEFTYS_BG_Y);
-  sky.addColorStop(0, "rgba(10,10,32,1)");
-  sky.addColorStop(0.55, "rgba(12,12,36,0.85)");
-  sky.addColorStop(1, "rgba(14,14,40,0)");
-  ctx.fillStyle = sky;
-  ctx.fillRect(-200, top, LEFTYS_W + 400, LEFTYS_BG_Y - top + 1);
-  ctx.fillStyle = "rgba(255,255,230,0.55)";
-  for (let i = 0; i < 40; i++) {
-    // a few fixed stars
-    const sx = (i * 197.3) % LEFTYS_W;
-    const sy = top + ((i * 71.7) % (SKY_EXT * 0.8));
-    ctx.fillRect(sx, sy, i % 5 === 0 ? 1.4 : 0.8, i % 5 === 0 ? 1.4 : 0.8);
+  // above the painting: the painted night sky, so the camera can follow fighters up to the roof
+  if (skyImg?.complete && skyImg.naturalWidth) {
+    ctx.drawImage(skyImg, 0, LEFTYS_BG_Y - SKY_H + 1, PAINT_W, SKY_H);
   }
   ctx.drawImage(bgImg, 0, 0, iw, ih, 0, LEFTYS_BG_Y, PAINT_W, PAINT_H);
   // stretch the bottom of the street down past the painting in case the camera peeks below
