@@ -13,7 +13,63 @@ import { onMusicChange, playMusic } from "./audio/music";
 import { sfxStreamTrack } from "./audio/sfx";
 
 const SIGNAL = () => (typeof window !== "undefined" && window.__MPR_SIGNAL) || "wss://0.peerjs.com/peerjs?key=peerjs";
-const ICE = [{ urls: "stun:stun.l.google.com:19302" }, { urls: "stun:stun1.l.google.com:19302" }];
+const STUN = [{ urls: "stun:stun.l.google.com:19302" }, { urls: "stun:stun1.l.google.com:19302" }];
+// Mobile data usually hides phones behind carrier NAT, so a direct link can't be made and the
+// traffic has to bounce through a TURN relay. Built in: the free Open Relay Project servers
+// (time-limited credentials made from their public shared secret). Optional: your own free
+// Metered account's credentials URL (Options > ONLINE RELAY), which is more reliable.
+const RELAY_HOST = "staticauth.openrelay.metered.ca";
+const RELAY_SECRET = "openrelayprojectsecret";
+export const RELAY_KEY = "mpr.relayUrl";
+export const getRelayUrl = () => {
+  try {
+    return localStorage.getItem(RELAY_KEY) || "";
+  } catch {
+    return "";
+  }
+};
+export const setRelayUrl = (u) => {
+  try {
+    if (u) {
+      localStorage.setItem(RELAY_KEY, u);
+    } else {
+      localStorage.removeItem(RELAY_KEY);
+    }
+  } catch {
+  }
+};
+async function openRelay() {
+  try {
+    const user = `${Math.floor(Date.now() / 1e3) + 12 * 3600}:mprumble`;
+    const k = await crypto.subtle.importKey("raw", new TextEncoder().encode(RELAY_SECRET), { name: "HMAC", hash: "SHA-1" }, false, ["sign"]);
+    const sig = await crypto.subtle.sign("HMAC", k, new TextEncoder().encode(user));
+    const credential = btoa(String.fromCharCode(...new Uint8Array(sig)));
+    return [{ urls: [`turn:${RELAY_HOST}:80`, `turn:${RELAY_HOST}:80?transport=tcp`, `turn:${RELAY_HOST}:443`, `turns:${RELAY_HOST}:443?transport=tcp`], username: user, credential }];
+  } catch {
+    return [];
+  }
+}
+async function customRelay() {
+  const url = getRelayUrl();
+  if (!/^https:\/\//.test(url)) {
+    return [];
+  }
+  try {
+    const ctl = new AbortController();
+    const t = setTimeout(() => ctl.abort(), 4e3);
+    const r = await fetch(url, { signal: ctl.signal });
+    clearTimeout(t);
+    const j = await r.json();
+    const list = Array.isArray(j) ? j : j.iceServers;
+    return Array.isArray(list) ? list.filter((x) => x && x.urls) : [];
+  } catch {
+    return [];
+  }
+}
+async function iceServers() {
+  const [mine, open] = await Promise.all([customRelay(), openRelay()]);
+  return [...STUN, ...mine, ...open];
+}
 const PREFIX = "mprumble-v1-";
 const LETTERS = "ABCDEFGHJKMNPQRSTUVWXYZ";
 
@@ -186,7 +242,7 @@ function freeSlot(h) {
 async function acceptGuest(h, src, payload) {
   const { sdp, role = "pad", name = "" } = payload || {};
   dropGuest(h, src);
-  const pc = new RTCPeerConnection({ iceServers: ICE });
+  const pc = new RTCPeerConnection({ iceServers: await iceServers() });
   const g = { id: src, role, name: String(name).slice(0, 16), slot: 0, pc, dc: null, held: new Set(), ready: false, pending: [] };
   g.slot = role === "player" ? (h.hostPlays ? 2 : freeSlot(h)) : freeSlot(h);
   h.guests.set(src, g);
@@ -250,7 +306,7 @@ function tuneVideo(sender) {
       if (!p.encodings || !p.encodings.length) {
         p.encodings = [{}];
       }
-      p.encodings[0].maxBitrate = 3e6;
+      p.encodings[0].maxBitrate = 1.6e6; // ~700 MB an hour: easier on mobile data plans
       p.encodings[0].maxFramerate = 30;
       p.degradationPreference = "maintain-framerate";
       sender.setParameters(p).catch(() => {
@@ -529,13 +585,13 @@ export function joinRoom(codeIn, role, listener, name = "") {
       await sendOffer(g, target, name).catch(() => fail("Couldn't connect to that room"));
     }
   });
-  g.timer = setTimeout(() => fail("No answer from that room (check the code, or try the same Wi-Fi)"), 15e3);
+  g.timer = setTimeout(() => fail("No answer from that room (check the code and try again)"), 25e3);
   emit();
   return g;
 }
 
 async function sendOffer(g, target, name) {
-  const pc = new RTCPeerConnection({ iceServers: ICE });
+  const pc = new RTCPeerConnection({ iceServers: await iceServers() });
   g.pc = pc;
   const dc = pc.createDataChannel("input", { ordered: true });
   g.dc = dc;
@@ -563,7 +619,7 @@ async function sendOffer(g, target, name) {
       g.emit();
     } else if (pc.connectionState === "failed") {
       g.status = "error";
-      g.error = "Couldn't connect (some mobile networks block this, try the same Wi-Fi)";
+      g.error = "Couldn't connect through the relay (try again, or set your own relay in Options)";
       g.emit();
     }
   };

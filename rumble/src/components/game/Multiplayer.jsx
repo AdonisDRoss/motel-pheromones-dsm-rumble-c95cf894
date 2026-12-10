@@ -81,7 +81,7 @@ export function HostLobby({ onStart, onBack }) {
           {snap?.status === "open" ? snap.code : snap?.status === "error" ? "----" : "…"}
         </div>
         <div style={{ fontSize: "clamp(11px, 2.4vh, 14px)", textAlign: "center", maxWidth: 360, opacity: 0.9 }}>
-          {snap?.status === "error" ? <span style={{ color: PINK }}>{snap.error}. Check your connection and try again.</span> : "On another phone open the game, tap MULTIPLAYER → JOIN A ROOM and type this code. Same Wi-Fi works best."}
+          {snap?.status === "error" ? <span style={{ color: PINK }}>{snap.error}. Check your connection and try again.</span> : "On another phone open the game, tap MULTIPLAYER → JOIN A ROOM and type this code. Works on Wi-Fi or mobile data."}
         </div>
       </div>
       <div style={{ flex: 1, display: "flex", flexDirection: "column", gap: 10, justifyContent: "center" }}>

@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import titleArt from "../../assets/title.jpg";
 import { DIFFICULTIES, getSettings, onSettingsChange, stepDifficulty, updateSettings } from "../../game/settings";
 import { sfxJab, unlockAudio } from "../../game/audio/sfx";
+import { getRelayUrl, setRelayUrl } from "../../game/net";
 
 const PINK = "hsl(var(--hot-pink))";
 const YELLOW = "hsl(var(--electric-yellow))";
@@ -36,10 +37,21 @@ export function OptionsScreen({ onBack }) {
       sfxJab();
     }
   };
+  // online play over mobile data goes through a TURN relay; paste your own (free Metered account) here
+  const [relay, setRelay] = useState(getRelayUrl());
+  const editRelay = () => {
+    const v = window.prompt("Online relay: paste your Metered TURN credentials URL (https://YOURAPP.metered.live/api/v1/turn/credentials?apiKey=...). Leave empty to use the built-in free relay.", getRelayUrl());
+    if (v !== null) {
+      const u = v.trim();
+      setRelayUrl(/^https:\/\//.test(u) ? u : "");
+      setRelay(getRelayUrl());
+    }
+  };
   const rows = [
     { label: "DIFFICULTY", left: () => stepDifficulty(-1), right: () => stepDifficulty(1), value: <DifficultyPicker /> },
     { label: "MUSIC", left: () => vol("music", -1), right: () => vol("music", 1), value: <VolumeBar value={s.music} onChange={(v) => updateSettings({ music: v })} /> },
     { label: "SOUND FX", left: () => vol("sfx", -1), right: () => vol("sfx", 1), value: <VolumeBar value={s.sfx} onChange={(v) => { updateSettings({ sfx: v }); unlockAudio(); sfxJab(); }} /> },
+    { label: "ONLINE RELAY", run: editRelay, value: <span style={{ color: "#fff" }}>{relay ? "MY OWN" : "BUILT-IN"}</span> },
     { label: "BACK", run: onBack },
   ];
   useEffect(() => {
