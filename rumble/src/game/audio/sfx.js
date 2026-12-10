@@ -75,6 +75,20 @@ function ensure() {
   return ctx;
 }
 
+// the sound effects as a live audio track (for streaming a fight to an online guest)
+let streamDest = null;
+export function sfxStreamTrack() {
+  const c = ensure();
+  if (!c || !master || !c.createMediaStreamDestination) {
+    return null;
+  }
+  if (!streamDest) {
+    streamDest = c.createMediaStreamDestination();
+    master.connect(streamDest);
+  }
+  return streamDest.stream.getAudioTracks()[0] || null;
+}
+
 export function unlockAudio() {
   ensure();
 }

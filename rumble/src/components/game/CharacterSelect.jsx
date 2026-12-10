@@ -16,7 +16,8 @@ function labelFor(id) {
   return BUILTIN_FIGHTERS.includes(id) ? id : listCustomFighters().find((custom) => custom.id === id)?.name ?? id;
 }
 
-export function CharacterSelect({ onConfirm, onBack, mode = "3v3", training = false, spectate = false }) {
+// solo: only this player's side is picked here (online play: the other side picks on their own device)
+export function CharacterSelect({ onConfirm, onBack, mode = "3v3", training = false, spectate = false, solo = false }) {
   const PICKS = mode === "1v1" ? 1 : 3;
   const [p1, setP1] = useState([]);
   const [p2, setP2] = useState(training ? ["Dummy"] : []);
@@ -29,7 +30,7 @@ export function CharacterSelect({ onConfirm, onBack, mode = "3v3", training = fa
     return onCustomFightersChange(refresh);
   }, []);
   const allFighters = [...BUILTIN_FIGHTERS, ...customs.map((cf) => cf.id)];
-  const ready = p1.length === PICKS && p2.length === PICKS;
+  const ready = p1.length === PICKS && (solo || p2.length === PICKS);
   // keyboard / controller cursor over the fighter grid (3 columns)
   const [cur, setCur] = useState(0);
   const [showCur, setShowCur] = useState(isGamepadConnected());
@@ -50,7 +51,7 @@ export function CharacterSelect({ onConfirm, onBack, mode = "3v3", training = fa
       if (cur.length + 1 === PICKS) {
         sfxAnnounce(active === "P1" ? "player-one" : "player-two"); // team locked in
       }
-      if (cur.length + 1 === PICKS && (active === "P1" ? p2 : p1).length < PICKS) {
+      if (!solo && cur.length + 1 === PICKS && (active === "P1" ? p2 : p1).length < PICKS) {
         setActive(active === "P1" ? "P2" : "P1");
       }
     }
@@ -62,7 +63,7 @@ export function CharacterSelect({ onConfirm, onBack, mode = "3v3", training = fa
   };
   const start = () => {
     if (ready) {
-      onConfirm(p1, p2);
+      onConfirm(p1, solo ? null : p2);
     }
   };
   const undo = () => {
@@ -151,7 +152,7 @@ export function CharacterSelect({ onConfirm, onBack, mode = "3v3", training = fa
     <div className="flex-1 min-h-0 grid gap-2 p-2 sm:p-3 grid-cols-[1fr_auto_1fr] [@media(pointer:coarse)_and_(orientation:landscape)]:hidden">
       <TeamPanel side="P1" picks={p1} slots={PICKS} active={active === "P1"} onClick={() => setActive("P1")} />
       <CenterColumn cursorId={shownCursor} active={active} p1={p1} p2={p2} allFighters={allFighters} onRemoveCustom={removeCustom} onToggle={toggle} onStart={start} ready={ready} />
-      <TeamPanel side="P2" picks={p2} slots={PICKS} active={active === "P2"} onClick={() => setActive("P2")} />
+      <TeamPanel side="P2" picks={p2} slots={PICKS} active={active === "P2"} onClick={() => !solo && setActive("P2")} />
     </div>
     <div className="hidden [@media(pointer:coarse)_and_(orientation:landscape)]:grid flex-1 min-h-0 grid-cols-[96px_1fr_96px] gap-1 p-1">
       <CompactTeam side="P1" picks={p1} slots={PICKS} active={active === "P1"} onClick={() => setActive("P1")} />
@@ -166,15 +167,15 @@ export function CharacterSelect({ onConfirm, onBack, mode = "3v3", training = fa
           {allFighters.map((id) => <FighterCard key={id} id={id} inP1={p1.includes(id)} inP2={p2.includes(id)} selected={active === "P1" && p1.includes(id) || active === "P2" && p2.includes(id)} cursor={shownCursor === id} onClick={() => toggle(id)} onRemove={isCustomFighter(id) ? () => removeCustom(id) : undefined} variant="landscape" />)}
         </div>
         <button type="button" onClick={start} disabled={!ready} className={["absolute right-1 font-display text-sm border-2 border-ink rounded px-3 py-1 transition-transform z-10", ready ? "bg-electric-yellow text-ink shadow-[3px_3px_0_hsl(var(--hot-pink))] active:translate-x-0.5 active:translate-y-0.5" : "bg-paper/30 text-paper/50"].join(" ")} style={{ bottom: "calc(env(safe-area-inset-bottom) + 0.25rem)" }}>
-          {ready ? "FIGHT!" : `PICK ${PICKS * 2 - p1.length - p2.length}`}
+          {ready ? "FIGHT!" : `PICK ${(solo ? PICKS - p1.length : PICKS * 2 - p1.length - p2.length)}`}
         </button>
       </div>
-      <CompactTeam side="P2" picks={p2} slots={PICKS} active={active === "P2"} onClick={() => setActive("P2")} />
+      <CompactTeam side="P2" picks={p2} slots={PICKS} active={active === "P2"} onClick={() => !solo && setActive("P2")} />
     </div>
     <div className="hidden [@media(pointer:coarse)_and_(orientation:portrait)]:flex flex-1 min-h-0 flex-col gap-1.5 p-2">
       <div className="grid grid-cols-2 gap-1.5 shrink-0">
         <TeamPanel side="P1" picks={p1} slots={PICKS} active={active === "P1"} onClick={() => setActive("P1")} compact={true} />
-        <TeamPanel side="P2" picks={p2} slots={PICKS} active={active === "P2"} onClick={() => setActive("P2")} compact={true} />
+        <TeamPanel side="P2" picks={p2} slots={PICKS} active={active === "P2"} onClick={() => !solo && setActive("P2")} compact={true} />
       </div>
       <div className="font-punk text-xs text-paper/70 text-center shrink-0">
         {"Selecting: "}
@@ -189,7 +190,7 @@ export function CharacterSelect({ onConfirm, onBack, mode = "3v3", training = fa
       </div>
       <div className="shrink-0 flex items-center justify-center" style={{ paddingBottom: "calc(env(safe-area-inset-bottom) + 0.25rem)" }}>
         <button type="button" onClick={start} disabled={!ready} className={["font-display text-xl border-4 border-ink rounded px-6 py-2 transition-transform w-full max-w-md", ready ? "bg-electric-yellow text-ink shadow-[4px_4px_0_hsl(var(--hot-pink))] active:translate-x-0.5 active:translate-y-0.5" : "bg-paper/20 text-paper/40"].join(" ")}>
-          {ready ? "FIGHT!" : `PICK ${PICKS * 2 - p1.length - p2.length} MORE`}
+          {ready ? "FIGHT!" : `PICK ${(solo ? PICKS - p1.length : PICKS * 2 - p1.length - p2.length)} MORE`}
         </button>
       </div>
     </div>

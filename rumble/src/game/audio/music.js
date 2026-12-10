@@ -53,7 +53,14 @@ function tryPlay() {
   });
 }
 
+const musicListeners = new Set();
+export function onMusicChange(fn) {
+  musicListeners.add(fn);
+  return () => musicListeners.delete(fn);
+}
+
 export function playMusic(name) {
+  musicListeners.forEach((fn) => fn(name));
   const a = audio();
   if (!a || !TRACKS[name]) {
     return;
