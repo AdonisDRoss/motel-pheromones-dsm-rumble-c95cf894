@@ -37,7 +37,20 @@ function ensure() {
     if (!AC) {
       return null;
     }
-    ctx = new AC();
+    // every clip and song is 44.1 kHz; running the engine at the same rate stops iPhones
+    // from switching hardware rates mid-game, which left voices playing deep and slow
+    try {
+      ctx = new AC({ sampleRate: 44100 });
+    } catch {
+      ctx = new AC();
+    }
+    ctx.onstatechange = () => {
+      // iOS parks the engine as "interrupted" when another sound grabs the hardware
+      if (ctx.state === "interrupted" && !muted) {
+        ctx.resume().catch(() => {
+        });
+      }
+    };
     master = ctx.createGain();
     master.gain.value = muted ? 0 : 0.5 * sfxVol;
     master.connect(ctx.destination);
@@ -50,7 +63,7 @@ function ensure() {
     noiseBuffer = buf;
     loadKoSample(ctx);
   }
-  if (ctx.state === "suspended" && !muted) {
+  if ((ctx.state === "suspended" || ctx.state === "interrupted") && !muted) {
     ctx.resume().catch(() => {
     });
   }
