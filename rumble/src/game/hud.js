@@ -136,9 +136,10 @@ function drawHpBar(ctx, f, side, x, y, w, h) {
   const pct = Math.max(0, f.hp / f.maxHp);
   const fillW = w * pct;
   const fillX = side === "left" ? x + (w - fillW) : x;
-  ctx.fillStyle = "hsl(48, 95%, 55%)";
+  // classic arcade bar: yellow health that drains away to red
+  ctx.fillStyle = "hsl(0, 85%, 42%)";
   ctx.fillRect(x, y, w, h);
-  const fillColor = f.ko ? "hsl(0,0%,30%)" : pct > 0.5 ? "hsl(120, 80%, 50%)" : pct > 0.25 ? "hsl(40, 100%, 55%)" : "hsl(0, 95%, 55%)";
+  const fillColor = f.ko ? "hsl(0,0%,30%)" : "hsl(50, 100%, 52%)";
   const g = ctx.createLinearGradient(0, y, 0, y + h);
   g.addColorStop(0, fillColor);
   g.addColorStop(0.5, lighten(fillColor, 18));
@@ -236,8 +237,9 @@ function drawTeammateChips(ctx, team, x, y, portraitSize, side) {
     ctx.textBaseline = "middle";
     const hpPct = Math.max(0, r.f.hp / r.f.maxHp);
     ctx.fillStyle = "hsla(0,0%,0%,0.6)";
+    ctx.fillStyle = "hsl(0, 85%, 42%)";
     ctx.fillRect(cx, y + chip + 1, chip, 3);
-    ctx.fillStyle = r.f.ko ? "hsl(0,0%,30%)" : hpPct > 0.5 ? "hsl(120,80%,50%)" : hpPct > 0.25 ? "hsl(40,100%,55%)" : "hsl(0,95%,55%)";
+    ctx.fillStyle = r.f.ko ? "hsl(0,0%,30%)" : "hsl(50,100%,52%)";
     ctx.fillRect(cx, y + chip + 1, chip * hpPct, 3);
     if (r.f.ko) {
       ctx.font = "bold 7px Bangers, Impact, sans-serif";

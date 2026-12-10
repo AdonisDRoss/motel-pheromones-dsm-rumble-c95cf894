@@ -210,6 +210,39 @@ export function updateFighter(f, input) {
     f.blockstun--;
   }
   const canAct = f.hitstun === 0 && !inBlockstun && !f.isDummy && input !== null;
+  // Groove heal: hold the ultimate button (Q / L) for 3 seconds with a full groove meter
+  // to win back half the health you've lost. A quick tap still fires the ultimate (on release).
+  let ultTap = input?.specialPressed ?? false;
+  if (f.healFlash > 0) {
+    f.healFlash--;
+  }
+  if (input && input.specialHeld !== undefined) {
+    ultTap = false;
+    if (input.specialHeld) {
+      if (f.hitstun > 0 || !f.onGround || f.attackKind !== "none" && (f.qHold ?? 0) > 15) {
+        f.qHold = -1; // knocked out of it: let go and press again
+        f.healCharge = 0;
+      } else if ((f.qHold ?? 0) >= 0) {
+        f.qHold = (f.qHold ?? 0) + 1;
+        f.healCharge = f.qHold > 15 && f.meterFull ? (f.qHold - 15) / 165 : 0;
+        if (f.qHold >= 180 && f.meterFull) {
+          f.hp = Math.min(f.maxHp, f.hp + (f.maxHp - f.hp) * 0.5);
+          f.damage = (f.damage ?? 0) * 0.5;
+          f.meter = 0;
+          f.meterFull = false;
+          f.qHold = -1;
+          f.healCharge = 0;
+          f.healFlash = 30;
+        }
+      }
+    } else {
+      if ((f.qHold ?? 0) > 0 && f.qHold <= 15) {
+        ultTap = true;
+      }
+      f.qHold = 0;
+      f.healCharge = 0;
+    }
+  }
   // (a carrier keeps the way he's facing: the held fighter can sit right on top of him)
   if (f.foe && f.onGround && f.attackCooldown === 0 && f.hitstun === 0 && !inBlockstun && !f.carrying) {
     f.facing = f.foe.x + f.foe.w / 2 >= f.x + f.w / 2 ? 1 : -1;
@@ -281,7 +314,7 @@ export function updateFighter(f, input) {
       // Grabs: Y or forward + Y = grab and carry, back + Y = over-the-shoulder throw (Y+B / Y+X still work too)
       const holdingBack = f.facing === 1 && input.left || f.facing === -1 && input.right;
       const grabKind = input.grabCarryPressed ? "carry" : input.grabThrowPressed ? "throw" : input.grabPressed ? holdingBack ? "throw" : "carry" : null;
-      const ult = input.specialPressed && f.meterFull;
+      const ult = ultTap && f.meterFull;
       const btn = grabKind ? "grab" : ult || input.heavyPressed ? "heavy" : input.kickPressed && !(f.facing === 1 && input.left || f.facing === -1 && input.right) ? "kick" : input.lightPressed || input.attackPressed ? "light" : null;
       const pos = f.onGround ? f.crouching ? "crouch" : "stand" : "air";
       if (btn && !(btn === "grab" && pos === "air")) {
@@ -744,7 +777,14 @@ export function drawFighter(ctx, f) {
       // the fist sits at ~82% across / 50% down the sprite cell; flip with facing
       const fistX = drawX + drawW * (f.facing === 1 ? 0.83 : 0.17);
       const fistY = dy + drawH * 0.6;
-      drawFistFlame(ctx, fistX, fistY, drawH * 0.07, f.facing);
+      // longer flame so it reads as his whole arm, plus a jet over the back foot (cut off in the art)
+      drawFistFlame(ctx, fistX, fistY, drawH * 0.07, f.facing, 2.3);
+      const footX = drawX + drawW * (f.facing === 1 ? 0.34 : 0.66);
+      const footY = dy + drawH * 0.88;
+      drawFistFlame(ctx, footX, footY, drawH * 0.06, f.facing, 1.5);
+    }
+    if (f.healCharge > 0 || f.healFlash > 0) {
+      drawHealAura(ctx, drawX + drawW / 2, dy + drawH * 0.6, drawH, f);
     }
   } else {
     ctx.fillStyle = hitFlash ? "hsl(0, 0%, 100%)" : invulnFlash ? "hsl(200, 90%, 75%)" : f.color;
@@ -881,14 +921,52 @@ function hasQcf(f) {
 }
 
 // Flaming, crackling energy fist (Hew's Superman punch). size ~ fist radius in stage pixels.
-export function drawFistFlame(ctx, x, y, size, facing) {
+function drawHealAura(ctx, cx, cy, h, f) {
+  const t = performance.now() / 1000;
+  ctx.save();
+  if (f.healCharge > 0) {
+    const p = Math.min(1, f.healCharge);
+    ctx.globalCompositeOperation = "lighter";
+    for (let i = 0; i < 12; i++) {
+      const rise = (t * 0.9 + i / 12) % 1;
+      const ax = Math.sin(i * 2.4 + t) * h * 0.2;
+      ctx.fillStyle = `hsla(130,100%,60%,${(0.15 + 0.6 * p) * (1 - rise)})`;
+      ctx.beginPath();
+      ctx.arc(cx + ax, cy + h * 0.3 - rise * h * 0.75, 2.5 + 3 * p, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.globalCompositeOperation = "source-over";
+    const ry = cy - h * 0.62;
+    ctx.lineWidth = 6;
+    ctx.strokeStyle = "hsla(0,0%,0%,0.6)";
+    ctx.beginPath();
+    ctx.arc(cx, ry, 13, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.lineWidth = 4;
+    ctx.strokeStyle = "hsl(130,100%,55%)";
+    ctx.beginPath();
+    ctx.arc(cx, ry, 13, -Math.PI / 2, -Math.PI / 2 + p * Math.PI * 2);
+    ctx.stroke();
+  }
+  if (f.healFlash > 0) {
+    const k = f.healFlash / 30;
+    ctx.globalCompositeOperation = "lighter";
+    ctx.fillStyle = `hsla(130,100%,60%,${0.4 * k})`;
+    ctx.beginPath();
+    ctx.ellipse(cx, cy, h * 0.3 * (1.5 - 0.5 * k), h * 0.5 * (1.5 - 0.5 * k), 0, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  ctx.restore();
+}
+
+export function drawFistFlame(ctx, x, y, size, facing, stretch = 1) {
   const t = performance.now() / 1000;
   ctx.save();
   ctx.globalCompositeOperation = "lighter";
   // trailing flame tongues streaming back behind the fist
   for (let i = 0; i < 7; i++) {
     const phase = t * 9 + i * 1.7;
-    const len = size * (1.4 + 0.6 * Math.sin(phase) + i * 0.12);
+    const len = size * (1.4 + 0.6 * Math.sin(phase) + i * 0.12) * stretch;
     const wob = Math.sin(phase * 1.3) * size * 0.25;
     const bx = x - facing * len;
     const by = y + (i - 3) * size * 0.12 + wob;

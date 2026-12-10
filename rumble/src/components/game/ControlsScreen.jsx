@@ -112,6 +112,9 @@ export function ControlsScreen({ onBack }) {
             <li>
               Use groove, burst, and teamwork to control the fight.
             </li>
+            <li>
+              Full groove: tap Ultimate (Q / LB) to unleash it, or hold it 3 seconds to heal back half the health you've lost.
+            </li>
           </ul>
         </Panel>
       </div>
