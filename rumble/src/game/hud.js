@@ -136,18 +136,21 @@ function drawHpBar(ctx, f, side, x, y, w, h) {
   const pct = Math.max(0, f.hp / f.maxHp);
   const fillW = w * pct;
   const fillX = side === "left" ? x + (w - fillW) : x;
-  // classic arcade bar: yellow health that drains away to red
-  ctx.fillStyle = "hsl(0, 85%, 42%)";
+  // layered bar: green drains to yellow (first half of the health), then yellow drains to red; all red = KO
+  const top = pct > 0.5 ? (pct - 0.5) / 0.5 : pct / 0.5;
+  ctx.fillStyle = pct > 0.5 ? "hsl(50, 100%, 52%)" : "hsl(0, 85%, 42%)";
   ctx.fillRect(x, y, w, h);
-  const fillColor = f.ko ? "hsl(0,0%,30%)" : "hsl(50, 100%, 52%)";
+  const fillColor = f.ko ? "hsl(0,0%,30%)" : pct > 0.5 ? "hsl(120, 80%, 45%)" : "hsl(50, 100%, 52%)";
+  const fillW2 = w * top;
+  const fillX2 = side === "left" ? x + (w - fillW2) : x;
   const g = ctx.createLinearGradient(0, y, 0, y + h);
   g.addColorStop(0, fillColor);
   g.addColorStop(0.5, lighten(fillColor, 18));
   g.addColorStop(1, fillColor);
   ctx.fillStyle = g;
-  ctx.fillRect(fillX, y, fillW, h);
+  ctx.fillRect(fillX2, y, fillW2, h);
   ctx.fillStyle = "hsla(0, 0%, 100%, 0.25)";
-  ctx.fillRect(fillX, y + 1, fillW, Math.max(2, h * 0.25));
+  ctx.fillRect(fillX2, y + 1, fillW2, Math.max(2, h * 0.25));
   ctx.lineWidth = 3;
   ctx.strokeStyle = "hsl(52,100%,55%)";
   ctx.strokeRect(x, y, w, h);
@@ -237,10 +240,10 @@ function drawTeammateChips(ctx, team, x, y, portraitSize, side) {
     ctx.textBaseline = "middle";
     const hpPct = Math.max(0, r.f.hp / r.f.maxHp);
     ctx.fillStyle = "hsla(0,0%,0%,0.6)";
-    ctx.fillStyle = "hsl(0, 85%, 42%)";
+    ctx.fillStyle = hpPct > 0.5 ? "hsl(50,100%,52%)" : "hsl(0, 85%, 42%)";
     ctx.fillRect(cx, y + chip + 1, chip, 3);
-    ctx.fillStyle = r.f.ko ? "hsl(0,0%,30%)" : "hsl(50,100%,52%)";
-    ctx.fillRect(cx, y + chip + 1, chip * hpPct, 3);
+    ctx.fillStyle = r.f.ko ? "hsl(0,0%,30%)" : hpPct > 0.5 ? "hsl(120,80%,45%)" : "hsl(50,100%,52%)";
+    ctx.fillRect(cx, y + chip + 1, chip * (hpPct > 0.5 ? (hpPct - 0.5) / 0.5 : hpPct / 0.5), 3);
     if (r.f.ko) {
       ctx.font = "bold 7px Bangers, Impact, sans-serif";
       ctx.fillStyle = "hsl(0,95%,65%)";
