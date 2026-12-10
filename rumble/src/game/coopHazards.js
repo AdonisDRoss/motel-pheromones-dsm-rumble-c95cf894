@@ -16,8 +16,8 @@ const load = (src) => {
 };
 const skaterImg = load(skaterArt);
 const wipeImg = load(wipeArt);
-const SK = { frames: 8, w: 120, h: 145, px: 0.59 }; // px = world units per sheet px
-const WP = { frames: 3, w: 369, h: 198, px: 0.384 };
+const SK = { frames: 8, w: 120, h: 145, px: 0.66 }; // px = world units per sheet px
+const WP = { frames: 3, w: 369, h: 198, px: 0.43 };
 
 // half-pipe drop-in path, painting coords (bezier down the transition)
 const P = [[1745, 316], [1705, 585], [1560, 597], [1460, 597]];
@@ -43,7 +43,7 @@ export function makeCoopHazards() {
 }
 
 function skaterBox(hz) {
-  return { x: hz.x - 18, y: hz.y - 60, w: 36, h: 58 };
+  return { x: hz.x - 20, y: hz.y - 66, w: 40, h: 64 };
 }
 
 function wipeout(hz, fromX, out, f) {

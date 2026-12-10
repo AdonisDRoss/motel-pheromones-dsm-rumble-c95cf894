@@ -54,5 +54,5 @@ export const COOP_STAGE = {
   minZoom: 2,
   maxZoom: 2.3,
   draw,
-  music: "leftys",
+  music: "coop",
 };
