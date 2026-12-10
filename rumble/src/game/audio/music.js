@@ -16,16 +16,7 @@ const TRACKS = {
 };
 
 let el = null;
-// sfx.js listens so it can re-check the output rate once a song is actually playing
-let startHook = null;
-export function onMusicStart(fn) {
-  startHook = fn;
-}
-// sfx.js wakes its engine in the same tap, before the first song starts (see sfx.js)
-let beforeHook = null;
-export function onBeforeMusic(fn) {
-  beforeHook = fn;
-}
+
 let current = null;
 let muted = false;
 let duck = 1;
@@ -59,8 +50,7 @@ function tryPlay() {
   if (!a || !current || muted || !a.paused) {
     return;
   }
-  beforeHook?.();
-  a.play().then(() => startHook?.()).catch(() => {
+  a.play().catch(() => {
   });
 }
 

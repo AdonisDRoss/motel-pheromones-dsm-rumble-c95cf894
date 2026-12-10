@@ -4,6 +4,7 @@ import { MobileGamepad } from "./MobileGamepad";
 import { isGamepadConnected, onGamepadChange } from "../../game/gamepad";
 import { makeAiBrain, tickAi } from "../../game/ai";
 import { DifficultyPicker } from "./OptionsScreen";
+import { getSettings, updateSettings } from "../../game/settings";
 import { isMuted, setMuted, sfxJab, sfxJump, sfxAnnounce, sfxKO, sfxLand, sfxRoundCall, sfxMeterFull, sfxSpecial, sfxSuper, sfxTag, unlockAudio } from "../../game/audio/sfx";
 import { drawBeams, resetBeams, snapshotBeams, updateBeams } from "../../game/beams";
 import { playMusic, setMusicDuck, setMusicRate } from "../../game/audio/music";
@@ -1216,6 +1217,12 @@ export function GameCanvas({ p1Roster = ["JT", "Hew", "Donny"], p2Roster = ["Bir
             <button type="button" onClick={toggleMute} aria-label={muted ? "Unmute" : "Mute"} className="inline-flex items-center gap-1 border-2 border-electric-yellow text-electric-yellow px-2 py-0.5 font-display text-sm">
               {muted ? <VolumeX className="w-4 h-4" /> : <Volume2 className="w-4 h-4" />}
               {muted ? "SOUND OFF" : "SOUND ON"}
+            </button>
+            <button type="button" onClick={() => {
+          updateSettings({ tvAudio: !getSettings().tvAudio });
+          bumpUi((n) => n + 1);
+        }} className={"inline-flex items-center gap-1 border-2 px-2 py-0.5 font-display text-sm " + (getSettings().tvAudio ? "bg-electric-yellow text-ink border-electric-yellow" : "border-electric-yellow text-electric-yellow")}>
+              {getSettings().tvAudio ? "TV SOUND ON" : "TV SOUND"}
             </button>
             <button type="button" onClick={toggleFullscreen} className="inline-flex items-center gap-1 border-2 border-electric-yellow text-electric-yellow px-2 py-0.5 font-display text-sm">
               {isFs ? <Minimize2 className="w-4 h-4" /> : <Maximize2 className="w-4 h-4" />}

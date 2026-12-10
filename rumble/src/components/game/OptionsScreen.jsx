@@ -25,6 +25,10 @@ function VolumeBar({ value, onChange }) {
   </span>;
 }
 
+export function TvToggle({ on, onClick }) {
+  return <span onClick={onClick} style={{ color: on ? "#7CFF6B" : "rgba(255,255,255,0.55)", cursor: onClick ? "pointer" : "default", minWidth: "3.2em", textAlign: "right" }}>{on ? "ON" : "OFF"}</span>;
+}
+
 export function OptionsScreen({ onBack }) {
   const [s, setS] = useState(getSettings());
   const [sel, setSel] = useState(0);
@@ -40,6 +44,7 @@ export function OptionsScreen({ onBack }) {
     { label: "DIFFICULTY", left: () => stepDifficulty(-1), right: () => stepDifficulty(1), value: <DifficultyPicker /> },
     { label: "MUSIC", left: () => vol("music", -1), right: () => vol("music", 1), value: <VolumeBar value={s.music} onChange={(v) => updateSettings({ music: v })} /> },
     { label: "SOUND FX", left: () => vol("sfx", -1), right: () => vol("sfx", 1), value: <VolumeBar value={s.sfx} onChange={(v) => { updateSettings({ sfx: v }); unlockAudio(); sfxJab(); }} /> },
+    { label: "TV SOUND", left: () => updateSettings({ tvAudio: false }), right: () => updateSettings({ tvAudio: true }), run: () => updateSettings({ tvAudio: !getSettings().tvAudio }), value: <TvToggle on={s.tvAudio} /> },
     { label: "BACK", run: onBack },
   ];
   useEffect(() => {
@@ -86,7 +91,7 @@ export function OptionsScreen({ onBack }) {
         </div>)}
       </div>
       <p className="font-punk" style={{ color: "rgba(255,255,255,0.7)", fontSize: "clamp(0.7rem, 2.2vh, 0.95rem)", textAlign: "center", margin: 0, minHeight: "2.6em", maxWidth: 520 }}>
-        {desc}<br />
+        {rows[sel]?.label === "TV SOUND" ? "Turn ON when your phone is plugged into a TV (HDMI adapter) and the sound goes wonky. Plays every effect through the same player as the music." : desc}<br />
         <span style={{ color: "rgba(255,255,255,0.45)" }}>{"↑↓"} choose · {"←→"} change · Esc back</span>
       </p>
     </div>
