@@ -1,22 +1,36 @@
 # Motel Pheromones DSM Rumble (standalone)
 
 The punk-comic 3v3 tag brawler, rebuilt as plain React + JavaScript (JSX). No Lovable, no Supabase, no router.
-Everything (code, styles, sprites) builds into **one HTML file** you can open on a phone, host on GitHub Pages,
-or drop into a React app as a single `.jsx` component.
+One build makes two versions from the same `src/`:
+
+- **GitHub Pages (full quality):** `docs/index.html` plus every image and sound as its own file in `docs/assets/`.
+  Nothing is squeezed, so this is the sharpest version.
+- **Single file (for the Claude chat preview):** `rumble/dist/index.html`, everything inlined and the images
+  re-compressed so it stays under ~16 MB. The same file is wrapped as `docs/motel-pheromones-rumble.jsx`
+  to drop into any React app.
 
 ## Play
 
 - **GitHub Pages:** in the repo's *Settings → Pages*, choose *Deploy from a branch*, branch `main`, folder `/docs`.
   The game will be at `https://adonisdross.github.io/motel-pheromones-dsm-rumble-c95cf894/`.
-- **Locally:** open `docs/index.html` in any browser.
+- **Locally:** run `python3 -m http.server` inside `docs/` and open `http://localhost:8000`
+  (the full-quality build loads its images as files, so it needs a web server; or open `rumble/dist/index.html` directly).
 
 ## Build
 
 ```bash
 cd rumble
 npm install
-npm run build      # writes ../docs/index.html and ../docs/motel-pheromones-rumble.jsx
-npm run watch      # rebuilds every time you save a file in src/
+npm run build      # GitHub build (docs/ + docs/assets/) and the single-file chat build (dist/ + the .jsx)
+npm run watch      # rebuilds the GitHub build every time you save a file in src/
+node build.mjs --full                 # GitHub build only
+node build.mjs --chat --jpg 70 --webp 75   # chat build only, squeezed harder if it goes over 16 MB
+```
+
+The chat build needs Python 3 with Pillow (`pip install pillow`) for the image re-compression
+(`tools/compress_for_chat.py`); copies are cached in `dist/chat-assets/`.
+
+```bash
 ```
 
 Commit `docs/` after building so GitHub Pages serves the new version.

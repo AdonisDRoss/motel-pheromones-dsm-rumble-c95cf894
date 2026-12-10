@@ -1,0 +1,44 @@
+"""Lighter copies of the image assets for the single-file chat build.
+
+The GitHub Pages build uses src/assets as-is (full quality). The chat build has to fit
+in one ~16 MB HTML file, so build.mjs runs this first and inlines the copies it writes.
+Usage: python3 tools/compress_for_chat.py <src/assets> <cache dir> [jpg_q] [webp_q] [max_sprite_h]
+Copies are only redone when the source file changes (mtime/size stamp next to each copy).
+"""
+import os, sys
+from PIL import Image
+
+src, cache = sys.argv[1], sys.argv[2]
+JPG_Q = int(sys.argv[3]) if len(sys.argv) > 3 else 74
+WEBP_Q = int(sys.argv[4]) if len(sys.argv) > 4 else 80
+MAX_H = int(sys.argv[5]) if len(sys.argv) > 5 else 0  # 0 = keep sprite resolution
+done = 0
+for dirpath, _, files in os.walk(src):
+    for f in files:
+        ext = f.lower().rsplit('.', 1)[-1]
+        if ext not in ('jpg', 'jpeg', 'webp', 'png'):
+            continue
+        sp = os.path.join(dirpath, f)
+        dp = os.path.join(cache, os.path.relpath(sp, src))
+        st = os.stat(sp)
+        stamp = f"{st.st_mtime_ns}:{st.st_size}:{JPG_Q}:{WEBP_Q}:{MAX_H}"
+        if os.path.exists(dp) and os.path.exists(dp + '.stamp') and open(dp + '.stamp').read() == stamp:
+            continue
+        os.makedirs(os.path.dirname(dp), exist_ok=True)
+        im = Image.open(sp)
+        if ext in ('jpg', 'jpeg'):
+            im.convert('RGB').save(dp, 'JPEG', quality=JPG_Q, optimize=True, progressive=True)
+        elif ext == 'webp':
+            im = im.convert('RGBA')
+            if MAX_H and im.height > MAX_H:
+                im = im.resize((round(im.width * MAX_H / im.height), MAX_H), Image.LANCZOS)
+            im.save(dp, 'WEBP', quality=WEBP_Q, alpha_quality=90, method=6)
+        else:
+            im.save(dp, optimize=True)
+        # never make it bigger than the original
+        if os.path.getsize(dp) >= st.st_size and not (ext == 'webp' and MAX_H):
+            with open(sp, 'rb') as a, open(dp, 'wb') as b:
+                b.write(a.read())
+        open(dp + '.stamp', 'w').write(stamp)
+        done += 1
+print(f"chat assets: {done} re-encoded")
