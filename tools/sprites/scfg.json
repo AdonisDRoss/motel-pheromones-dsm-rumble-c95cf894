@@ -55,5 +55,127 @@
   "src": "s_crouch.png",
   "out": "crouch",
   "k": 0.87
+ },
+ "lightAttack": {
+  "src": "s_light.png",
+  "out": "lightAttack",
+  "k": 0.73
+ },
+ "lightAttack2": {
+  "src": "s_light2.png",
+  "out": "lightAttack2",
+  "k": 0.73,
+  "near": 20
+ },
+ "lightAttack3": {
+  "src": "s_light3.png",
+  "out": "lightAttack3",
+  "k": 0.75,
+  "near": 20
+ },
+ "heavyAttack": {
+  "src": "s_heavy.png",
+  "out": "heavyAttack",
+  "k": 0.84
+ },
+ "kick": {
+  "src": "s_kick.png",
+  "out": "kick",
+  "k": 0.84
+ },
+ "crouchLight": {
+  "src": "s_cl.png",
+  "out": "crouchLight",
+  "k": 0.87
+ },
+ "crouchHeavy": {
+  "src": "s_ch.png",
+  "out": "crouchHeavy",
+  "k": 0.83,
+  "near": 20
+ },
+ "sweep": {
+  "src": "s_sweep.png",
+  "out": "sweep",
+  "k": 1.0,
+  "near": 30
+ },
+ "jumpPunch": {
+  "src": "s_jp.png",
+  "out": "jumpPunch",
+  "k": 0.92,
+  "near": 20
+ },
+ "jumpAttack": {
+  "src": "s_ja.png",
+  "out": "jumpAttack",
+  "k": 1.05
+ },
+ "jumpKick": {
+  "src": "s_jk.png",
+  "out": "jumpKick",
+  "k": 0.95,
+  "near": 20
+ },
+ "blastBeat": {
+  "src": "s_blast.png",
+  "out": "blastBeat",
+  "k": 1.0,
+  "norm": 1,
+  "near": 30
+ },
+ "rollingRuin": {
+  "src": "s_roll.png",
+  "out": "rollingRuin",
+  "k": 1.77,
+  "minmain": 8000,
+  "near": 30
+ },
+ "floorTom": {
+  "src": "s_tom.png",
+  "out": "floorTom",
+  "k": 1.27,
+  "near": 40,
+  "minmain": 20000
+ },
+ "special2": {
+  "src": "s_ult.png",
+  "out": "special2",
+  "k": 1.55,
+  "minmain": 10000,
+  "near": 40
+ },
+ "grab": {
+  "src": "s_grab.png",
+  "out": "grab",
+  "k": 0.72
+ },
+ "carry": {
+  "src": "s_carry.png",
+  "out": "carry",
+  "k": 0.72
+ },
+ "throw": {
+  "src": "s_throw.png",
+  "out": "throw",
+  "k": 0.77,
+  "near": 20
+ },
+ "slam": {
+  "src": "s_slam.png",
+  "out": "slam",
+  "k": 0.8,
+  "near": 40
+ },
+ "stanSpark": {
+  "src": "s_fx.png",
+  "out": "stanSpark",
+  "fx": [
+   63,
+   529,
+   2626,
+   992
+  ],
+  "k": 0.8
  }
 }

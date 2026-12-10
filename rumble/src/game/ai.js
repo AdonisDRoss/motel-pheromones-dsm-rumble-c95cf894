@@ -55,6 +55,14 @@ const STYLES = {
     far: [["special:light", 4], ["special:kick", 2], ["walkIn", 2], ["wait", 2]],
     toss: "heavy",
   },
+  // the Rolling Ruin: walks you down, flurries up close, rolls in from mid range
+  "Stan Lee": {
+    range: 65, patience: 12, block: 0.5, antiAir: 0.45, punish: 0.8, aggro: 0.7,
+    close: [["special:light", 3], ["jab3", 2], ["heavy", 2], ["grab", 2]],
+    mid: [["special:heavy", 3], ["special:kick", 2], ["walkIn", 3]],
+    far: [["special:heavy", 2], ["walkIn", 4], ["special:kick", 1]],
+    toss: "slam",
+  },
   // the strategist: keeps her distance, hems you in, then drops a trophy on you
   Amber: {
     range: 150, patience: 18, block: 0.55, antiAir: 0.5, punish: 0.75, aggro: 0.35,

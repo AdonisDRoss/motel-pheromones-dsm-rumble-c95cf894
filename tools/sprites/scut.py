@@ -10,7 +10,8 @@ meta = json.load(open('out/meta.json')) if os.path.exists('out/meta.json') else 
 os.makedirs('out', exist_ok=True)
 for name in sys.argv[1:]:
     c = CFG[name]
-    a = np.array(Image.open(c['src']).convert('RGB')).astype(int)
+    _im = Image.open(c['src']).convert('RGB'); NORM = 1512 / _im.height; AREA = _im.width * _im.height / (2688 * 1512)
+    a = np.array(_im).astype(int)
     r, g, b = a[..., 0], a[..., 1], a[..., 2]
     fg = ~((g > r + 50) & (g > b + 50))
     for sx in c.get('split', []):
@@ -24,23 +25,23 @@ for name in sys.argv[1:]:
     lab, n = ndi.label(fg)
     sizes = ndi.sum(fg, lab, range(1, n + 1))
     objs = ndi.find_objects(lab)
-    mains = sorted([i for i in range(n) if sizes[i] > c.get('minmain', 50000)], key=lambda i: objs[i][1].start)
+    mains = sorted([i for i in range(n) if sizes[i] > c.get('minmain', 50000) * AREA], key=lambda i: objs[i][1].start)
     if 'fx' in c:
         x0, y0, x1, y1 = c['fx']
         m = np.zeros_like(fg); m[y0:y1, x0:x1] = fg[y0:y1, x0:x1]
         ys, xs = np.where(m)
-        s = STAND / IDLE_H * c.get('k', 1.0)
+        s = STAND / IDLE_H * c.get('k', 1.0) * NORM
         rgba = np.dstack([a.astype(np.uint8), (m * 255).astype(np.uint8)])[ys.min():ys.max() + 1, xs.min():xs.max() + 1]
         fr = Image.fromarray(rgba, 'RGBA'); fr = fr.resize((max(1, round(fr.width * s)), max(1, round(fr.height * s))), Image.LANCZOS)
         fr.save(f"out/{c['out']}.webp", quality=92, method=6)
         meta[name] = dict(file=c['out'], frames=1, w=fr.width, h=fr.height, scale=round(s, 4)); print(name, meta[name]); continue
     pick = c.get('frames', list(range(len(mains))))
-    s = STAND / IDLE_H * c.get('k', 1.0)
+    s = STAND / IDLE_H * c.get('k', 1.0) * NORM
     items = []
     for fi in pick:
         mi = mains[fi]
         m = lab == mi + 1
-        near = ndi.binary_dilation(m, iterations=c.get('near', 12))
+        near = ndi.binary_dilation(m, iterations=max(2, round(c.get('near', 12) / NORM)))
         for j in range(n):
             if j != mi and sizes[j] > c.get('minbit', 30) and j not in mains:
                 mj = lab == j + 1

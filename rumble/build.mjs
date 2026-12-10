@@ -7,7 +7,7 @@
 //        node build.mjs --chat       -> chat build only
 //        node build.mjs --watch      -> rebuild the GitHub build on every change in src/
 // Chat compression knobs (raise/lower if the chat file goes over the limit):
-//        --jpg 74 --webp 72 --maxh 0   (maxh > 0 also shrinks taller sprite sheets to that height)
+//        --jpg 74 --webp 60 --maxh 0   (maxh > 0 also shrinks taller sprite sheets to that height)
 import * as esbuild from "esbuild";
 import fs from "node:fs";
 import path from "node:path";
@@ -79,7 +79,7 @@ if (watch) {
   }
   if (!onlyFull) {
     const cache = path.join(root, "dist/chat-assets");
-    execFileSync("python3", [path.join(root, "tools/compress_for_chat.py"), path.join(root, "src/assets"), cache, arg("--jpg", "74"), arg("--webp", "72"), arg("--maxh", "0")], { stdio: "inherit" });
+    execFileSync("python3", [path.join(root, "tools/compress_for_chat.py"), path.join(root, "src/assets"), cache, arg("--jpg", "74"), arg("--webp", "60"), arg("--maxh", "0")], { stdio: "inherit" });
     const r = await esbuild.build({ ...base, plugins: [chatPlugin(cache)], loader: { ".mp3": "dataurl", ".webp": "dataurl", ".png": "dataurl", ".jpg": "dataurl", ".jpeg": "dataurl", ".gif": "dataurl" } });
     writeChat(r.outputFiles[0].text);
   }

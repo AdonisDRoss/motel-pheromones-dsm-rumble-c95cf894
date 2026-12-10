@@ -8,7 +8,7 @@ import { CARD_ART, TEAM_FACTIONS, isCustomFighter, listCustomFighters, onCustomF
 
 const BUILTIN_FIGHTERS = ["JT", "Hew", "Donny", "Jackson", "Greg", "Johnny", "Bird", "Amber", "Stan Lee"];
 // shown greyed out and not pickable until their sprite sets are in
-export const LOCKED_FIGHTERS = new Set(["Bird", "Stan Lee"]);
+export const LOCKED_FIGHTERS = new Set(["Bird"]);
 
 function cardArtFor(id) {
   return CARD_ART[id] ?? "";

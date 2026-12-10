@@ -13,6 +13,8 @@ import needlesArt from "../assets/sprites/amber/needlesFx.webp";
 import trophyArt from "../assets/sprites/amber/trophyFx.webp";
 import trophyBurstArt from "../assets/sprites/amber/trophyBurst.webp";
 import hoopArt from "../assets/sprites/amber/hoopFx.webp";
+import tomRingArt from "../assets/sprites/stan/stanRing.webp";
+import stanCrashArt from "../assets/sprites/stan/stanCrash.webp";
 
 // Projectiles drawn in code (never looked up in the fighter's sprite sheet, so they can't pick up a character frame).
 // Greg's projectile art: a spinning flaming shirt and a wobbling ink glob
@@ -31,7 +33,9 @@ const ART = { shirt: { img: loadImg(shirtArt), frames: 4, w: 58, every: 4 }, ink
   // Amber: a fan of glowing sewing needles, a lobbed trophy that shatters, and a rolling embroidery hoop
   needles: { img: loadImg(needlesArt), frames: 1, w: 66, every: 99 },
   trophy: { img: loadImg(trophyArt), frames: 1, w: 40, every: 99, spin: 0.22, burst: { img: loadImg(trophyBurstArt), frames: 1, w: 70, every: 12 } },
-  hoop: { img: loadImg(hoopArt), frames: 1, w: 40, every: 99, roll: true } };
+  hoop: { img: loadImg(hoopArt), frames: 1, w: 40, every: 99, roll: true },
+  // Stan: Floor Tom sends a purple shockwave ring along the floor
+  tomRing: { img: loadImg(tomRingArt), frames: 1, w: 74, every: 99, burst: { img: loadImg(stanCrashArt), frames: 1, w: 60, every: 12 } } };
 // short hit effects left behind by projectiles (the cigarette's ember explosion)
 const bursts = [];
 // smoke puffs trailing a lit cigarette
@@ -48,7 +52,7 @@ const pickImg = typeof Image !== "undefined" ? new Image() : null;
 if (pickImg) {
   pickImg.src = pickArt;
 }
-const DRAWN = new Set(["needles", "trophy", "hoop", "bassToss", "drumstick", "shockwave", "hat", "pick", "echo", "shirt", "inkGlob", "riffWave", "cigarette"]);
+const DRAWN = new Set(["tomRing", "needles", "trophy", "hoop", "bassToss", "drumstick", "shockwave", "hat", "pick", "echo", "shirt", "inkGlob", "riffWave", "cigarette"]);
 const drumstickImg = typeof Image !== "undefined" ? new Image() : null;
 if (drumstickImg) {
   drumstickImg.src = drumstickArt;
