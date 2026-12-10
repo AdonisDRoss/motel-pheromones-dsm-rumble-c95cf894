@@ -303,6 +303,17 @@ import johnnyRiffWaveImg from "../../assets/sprites/johnny/riffWave.webp";
 import johnnyCigFlickImg from "../../assets/sprites/johnny/cigFlick.webp";
 import johnnyWhammySlideImg from "../../assets/sprites/johnny/whammySlide.webp";
 import johnnySmokoImg from "../../assets/sprites/johnny/smoko.webp";
+import johnnyNewHitLightImg from "../../assets/sprites/johnny/hitLight.webp";
+import johnnyNewHitHeavyImg from "../../assets/sprites/johnny/hitHeavy.webp";
+import johnnyNewKnockdownImg from "../../assets/sprites/johnny/knockdown.webp";
+import johnnyNewDownImg from "../../assets/sprites/johnny/down.webp";
+import johnnyNewGetUpImg from "../../assets/sprites/johnny/getUp.webp";
+import johnnyNewTagInImg from "../../assets/sprites/johnny/tagIn.webp";
+import johnnyNewTagOutImg from "../../assets/sprites/johnny/tagOut.webp";
+import johnnyNewTauntBImg from "../../assets/sprites/johnny/tauntB.webp";
+import johnnyNewVictoryImg from "../../assets/sprites/johnny/victory.webp";
+import johnnyNewSlamImg from "../../assets/sprites/johnny/slam.webp";
+import johnnyNewCarryImg from "../../assets/sprites/johnny/carry.webp";
 import johnnyIdleImg from "../../assets/sprites/johnny/idle.webp";
 import johnnyWalkImg from "../../assets/sprites/johnny/walk.webp";
 import johnnyRunImg from "../../assets/sprites/johnny/run.webp";
@@ -334,7 +345,6 @@ const JOHNNY_SHEETS = {
   walk: { url: johnnyWalkImg, frames: 8, dur: 5, loop: true, w: 124, h: 224 },
   run: { url: johnnyRunImg, frames: 6, dur: 4, loop: true, w: 162, h: 217 },
   dash: { url: johnnyDashImg, frames: 3, dur: 4, loop: false, w: 166, h: 208 },
-  tagIn: { url: johnnyDashImg, frames: 3, dur: 4, loop: true, w: 166, h: 208 },
   jumpStart: { url: johnnyJumpStartImg, frames: 1, dur: 5, loop: false, w: 144, h: 187 },
   jumpAir: { url: johnnyJumpAirImg, frames: 3, dur: 7, loop: true, w: 169, h: 211 },
   jump: { url: johnnyJumpAirImg, frames: 3, dur: 7, loop: true, w: 169, h: 211 },
@@ -363,7 +373,21 @@ const JOHNNY_SHEETS = {
   whammySlide: { url: johnnyWhammySlideImg, frames: 6, dur: 5, loop: false, w: 199, h: 228 },
   special2: { url: johnnySmokoImg, frames: 8, dur: 6, loop: false, w: 200, h: 271 },
   grab: { url: johnnyGrabImg, frames: 2, dur: 4, loop: false, w: 238, h: 226 },
-  throw: { url: johnnyThrowImg, frames: 6, dur: 4, loop: false, w: 167, h: 227 }
+  throw: { url: johnnyThrowImg, frames: 6, dur: 4, loop: false, w: 167, h: 227 },
+  // reactions, tags, taunt, victory, carry and slam
+  hitLight: { url: johnnyNewHitLightImg, frames: 2, dur: 6, loop: false, w: 160, h: 230 },
+  hurt: { url: johnnyNewHitLightImg, frames: 2, dur: 6, loop: false, w: 160, h: 230 },
+  hitHeavy: { url: johnnyNewHitHeavyImg, frames: 3, dur: 6, loop: false, w: 180, h: 233 },
+  knockdown: { url: johnnyNewKnockdownImg, frames: 4, dur: 7, loop: false, w: 154, h: 158 },
+  down: { url: johnnyNewDownImg, frames: 2, dur: 24, loop: true, w: 287, h: 147 },
+  getUp: { url: johnnyNewGetUpImg, frames: 3, dur: 7, loop: false, w: 257, h: 229 },
+  tagIn: { url: johnnyNewTagInImg, frames: 3, dur: 6, loop: false, w: 205, h: 228 },
+  tagOut: { url: johnnyNewTagOutImg, frames: 3, dur: 6, loop: false, w: 148, h: 228 },
+  tauntB: { url: johnnyNewTauntBImg, frames: 3, dur: 10, loop: true, w: 150, h: 235 },
+  taunt: { url: johnnyNewTauntBImg, frames: 3, dur: 10, loop: true, w: 150, h: 235 },
+  victory: { url: johnnyNewVictoryImg, frames: 2, dur: 16, loop: true, w: 192, h: 273 },
+  slam: { url: johnnyNewSlamImg, frames: 6, dur: 5, loop: false, w: 150, h: 277 },
+  carry: { url: johnnyNewCarryImg, frames: 4, dur: 9, loop: true, w: 118, h: 228 }
 };
 
 // Jackson: movement, crouch, block and all normal attacks + jump-ins are drawn.

@@ -26,6 +26,10 @@ const ART = { shirt: { img: loadImg(shirtArt), frames: 4, w: 58, every: 4 }, ink
   cigarette: { img: loadImg(cigFlyArt), frames: 4, w: 30, every: 3, burst: { img: loadImg(cigBurstArt), frames: 2, w: 58, every: 7 } } };
 // short hit effects left behind by projectiles (the cigarette's ember explosion)
 const bursts = [];
+// smoke puffs trailing a lit cigarette
+const puffs = [];
+// where the lit end sits in each spin frame (drawn units, facing right)
+const CIG_TIP = [[12, -3], [-12, 4], [11, 6], [10, 6]];
 // Hew's thrown guitar: pixel art made from the photo of his real guitar, spun in code
 const guitarImg = loadImg(guitarTossArt);
 const hatImg = typeof Image !== "undefined" ? new Image() : null;
@@ -47,6 +51,7 @@ const projectiles = [];
 export const resetProjectiles = () => {
   projectiles.length = 0;
   bursts.length = 0;
+  puffs.length = 0;
 };
 
 // true while this fighter has a projectile of this kind in the air (Hew's guitar, say)
@@ -64,6 +69,11 @@ export function updateProjectiles(fighters, onHit, hurtboxOf) {
     const p = projectiles[idx];
     p.x += p.vx;
     p.age++;
+    if (p.anim === "cigarette" && p.age % 2 === 0) {
+      const fr = Math.floor(p.age / ART.cigarette.every) % ART.cigarette.frames;
+      const dir = p.vx < 0 ? -1 : 1;
+      puffs.push({ x: p.x + p.w / 2 + CIG_TIP[fr][0] * dir, y: p.y + p.h / 2 + CIG_TIP[fr][1], age: 0, r: 0.8 + Math.random() * 0.7 });
+    }
     if (p.anim === "bassToss" && !p.back && p.age >= p.life * 0.5) {
       p.back = true;
     }
@@ -106,6 +116,23 @@ export function updateProjectiles(fighters, onHit, hurtboxOf) {
 // copy of the live projectiles for the KO replay recorder
 export const snapshotProjectiles = () => projectiles.map((p) => ({ ...p }));
 
+function drawPuffs(ctx) {
+  for (let i = puffs.length - 1; i >= 0; i--) {
+    const q = puffs[i];
+    q.age++;
+    if (q.age > 28) {
+      puffs.splice(i, 1);
+      continue;
+    }
+    q.y -= 0.35;
+    q.x += Math.sin(q.age * 0.3) * 0.25;
+    ctx.fillStyle = `rgba(215,215,220,${0.45 * (1 - q.age / 28)})`;
+    ctx.beginPath();
+    ctx.arc(q.x, q.y, q.r + q.age * 0.08, 0, Math.PI * 2);
+    ctx.fill();
+  }
+}
+
 function drawBursts(ctx) {
   for (let i = bursts.length - 1; i >= 0; i--) {
     const b = bursts[i];
@@ -133,6 +160,7 @@ function drawBursts(ctx) {
 
 export function drawProjectiles(ctx, list = projectiles) {
   if (list === projectiles) {
+    drawPuffs(ctx);
     drawBursts(ctx);
   }
   for (const p of list) {
@@ -153,6 +181,19 @@ export function drawProjectiles(ctx, list = projectiles) {
         const fr = Math.floor(p.age / a.every) % a.frames;
         const dh = a.w * a.img.naturalHeight / cw;
         ctx.drawImage(a.img, fr * cw, 0, cw, a.img.naturalHeight, -a.w / 2, -dh / 2, a.w, dh);
+        if (p.anim === "cigarette") {
+          // glowing ember on the lit end
+          const [tx, ty] = CIG_TIP[fr % CIG_TIP.length];
+          const pulse = 0.75 + 0.25 * Math.sin(p.age * 0.6);
+          const g = ctx.createRadialGradient(tx, ty, 0, tx, ty, 7);
+          g.addColorStop(0, `rgba(255,240,170,${0.95 * pulse})`);
+          g.addColorStop(0.35, `rgba(255,140,40,${0.7 * pulse})`);
+          g.addColorStop(1, "rgba(255,80,0,0)");
+          ctx.fillStyle = g;
+          ctx.beginPath();
+          ctx.arc(tx, ty, 7, 0, Math.PI * 2);
+          ctx.fill();
+        }
       } else {
         ctx.fillStyle = "#111";
         ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
