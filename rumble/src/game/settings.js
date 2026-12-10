@@ -11,10 +11,10 @@ import { setSfxVolume } from "./audio/sfx";
 //   ult:      chance it fires a full ultimate when it can
 //   slip:     chance per decision that it just stands there a moment
 export const DIFFICULTIES = [
-  { id: "easy", label: "EASY", react: 0.25, delay: 14, patience: 2.1, aggro: 0.55, ult: 0.15, slip: 0.3 },
-  { id: "normal", label: "NORMAL", react: 0.6, delay: 7, patience: 1.4, aggro: 0.85, ult: 0.35, slip: 0.12 },
-  { id: "hard", label: "HARD", react: 1, delay: 2, patience: 1, aggro: 1, ult: 0.6, slip: 0 },
-  { id: "veryhard", label: "VERY HARD", react: 1.45, delay: 0, patience: 0.55, aggro: 1.2, ult: 0.9, slip: 0 },
+  { id: "easy", label: "EASY", react: 0.25, delay: 14, patience: 2.1, aggro: 0.55, ult: 0.15, slip: 0.3, chase: 0.4 },
+  { id: "normal", label: "NORMAL", react: 0.6, delay: 7, patience: 1.4, aggro: 0.85, ult: 0.35, slip: 0.12, chase: 0.75 },
+  { id: "hard", label: "HARD", react: 1, delay: 2, patience: 1, aggro: 1, ult: 0.6, slip: 0, chase: 0.95 },
+  { id: "veryhard", label: "VERY HARD", react: 1.45, delay: 0, patience: 0.55, aggro: 1.2, ult: 0.9, slip: 0, chase: 1 },
 ];
 
 const KEY = "mpr-settings";

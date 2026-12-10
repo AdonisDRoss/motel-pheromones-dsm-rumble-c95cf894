@@ -1,5 +1,7 @@
 import { activeFighter } from "./team";
 import { difficultyProfile } from "./settings";
+import { profileFor } from "./moves";
+import { PLATFORMS } from "./stages/current";
 
 // CPU opponent. Instead of walking in and jabbing forever, it reads the
 // distance and what the player is doing, then picks a short "plan" (a few
@@ -139,8 +141,168 @@ function buildPlan(name, style) {
   }
 }
 
+// ---------- getting onto the same level as the opponent ----------
+// Platforms are jump-through ledges. When the opponent stands on one above, the CPU
+// walks under it and jumps up (via a lower ledge if it's too high for one jump);
+// when the opponent is below, it walks off the edge or drops through. If it decides
+// not to chase (easier settings, or no way up) it waits underneath instead of
+// swinging at the air.
+const LEVEL_GAP = 40;
+const feetOf = (f) => f.y + f.h;
+function ledgeUnder(f) {
+  if (!f.onGround) {
+    return null;
+  }
+  const fy = feetOf(f);
+  return PLATFORMS.find((p) => Math.abs(p.y - fy) < 3 && f.x + f.w > p.x + 2 && f.x < p.x + p.w - 2) ?? null;
+}
+function jumpReach(f) {
+  const pr = profileFor(f.id);
+  return (pr.jumpVy * pr.jumpVy) / (2 * pr.gravity) - 16;
+}
+// next ledge to jump to on the way up to `target` (any number of hops), or null if there's no way
+function nextLedge(me, target) {
+  const reach = jumpReach(me);
+  const start = feetOf(me);
+  // breadth-first over heights: from a height you can reach any ledge up to `reach` above it
+  const ledges = PLATFORMS.filter((p) => p.passThrough);
+  const seen = new Set();
+  let frontier = [{ y: start, first: null }];
+  for (let depth = 0; depth < 6 && frontier.length; depth++) {
+    const next = [];
+    for (const node of frontier) {
+      for (const p of ledges) {
+        const up = node.y - p.y;
+        if (seen.has(p) || up < 20 || up > reach) {
+          continue;
+        }
+        const first = node.first ?? p;
+        if (p === target) {
+          return first;
+        }
+        seen.add(p);
+        next.push({ y: p.y, first });
+      }
+    }
+    frontier = next;
+  }
+  return null;
+}
+function navigate(brain, me, foe, into, diff, style) {
+  const meFeet = feetOf(me);
+  const foeFeet = feetOf(foe);
+  const foeCx = foe.x + foe.w / 2;
+  const meCx = me.x + me.w / 2;
+  // only steer while both are standing somewhere and the heights really differ
+  if (Math.abs(meFeet - foeFeet) <= LEVEL_GAP) {
+    brain.navTarget = null;
+    return false;
+  }
+  if (!foe.onGround) {
+    return false; // they're mid-air; keep the current plan for when they land
+  }
+  if (!me.onGround) {
+    // mid-jump on the way up: keep drifting over the ledge we're aiming for
+    const t = brain.navLedge;
+    if (t && meFeet < t.y + 4) {
+      const c = t.x + t.w / 2;
+      if (Math.abs(meCx - c) > Math.max(6, t.w / 2 - 18)) {
+        into[c > meCx ? "right" : "left"] = true;
+      }
+    }
+    return true;
+  }
+  brain.plan = [];
+  // jump pressed: hold it (and its direction) until the feet leave the ground
+  if (brain.frame - (brain.navJumpAt ?? -99) < 6) {
+    into.up = true;
+    if (brain.navJumpDir) {
+      into[brain.navJumpDir > 0 ? "right" : "left"] = true;
+    }
+    return true;
+  }
+  if (foeFeet > meFeet) {
+    // they're below: walk off the edge toward them, or drop straight through
+    const mine = ledgeUnder(me);
+    if (!mine || !mine.passThrough) {
+      return false;
+    }
+    if (foeCx < mine.x - 4 || foeCx > mine.x + mine.w + 4) {
+      into[foeCx > meCx ? "right" : "left"] = true;
+    } else {
+      into.down = true;
+    }
+    return true;
+  }
+  // they're above: decide once per perch whether to go up after them
+  const perch = ledgeUnder(foe);
+  if (!perch) {
+    return false;
+  }
+  // a CPU that chose to wait thinks again every few seconds
+  if (brain.navTarget === perch && !brain.navChase && brain.frame - brain.navStart > 200) {
+    brain.navTarget = null;
+  }
+  if (brain.navTarget !== perch) {
+    brain.navTarget = perch;
+    brain.navChase = Math.random() < (diff.chase ?? 0.75);
+    brain.navStart = brain.frame + diff.delay * 2;
+    brain.navJumps = 0;
+  }
+  const step = brain.navChase && brain.navJumps < 5 ? nextLedge(me, perch) : null;
+  if (!step || brain.frame < brain.navStart) {
+    // wait underneath, a little off to the side, ready for them to come down
+    const want = foeCx + (meCx < foeCx ? -1 : 1) * Math.min(90, style.range);
+    if (Math.abs(meCx - want) > 14) {
+      into[want > meCx ? "right" : "left"] = true;
+    }
+    if (brain.navChase && brain.navJumps >= 5 && brain.frame % 240 === 0) {
+      brain.navJumps = 0; // try again in a bit
+    }
+    return true;
+  }
+  // where can it stand right now? (anywhere on the floor, or along its current ledge)
+  const sup = ledgeUnder(me);
+  const sx0 = sup && sup.passThrough ? sup.x - me.w + 8 : 0;
+  const sx1 = sup && sup.passThrough ? sup.x + sup.w - 8 : 1e9;
+  // where would it have to be to go straight up into the ledge?
+  const lo = Math.max(sx0, step.x + 10);
+  const hi = Math.min(sx1, step.x + step.w - me.w - 10);
+  let goalX;
+  let dirJump = 0;
+  if (lo <= hi) {
+    goalX = Math.max(lo, Math.min(hi, foeCx - me.w / 2));
+  } else {
+    // ledges don't overlap: run to the edge nearest the next ledge and jump across
+    dirJump = step.x + step.w / 2 > meCx ? 1 : -1;
+    // take off a step back from the lip: jump fires 3 frames after the press, still walking
+    goalX = dirJump > 0 ? sx1 - 16 : sx0 + 16;
+  }
+  if (Math.abs(me.x - goalX) > (dirJump ? 6 : 10)) {
+    into[goalX > me.x ? "right" : "left"] = true;
+    return true;
+  }
+  if (dirJump) {
+    into[dirJump > 0 ? "right" : "left"] = true;
+  }
+  brain.navLedge = step;
+  // straight up through the ledge; the air steering above keeps it over the ledge.
+  // Press jump once (pressing every frame keeps re-arming the jump buffer), then hold.
+  into.up = true;
+  if (brain.frame - (brain.navJumpAt ?? -99) > 20) {
+    brain.navJumpAt = brain.frame;
+    brain.navJumpDir = dirJump;
+    brain.navJumps++;
+    into.upPressed = true;
+  }
+  return true;
+}
+
 export function tickAi(brain, selfTeam, enemyTeam, into) {
   brain.frame++;
+  if (typeof window !== "undefined") {
+    (window.__aiBrains ||= {})[selfTeam.side] = brain; // test hook
+  }
   const me = activeFighter(selfTeam);
   const foe = activeFighter(enemyTeam);
   clearAll(into);
@@ -171,6 +333,10 @@ export function tickAi(brain, selfTeam, enemyTeam, into) {
 
   // reactions interrupt whatever it was doing (only if it isn't mid-attack itself)
   const meBusy = me.attackCooldown > 0;
+  // on different levels: climb / drop / wait first, attacks only once we're level
+  if (!meBusy && me.blockstun === 0 && navigate(brain, me, foe, into, diff, style)) {
+    return;
+  }
   const foeAttacking = foe.attackStartup > 0 || foe.attackActive > 0;
   const foeRecovering = foe.attackCooldown > 0 && foe.attackStartup === 0 && foe.attackActive === 0 && foe.attackKind !== "none";
   const foeDiving = !foe.onGround && foe.vy > -2 && adx < 150 && foe.y < me.y;
