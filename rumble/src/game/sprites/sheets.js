@@ -306,8 +306,21 @@ import johnnyJumpLandImg from "../../assets/sprites/johnny/jumpLand.webp";
 import johnnyCrouchEnterImg from "../../assets/sprites/johnny/crouchEnter.webp";
 import johnnyCrouchIdleImg from "../../assets/sprites/johnny/crouchIdle.webp";
 import johnnyBlockImg from "../../assets/sprites/johnny/block.webp";
+import johnnyLightAttackImg from "../../assets/sprites/johnny/lightAttack.webp";
+import johnnyLightAttack2Img from "../../assets/sprites/johnny/lightAttack2.webp";
+import johnnyLightAttack3Img from "../../assets/sprites/johnny/lightAttack3.webp";
+import johnnyHeavyAttackImg from "../../assets/sprites/johnny/heavyAttack.webp";
+import johnnyKickImg from "../../assets/sprites/johnny/kick.webp";
+import johnnyCrouchLightImg from "../../assets/sprites/johnny/crouchLight.webp";
+import johnnyCrouchHeavyImg from "../../assets/sprites/johnny/crouchHeavy.webp";
+import johnnySweepImg from "../../assets/sprites/johnny/sweep.webp";
+import johnnyJumpPunchImg from "../../assets/sprites/johnny/jumpPunch.webp";
+import johnnyJumpAttackImg from "../../assets/sprites/johnny/jumpAttack.webp";
+import johnnyJumpKickImg from "../../assets/sprites/johnny/jumpKick.webp";
+import johnnyRisingHeadstockImg from "../../assets/sprites/johnny/risingHeadstock.webp";
+import johnnyRisingKneeImg from "../../assets/sprites/johnny/risingKnee.webp";
 
-// Johnny (LMNOP lead guitar): movement set. Attacks, specials, grabs and reactions are still to come;
+// Johnny (LMNOP lead guitar): movement and normal attacks. Specials, grabs and reactions are still to come;
 // until then those fall back through ANIM_FALLBACK.
 const JOHNNY_SHEETS = {
   idle: { url: johnnyIdleImg, frames: 4, dur: 10, loop: true, w: 122, h: 231 },
@@ -323,6 +336,19 @@ const JOHNNY_SHEETS = {
   crouchExit: { url: johnnyCrouchEnterImg, frames: 1, dur: 4, loop: false, w: 154, h: 180 },
   crouchIdle: { url: johnnyCrouchIdleImg, frames: 2, dur: 12, loop: true, w: 158, h: 184 },
   crouch: { url: johnnyCrouchIdleImg, frames: 2, dur: 12, loop: true, w: 158, h: 184 },
+  lightAttack: { url: johnnyLightAttackImg, frames: 3, dur: 4, loop: false, w: 166, h: 221 },
+  lightAttack2: { url: johnnyLightAttack2Img, frames: 3, dur: 4, loop: false, w: 140, h: 222 },
+  lightAttack3: { url: johnnyLightAttack3Img, frames: 4, dur: 4, loop: false, w: 159, h: 226 },
+  heavyAttack: { url: johnnyHeavyAttackImg, frames: 4, dur: 4, loop: false, w: 165, h: 221 },
+  kick: { url: johnnyKickImg, frames: 3, dur: 4, loop: false, w: 166, h: 225 },
+  crouchLight: { url: johnnyCrouchLightImg, frames: 3, dur: 4, loop: false, w: 163, h: 189 },
+  crouchHeavy: { url: johnnyCrouchHeavyImg, frames: 3, dur: 4, loop: false, w: 168, h: 251 },
+  sweep: { url: johnnySweepImg, frames: 4, dur: 4, loop: false, w: 160, h: 221 },
+  jumpPunch: { url: johnnyJumpPunchImg, frames: 2, dur: 4, loop: false, w: 123, h: 198 },
+  jumpAttack: { url: johnnyJumpAttackImg, frames: 3, dur: 4, loop: false, w: 192, h: 236 },
+  jumpKick: { url: johnnyJumpKickImg, frames: 2, dur: 4, loop: false, w: 191, h: 197 },
+  risingHeadstock: { url: johnnyRisingHeadstockImg, frames: 2, dur: 5, loop: false, w: 163, h: 245 },
+  risingKnee: { url: johnnyRisingKneeImg, frames: 2, dur: 5, loop: false, w: 160, h: 242 },
   block: { url: johnnyBlockImg, frames: 2, dur: 8, loop: true, w: 134, h: 213 },
 };
 
