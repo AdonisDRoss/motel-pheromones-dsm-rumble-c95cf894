@@ -55,6 +55,14 @@ const STYLES = {
     far: [["special:light", 4], ["special:kick", 2], ["walkIn", 2], ["wait", 2]],
     toss: "heavy",
   },
+  // the Unhinged Frontman: never backs off, snags you in and beats on you
+  Bird: {
+    range: 70, patience: 8, block: 0.3, antiAir: 0.45, punish: 0.85, aggro: 0.9,
+    close: [["jab3", 3], ["heavy", 2], ["grab", 2], ["kick", 1]],
+    mid: [["special:heavy", 3], ["special:light", 3], ["walkIn", 2]],
+    far: [["special:kick", 2], ["walkIn", 4], ["special:heavy", 1]],
+    toss: "slam",
+  },
   // the Rolling Ruin: walks you down, flurries up close, rolls in from mid range
   "Stan Lee": {
     range: 65, patience: 12, block: 0.5, antiAir: 0.45, punish: 0.8, aggro: 0.7,

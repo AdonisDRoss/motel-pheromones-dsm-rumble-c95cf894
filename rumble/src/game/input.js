@@ -64,6 +64,8 @@ export const InputManager = class {
     into.grabThrowPressed = this.justPressed.has(keys.grab) && this.held.has(keys.kick) || this.justPressed.has(keys.kick) && this.held.has(keys.grab);
     into.specialPressed = this.justPressed.has(keys.special);
     into.specialHeld = this.held.has(keys.special);
+    // pressed and let go within one frame: still a tap
+    into.specialTap = this.justPressed.has(keys.special) && !this.held.has(keys.special);
     const allFour = this.held.has(keys.light) && this.held.has(keys.heavy) && this.held.has(keys.kick) && this.held.has(keys.grab);
     const anyNew = this.justPressed.has(keys.light) || this.justPressed.has(keys.heavy) || this.justPressed.has(keys.kick) || this.justPressed.has(keys.grab);
     into.groovePressed = allFour && anyNew;

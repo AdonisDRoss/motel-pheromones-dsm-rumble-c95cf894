@@ -87,5 +87,265 @@
    3
   ],
   "near": 20
+ },
+ "victory": {
+  "src": "s_vic.png",
+  "out": "victory",
+  "k": 0.62,
+  "near": 20,
+  "frames": [
+   0,
+   1,
+   2,
+   3
+  ]
+ },
+ "tauntB": {
+  "src": "s_tb.png",
+  "out": "tauntB",
+  "k": 0.633,
+  "near": 20,
+  "frames": [
+   0,
+   1,
+   2,
+   3
+  ]
+ },
+ "taunt": {
+  "src": "s_ta.png",
+  "out": "taunt",
+  "k": 0.625,
+  "near": 20,
+  "frames": [
+   0,
+   1,
+   2,
+   3
+  ]
+ },
+ "tagOut": {
+  "src": "s_tout.png",
+  "out": "tagOut",
+  "k": 0.6,
+  "near": 20,
+  "frames": [
+   0,
+   1,
+   2
+  ]
+ },
+ "tagIn": {
+  "src": "s_tin.png",
+  "out": "tagIn",
+  "k": 0.84,
+  "near": 20,
+  "frames": [
+   0,
+   1,
+   2,
+   3
+  ]
+ },
+ "getUp": {
+  "src": "s_gu.png",
+  "out": "getUp",
+  "k": 0.78,
+  "near": 20,
+  "frames": [
+   0,
+   1,
+   2,
+   3
+  ]
+ },
+ "down": {
+  "src": "s_dn.png",
+  "out": "down",
+  "k": 0.55,
+  "near": 20,
+  "frames": [
+   0,
+   1
+  ]
+ },
+ "knockdown": {
+  "src": "s_kd.png",
+  "out": "knockdown",
+  "k": 0.9,
+  "near": 20,
+  "frames": [
+   0,
+   1,
+   2,
+   3
+  ]
+ },
+ "hitHeavy": {
+  "src": "s_hh.png",
+  "out": "hitHeavy",
+  "k": 0.66,
+  "near": 20,
+  "frames": [
+   0,
+   1,
+   2
+  ]
+ },
+ "hitLight": {
+  "src": "s_hl.png",
+  "out": "hitLight",
+  "k": 0.61,
+  "near": 20,
+  "frames": [
+   0,
+   1
+  ]
+ },
+ "slam": {
+  "src": "s_slam.png",
+  "out": "slam",
+  "k": 0.82,
+  "near": 20,
+  "frames": [
+   0,
+   1,
+   2,
+   3
+  ]
+ },
+ "throw": {
+  "src": "s_throw.png",
+  "out": "throw",
+  "k": 0.66,
+  "near": 20,
+  "frames": [
+   0,
+   1,
+   2,
+   3
+  ]
+ },
+ "carry": {
+  "src": "s_carry.png",
+  "out": "carry",
+  "k": 0.61,
+  "near": 20,
+  "frames": [
+   0,
+   1,
+   2,
+   3
+  ]
+ },
+ "grab": {
+  "src": "s_grab.png",
+  "out": "grab",
+  "k": 0.59,
+  "near": 20,
+  "frames": [
+   0,
+   1,
+   2
+  ]
+ },
+ "special2": {
+  "src": "s_ult.png",
+  "out": "special2",
+  "k": 1.48,
+  "near": 20,
+  "split": [
+   175,
+   325,
+   500,
+   659,
+   794,
+   1014,
+   1161,
+   1319
+  ],
+  "frames": [
+   0,
+   1,
+   2,
+   3,
+   4,
+   5,
+   6,
+   7
+  ],
+  "minmain": 8000
+ },
+ "stageDive": {
+  "src": "s_dive.png",
+  "out": "stageDive",
+  "k": 1.07,
+  "near": 20,
+  "frames": [
+   0,
+   1,
+   2,
+   3,
+   4
+  ],
+  "minmain": 8000
+ },
+ "cordSnag": {
+  "src": "s_snag.png",
+  "out": "cordSnag",
+  "k": 1.22,
+  "near": 20,
+  "split": [
+   212,
+   422,
+   710,
+   906,
+   1108,
+   1300
+  ],
+  "frames": [
+   0,
+   1,
+   2,
+   3,
+   4,
+   5
+  ],
+  "minmain": 8000
+ },
+ "micWhip": {
+  "src": "s_whip.png",
+  "out": "micWhip",
+  "k": 0.98,
+  "near": 20,
+  "split": [
+   224,
+   429,
+   639,
+   875,
+   1090,
+   1290
+  ],
+  "frames": [
+   0,
+   1,
+   2,
+   3,
+   4,
+   5
+  ],
+  "minmain": 8000
+ },
+ "sweep": {
+  "src": "s_sweep.png",
+  "out": "sweep",
+  "k": 0.91,
+  "near": 2,
+  "frames": [
+   0,
+   1,
+   2,
+   3
+  ]
  }
 }

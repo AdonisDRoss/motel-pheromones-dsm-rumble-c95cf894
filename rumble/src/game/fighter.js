@@ -236,7 +236,7 @@ export function updateFighter(f, input) {
         }
       }
     } else {
-      if ((f.qHold ?? 0) > 0 && f.qHold <= 15) {
+      if ((f.qHold ?? 0) > 0 && f.qHold <= 15 || input.specialTap) {
         ultTap = true;
       }
       f.qHold = 0;

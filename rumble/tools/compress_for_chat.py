@@ -26,17 +26,19 @@ for dirpath, _, files in os.walk(src):
             continue
         os.makedirs(os.path.dirname(dp), exist_ok=True)
         im = Image.open(sp)
+        resized = False
         if ext in ('jpg', 'jpeg'):
             im.convert('RGB').save(dp, 'JPEG', quality=JPG_Q, optimize=True, progressive=True)
         elif ext == 'webp':
             im = im.convert('RGBA')
             if MAX_H and im.height > MAX_H:
                 im = im.resize((round(im.width * MAX_H / im.height), MAX_H), Image.LANCZOS)
+                resized = True
             im.save(dp, 'WEBP', quality=WEBP_Q, alpha_quality=90, method=6)
         else:
             im.save(dp, optimize=True)
         # never make it bigger than the original
-        if os.path.getsize(dp) >= st.st_size and not (ext == 'webp' and MAX_H):
+        if os.path.getsize(dp) >= st.st_size and not resized:
             with open(sp, 'rb') as a, open(dp, 'wb') as b:
                 b.write(a.read())
         open(dp + '.stamp', 'w').write(stamp)
