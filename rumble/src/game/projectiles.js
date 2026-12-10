@@ -5,6 +5,9 @@ import pickArt from "../assets/sprites/jackson/pick.webp";
 import hatArt from "../assets/sprites/donny/hat.webp";
 import shirtArt from "../assets/sprites/greg/flamingShirt.webp";
 import inkGlobArt from "../assets/sprites/greg/inkGlob.webp";
+import riffWaveArt from "../assets/sprites/johnny/riffWaveFx.webp";
+import cigFlyArt from "../assets/sprites/johnny/cigaretteFly.webp";
+import cigBurstArt from "../assets/sprites/johnny/cigBurst.webp";
 import guitarTossArt from "../assets/sprites/hew/guitarToss.png";
 
 // Projectiles drawn in code (never looked up in the fighter's sprite sheet, so they can't pick up a character frame).
@@ -17,7 +20,12 @@ const loadImg = (src) => {
   im.src = src;
   return im;
 };
-const ART = { shirt: { img: loadImg(shirtArt), frames: 4, w: 58, every: 4 }, inkGlob: { img: loadImg(inkGlobArt), frames: 3, w: 74, every: 5 } };
+const ART = { shirt: { img: loadImg(shirtArt), frames: 4, w: 58, every: 4 }, inkGlob: { img: loadImg(inkGlobArt), frames: 3, w: 74, every: 5 },
+  // Johnny: a green sound wave, and a lit cigarette that blows up where it lands
+  riffWave: { img: loadImg(riffWaveArt), frames: 4, w: 66, every: 4 },
+  cigarette: { img: loadImg(cigFlyArt), frames: 4, w: 30, every: 3, burst: { img: loadImg(cigBurstArt), frames: 2, w: 58, every: 7 } } };
+// short hit effects left behind by projectiles (the cigarette's ember explosion)
+const bursts = [];
 // Hew's thrown guitar: pixel art made from the photo of his real guitar, spun in code
 const guitarImg = loadImg(guitarTossArt);
 const hatImg = typeof Image !== "undefined" ? new Image() : null;
@@ -28,7 +36,7 @@ const pickImg = typeof Image !== "undefined" ? new Image() : null;
 if (pickImg) {
   pickImg.src = pickArt;
 }
-const DRAWN = new Set(["bassToss", "drumstick", "shockwave", "hat", "pick", "echo", "shirt", "inkGlob"]);
+const DRAWN = new Set(["bassToss", "drumstick", "shockwave", "hat", "pick", "echo", "shirt", "inkGlob", "riffWave", "cigarette"]);
 const drumstickImg = typeof Image !== "undefined" ? new Image() : null;
 if (drumstickImg) {
   drumstickImg.src = drumstickArt;
@@ -38,6 +46,7 @@ const projectiles = [];
 
 export const resetProjectiles = () => {
   projectiles.length = 0;
+  bursts.length = 0;
 };
 
 // true while this fighter has a projectile of this kind in the air (Hew's guitar, say)
@@ -76,6 +85,9 @@ export function updateProjectiles(fighters, onHit, hurtboxOf) {
         if (hb && p.x < hb.x + hb.w && p.x + p.w > hb.x && p.y < hb.y + hb.h && p.y + p.h > hb.y) {
           const angle = p.vx > 0 ? -0.35 : Math.PI + 0.35;
           onHit(p.owner, f, { x: p.x, y: p.y, w: p.w, h: p.h, damage: p.damage, knockback: p.knockback, angle, owner: p.owner });
+          if (ART[p.anim]?.burst) {
+            bursts.push({ x: p.x + p.w / 2, y: p.y + p.h / 2, age: 0, art: ART[p.anim].burst, flip: p.vx < 0 });
+          }
           if (p.ink) {
             // Greg's plastisol: sticks for a few seconds and slows their walk
             f.gregInk = 150;
@@ -94,7 +106,35 @@ export function updateProjectiles(fighters, onHit, hurtboxOf) {
 // copy of the live projectiles for the KO replay recorder
 export const snapshotProjectiles = () => projectiles.map((p) => ({ ...p }));
 
+function drawBursts(ctx) {
+  for (let i = bursts.length - 1; i >= 0; i--) {
+    const b = bursts[i];
+    b.age++;
+    const fr = Math.floor(b.age / b.art.every);
+    if (fr >= b.art.frames) {
+      bursts.splice(i, 1);
+      continue;
+    }
+    const img = b.art.img;
+    if (!img || !img.complete || !img.naturalWidth) {
+      continue;
+    }
+    const cw = img.naturalWidth / b.art.frames;
+    const dh = b.art.w * img.naturalHeight / cw;
+    ctx.save();
+    ctx.translate(b.x, b.y);
+    if (b.flip) {
+      ctx.scale(-1, 1);
+    }
+    ctx.drawImage(img, fr * cw, 0, cw, img.naturalHeight, -b.art.w / 2, -dh / 2, b.art.w, dh);
+    ctx.restore();
+  }
+}
+
 export function drawProjectiles(ctx, list = projectiles) {
+  if (list === projectiles) {
+    drawBursts(ctx);
+  }
   for (const p of list) {
     const anim = DRAWN.has(p.anim) ? null : FIGHTER_ANIMS[p.owner.id]?.[p.anim];
     if (!anim && ART[p.anim]) {

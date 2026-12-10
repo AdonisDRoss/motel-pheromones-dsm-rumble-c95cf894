@@ -297,6 +297,12 @@ const GREG_SHEETS = {
   block: { url: gregBlockImg, frames: 2, dur: 8, loop: true, w: 137, h: 189 },
 };
 
+import johnnyGrabImg from "../../assets/sprites/johnny/grab.webp";
+import johnnyThrowImg from "../../assets/sprites/johnny/throw.webp";
+import johnnyRiffWaveImg from "../../assets/sprites/johnny/riffWave.webp";
+import johnnyCigFlickImg from "../../assets/sprites/johnny/cigFlick.webp";
+import johnnyWhammySlideImg from "../../assets/sprites/johnny/whammySlide.webp";
+import johnnySmokoImg from "../../assets/sprites/johnny/smoko.webp";
 import johnnyIdleImg from "../../assets/sprites/johnny/idle.webp";
 import johnnyWalkImg from "../../assets/sprites/johnny/walk.webp";
 import johnnyRunImg from "../../assets/sprites/johnny/run.webp";
@@ -351,6 +357,13 @@ const JOHNNY_SHEETS = {
   risingHeadstock: { url: johnnyRisingHeadstockImg, frames: 2, dur: 5, loop: false, w: 163, h: 245 },
   risingKnee: { url: johnnyRisingKneeImg, frames: 2, dur: 5, loop: false, w: 160, h: 242 },
   block: { url: johnnyBlockImg, frames: 2, dur: 8, loop: true, w: 134, h: 213 },
+  // specials, ultimate (Smoko), grab and throw
+  riffWave: { url: johnnyRiffWaveImg, frames: 6, dur: 5, loop: false, w: 217, h: 235 },
+  cigFlick: { url: johnnyCigFlickImg, frames: 6, dur: 5, loop: false, w: 153, h: 226 },
+  whammySlide: { url: johnnyWhammySlideImg, frames: 6, dur: 5, loop: false, w: 199, h: 228 },
+  special2: { url: johnnySmokoImg, frames: 8, dur: 6, loop: false, w: 200, h: 271 },
+  grab: { url: johnnyGrabImg, frames: 2, dur: 4, loop: false, w: 238, h: 226 },
+  throw: { url: johnnyThrowImg, frames: 6, dur: 4, loop: false, w: 167, h: 227 }
 };
 
 // Jackson: movement, crouch, block and all normal attacks + jump-ins are drawn.

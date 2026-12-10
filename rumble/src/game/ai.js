@@ -59,8 +59,8 @@ const STYLES = {
   Johnny: {
     range: 70, patience: 10, block: 0.4, antiAir: 0.5, punish: 0.8, aggro: 0.8,
     close: [["jab3", 3], ["heavy", 2], ["kick", 2], ["grab", 1]],
-    mid: [["walkIn", 3], ["kick", 2], ["heavy", 1]],
-    far: [["walkIn", 4], ["wait", 1]],
+    mid: [["special:kick", 3], ["walkIn", 2], ["kick", 2], ["special:heavy", 1]],
+    far: [["special:light", 4], ["special:heavy", 2], ["walkIn", 3], ["wait", 1]],
     toss: "slam",
   },
 };
