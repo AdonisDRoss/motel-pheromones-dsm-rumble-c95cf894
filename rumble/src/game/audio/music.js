@@ -16,6 +16,11 @@ const TRACKS = {
 };
 
 let el = null;
+// sfx.js listens so it can re-check the output rate once a song is actually playing
+let startHook = null;
+export function onMusicStart(fn) {
+  startHook = fn;
+}
 let current = null;
 let muted = false;
 let duck = 1;
@@ -49,7 +54,7 @@ function tryPlay() {
   if (!a || !current || muted || !a.paused) {
     return;
   }
-  a.play().catch(() => {
+  a.play().then(() => startHook?.()).catch(() => {
   });
 }
 

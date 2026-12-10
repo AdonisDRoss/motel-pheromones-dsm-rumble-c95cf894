@@ -1,4 +1,4 @@
-import { setMusicMuted } from "./music";
+import { onMusicStart, setMusicMuted } from "./music";
 import koSample from "../../assets/audio/ko.mp3";
 import round1Call from "../../assets/audio/round1.mp3";
 import round2Call from "../../assets/audio/round2.mp3";
@@ -28,40 +28,109 @@ let sfxVol = 0.8;
 
 let noiseBuffer = null;
 
-function ensure() {
-  if (typeof window > "u") {
-    return null;
+// The engine must run at the rate the speaker/output is actually running at. iPhones change
+// that rate behind our back: plugging into a TV (HDMI usually runs 48 kHz), Bluetooth, or the
+// music <audio> element starting can all switch it, and a mismatched engine plays slow, deep
+// and garbled. So the engine starts at the device's rate and rebuilds itself whenever a
+// fresh probe shows the rate has moved.
+function AC() {
+  return typeof window > "u" ? null : window.AudioContext || window.webkitAudioContext || null;
+}
+function build(rate) {
+  const C = AC();
+  if (!C) {
+    return;
   }
+  try {
+    ctx = rate ? new C({ sampleRate: rate }) : new C();
+  } catch {
+    ctx = new C();
+  }
+  ctx.onstatechange = () => {
+    if (!ctx) {
+      return;
+    }
+    // iOS parks the engine as "interrupted" when the audio route changes or another sound
+    // grabs the hardware; check the route, then pick back up
+    if (ctx.state === "interrupted" && !muted) {
+      checkAudioRoute();
+      ctx?.resume().catch(() => {
+      });
+    }
+  };
+  master = ctx.createGain();
+  master.gain.value = muted ? 0 : 0.5 * sfxVol;
+  master.connect(ctx.destination);
+  const len = ctx.sampleRate;
+  const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+  const data = buf.getChannelData(0);
+  for (let i = 0; i < len; i++) {
+    data[i] = Math.random() * 2 - 1;
+  }
+  noiseBuffer = buf;
+  loadKoSample(ctx);
+  if (muted) {
+    ctx.suspend().catch(() => {
+    });
+  }
+}
+// what rate is the output running at right now? (a new context opens at the device's rate)
+function deviceRate() {
+  const C = AC();
+  if (!C) {
+    return 0;
+  }
+  try {
+    const probe = new C();
+    const r = probe.sampleRate;
+    probe.close?.().catch(() => {
+    });
+    return r;
+  } catch {
+    return 0;
+  }
+}
+let lastCheck = 0;
+export function checkAudioRoute() {
   if (!ctx) {
-    const AC = window.AudioContext || window.webkitAudioContext;
-    if (!AC) {
+    return;
+  }
+  const now = typeof performance !== "undefined" ? performance.now() : Date.now();
+  if (now - lastCheck < 400) {
+    return;
+  }
+  lastCheck = now;
+  const rate = deviceRate();
+  if (rate && Math.abs(rate - ctx.sampleRate) > 1) {
+    const old = ctx;
+    ctx = null;
+    master = null;
+    old.close?.().catch(() => {
+    });
+    build(rate);
+    if (!muted) {
+      ctx?.resume().catch(() => {
+      });
+    }
+  }
+}
+if (typeof window !== "undefined") {
+  // a new song changing the hardware rate, a cable/headphones going in, coming back to the tab
+  onMusicStart(() => setTimeout(checkAudioRoute, 500));
+  navigator.mediaDevices?.addEventListener?.("devicechange", () => setTimeout(checkAudioRoute, 300));
+  document.addEventListener("visibilitychange", () => {
+    if (!document.hidden) {
+      setTimeout(checkAudioRoute, 300);
+    }
+  });
+}
+
+function ensure() {
+  if (!ctx) {
+    build(0);
+    if (!ctx) {
       return null;
     }
-    // every clip and song is 44.1 kHz; running the engine at the same rate stops iPhones
-    // from switching hardware rates mid-game, which left voices playing deep and slow
-    try {
-      ctx = new AC({ sampleRate: 44100 });
-    } catch {
-      ctx = new AC();
-    }
-    ctx.onstatechange = () => {
-      // iOS parks the engine as "interrupted" when another sound grabs the hardware
-      if (ctx.state === "interrupted" && !muted) {
-        ctx.resume().catch(() => {
-        });
-      }
-    };
-    master = ctx.createGain();
-    master.gain.value = muted ? 0 : 0.5 * sfxVol;
-    master.connect(ctx.destination);
-    const len = ctx.sampleRate;
-    const buf = ctx.createBuffer(1, len, ctx.sampleRate);
-    const data = buf.getChannelData(0);
-    for (let i = 0; i < len; i++) {
-      data[i] = Math.random() * 2 - 1;
-    }
-    noiseBuffer = buf;
-    loadKoSample(ctx);
   }
   if ((ctx.state === "suspended" || ctx.state === "interrupted") && !muted) {
     ctx.resume().catch(() => {
@@ -189,6 +258,12 @@ const roundBuffers = {};
 let pendingRound = null;
 
 function decodeSample(c, url, done) {
+  if (!url.startsWith("data:")) {
+    // GitHub build: the clip is its own file
+    fetch(url).then((r) => r.arrayBuffer()).then((ab) => decodeBytes(c, ab, done)).catch(() => {
+    });
+    return;
+  }
   try {
     const b64 = url.slice(url.indexOf(",") + 1);
     const bin = atob(b64);
@@ -196,6 +271,12 @@ function decodeSample(c, url, done) {
     for (let i = 0; i < bin.length; i++) {
       bytes[i] = bin.charCodeAt(i);
     }
+    decodeBytes(c, bytes.buffer, done);
+  } catch {
+  }
+}
+function decodeBytes(c, ab, done) {
+  try {
     let called = false;
     const once = (buf) => {
       if (!called && buf) {
@@ -203,7 +284,7 @@ function decodeSample(c, url, done) {
         done(buf);
       }
     };
-    const p = c.decodeAudioData(bytes.buffer, once, () => {
+    const p = c.decodeAudioData(ab, once, () => {
     });
     if (p && p.then) {
       p.then(once).catch(() => {
