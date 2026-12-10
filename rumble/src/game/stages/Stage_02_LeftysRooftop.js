@@ -13,6 +13,8 @@ const PAINT_H = 765 * LEFTYS_S;
 const FLOOR_PY = 612; // the sidewalk in the painting
 export const LEFTYS_BG_Y = FLOOR_TOP - FLOOR_PY * LEFTYS_S;
 export const LEFTYS_W = Math.round(PAINT_W);
+// extra night sky above the painting so the camera can rise when both fighters are up top
+const SKY_EXT = 150;
 export const LEFTYS_FLOOR = FLOOR_TOP;
 // painting coords -> world coords
 export const leftysAt = (px, py) => ({ x: px * LEFTYS_S, y: LEFTYS_BG_Y + py * LEFTYS_S });
@@ -51,6 +53,22 @@ export function drawStage(ctx) {
   }
   const iw = bgImg.naturalWidth;
   const ih = bgImg.naturalHeight;
+  // above the painting: its top rows stretched upward, fading into night sky
+  const top = LEFTYS_BG_Y - SKY_EXT - 60;
+  ctx.drawImage(bgImg, 0, 0, iw, Math.round(ih * 0.03), 0, top, PAINT_W, LEFTYS_BG_Y - top + 1);
+  const sky = ctx.createLinearGradient(0, top, 0, LEFTYS_BG_Y);
+  sky.addColorStop(0, "rgba(10,10,32,1)");
+  sky.addColorStop(0.55, "rgba(12,12,36,0.85)");
+  sky.addColorStop(1, "rgba(14,14,40,0)");
+  ctx.fillStyle = sky;
+  ctx.fillRect(-200, top, LEFTYS_W + 400, LEFTYS_BG_Y - top + 1);
+  ctx.fillStyle = "rgba(255,255,230,0.55)";
+  for (let i = 0; i < 40; i++) {
+    // a few fixed stars
+    const sx = (i * 197.3) % LEFTYS_W;
+    const sy = top + ((i * 71.7) % (SKY_EXT * 0.8));
+    ctx.fillRect(sx, sy, i % 5 === 0 ? 1.4 : 0.8, i % 5 === 0 ? 1.4 : 0.8);
+  }
   ctx.drawImage(bgImg, 0, 0, iw, ih, 0, LEFTYS_BG_Y, PAINT_W, PAINT_H);
   // stretch the bottom of the street down past the painting in case the camera peeks below
   const strip = Math.round(ih * 0.04);
@@ -64,7 +82,7 @@ export const LEFTYS_STAGE = {
   spawn: [Math.round(650 * LEFTYS_S), Math.round(1100 * LEFTYS_S)],
   platforms: PLATFORMS,
   platformIndex: PLATFORM_INDEX,
-  cameraTop: Math.round(LEFTYS_BG_Y),
+  cameraTop: Math.round(LEFTYS_BG_Y - SKY_EXT),
   cameraBottom: Math.round(LEFTYS_BG_Y + PAINT_H) - 2,
   minZoom: 1.9,
   maxZoom: 2.3,
