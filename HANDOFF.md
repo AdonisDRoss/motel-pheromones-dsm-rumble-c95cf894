@@ -18,6 +18,6 @@ Branch: `standalone-jsx-build`. Game source: `rumble/`. Pages serves `docs/`.
   and remove the fighter from `LOCKED_FIGHTERS` in CharacterSelect.jsx.
 
 ## Status
-- Stan Lee: movement sheets wired (crouch uses the landing frame until a crouch sheet comes). Still locked. Plan: Blast Beat (↓→A flurry),
+- Stan Lee: movement sheets wired (crouch sheet in). Still locked. Plan: Blast Beat (↓→A flurry),
   Rolling Ruin (↓→B ball roll), Floor Tom (↓→X butt drop), Bear Hug grab, Drum Roll ultimate (bouncing ball). Tank: slower, heavier.
 - Bird: not started, locked.

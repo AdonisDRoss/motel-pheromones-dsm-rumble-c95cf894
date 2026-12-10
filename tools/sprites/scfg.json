@@ -50,5 +50,10 @@
   "src": "s_block.png",
   "out": "block",
   "k": 0.72
+ },
+ "crouch": {
+  "src": "s_crouch.png",
+  "out": "crouch",
+  "k": 0.87
  }
 }

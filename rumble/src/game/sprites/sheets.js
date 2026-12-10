@@ -353,6 +353,7 @@ import stanDashImg from "../../assets/sprites/stan/dash.webp";
 import stanJumpStartImg from "../../assets/sprites/stan/jumpStart.webp";
 import stanJumpAirImg from "../../assets/sprites/stan/jumpAir.webp";
 import stanJumpLandImg from "../../assets/sprites/stan/jumpLand.webp";
+import stanCrouchImg from "../../assets/sprites/stan/crouch.webp";
 import stanBlockImg from "../../assets/sprites/stan/block.webp";
 import amberIdleImg from "../../assets/sprites/amber/idle.webp";
 import amberWalkImg from "../../assets/sprites/amber/walk.webp";
@@ -550,9 +551,9 @@ const STAN_SHEETS = {
   jumpAir: { url: stanJumpAirImg, frames: 3, dur: 7, loop: true, w: 174, h: 217 },
   jump: { url: stanJumpAirImg, frames: 3, dur: 7, loop: true, w: 174, h: 217 },
   jumpLand: { url: stanJumpLandImg, frames: 1, dur: 5, loop: false, w: 171, h: 176 },
-  crouch: { url: stanJumpLandImg, frames: 1, dur: 12, loop: true, w: 171, h: 176 },
-  crouchIdle: { url: stanJumpLandImg, frames: 1, dur: 12, loop: true, w: 171, h: 176 },
-  crouchEnter: { url: stanJumpLandImg, frames: 1, dur: 2, loop: false, w: 171, h: 176 },
+  crouch: { url: stanCrouchImg, frames: 3, dur: 12, loop: true, w: 206, h: 199 },
+  crouchIdle: { url: stanCrouchImg, frames: 3, dur: 12, loop: true, w: 206, h: 199 },
+  crouchEnter: { url: stanCrouchImg, frames: 3, dur: 2, loop: false, w: 206, h: 199 },
   block: { url: stanBlockImg, frames: 3, dur: 8, loop: true, w: 166, h: 208 }
 };
 
