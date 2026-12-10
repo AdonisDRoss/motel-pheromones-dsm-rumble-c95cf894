@@ -55,6 +55,14 @@ const STYLES = {
     far: [["special:light", 4], ["special:kick", 2], ["walkIn", 2], ["wait", 2]],
     toss: "heavy",
   },
+  // the strategist: keeps her distance, hems you in, then drops a trophy on you
+  Amber: {
+    range: 150, patience: 18, block: 0.55, antiAir: 0.5, punish: 0.75, aggro: 0.35,
+    close: [["jab3", 3], ["backOff", 3], ["kick", 2], ["grab", 1]],
+    mid: [["special:kick", 3], ["special:heavy", 3], ["backOff", 1], ["walkIn", 1]],
+    far: [["special:light", 4], ["special:heavy", 2], ["special:kick", 2], ["wait", 1]],
+    toss: "slam",
+  },
   // shredder: fast, aggressive, mixes up pressure and never lets up
   Johnny: {
     range: 70, patience: 10, block: 0.4, antiAir: 0.5, punish: 0.8, aggro: 0.8,

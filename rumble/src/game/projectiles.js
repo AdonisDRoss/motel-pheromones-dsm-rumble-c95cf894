@@ -9,6 +9,10 @@ import riffWaveArt from "../assets/sprites/johnny/riffWaveFx.webp";
 import cigFlyArt from "../assets/sprites/johnny/cigaretteFly.webp";
 import cigBurstArt from "../assets/sprites/johnny/cigBurst.webp";
 import guitarTossArt from "../assets/sprites/hew/guitarToss.png";
+import needlesArt from "../assets/sprites/amber/needlesFx.webp";
+import trophyArt from "../assets/sprites/amber/trophyFx.webp";
+import trophyBurstArt from "../assets/sprites/amber/trophyBurst.webp";
+import hoopArt from "../assets/sprites/amber/hoopFx.webp";
 
 // Projectiles drawn in code (never looked up in the fighter's sprite sheet, so they can't pick up a character frame).
 // Greg's projectile art: a spinning flaming shirt and a wobbling ink glob
@@ -23,7 +27,11 @@ const loadImg = (src) => {
 const ART = { shirt: { img: loadImg(shirtArt), frames: 4, w: 58, every: 4 }, inkGlob: { img: loadImg(inkGlobArt), frames: 3, w: 74, every: 5 },
   // Johnny: a green sound wave, and a lit cigarette that blows up where it lands
   riffWave: { img: loadImg(riffWaveArt), frames: 4, w: 66, every: 4 },
-  cigarette: { img: loadImg(cigFlyArt), frames: 4, w: 30, every: 3, burst: { img: loadImg(cigBurstArt), frames: 2, w: 58, every: 7 } } };
+  cigarette: { img: loadImg(cigFlyArt), frames: 4, w: 30, every: 3, burst: { img: loadImg(cigBurstArt), frames: 2, w: 58, every: 7 } },
+  // Amber: a fan of glowing sewing needles, a lobbed trophy that shatters, and a rolling embroidery hoop
+  needles: { img: loadImg(needlesArt), frames: 1, w: 66, every: 99 },
+  trophy: { img: loadImg(trophyArt), frames: 1, w: 40, every: 99, spin: 0.22, burst: { img: loadImg(trophyBurstArt), frames: 1, w: 70, every: 12 } },
+  hoop: { img: loadImg(hoopArt), frames: 1, w: 40, every: 99, roll: true } };
 // short hit effects left behind by projectiles (the cigarette's ember explosion)
 const bursts = [];
 // smoke puffs trailing a lit cigarette
@@ -40,7 +48,7 @@ const pickImg = typeof Image !== "undefined" ? new Image() : null;
 if (pickImg) {
   pickImg.src = pickArt;
 }
-const DRAWN = new Set(["bassToss", "drumstick", "shockwave", "hat", "pick", "echo", "shirt", "inkGlob", "riffWave", "cigarette"]);
+const DRAWN = new Set(["needles", "trophy", "hoop", "bassToss", "drumstick", "shockwave", "hat", "pick", "echo", "shirt", "inkGlob", "riffWave", "cigarette"]);
 const drumstickImg = typeof Image !== "undefined" ? new Image() : null;
 if (drumstickImg) {
   drumstickImg.src = drumstickArt;
@@ -61,7 +69,8 @@ export function hasProjectile(owner, anim) {
 
 export function spawnProjectile(owner, spec) {
   const dir = owner.facing;
-  projectiles.push({ x: dir === 1 ? owner.x + owner.w : owner.x - spec.w, y: owner.y + spec.yOff, w: spec.w, h: spec.h, vx: dir * spec.speed, damage: spec.dmg, knockback: spec.kb, life: spec.life, age: 0, owner, anim: spec.anim, ink: spec.ink, hue: spec.hue });
+  const floorY = owner.y + owner.h;
+  projectiles.push({ x: dir === 1 ? owner.x + owner.w : owner.x - spec.w, y: spec.floor ? floorY - spec.h : owner.y + spec.yOff, w: spec.w, h: spec.h, vx: dir * spec.speed, vy: spec.vy ?? 0, grav: spec.grav ?? 0, floorY, damage: spec.dmg, knockback: spec.kb, life: spec.life, age: 0, owner, anim: spec.anim, ink: spec.ink, stitch: spec.stitch, hue: spec.hue });
 }
 
 export function updateProjectiles(fighters, onHit, hurtboxOf) {
@@ -69,6 +78,11 @@ export function updateProjectiles(fighters, onHit, hurtboxOf) {
     const p = projectiles[idx];
     p.x += p.vx;
     p.age++;
+    if (p.grav) {
+      // lobbed (Amber's trophy): arcs down and shatters on the floor
+      p.y += p.vy;
+      p.vy += p.grav;
+    }
     if (p.anim === "cigarette" && p.age % 2 === 0) {
       const fr = Math.floor(p.age / ART.cigarette.every) % ART.cigarette.frames;
       const dir = p.vx < 0 ? -1 : 1;
@@ -86,6 +100,12 @@ export function updateProjectiles(fighters, onHit, hurtboxOf) {
       }
     }
     let dead = p.age > p.life || p.x < -200 || p.x > 2600;
+    if (p.grav && p.vy > 0 && p.y + p.h >= p.floorY) {
+      dead = true;
+      if (ART[p.anim]?.burst) {
+        bursts.push({ x: p.x + p.w / 2, y: p.floorY - 20, age: 0, art: ART[p.anim].burst, flip: p.vx < 0 });
+      }
+    }
     if (!dead) {
       for (const f of fighters) {
         if (f === p.owner || f.ko) {
@@ -97,6 +117,10 @@ export function updateProjectiles(fighters, onHit, hurtboxOf) {
           onHit(p.owner, f, { x: p.x, y: p.y, w: p.w, h: p.h, damage: p.damage, knockback: p.knockback, angle, owner: p.owner });
           if (ART[p.anim]?.burst) {
             bursts.push({ x: p.x + p.w / 2, y: p.y + p.h / 2, age: 0, art: ART[p.anim].burst, flip: p.vx < 0 });
+          }
+          if (p.stitch) {
+            // Amber's hoop: stitches their feet to the floor for a moment
+            f.stitched = p.stitch;
           }
           if (p.ink) {
             // Greg's plastisol: sticks for a few seconds and slows their walk
@@ -175,6 +199,12 @@ export function drawProjectiles(ctx, list = projectiles) {
       if (p.anim === "shirt") {
         ctx.shadowColor = "hsl(25,100%,55%)";
         ctx.shadowBlur = 14;
+      }
+      if (a.spin) {
+        ctx.rotate(p.age * a.spin);
+      } else if (a.roll) {
+        // rolling hoop: lean it into the roll with a little wobble
+        ctx.rotate(Math.sin(p.age * 0.5) * 0.12);
       }
       if (a.img && a.img.complete && a.img.naturalWidth) {
         const cw = a.img.naturalWidth / a.frames;

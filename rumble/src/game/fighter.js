@@ -127,6 +127,9 @@ export function updateFighter(f, input) {
   if (f.gregInk > 0) {
     f.gregInk--;
   }
+  if (f.stitched > 0) {
+    f.stitched--;
+  }
   if (f.floorTimer > 0) {
     // knocked flat: can't act; the timer only runs once they've hit the floor
     f.hitstun = Math.max(f.hitstun, 2);
@@ -233,10 +236,10 @@ export function updateFighter(f, input) {
       if (!f.foe) {
         f.facing = dir;
       }
-      const speed = WALK_MAX * (backing ? prof.back : prof.walk) * (f.dashTimer > 0 ? 1.7 : 1) * (f.gregInk > 0 ? 0.7 : 1);
+      const speed = WALK_MAX * (backing ? prof.back : prof.walk) * (f.dashTimer > 0 ? 1.7 : 1) * (f.gregInk > 0 ? 0.7 : 1) * (f.stitched > 0 ? 0 : 1);
       f.vx = dir * speed;
     }
-    if (input.upPressed && f.jumpsLeft > 0 && f.onGround && !locked && !f.crouching) {
+    if (input.upPressed && f.jumpsLeft > 0 && f.onGround && !locked && !f.crouching && !(f.stitched > 0)) {
       f.jumpBuf = 3;
     }
     if (f.jumpBuf > 0) {
@@ -688,6 +691,21 @@ export function drawFighter(ctx, f) {
       tctx.fillStyle = `rgba(150,8,16,${Math.min(0.45, f.inkTimer / 200 * 0.6)})`;
       tctx.fillRect(0, tint.height * 0.15, tint.width, tint.height * 0.7);
       tctx.globalCompositeOperation = "source-over";
+    }
+    if (f.stitched > 0) {
+      // Amber's pink thread wrapped round their ankles
+      tctx.save();
+      tctx.globalCompositeOperation = "source-atop";
+      tctx.strokeStyle = `rgba(255,90,170,${Math.min(0.95, f.stitched / 40)})`;
+      tctx.lineWidth = Math.max(2, tint.width * 0.025);
+      for (let i = 0; i < 5; i++) {
+        const yy = tint.height * (0.8 + i * 0.035);
+        tctx.beginPath();
+        tctx.moveTo(0, yy);
+        tctx.lineTo(tint.width, yy + (i % 2 ? -1 : 1) * tint.height * 0.03);
+        tctx.stroke();
+      }
+      tctx.restore();
     }
     if (f.gregInk > 0) {
       // Greg's black plastisol, wearing off
