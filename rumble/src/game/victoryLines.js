@@ -49,6 +49,30 @@ export const VICTORY_LINES = {
     "Hold my cigarette. ...Never mind, I'm done.",
     "Make noise. Break faces. Get your ass kicked by a guy in a hoodie.",
   ],
+  // LMNOP strategist: sharp, funny, a mom who makes the trophies and stitches the patches
+  Amber: [
+    "I've wrangled toddlers tougher than you. Before coffee.",
+    "Measure twice, cut once. I only needed to measure once.",
+    "I made the trophy. Did you really think I'd let somebody else win it?",
+    "Cute plan. I had three, plus a backup sewn into the lining.",
+    "Sit. Stay. I'll embroider your name on the participation ribbon.",
+  ],
+  // Lone Wolf drummer: smart, witty, loyal, built like a kick drum
+  "Stan Lee": [
+    "Four on the floor. You were the floor.",
+    "I don't need a band. I just need somewhere to cause destruction.",
+    "Physics, man. Mass times velocity. Mostly mass.",
+    "You came at me off-tempo. Rookie mistake.",
+    "Rolled in, rolled over, rolling out. Good night.",
+  ],
+  // Joint Pain frontman: crude, loud, metal to the bone, secretly a big softie
+  Bird: [
+    "Three chords and an attitude? Cute. Come back when you learn a fourth.",
+    "That's what happens when you mosh at a punk show, sweetheart.",
+    "Say your name... yeah, I already crossed it out.",
+    "Get up, you're fine. ...You're fine, right? Good. Loser.",
+    "Horns up, you're down. Hell yeah.",
+  ],
   Dummy: [
     "...",
     "*creak*",
