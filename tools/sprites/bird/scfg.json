@@ -1,0 +1,91 @@
+{
+ "idle": {
+  "src": "s_idle.png",
+  "out": "idle",
+  "k": 0.795,
+  "norm": 1
+ },
+ "walk": {
+  "src": "s_walk.png",
+  "out": "walk",
+  "k": 0.795,
+  "norm": 1
+ },
+ "run": {
+  "src": "s_run.png",
+  "out": "run",
+  "k": 1.02,
+  "norm": 1
+ },
+ "dash": {
+  "src": "s_dash.png",
+  "out": "dash",
+  "k": 0.86
+ },
+ "jumpStart": {
+  "src": "s_jump.png",
+  "out": "jumpStart",
+  "k": 0.8,
+  "frames": [
+   0
+  ]
+ },
+ "jumpAir": {
+  "src": "s_jump.png",
+  "out": "jumpAir",
+  "k": 0.8,
+  "frames": [
+   1,
+   2,
+   3
+  ]
+ },
+ "jumpLand": {
+  "src": "s_jump.png",
+  "out": "jumpLand",
+  "k": 0.8,
+  "frames": [
+   4
+  ]
+ },
+ "crouch": {
+  "src": "s_crouch.png",
+  "out": "crouch",
+  "k": 0.555
+ },
+ "block": {
+  "src": "s_block.png",
+  "out": "block",
+  "k": 0.56
+ },
+ "lightAttack": {
+  "src": "s_light.png",
+  "out": "lightAttack",
+  "k": 0.57,
+  "near": 20
+ },
+ "lightAttack3": {
+  "src": "s_light3.png",
+  "out": "lightAttack3",
+  "k": 0.76,
+  "frames": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "near": 20
+ },
+ "heavyAttack": {
+  "src": "s_heavy.png",
+  "out": "heavyAttack",
+  "k": 0.73,
+  "frames": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "near": 20
+ }
+}
