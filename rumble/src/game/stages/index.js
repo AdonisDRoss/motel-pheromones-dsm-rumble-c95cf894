@@ -1,6 +1,8 @@
 import { LEFTYS_STAGE } from "./Stage_02_LeftysRooftop";
 import { LMNOP_STAGE } from "./Stage_03_Lmnop";
 import { COOP_STAGE } from "./Stage_04_ChickenCoop";
+import { ARENA_STAGE } from "./Stage_05_Arena";
+import arenaThumb from "../../assets/stages/arena-thumb.jpg";
 import coopThumb from "../../assets/stages/coop-thumb.jpg";
 import { setStage } from "./current";
 import leftysThumb from "../../assets/stages/leftys-thumb.jpg";
@@ -10,6 +12,7 @@ export const STAGES = [
   { ...LEFTYS_STAGE, thumb: leftysThumb, blurb: "Out front of Lefty's Live Music. Falling sign, steam vent, live wire, and Big Earl tossing drunks out the door." },
   { ...LMNOP_STAGE, thumb: lmnopThumb, blurb: "DIY warehouse venue + print shop. Watch the carousel press and the flash dryer." },
   { ...COOP_STAGE, thumb: coopThumb, blurb: "Skate shed punk venue. Look out for the skater dropping in off the half pipe." },
+  { ...ARENA_STAGE, thumb: arenaThumb, blurb: "Boxing gym ring. Start in the ring; get knocked off the ropes and you drop to the gym floor." },
 ];
 
 export function selectStage(id) {

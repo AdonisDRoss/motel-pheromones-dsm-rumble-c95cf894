@@ -36,9 +36,8 @@ export function makeTeam(side, ids) {
   }
   const facing = side === "P1" ? 1 : -1;
   const x = side === "P1" ? WORLD.spawnP1 : WORLD.spawnP2;
-  const FLOOR_TOP = STAGE_H - 80;
   const fighters = ids.map((id) => {
-    const f = makeFighter(id, x, FLOOR_TOP - 72, facing);
+    const f = makeFighter(id, x, WORLD.spawnFeet - 72, facing);
     f.onGround = true;
     f.vy = 0;
     return f;
@@ -118,10 +117,9 @@ export function teamWiped(team) {
 export function resetTeam(team, side) {
   const facing = side === "P1" ? 1 : -1;
   const x = side === "P1" ? WORLD.spawnP1 : WORLD.spawnP2;
-  const FLOOR_TOP = STAGE_H - 80;
   team.fighters.forEach((f) => {
     f.x = x;
-    f.y = FLOOR_TOP - f.h;
+    f.y = WORLD.spawnFeet - f.h;
     f.vx = 0;
     f.vy = 0;
     f.facing = facing;
