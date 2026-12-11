@@ -1,4 +1,6 @@
 import { getKeyedSprite, loadKeyedSprite } from "./sprites/loader";
+import { burstAt } from "./fx/particles";
+import { addTrauma } from "./fx/shake";
 import { FIGHTER_ANIMS } from "./sprites/manifest";
 import drumstickArt from "../assets/sprites/jt/new/drumstick.webp";
 import pickArt from "../assets/sprites/jackson/pick.webp";
@@ -77,7 +79,29 @@ export function spawnProjectile(owner, spec) {
   projectiles.push({ x: dir === 1 ? owner.x + owner.w : owner.x - spec.w, y: spec.floor ? floorY - spec.h : owner.y + spec.yOff, w: spec.w, h: spec.h, vx: dir * spec.speed, vy: spec.vy ?? 0, grav: spec.grav ?? 0, floorY, damage: spec.dmg, knockback: spec.kb, life: spec.life, age: 0, owner, anim: spec.anim, ink: spec.ink, stitch: spec.stitch, snare: spec.snare, hue: spec.hue });
 }
 
+// two projectiles from opposing fighters that touch cancel each other out
+function clashProjectiles() {
+  for (let i = projectiles.length - 1; i >= 0; i--) {
+    const a = projectiles[i];
+    for (let j = i - 1; j >= 0; j--) {
+      const b = projectiles[j];
+      if (a.owner === b.owner || a.owner.team && a.owner.team === b.owner.team) {
+        continue;
+      }
+      if (a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y) {
+        burstAt((a.x + a.w / 2 + b.x + b.w / 2) / 2, (a.y + a.h / 2 + b.y + b.h / 2) / 2, 1.2);
+        addTrauma(0.15);
+        projectiles.splice(i, 1);
+        projectiles.splice(j, 1);
+        i--;
+        break;
+      }
+    }
+  }
+}
+
 export function updateProjectiles(fighters, onHit, hurtboxOf) {
+  clashProjectiles();
   for (let idx = projectiles.length - 1; idx >= 0; idx--) {
     const p = projectiles[idx];
     p.x += p.vx;
