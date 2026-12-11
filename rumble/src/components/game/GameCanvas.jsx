@@ -20,7 +20,7 @@ import { drawHud } from "../../game/hud";
 import { InputManager, P1_KEYS, P2_KEYS, makeInputState } from "../../game/input";
 import { onHitLanded, tickMeters } from "../../game/meters";
 import { classStats } from "../../game/classes";
-import { COMBOS, JUMPINS, SPECIALS, getMove } from "../../game/moves";
+import { BACK_SPECIALS, COMBOS, JUMPINS, SPECIALS, getMove } from "../../game/moves";
 import { drawProjectiles, resetProjectiles, snapshotProjectiles, updateProjectiles } from "../../game/projectiles";
 import { getAnimState, preloadFighter, setAnimState } from "../../game/sprites/animator";
 import { WORLD, drawStage } from "../../game/stages/current";
@@ -1170,7 +1170,7 @@ export function GameCanvas({ p1Roster = ["JT", "Hew", "Donny"], p2Roster = ["Jac
     {paused && (() => {
         const roster = Array.from(/* @__PURE__ */ new Set([...p1Roster, ...training ? [] : p2Roster]));
         const shown = roster[Math.min(moveTab, roster.length - 1)];
-        const MOVE_NAMES = { micWhip: "Mic Whip", cordSnag: "Cord Snag", stageDive: "Stage Dive", blastBeat: "Blast Beat", rollingRuin: "Rolling Ruin", floorTom: "Floor Tom", needleToss: "Needle Toss", trophyWife: "Trophy Wife", hemmedIn: "Hemmed In", thimbleUppercut: "Thimble Uppercut", lightAttack: "Jab", heavyAttack: "Instrument Swing", kick: "Kick", grab: "Grab", crouchLight: "Low Jab", crouchHeavy: "Low Swing", sweep: "Sweep", jumpPunch: "Air Punch", jumpAttack: "Air Swing", jumpKick: "Air Kick", spinKick: "Spin Kick", scream: "Scream Wave", groundSlam: "Ground Slam", hatThrow: "Hat Throw", bassSpin: "Bass Spin", uppercut: "Spinning Uppercut", karateKick: "Karate Kick", supermanPunch: "Superman Punch", risingKnee: "Rising Knee", stickThrow: "Stick Throw", crashSlam: "Crash Slam", kickRush: "Kick Drum Rush", cymbalLeap: "Cymbal Leap", bassToss: "Guitar Toss", holyLight: "Holy Light", pickShot: "Pick Shot", slapbackEcho: "Slapback Echo", duckWalk: "Duck Walk Rush", upstroke: "Upstroke Uppercut", riffWave: "Riff Wave", cigFlick: "Cigarette Flick", whammySlide: "Whammy Slide", scissorKick: "Scissor Kick" };
+        const MOVE_NAMES = { threadPull: "Thread the Needle", micWhip: "Mic Whip", cordSnag: "Cord Snag", stageDive: "Stage Dive", blastBeat: "Blast Beat", rollingRuin: "Rolling Ruin", floorTom: "Floor Tom", needleToss: "Needle Toss", trophyWife: "Trophy Wife", hemmedIn: "Hemmed In", thimbleUppercut: "Thimble Uppercut", lightAttack: "Jab", heavyAttack: "Instrument Swing", kick: "Kick", grab: "Grab", crouchLight: "Low Jab", crouchHeavy: "Low Swing", sweep: "Sweep", jumpPunch: "Air Punch", jumpAttack: "Air Swing", jumpKick: "Air Kick", spinKick: "Spin Kick", scream: "Scream Wave", groundSlam: "Ground Slam", hatThrow: "Hat Throw", bassSpin: "Bass Spin", uppercut: "Spinning Uppercut", karateKick: "Karate Kick", supermanPunch: "Superman Punch", risingKnee: "Rising Knee", stickThrow: "Stick Throw", crashSlam: "Crash Slam", kickRush: "Kick Drum Rush", cymbalLeap: "Cymbal Leap", bassToss: "Guitar Toss", holyLight: "Holy Light", pickShot: "Pick Shot", slapbackEcho: "Slapback Echo", duckWalk: "Duck Walk Rush", upstroke: "Upstroke Uppercut", riffWave: "Riff Wave", cigFlick: "Cigarette Flick", whammySlide: "Whammy Slide", scissorKick: "Scissor Kick" };
         const rows = [];
         rows.push(["Class", classStats(shown).label, classStats(shown).perk]);
         ["stand", "crouch", "air"].forEach((pos) => ["light", "heavy", "kick"].forEach((btn) => {
@@ -1185,6 +1185,12 @@ export function GameCanvas({ p1Roster = ["JT", "Hew", "Donny"], p2Roster = ["Jac
           rows.push(["\u2191 + A", MOVE_NAMES[jumpIns.light.anim] ?? jumpIns.light.anim, `S${jumpIns.light.startup} A${jumpIns.light.active} R${jumpIns.light.recovery} \xB7 ${jumpIns.light.damage} dmg`]);
           rows.push(["\u2191 + X", MOVE_NAMES[jumpIns.kick.anim] ?? jumpIns.kick.anim, `S${jumpIns.kick.startup} A${jumpIns.kick.active} R${jumpIns.kick.recovery} \xB7 ${jumpIns.kick.damage} dmg`]);
         }
+        ["light", "kick", "heavy"].forEach((btn) => {
+          const b = BACK_SPECIALS[shown]?.[btn];
+          if (b) {
+            rows.push([`\u2193 \u2190 + ${btn === "kick" ? "X" : btn === "light" ? "A" : "B"}`, MOVE_NAMES[b.anim] ?? b.anim, `Ranged \xB7 ${b.proj.dmg} dmg \xB7 reels them in`]);
+          }
+        });
         ["light", "kick", "heavy"].forEach((btn) => {
           const s = specials[btn];
           if (s) {

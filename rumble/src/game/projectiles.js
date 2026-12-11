@@ -74,7 +74,7 @@ export function hasProjectile(owner, anim) {
 export function spawnProjectile(owner, spec) {
   const dir = owner.facing;
   const floorY = owner.y + owner.h;
-  projectiles.push({ x: dir === 1 ? owner.x + owner.w : owner.x - spec.w, y: spec.floor ? floorY - spec.h : owner.y + spec.yOff, w: spec.w, h: spec.h, vx: dir * spec.speed, vy: spec.vy ?? 0, grav: spec.grav ?? 0, floorY, damage: spec.dmg, knockback: spec.kb, life: spec.life, age: 0, owner, anim: spec.anim, ink: spec.ink, stitch: spec.stitch, hue: spec.hue });
+  projectiles.push({ x: dir === 1 ? owner.x + owner.w : owner.x - spec.w, y: spec.floor ? floorY - spec.h : owner.y + spec.yOff, w: spec.w, h: spec.h, vx: dir * spec.speed, vy: spec.vy ?? 0, grav: spec.grav ?? 0, floorY, damage: spec.dmg, knockback: spec.kb, life: spec.life, age: 0, owner, anim: spec.anim, ink: spec.ink, stitch: spec.stitch, snare: spec.snare, hue: spec.hue });
 }
 
 export function updateProjectiles(fighters, onHit, hurtboxOf) {
@@ -119,6 +119,14 @@ export function updateProjectiles(fighters, onHit, hurtboxOf) {
         if (hb && p.x < hb.x + hb.w && p.x + p.w > hb.x && p.y < hb.y + hb.h && p.y + p.h > hb.y) {
           const angle = p.vx > 0 ? -0.35 : Math.PI + 0.35;
           onHit(p.owner, f, { x: p.x, y: p.y, w: p.w, h: p.h, damage: p.damage, knockback: p.knockback, angle, owner: p.owner });
+          if (p.snare && !f.ko && !(f.blockstun > 0)) {
+            // Amber's Thread the Needle: knocked flat and reeled in by the feet
+            f.snaredBy = p.owner;
+            f.snareT = p.snare;
+            f.floorTimer = Math.max(f.floorTimer || 0, 40);
+            f.vx = 0;
+            f.vy = Math.max(f.vy, 0);
+          }
           if (ART[p.anim]?.burst) {
             bursts.push({ x: p.x + p.w / 2, y: p.y + p.h / 2, age: 0, art: ART[p.anim].burst, flip: p.vx < 0 });
           }
@@ -186,12 +194,32 @@ function drawBursts(ctx) {
   }
 }
 
+export function drawThread(ctx, x1, y1, x2, y2) {
+  const sag = Math.min(18, Math.abs(x2 - x1) * 0.06);
+  ctx.save();
+  ctx.lineCap = "round";
+  for (const [w, col] of [[3, "hsla(330,60%,20%,0.7)"], [1.6, "hsl(330,95%,72%)"]]) {
+    ctx.lineWidth = w;
+    ctx.strokeStyle = col;
+    ctx.beginPath();
+    ctx.moveTo(x1, y1);
+    ctx.quadraticCurveTo((x1 + x2) / 2, Math.max(y1, y2) + sag, x2, y2);
+    ctx.stroke();
+  }
+  ctx.restore();
+}
+
 export function drawProjectiles(ctx, list = projectiles) {
   if (list === projectiles) {
     drawPuffs(ctx);
     drawBursts(ctx);
   }
   for (const p of list) {
+    if (p.snare) {
+      // the thread trailing back to Amber's hand
+      const o = p.owner;
+      drawThread(ctx, o.x + o.w / 2 + o.facing * o.w * 0.55, o.y + o.h * 0.62, p.vx > 0 ? p.x + 4 : p.x + p.w - 4, p.y + p.h / 2);
+    }
     const anim = DRAWN.has(p.anim) ? null : FIGHTER_ANIMS[p.owner.id]?.[p.anim];
     if (!anim && ART[p.anim]) {
       const a = ART[p.anim];

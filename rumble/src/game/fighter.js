@@ -2,8 +2,8 @@ import { classDamage, classStats } from "./classes";
 import { carryPoseFor, slamSeqFor } from "./grabPoses";
 import { spawnBeam } from "./beams";
 import { emitHit, emitJump, emitLand } from "./events";
-import { GRAB_CARRY, GRAB_THROW, JT_BEAM, JUMPINS, SPECIALS, ULTIMATE, getMove, profileFor } from "./moves";
-import { spawnProjectile } from "./projectiles";
+import { BACK_SPECIALS, GRAB_CARRY, GRAB_THROW, JT_BEAM, JUMPINS, SPECIALS, ULTIMATE, getMove, profileFor } from "./moves";
+import { drawThread, spawnProjectile } from "./projectiles";
 import { getSpriteFrame, tickAnimator } from "./sprites/animator";
 import { PLATFORMS, WORLD } from "./stages/current";
 import { TRAINING } from "./training";
@@ -130,6 +130,21 @@ export function updateFighter(f, input) {
   }
   if (f.stitched > 0) {
     f.stitched--;
+  }
+  if (f.snareT > 0) {
+    // being reeled in by Amber's thread: slide along the floor on your back toward her
+    const o = f.snaredBy;
+    f.snareT--;
+    const dest = o.x + o.w / 2 + o.facing * (o.w + 26) - f.w / 2;
+    const d = dest - f.x;
+    f.x += Math.sign(d) * Math.min(Math.abs(d), Math.max(5, Math.abs(d) * 0.22));
+    f.vx = 0;
+    f.floorTimer = Math.max(f.floorTimer || 0, 30);
+    if (f.snareT === 0 || Math.abs(d) < 3 || o.ko || o.hitstun > 0) {
+      f.snareT = 0;
+      f.snaredBy = null;
+      f.floorTimer = Math.min(f.floorTimer || 0, 26);
+    }
   }
   if (f.floorTimer > 0) {
     // knocked flat: can't act; the timer only runs once they've hit the floor
@@ -260,7 +275,7 @@ export function updateFighter(f, input) {
     const locked = f.onGround && f.attackCooldown > 0;
     f.crouching = f.onGround && input.down && !locked ? true : f.onGround && input.down && f.crouching;
     f.downHold = input.down ? f.downHold + 1 : 0;
-    f.dirHist.push((input.down ? 1 : 0) | ((f.facing === 1 ? input.right : input.left) ? 2 : 0));
+    f.dirHist.push((input.down ? 1 : 0) | ((f.facing === 1 ? input.right : input.left) ? 2 : 0) | ((f.facing === 1 ? input.left : input.right) ? 4 : 0));
     if (f.dirHist.length > 24) {
       f.dirHist.shift();
     }
@@ -342,6 +357,10 @@ export function updateFighter(f, input) {
           if (ult) {
             m = ULTIMATE;
             rank = 5;
+          } else if (BACK_SPECIALS[f.id]?.[btn] && pos !== "air" && hasQcf(f, 4)) {
+            m = BACK_SPECIALS[f.id][btn];
+            f.dirHist = [];
+            rank = 4;
           } else if (special && pos !== "air" && hasQcf(f)) {
             m = special;
             f.dirHist = [];
@@ -751,6 +770,11 @@ export function drawFighter(ctx, f) {
     if (f.id === "Bird") {
       drawMicCable(ctx, f, drawX, dy, drawW, drawH);
     }
+    if (f.snaredBy) {
+      const o = f.snaredBy;
+      const toward = o.x > f.x ? 1 : -1;
+      drawThread(ctx, o.x + o.w / 2 + o.facing * o.w * 0.55, o.y + o.h * 0.62, f.x + f.w / 2 + toward * f.w * 0.9, f.y + f.h - 6);
+    }
     ctx.save();
     const breathe = frame.key === "idle" ? Math.sin(performance.now() / 380) * 0.014 : 0;
     ctx.translate(drawX + drawW / 2, dy + drawH - bob);
@@ -904,7 +928,7 @@ function drawDamageOverlay(ctx, dx, dy, dw, dh, alpha, f) {
   ctx.restore();
 }
 
-function hasQcf(f) {
+function hasQcf(f, bit = 2) {
   const hist = f.dirHist;
   let downAt = -1;
   for (let i = 0; i < hist.length; i++) {
@@ -917,7 +941,7 @@ function hasQcf(f) {
     return false;
   }
   for (let i = hist.length - 1; i > downAt && i >= hist.length - 8; i--) {
-    if (hist[i] & 2) {
+    if (hist[i] & bit) {
       return true;
     }
   }
