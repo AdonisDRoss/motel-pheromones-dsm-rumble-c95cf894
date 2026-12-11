@@ -21,3 +21,6 @@ Branch: `standalone-jsx-build`. Game source: `rumble/`. Pages serves `docs/`.
 - Stan Lee: complete (all sheets in, including reactions). Chat build now uses --webp 55 to fit under 16 MB.
   Rolling Ruin (↓→B ball roll), Floor Tom (↓→X butt drop), Bear Hug grab, Drum Roll ultimate (bouncing ball). Tank: slower, heavier.
 - Bird: complete. His mic cable is drawn in code (drawMicCable in fighter.js) and runs off the stage edge he started on. Chat build: --jpg 72 --webp 66, music re-encoded to 44k for chat only (14.5 MB).
+
+## Weight classes
+- game/classes.js: MID (guitars + JT), HEAVY (Hew, Greg, Stan Lee), LIGHT (Amber, Bird). Damage in/out, knockback taken and groove gain per class; walk/jump speeds live in PROFILES in moves.js. Badges on the select screen, class line at the top of the pause move list.

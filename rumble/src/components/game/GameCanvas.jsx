@@ -19,6 +19,7 @@ import { drawHazards, makeHazards, resetHazards, tickHazards } from "../../game/
 import { drawHud } from "../../game/hud";
 import { InputManager, P1_KEYS, P2_KEYS, makeInputState } from "../../game/input";
 import { onHitLanded, tickMeters } from "../../game/meters";
+import { classStats } from "../../game/classes";
 import { COMBOS, JUMPINS, SPECIALS, getMove } from "../../game/moves";
 import { drawProjectiles, resetProjectiles, snapshotProjectiles, updateProjectiles } from "../../game/projectiles";
 import { getAnimState, preloadFighter, setAnimState } from "../../game/sprites/animator";
@@ -768,7 +769,7 @@ export function GameCanvas({ p1Roster = ["JT", "Hew", "Donny"], p2Roster = ["Jac
         const { a: attacker, t: victim } = cine;
         if (cine.n % 16 === 8 && cine.n < 90) {
           const tick = victim.maxHp * 0.4 / 5;
-          victim.hp = Math.max(0, victim.hp - tick);
+          victim.hp = Math.max(0, victim.hp - tick * classStats(victim.id).dmgIn);
           victim.damage += tick * 0.5;
           victim.flashTimer = 6;
           victim.flashStage = "white";
@@ -1171,6 +1172,7 @@ export function GameCanvas({ p1Roster = ["JT", "Hew", "Donny"], p2Roster = ["Jac
         const shown = roster[Math.min(moveTab, roster.length - 1)];
         const MOVE_NAMES = { micWhip: "Mic Whip", cordSnag: "Cord Snag", stageDive: "Stage Dive", blastBeat: "Blast Beat", rollingRuin: "Rolling Ruin", floorTom: "Floor Tom", needleToss: "Needle Toss", trophyWife: "Trophy Wife", hemmedIn: "Hemmed In", thimbleUppercut: "Thimble Uppercut", lightAttack: "Jab", heavyAttack: "Instrument Swing", kick: "Kick", grab: "Grab", crouchLight: "Low Jab", crouchHeavy: "Low Swing", sweep: "Sweep", jumpPunch: "Air Punch", jumpAttack: "Air Swing", jumpKick: "Air Kick", spinKick: "Spin Kick", scream: "Scream Wave", groundSlam: "Ground Slam", hatThrow: "Hat Throw", bassSpin: "Bass Spin", uppercut: "Spinning Uppercut", karateKick: "Karate Kick", supermanPunch: "Superman Punch", risingKnee: "Rising Knee", stickThrow: "Stick Throw", crashSlam: "Crash Slam", kickRush: "Kick Drum Rush", cymbalLeap: "Cymbal Leap", bassToss: "Guitar Toss", holyLight: "Holy Light", pickShot: "Pick Shot", slapbackEcho: "Slapback Echo", duckWalk: "Duck Walk Rush", upstroke: "Upstroke Uppercut", riffWave: "Riff Wave", cigFlick: "Cigarette Flick", whammySlide: "Whammy Slide", scissorKick: "Scissor Kick" };
         const rows = [];
+        rows.push(["Class", classStats(shown).label, classStats(shown).perk]);
         ["stand", "crouch", "air"].forEach((pos) => ["light", "heavy", "kick"].forEach((btn) => {
           const m = getMove(shown, pos, btn);
           const key = { light: "A", heavy: "B", kick: "X" }[btn];

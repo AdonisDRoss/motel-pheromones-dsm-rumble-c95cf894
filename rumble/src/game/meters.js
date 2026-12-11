@@ -1,4 +1,5 @@
 import { emitMeterFull } from "./events";
+import { classStats } from "./classes";
 import { COMBO_WINDOW_FRAMES, METER_MAX, RAGE_DECAY_PER_FRAME, RAGE_IDLE_FRAMES } from "./types";
 
 function addMeter(f, amount) {
@@ -18,9 +19,9 @@ export function onHitLanded(attacker, target, damage) {
   attacker.comboTimer = COMBO_WINDOW_FRAMES;
   const comboBonus = Math.min(8, (attacker.comboCount - 1) * 1.5);
   if (attacker.meterKind === "groove") {
-    addMeter(attacker, damage * 1.4 + comboBonus);
+    addMeter(attacker, (damage * 1.4 + comboBonus) * classStats(attacker.id).meterGain);
   } else {
-    addMeter(attacker, damage * 1.6);
+    addMeter(attacker, damage * 1.6 * classStats(attacker.id).meterGain);
     attacker.idleFrames = 0;
   }
   if (target.meterKind === "rage" && !target.ko) {

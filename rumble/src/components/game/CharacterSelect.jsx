@@ -1,3 +1,4 @@
+import { CLASS_BY_FIGHTER, CLASS_STATS } from "../../game/classes";
 import { sfxAnnounce } from "../../game/audio/sfx";
 import { useState, useEffect } from "react";
 import { Trash2 } from "./icons";
@@ -237,6 +238,9 @@ function FighterCard({ id, inP1, inP2, selected, cursor, onClick, onRemove, vari
   </div>}
       {locked && <div style={{ position: "absolute", left: 0, right: 0, top: "40%", textAlign: "center", fontFamily: "Bangers, Impact, sans-serif", fontSize: 12, letterSpacing: 1, color: "#fff", background: "rgba(0,0,0,0.7)", padding: "2px 0" }}>
     COMING SOON
+  </div>}
+      {!isCustom && CLASS_BY_FIGHTER[id] && <div className="absolute top-0.5 left-0.5 font-display text-[8px] sm:text-[10px] px-1 rounded text-ink" style={{ background: { light: "#7cf9ff", mid: "#ffe14d", heavy: "#ff7a4d" }[CLASS_BY_FIGHTER[id]] }}>
+    {CLASS_STATS[CLASS_BY_FIGHTER[id]].label}
   </div>}
       {isCustom && <div className="absolute top-0.5 left-0.5 font-display text-[8px] px-1 rounded bg-electric-yellow text-ink">
     CUSTOM

@@ -14,7 +14,7 @@ function scaleMoves(table, adj) {
     out[pos] = {};
     Object.keys(table[pos]).forEach((btn) => {
       const m = table[pos][btn];
-      out[pos][btn] = btn === "grab" ? m : { ...m, startup: m.startup + adj.s, recovery: m.recovery + adj.r, damage: Math.round(m.damage * adj.dmg), knockback: +(m.knockback * adj.kb).toFixed(2) };
+      out[pos][btn] = btn === "grab" ? m : { ...m, startup: Math.max(1, m.startup + adj.s), recovery: Math.max(2, m.recovery + adj.r), damage: Math.round(m.damage * adj.dmg), knockback: +(m.knockback * adj.kb).toFixed(2) };
     });
   });
   return out;
@@ -40,17 +40,17 @@ const GREG_MOVES = scaleMoves(DONNY_MOVES, { s: 1, r: 2, dmg: 1.08, kb: 1.08 });
 const JOHNNY_MOVES = scaleMoves(DONNY_MOVES, { s: -1, r: 1, dmg: 0.95, kb: 1 });
 
 // Amber: the strategist; zones with needles and trophies, normal speed, a little lighter up close, longer reach
-const AMBER_MOVES = scaleMoves(DONNY_MOVES, { s: 0, r: 2, dmg: 0.92, kb: 1 });
+const AMBER_MOVES = scaleMoves(DONNY_MOVES, { s: -1, r: 0, dmg: 0.92, kb: 1 });
 
 // Stan Lee: the Rolling Ruin. Sumo-style tank: slower, hits hard, reaches far with the sticks
 const STAN_MOVES = scaleMoves(DONNY_MOVES, { s: 1, r: 2, dmg: 1.15, kb: 1.12 });
 
 // Bird: the Unhinged Frontman. Fast, hits hard, pressure; a bit quicker than Donny
-const BIRD_MOVES = scaleMoves(DONNY_MOVES, { s: -1, r: 0, dmg: 1.08, kb: 1.05 });
+const BIRD_MOVES = scaleMoves(DONNY_MOVES, { s: -2, r: -1, dmg: 1.08, kb: 1.05 });
 
 const MOVES = { Bird: BIRD_MOVES, "Stan Lee": STAN_MOVES, Amber: AMBER_MOVES, Donny: DONNY_MOVES, Hew: HEW_MOVES, JT: JT_MOVES, Jackson: JACKSON_MOVES, Greg: GREG_MOVES, Johnny: JOHNNY_MOVES };
 
-const PROFILES = { Bird: { walk: 1.1, back: 0.9, jumpVy: -13.2, gravity: 0.62, drift: 1.05 }, "Stan Lee": { walk: 0.86, back: 0.72, jumpVy: -12.2, gravity: 0.66, drift: 0.88 }, Amber: { walk: 1.02, back: 0.85, jumpVy: -12.9, gravity: 0.62, drift: 1 }, Donny: { walk: 1, back: 0.8, jumpVy: -13, gravity: 0.62, drift: 1 }, Hew: { walk: 0.82, back: 0.7, jumpVy: -12.2, gravity: 0.66, drift: 0.85 }, JT: { walk: 1, back: 0.8, jumpVy: -12.8, gravity: 0.62, drift: 1 }, Jackson: { walk: 1.05, back: 0.85, jumpVy: -12.8, gravity: 0.62, drift: 1 }, Greg: { walk: 0.92, back: 0.78, jumpVy: -12.5, gravity: 0.64, drift: 0.92 }, Johnny: { walk: 1.12, back: 0.9, jumpVy: -13, gravity: 0.62, drift: 1.05 } };
+const PROFILES = { Bird: { walk: 1.16, back: 0.96, jumpVy: -13.5, gravity: 0.62, drift: 1.1 }, "Stan Lee": { walk: 0.86, back: 0.72, jumpVy: -12.2, gravity: 0.66, drift: 0.88 }, Amber: { walk: 1.16, back: 0.96, jumpVy: -13.5, gravity: 0.62, drift: 1.1 }, Donny: { walk: 1, back: 0.8, jumpVy: -13, gravity: 0.62, drift: 1 }, Hew: { walk: 0.82, back: 0.7, jumpVy: -12.2, gravity: 0.66, drift: 0.85 }, JT: { walk: 1, back: 0.8, jumpVy: -12.8, gravity: 0.62, drift: 1 }, Jackson: { walk: 1.02, back: 0.82, jumpVy: -12.8, gravity: 0.62, drift: 1 }, Greg: { walk: 0.86, back: 0.72, jumpVy: -12.3, gravity: 0.66, drift: 0.88 }, Johnny: { walk: 1.04, back: 0.85, jumpVy: -13, gravity: 0.62, drift: 1.02 } };
 
 export const profileFor = (id) => PROFILES[id] ?? DEFAULT_PROFILE;
 

@@ -1,3 +1,4 @@
+import { classDamage, classStats } from "./classes";
 import { carryPoseFor, slamSeqFor } from "./grabPoses";
 import { spawnBeam } from "./beams";
 import { emitHit, emitJump, emitLand } from "./events";
@@ -483,8 +484,8 @@ export function applyHit(target, hb) {
   if (target.attackKind !== "none" && target.attackCooldown > 0 && (target.move?.ultimate || target.move?.beam)) {
     return;
   }
-  const dmg = hb.damage;
-  const kb = hb.knockback;
+  const dmg = classDamage(hb, target);
+  const kb = hb.knockback * classStats(target.id).kbIn;
   const facingAttacker = hb.owner.x + hb.owner.w / 2 < target.x + target.w / 2 && target.facing === -1 || hb.owner.x + hb.owner.w / 2 > target.x + target.w / 2 && target.facing === 1;
   const isGrab = hb.owner.attackKind === "grab";
   if (isGrab && target.techAge <= 10) {
@@ -506,7 +507,7 @@ export function applyHit(target, hb) {
     return;
   }
   if (target.blocking && facingAttacker && !isGrab) {
-    const chip = hb.owner.move?.ultimate ? target.maxHp * 0.05 : hb.damage * 0.12;
+    const chip = hb.owner.move?.ultimate ? target.maxHp * 0.05 : dmg * 0.12;
     target.damage += chip;
     target.hp = Math.max(1, target.hp - chip);
     const push = hb.owner.x < target.x ? 1 : -1;
