@@ -81,5 +81,5 @@ export const ARENA_STAGE = {
   platforms: PLATFORMS,
   platformIndex: { floor: 0, ring: 1 },
   draw,
-  music: "lmnop",
+  music: "arena",
 };
