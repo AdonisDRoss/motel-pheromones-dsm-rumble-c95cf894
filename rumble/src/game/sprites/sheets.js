@@ -328,8 +328,8 @@ import gregBassOverheadImg from "../../assets/sprites/greg/bassOverhead.webp";
 
 // Greg (LMNOP bassist): complete set.
 const GREG_SHEETS = {
-  bassOverhead: { url: gregBassOverheadImg, frames: 4, dur: 5, loop: false, w: 537, h: 297 },
-  rollerLunge: { url: gregRollerLungeImg, frames: 4, dur: 5, loop: false, w: 491, h: 247 },
+  bassOverhead: { url: gregBassOverheadImg, frames: 4, dur: 5, loop: false, w: 243, h: 310 },
+  rollerLunge: { url: gregRollerLungeImg, frames: 4, dur: 5, loop: false, w: 292, h: 271 },
   idle: { url: gregIdleImg, frames: 4, dur: 12, loop: true, w: 120, h: 227 },
   walk: { url: gregWalkImg, frames: 8, dur: 6, loop: true, w: 110, h: 223 },
   run: { url: gregRunImg, frames: 6, dur: 4, loop: true, w: 140, h: 211 },
@@ -543,8 +543,8 @@ import johnnyHeadstockDropImg from "../../assets/sprites/johnny/headstockDrop.we
 // Johnny (LMNOP lead guitar): movement and normal attacks. Specials, grabs and reactions are still to come;
 // until then those fall back through ANIM_FALLBACK.
 const JOHNNY_SHEETS = {
-  headstockDrop: { url: johnnyHeadstockDropImg, frames: 4, dur: 5, loop: false, w: 292, h: 297 },
-  shredKick: { url: johnnyShredKickImg, frames: 4, dur: 5, loop: false, w: 200, h: 219 },
+  headstockDrop: { url: johnnyHeadstockDropImg, frames: 4, dur: 5, loop: false, w: 250, h: 315 },
+  shredKick: { url: johnnyShredKickImg, frames: 4, dur: 5, loop: false, w: 214, h: 263 },
   idle: { url: johnnyIdleImg, frames: 4, dur: 10, loop: true, w: 122, h: 231 },
   walk: { url: johnnyWalkImg, frames: 8, dur: 5, loop: true, w: 124, h: 224 },
   run: { url: johnnyRunImg, frames: 6, dur: 4, loop: true, w: 162, h: 217 },
@@ -599,8 +599,8 @@ const JOHNNY_SHEETS = {
 // Taunts, victory, tag-in, carry and slam arrived in the Dec 2026 batch.
 const JACKSON_DASH = { url: jacksonDashImg, frames: 3, dur: 4, loop: false, w: 186, h: 173 };
 const JACKSON_SHEETS = {
-  airStrum: { url: jacksonAirStrumImg, frames: 4, dur: 5, loop: false, w: 488, h: 263 },
-  fretboardReach: { url: jacksonFretboardReachImg, frames: 4, dur: 5, loop: false, w: 445, h: 239 },
+  airStrum: { url: jacksonAirStrumImg, frames: 4, dur: 5, loop: false, w: 236, h: 286 },
+  fretboardReach: { url: jacksonFretboardReachImg, frames: 4, dur: 5, loop: false, w: 186, h: 255 },
   idle: { url: jacksonIdleImg, frames: 4, dur: 12, loop: true, w: 154, h: 223 },
   walk: { url: jacksonWalkImg, frames: 6, dur: 6, loop: true, w: 160, h: 217 },
   run: { url: jacksonRunImg, frames: 6, dur: 4, loop: true, w: 163, h: 204 },
@@ -701,8 +701,8 @@ const AMBER_SHEETS = {
 
 // Stan Lee (Lone Wolf, the Rolling Ruin): drummer, sumo-style tank. Full set.
 const STAN_SHEETS = {
-  stickJump: { url: stanStickJumpImg, frames: 4, dur: 5, loop: false, w: 450, h: 242 },
-  drumDive: { url: stanDrumDiveImg, frames: 4, dur: 5, loop: false, w: 501, h: 261 },
+  stickJump: { url: stanStickJumpImg, frames: 4, dur: 5, loop: false, w: 241, h: 279 },
+  drumDive: { url: stanDrumDiveImg, frames: 4, dur: 5, loop: false, w: 448, h: 282 },
   idle: { url: stanIdleImg, frames: 6, dur: 10, loop: true, w: 144, h: 226 },
   walk: { url: stanWalkImg, frames: 6, dur: 6, loop: true, w: 142, h: 225 },
   run: { url: stanRunImg, frames: 6, dur: 5, loop: true, w: 136, h: 214 },
@@ -750,8 +750,8 @@ const STAN_SHEETS = {
 
 // Bird (Joint Pain, the Unhinged Frontman): metal-loving brawler with a corded mic. Full set.
 const BIRD_SHEETS = {
-  cableDrop: { url: birdCableDropImg, frames: 4, dur: 5, loop: false, w: 279, h: 257 },
-  crowdSurf: { url: birdCrowdSurfImg, frames: 4, dur: 5, loop: false, w: 273, h: 245 },
+  cableDrop: { url: birdCableDropImg, frames: 4, dur: 5, loop: false, w: 249, h: 272 },
+  crowdSurf: { url: birdCrowdSurfImg, frames: 4, dur: 5, loop: false, w: 285, h: 258 },
   idle: { url: birdIdleImg, frames: 6, dur: 10, loop: true, w: 126, h: 215 },
   walk: { url: birdWalkImg, frames: 8, dur: 6, loop: true, w: 131, h: 236 },
   run: { url: birdRunImg, frames: 6, dur: 5, loop: true, w: 183, h: 195 },
