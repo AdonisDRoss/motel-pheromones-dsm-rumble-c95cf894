@@ -7,7 +7,7 @@ import { deleteCustomFighter } from "../../game/sprites/customFightersStore";
 import { isGamepadConnected } from "../../game/gamepad";
 import { CARD_ART, TEAM_FACTIONS, isCustomFighter, listCustomFighters, onCustomFightersChange } from "../../game/sprites/manifest";
 
-const BUILTIN_FIGHTERS = ["JT", "Hew", "Donny", "Jackson", "Greg", "Johnny", "Bird", "Amber", "Stan Lee"];
+const BUILTIN_FIGHTERS = ["JT", "Hew", "Donny", "Jackson", "Greg", "Johnny", "Bird", "Amber", "Stan Lee", "Dummy"];
 // shown greyed out and not pickable until their sprite sets are in
 export const LOCKED_FIGHTERS = new Set([]);
 

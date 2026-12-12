@@ -48,7 +48,13 @@ const STAN_MOVES = scaleMoves(DONNY_MOVES, { s: 1, r: 2, dmg: 1.15, kb: 1.12 });
 // Bird: the Unhinged Frontman. Fast, hits hard, pressure; a bit quicker than Donny
 const BIRD_MOVES = scaleMoves(DONNY_MOVES, { s: -2, r: -1, dmg: 1.08, kb: 1.05 });
 
-const MOVES = { Bird: BIRD_MOVES, "Stan Lee": STAN_MOVES, Amber: AMBER_MOVES, Donny: DONNY_MOVES, Hew: HEW_MOVES, JT: JT_MOVES, Jackson: JACKSON_MOVES, Greg: GREG_MOVES, Johnny: JOHNNY_MOVES };
+// the Dummy: a crash-test tank. Slow, hits hard, shrugs off light hits (heavy class in classes.js)
+const DUMMY_MOVES = scaleMoves(DONNY_MOVES, { s: 1, r: 2, dmg: 1.1, kb: 1.1 });
+DUMMY_MOVES.stand.heavy = makeMove("heavyAttack", 13, 5, 25, 18, 10, 70, 50, 8, 0.55);
+// placeholder: no kick sheet cut for the Dummy yet, so the kick borrows the heavy strike
+DUMMY_MOVES.stand.kick = makeMove("heavyAttack", 9, 4, 16, 11, 6.5, 60, 40, 14, 0.2);
+
+const MOVES = { Bird: BIRD_MOVES, "Stan Lee": STAN_MOVES, Amber: AMBER_MOVES, Donny: DONNY_MOVES, Dummy: DUMMY_MOVES, Hew: HEW_MOVES, JT: JT_MOVES, Jackson: JACKSON_MOVES, Greg: GREG_MOVES, Johnny: JOHNNY_MOVES };
 
 const PROFILES = { Bird: { walk: 1.16, back: 0.96, jumpVy: -13.5, gravity: 0.62, drift: 1.1 }, "Stan Lee": { walk: 0.86, back: 0.72, jumpVy: -12.2, gravity: 0.66, drift: 0.88 }, Amber: { walk: 1.16, back: 0.96, jumpVy: -13.5, gravity: 0.62, drift: 1.1 }, Donny: { walk: 1, back: 0.8, jumpVy: -13, gravity: 0.62, drift: 1 }, Hew: { walk: 0.82, back: 0.7, jumpVy: -12.2, gravity: 0.66, drift: 0.85 }, JT: { walk: 1, back: 0.8, jumpVy: -12.8, gravity: 0.62, drift: 1 }, Jackson: { walk: 1.02, back: 0.82, jumpVy: -12.8, gravity: 0.62, drift: 1 }, Greg: { walk: 0.86, back: 0.72, jumpVy: -12.3, gravity: 0.66, drift: 0.88 }, Johnny: { walk: 1.04, back: 0.85, jumpVy: -13, gravity: 0.62, drift: 1.02 } };
 
