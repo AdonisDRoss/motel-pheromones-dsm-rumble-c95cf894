@@ -1,7 +1,7 @@
 import { classDamage, classStats, ultimateScale } from "./classes";
 import { carryPoseFor, slamSeqFor } from "./grabPoses";
 import { spawnBeam } from "./beams";
-import { emitHit, emitJump, emitLand, emitUltimate } from "./events";
+import { emitHit, emitJump, emitLand, emitSwing, emitUltimate } from "./events";
 import { BACK_SPECIALS, GRAB_CARRY, GRAB_THROW, JT_BEAM, JUGGLE_HIT, JUMPINS, SPECIALS, ULTIMATE, ULTIMATE_BY_FIGHTER, ULTIMATE_NAMES, getMove, profileFor } from "./moves";
 import { drawThread, smokePoof, spawnBike, spawnProjectile } from "./projectiles";
 import { getSpriteFrame, tickAnimator } from "./sprites/animator";
@@ -133,7 +133,7 @@ function landToss(f, carrier, toss, behind) {
   if (toss.heavy) {
     f.floorTimer = 34;
   }
-  emitHit({ x: f.x + f.w / 2, y: f.y + f.h / 2, weight: f.ko ? "ko" : toss.heavy ? "heavy" : "jab", victim: f.id });
+  emitHit({ x: f.x + f.w / 2, y: f.y + f.h / 2, weight: f.ko ? "ko" : toss.heavy ? "heavy" : "jab", victim: f.id, kind: "throw" });
 }
 
 // Stan's Rolling Ruin: while he's the ball he's frozen, untouchable and not drawn (the bouncing sprite is him);
@@ -575,6 +575,11 @@ export function updateFighter(f, input) {
             emitUltimate(f.id);
           }
           f.attackKind = btn;
+          // what this attack sounds like: a swing as it starts, then the impact when it lands (sfx.js)
+          f.hitFx = rank === 4 ? "special" : rank === 5 ? "ult" : btn;
+          if (f.hitFx === "light" || f.hitFx === "heavy" || f.hitFx === "kick") {
+            emitSwing(f.hitFx);
+          }
           f.move = m;
           f.moveAnim = m.anim;
           f.attackStartup = m.startup;
@@ -871,7 +876,7 @@ export function applyHit(target, hb) {
       TRAINING.lastDmg = chip;
       TRAINING.hitAge = 0;
     }
-    return;
+    return "blocked";
   }
   if (hb.owner.move?.ultimate) {
     hb.owner.moveHit = true;

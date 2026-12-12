@@ -4,12 +4,12 @@ import { MobileGamepad } from "./MobileGamepad";
 import { isGamepadConnected, onGamepadChange } from "../../game/gamepad";
 import { makeAiBrain, tickAi } from "../../game/ai";
 import { DifficultyPicker } from "./OptionsScreen";
-import { isMuted, setMuted, sfxBell, sfxGrunt, sfxJab, sfxJump, sfxAnnounce, sfxKO, sfxLand, sfxRoundCall, sfxMeterFull, sfxSpecial, sfxSuper, sfxTag, sfxUltimate, unlockAudio } from "../../game/audio/sfx";
+import { isMuted, setMuted, sfxBell, sfxGrunt, sfxImpact, sfxJump, sfxAnnounce, sfxKO, sfxLand, sfxRoundCall, sfxMeterFull, sfxSpecial, sfxSuper, sfxSwing, sfxTag, sfxUltimate, unlockAudio } from "../../game/audio/sfx";
 import { drawBeams, resetBeams, snapshotBeams, updateBeams } from "../../game/beams";
 import { playMusic, setMusicDuck, setMusicRate } from "../../game/audio/music";
 import { applyCamera, focusCamera, makeCamera, minZoomFor, tickCamera } from "../../game/camera";
 import { attachDebugHotkey, isDebug, onDebugChange, toggleDebug } from "../../game/debug";
-import { clearAllHandlers, emitHit, onBounce, onHit, onJump, onLand, onMeterFull, onTag, onUltimate } from "../../game/events";
+import { clearAllHandlers, emitHit, onBounce, onHit, onJump, onLand, onMeterFull, onSwing, onTag, onUltimate } from "../../game/events";
 import { FIGHTER_COLORS, ULT_BANNER_FRAMES, applyHit, drawFighter, getActiveHitbox, getHurtbox, rectsOverlap, updateFighter } from "../../game/fighter";
 import { tickEgoDrain } from "../../game/egoDrain";
 import { tickOpenMic } from "../../game/openMic";
@@ -197,32 +197,34 @@ export function GameCanvas({ p1Roster = ["JT", "Hew", "Donny"], p2Roster = ["Jac
       if (e.weight === "jab") {
         burstAt(e.x, e.y, 1);
         addTrauma(0.15);
-        sfxJab();
+        sfxImpact(e);
       } else if (e.weight === "heavy") {
         burstAt(e.x, e.y, 3);
         addTrauma(0.55);
         freeze(60);
-        sfxJab();
+        sfxImpact(e);
       } else if (e.weight === "special") {
         burstAt(e.x, e.y, 2);
         splashAt(e.x, e.y - 30, "special");
         addTrauma(0.4);
         freeze(80);
-        sfxSpecial();
+        sfxImpact(e);
       } else if (e.weight === "super") {
         burstAt(e.x, e.y, 3);
         splashAt(e.x, e.y - 30, "super");
         addTrauma(0.7);
         freeze(140);
-        sfxSuper();
+        sfxImpact(e);
       } else if (e.weight === "ko") {
         burstAt(e.x, e.y, 3);
         splashAt(e.x, e.y - 30, "ko");
         addTrauma(1);
         freeze(160);
       }
-      // the fighter who took the hit grunts over the impact (ko keeps the knockout sound alone)
-      sfxGrunt(e.victim, e.weight);
+      // the fighter who took the hit grunts over the impact (ko keeps the knockout sound alone; a block doesn't grunt)
+      if (!e.blocked) {
+        sfxGrunt(e.victim, e.weight);
+      }
     });
     onJump(() => sfxJump());
     onLand(() => sfxLand());
@@ -232,6 +234,7 @@ export function GameCanvas({ p1Roster = ["JT", "Hew", "Donny"], p2Roster = ["Jac
     });
     onMeterFull(() => sfxMeterFull());
     onUltimate((id) => sfxUltimate(id));
+    onSwing((kind) => sfxSwing(kind));
     onBounce(() => sfxBell());
     selectStage(stageId); // before teams/hazards so spawns, platforms and size match the level
     const teamP1 = makeTeam("P1", p1Roster);
@@ -975,17 +978,17 @@ export function GameCanvas({ p1Roster = ["JT", "Hew", "Donny"], p2Roster = ["Jac
         }
       }
       updateProjectiles([p1Active, p2Active], (owner, target, hb) => {
-        applyHit(target, hb);
+        const blocked = applyHit(target, hb) === "blocked";
         // Rolling Ruin's bounces are light hits (no hit freeze); only its stick hit freezes like a special
         // Stan's ball rings the bell on every hit it lands
         if (hb.ball) {
           sfxBell();
         }
-        emitHit({ x: hb.x, y: hb.y, weight: hb.ball && !hb.stick ? "jab" : "special", victim: target.id });
+        emitHit({ x: hb.x, y: hb.y, weight: hb.ball && !hb.stick ? "jab" : "special", victim: target.id, blocked });
       }, getHurtbox);
       updateBeams([p1Active, p2Active], (owner, target, hb) => {
-        applyHit(target, hb);
-        emitHit({ x: hb.x, y: hb.y, weight: "special", victim: target.id });
+        const blocked = applyHit(target, hb) === "blocked";
+        emitHit({ x: hb.x, y: hb.y, weight: "special", victim: target.id, blocked });
       }, getHurtbox);
       const actives = [p1Active, p2Active];
       for (const attacker of actives) {
@@ -1002,11 +1005,11 @@ export function GameCanvas({ p1Roster = ["JT", "Hew", "Donny"], p2Roster = ["Jac
               const hpBefore = target.hp;
               const attackerFullBefore = attacker.meterFull;
               const targetFullBefore = target.meterFull;
-              applyHit(target, hb);
+              const blocked = applyHit(target, hb) === "blocked";
               onHitLanded(attacker, target, hb.damage);
               const becameKO = hpBefore > 0 && target.hp <= 0;
               const isHeavy = hb.owner.attackKind === "heavy" || hb.owner.attackKind === "kick";
-              emitHit({ x: hitX, y: hitY, weight: becameKO ? "ko" : isHeavy ? "heavy" : "jab", victim: target.id });
+              emitHit({ x: hitX, y: hitY, weight: becameKO ? "ko" : isHeavy ? "heavy" : "jab", victim: target.id, kind: hb.owner.hitFx, blocked });
               if (!attackerFullBefore && attacker.meterFull) {
                 splashAt(attacker.x + attacker.w / 2, attacker.y - 50, "super", attacker.meterKind === "rage" ? "FULL RAGE!" : "FULL GROOVE!");
               }

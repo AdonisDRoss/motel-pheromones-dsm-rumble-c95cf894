@@ -56,6 +56,19 @@ import ultAmber from "../../assets/audio/ultimates/amber.mp3";
 import ultBird from "../../assets/audio/ultimates/bird.mp3";
 import ultHalvorsen from "../../assets/audio/ultimates/halvorsen.mp3";
 import ultBell from "../../assets/audio/ultimates/bell.mp3";
+import fxSwingLight from "../../assets/audio/fx/swing-light.mp3";
+import fxSwingHeavy from "../../assets/audio/fx/swing-heavy.mp3";
+import fxSwingKick from "../../assets/audio/fx/swing-kick.mp3";
+import fxPunchLight from "../../assets/audio/fx/punch-light.mp3";
+import fxPunchHeavy from "../../assets/audio/fx/punch-heavy.mp3";
+import fxKick from "../../assets/audio/fx/kick.mp3";
+import fxGrab from "../../assets/audio/fx/grab.mp3";
+import fxThrow from "../../assets/audio/fx/throw.mp3";
+import fxSpecial from "../../assets/audio/fx/special.mp3";
+import fxSuper from "../../assets/audio/fx/super.mp3";
+import fxJump from "../../assets/audio/fx/jump.mp3";
+import fxLand from "../../assets/audio/fx/land.mp3";
+import fxBlock from "../../assets/audio/fx/block.mp3";
 
 // Sound effects and announcer, played by a Web Audio engine running at 44.1 kHz (the rate
 // every clip and song is at) next to the music's own <audio> element.
@@ -86,8 +99,11 @@ const VOICES = {
 // every bounce and every hit of Rolling Ruin (sfxBell), so he has no sound on unleashing.
 const ULTS = { dummy: ultDummy, zach: ultZach, hew: ultHew, donny: ultDonny, jt: ultJt, jackson: ultJackson, greg: ultGreg, johnny: ultJohnny, amber: ultAmber, bird: ultBird, halvorsen: ultHalvorsen, bell: ultBell };
 const ULT_BY_FIGHTER = { Dummy: "dummy", Zach: "zach", Hew: "hew", Donny: "donny", JT: "jt", Jackson: "jackson", Greg: "greg", Johnny: "johnny", Amber: "amber", Bird: "bird", Halvorsen: "halvorsen" };
+// fighting sound effects (synthesised, see scratchpad/sfx/make_sfx.py): swings as an attack starts, impacts when it lands,
+// plus jumps, landings, grabs, throws, specials, supers and blocks. Each keeps its synth as the fallback
+const FX = { "swing-light": fxSwingLight, "swing-heavy": fxSwingHeavy, "swing-kick": fxSwingKick, "punch-light": fxPunchLight, "punch-heavy": fxPunchHeavy, kick: fxKick, grab: fxGrab, throw: fxThrow, special: fxSpecial, super: fxSuper, jump: fxJump, land: fxLand, block: fxBlock };
 // recorded clips: name -> [url, gain]
-const CLIPS = { ko: [koSample, 1.4], ...Object.fromEntries(Object.entries(ROUND).map(([n, u]) => ["round" + n, [u, 1.3]])), ...Object.fromEntries(Object.entries(ANNOUNCER).map(([n, u]) => ["ann:" + n, [u, 1.6]])), ...Object.fromEntries(Object.entries(GRUNTS).map(([n, u]) => ["grunt:" + n, [u, 1]])), ...Object.fromEntries(Object.entries(ULTS).map(([n, u]) => ["ult:" + n, [u, 1]])) };
+const CLIPS = { ko: [koSample, 1.4], ...Object.fromEntries(Object.entries(ROUND).map(([n, u]) => ["round" + n, [u, 1.3]])), ...Object.fromEntries(Object.entries(ANNOUNCER).map(([n, u]) => ["ann:" + n, [u, 1.6]])), ...Object.fromEntries(Object.entries(GRUNTS).map(([n, u]) => ["grunt:" + n, [u, 1]])), ...Object.fromEntries(Object.entries(ULTS).map(([n, u]) => ["ult:" + n, [u, 1]])), ...Object.fromEntries(Object.entries(FX).map(([n, u]) => ["fx:" + n, [u, 1]])) };
 
 let ctx = null;
 let master = null;
@@ -350,12 +366,35 @@ function playClip(name, fallback) {
 }
 
 export const sfxJab = () => play("jab");
-export const sfxSpecial = () => play("special");
-export const sfxSuper = () => play("super");
+export const sfxSpecial = () => playClip("fx:special", "special");
+export const sfxSuper = () => playClip("fx:super", "super");
 export const sfxTag = () => play("tag");
 export const sfxMeterFull = () => play("meterFull");
-export const sfxJump = () => play("jump");
-export const sfxLand = () => play("land");
+export const sfxJump = () => playClip("fx:jump", "jump");
+export const sfxLand = () => playClip("fx:land", "land");
+// an attack starting: the swing for its kind (light, heavy or kick)
+export const sfxSwing = (kind) => playClip("fx:swing-" + kind);
+// an attack landing: by what it was (kind: kick, grab, throw, special, ult, or a plain punch) and how hard (weight);
+// a blocked hit clacks instead
+export function sfxImpact(e) {
+  if (e.blocked) {
+    playClip("fx:block");
+  } else if (e.weight === "super") {
+    sfxSuper();
+  } else if (e.weight === "special" || e.kind === "special") {
+    sfxSpecial();
+  } else if (e.kind === "kick") {
+    playClip("fx:kick", "jab");
+  } else if (e.kind === "grab") {
+    playClip("fx:grab", "jab");
+  } else if (e.kind === "throw") {
+    playClip("fx:throw", "jab");
+  } else if (e.weight === "heavy" || e.kind === "heavy" || e.kind === "ult") {
+    playClip("fx:punch-heavy", "jab");
+  } else {
+    playClip("fx:punch-light", "jab");
+  }
+}
 export const sfxKO = () => playClip("ko", "koSynth");
 // one announcer line by name ("player-one", "prepare-yourself", "three", "winner", ...)
 export const sfxAnnounce = (name) => playClip("ann:" + name);

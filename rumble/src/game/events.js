@@ -1,6 +1,6 @@
 
 
-const handlers = { hit: [], jump: [], land: [], tag: [], meterFull: [], ultimate: [], bounce: [] };
+const handlers = { hit: [], jump: [], land: [], tag: [], meterFull: [], ultimate: [], bounce: [], swing: [] };
 
 export function onHit(fn) {
   handlers.hit.push(fn);
@@ -28,6 +28,17 @@ export function onUltimate(fn) {
 
 export function onBounce(fn) {
   handlers.bounce.push(fn);
+}
+
+export function onSwing(fn) {
+  handlers.swing.push(fn);
+}
+
+// an attack has just started: its kind is "light", "heavy" or "kick"
+export function emitSwing(kind) {
+  for (const h of handlers.swing) {
+    h(kind);
+  }
 }
 
 // a fighter has just unleashed their ultimate (by id)
@@ -82,4 +93,5 @@ export function clearAllHandlers() {
   handlers.meterFull.length = 0;
   handlers.ultimate.length = 0;
   handlers.bounce.length = 0;
+  handlers.swing.length = 0;
 }
