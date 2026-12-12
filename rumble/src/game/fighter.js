@@ -24,6 +24,9 @@ export function makeFighter(id, x, y, facing = 1) {
 const TOSSES = {
   shove: { anim: "throw", dmg: 8, vx: 7, vy: -5, stun: 24 },
   slam: { anim: "slam", dmg: 16, vx: 3, vy: -13, stun: 40, heavy: true, cd: 30 },
+  // Zach's other two slams: A = bear hug body slam, X = waist lift backdrop
+  slamBearHug: { anim: "slamBearHug", dmg: 16, vx: 3, vy: -13, stun: 40, heavy: true, cd: 30 },
+  slamBackdrop: { anim: "slamBackdrop", dmg: 16, vx: 3, vy: -13, stun: 40, heavy: true, cd: 30 },
   punt: { anim: "kick", dmg: 12, vx: 12.5, vy: -7, stun: 34, heavy: true },
   behind: { anim: "throw", dmg: 12, vx: 8.5, vy: -9, stun: 32, behind: true, heavy: true },
   auto: { anim: "throw", dmg: 10, vx: 8.5, vy: -9, stun: 32 },
@@ -67,10 +70,10 @@ export function updateFighter(f, input) {
   if (f.slamBy) {
     // mid-slam: ride the carrier's slam frames, then hit the floor on the impact frame
     const carrier = f.slamBy;
-    const seq = slamSeqFor(carrier.id);
+    const seq = slamSeqFor(carrier.id, carrier.moveAnim);
     const k = Math.floor((f.slamT ?? 0) / 5);
     f.slamT = (f.slamT ?? 0) + 1;
-    if (k < seq.impact && !carrier.ko && carrier.moveAnim === "slam") {
+    if (k < seq.impact && !carrier.ko && String(carrier.moveAnim).startsWith("slam")) {
       placeHeld(f, carrier, seq.keys[Math.min(k, seq.keys.length - 1)]);
       return;
     }
@@ -108,7 +111,7 @@ export function updateFighter(f, input) {
         carrier.attackCooldown = toss.cd ?? 18;
         carrier.moveTotal = toss.cd ?? 18;
       }
-      if (kind === "slam" && !carrier.ko) {
+      if (String(kind).startsWith("slam") && !carrier.ko) {
         // the slam carries them through the animation; damage lands on the impact frame
         f.slamBy = carrier;
         f.slamT = 0;
@@ -321,7 +324,8 @@ export function updateFighter(f, input) {
     if (f.carrying) {
       // while holding someone, the button picks the toss:
       //   A = quick shove, B = power slam, X = punt (kick them away), Y = toss behind you
-      const pick = input.lightPressed ? "shove" : input.heavyPressed ? "slam" : input.kickPressed ? "punt" : input.grabPressed || input.grabCarryPressed || input.grabThrowPressed ? "behind" : null;
+      const zachSlams = f.id === "Zach";
+      const pick = input.lightPressed ? (zachSlams ? "slamBearHug" : "shove") : input.heavyPressed ? "slam" : input.kickPressed ? (zachSlams ? "slamBackdrop" : "punt") : input.grabPressed || input.grabCarryPressed || input.grabThrowPressed ? "behind" : null;
       if (pick && f.carrying.carryTimer > 1) {
         f.carrying.tossKind = pick;
         f.carrying.carryTimer = 1;

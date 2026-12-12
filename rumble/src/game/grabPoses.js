@@ -30,6 +30,20 @@ export const SLAM_SEQ = {
       { anim: "down", frame: 0, rot: -90, x: 0, y: -94 },
     ],
   },
+  // Zach: bear hug body slam (A). Hugged at the chest, lifted, thrown forward
+  "Zach:slamBearHug": {
+    impact: 2, land: 22, keys: [
+      { anim: "hurt", frame: 0, rot: 0, x: 16, y: -40 },
+      { anim: "hurt", frame: 0, rot: 0, x: 14, y: -54 },
+    ],
+  },
+  // Zach: waist lift backdrop (X). Hooked at the waist, arched up, dropped behind him
+  "Zach:slamBackdrop": {
+    impact: 2, land: -30, keys: [
+      { anim: "crouch", frame: 0, rot: -25, x: 14, y: -30 },
+      { anim: "hurt", frame: 0, rot: -70, x: 0, y: -80 },
+    ],
+  },
   // Jumping Pile Driver: upside down against his chest, up into the jump, head first into the floor
   Hew: {
     impact: 4, land: 24, keys: [
@@ -75,4 +89,4 @@ export const SLAM_SEQ = {
 };
 
 export const carryPoseFor = (id) => CARRY_POSE[id] ?? SHOULDER;
-export const slamSeqFor = (id) => SLAM_SEQ[id] ?? SLAM_SEQ.Hew;
+export const slamSeqFor = (id, anim = "slam") => SLAM_SEQ[anim === "slam" ? id : `${id}:${anim}`] ?? SLAM_SEQ[id] ?? SLAM_SEQ.Hew;
