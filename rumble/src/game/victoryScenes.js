@@ -88,6 +88,9 @@ const SCENES = {
       { kind: "still", src: pawnbrokerStan, x: 52, bottom: COUNTER_TOP, height: personPct(BROKER_FEET) * HEAD_TO_WAIST * BEHIND_SCALE },
       { kind: "winner", x: 26 },
     ],
+    // the fridge clip (docs/clips/stan-fridge.mp4, silent, 9 s), after the still: Stan sneaks to the fridge at night, takes a
+    // brownie, the light comes on and he looks up nervous. It fades to black at the end.
+    clip: { src: "clips/stan-fridge.mp4" },
   },
   Jackson: {
     title: "INDY RECORDS",
@@ -116,6 +119,9 @@ const SCENES = {
       { kind: "still", src: carZach, x: 72, bottom: STANDING_LINE, height: STANDING_HEIGHT * ZACH_SCALE * CAR_HEIGHT },
       { kind: "winner", x: 18, scale: ZACH_SCALE },
     ],
+    // the plane clip (docs/clips/zach-plane.mp4, silent, 3 s), after the still: Zach in the window seat looks out at Seattle,
+    // then the picture fades to black.
+    clip: { src: "clips/zach-plane.mp4" },
   },
   LMNOP: {
     title: "LMNOP",
