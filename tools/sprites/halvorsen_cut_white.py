@@ -22,9 +22,14 @@ SHEETS = [
     ("sweep", "f5190872", 4),
     ("uppercut", "d9fc571b", 3),
     ("special1", "35019129", 4),
+    ("special2", "15ddaa95", 6),
+    ("grab", "e2264c94", 2),
+    ("throw", "6f37aa94", 4),
 ]
+# sheets whose effects (aura, dust) touch the neighbouring figure: split them on eroded figure cores instead
+ERODE = {"special2"}
 # per-sheet size trim, filled in after checking the output heights
-SCALE_K = {"sweep": 1.6}  # sweep is drawn with a smaller figure: its standing frame is brought to 107px
+SCALE_K = {"sweep": 1.6, "special2": 1.2, "grab": 1.07, "throw": 1.1}  # sweep is drawn with a smaller figure: its standing frame is brought to 107px
 
 
 def load(uid):
@@ -55,6 +60,24 @@ def frames_of(fg, n):
     return cells
 
 
+def frames_of_eroded(fg, n, it=4):
+    # the figure cores (after erosion) mark one frame each; every pixel goes to its nearest core
+    er = ndi.binary_erosion(fg, iterations=it)
+    lab, k = ndi.label(er)
+    sizes = ndi.sum(er, lab, range(1, k + 1))
+    keep = [i for i in range(k) if sizes[i] >= 0.01 * sizes.max()]
+    if len(keep) != n:
+        raise SystemExit(f"expected {n} figure cores, found {len(keep)}")
+    cents = ndi.center_of_mass(er, lab, [i + 1 for i in keep])
+    order = sorted(range(n), key=lambda j: cents[j][1])
+    markers = np.zeros(fg.shape, np.int32)
+    for cell, j in enumerate(order):
+        markers[lab == keep[j] + 1] = cell + 1
+    _, (iy, ix) = ndi.distance_transform_edt(markers == 0, return_indices=True)
+    assign = markers[iy, ix]
+    return [fg & (assign == cell + 1) for cell in range(n)]
+
+
 def bbox(mask):
     ys, xs = np.where(mask)
     return int(xs.min()), int(ys.min()), int(xs.max()) + 1, int(ys.max()) + 1
@@ -77,22 +100,34 @@ def resize_premult(sub, nw, nh):
 os.makedirs(OUT_DIR, exist_ok=True)
 for name, uid, n in SHEETS:
     rgba, fg, H = load(uid)
-    cells = frames_of(fg, n)
+    cells = frames_of_eroded(fg, n) if name in ERODE else frames_of(fg, n)
     s = STAND_H / IDLE_NORM * (NORM_H / H) * SCALE_K.get(name, 1.0)
     boxes = [bbox(c) for c in cells]
+    if name in ERODE:
+        # effects like dust are not the body: the floor and the heights come from each figure's solid core
+        cores = [ndi.binary_erosion(c, iterations=4) for c in cells]
+        boxes = [bbox(k) for k in cores]
+        print(f"{name}: core heights (cell px) {[round((b[3]-b[1])*s) for b in boxes]}")
     ground = max(b[3] for b in boxes)               # the lowest feet in the sheet stand on the ground line
+    if name in ERODE:
+        ground = float(np.median([b[3] for b in boxes]))  # dust on the floor should not move the floor
     lifts = [round((ground - b[3]) * s, 1) for b in boxes]
     heights = [round((b[3] - b[1]) * s) for b in boxes]
     print(f"{name}: frame heights (cell px) {heights}, lift above ground {lifts}, scale {s:.4f}")
-    cw = max(int(np.ceil((b[2] - b[0]) * s)) for b in boxes) + 8
+    cw = max(int(np.ceil((bbox(c)[2] - bbox(c)[0]) * s)) for c in cells) + 8
     sheet = np.zeros((CELL_H, cw * n, 4), np.uint8)
     for i, (c, (x0, y0, x1, y1)) in enumerate(zip(cells, boxes)):
-        sub = rgba[y0:y1, x0:x1].copy()
-        sub[..., 3] = np.where(c[y0:y1, x0:x1], sub[..., 3], 0)  # only this figure's pixels
-        w = max(1, round((x1 - x0) * s))
-        h = max(1, round((y1 - y0) * s))
+        cb = bbox(c)  # the whole figure incl. effects, for the crop
+        sub = rgba[cb[1]:cb[3], cb[0]:cb[2]].copy()
+        sub[..., 3] = np.where(c[cb[1]:cb[3], cb[0]:cb[2]], sub[..., 3], 0)  # only this figure's pixels
+        w = max(1, round((cb[2] - cb[0]) * s))
+        h = max(1, round((cb[3] - cb[1]) * s))
         fr = resize_premult(sub, w, h)
-        bottom = FOOT_Y - round((ground - y1) * s)
+        bottom = FOOT_Y - round((ground - y1) * s) + round((cb[3] - y1) * s)
+        if bottom > CELL_H:  # dust that falls below the cell floor is cut off; the figure itself stays put
+            fr = fr[: fr.shape[0] - (bottom - CELL_H)]
+            bottom = CELL_H
+        h = fr.shape[0]
         top = bottom - h
         ox = i * cw + (cw - w) // 2
         if top < 0 or bottom > CELL_H or ox < i * cw or ox + w > (i + 1) * cw:
