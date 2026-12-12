@@ -10,7 +10,9 @@ export const BRIDGE_S = 0.5; // world px per px of the 2172x724 painting
 const PAINT_W = 2172 * BRIDGE_S;
 const PAINT_H = 724 * BRIDGE_S;
 const DECK_Y = 458; // painting y of the deck walking surface
-export const BRIDGE_BG_Y = FLOOR_TOP - DECK_Y * BRIDGE_S;
+// the painted deck sat ~15 world px below the fighters' feet, so the painting moves up to meet them
+const DECK_NUDGE = -8;
+export const BRIDGE_BG_Y = FLOOR_TOP - DECK_Y * BRIDGE_S + DECK_NUDGE;
 export const BRIDGE_W = Math.round(PAINT_W);
 export const BRIDGE_FLOOR = FLOOR_TOP;
 // the deck runs between the piers (painting x 115 and 2057); its edges drop into the river

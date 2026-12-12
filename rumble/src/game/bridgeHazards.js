@@ -17,8 +17,9 @@ const load = (src) => {
 const rideImg = load(rideArt);
 const wipeImg = load(wipeArt);
 // cell sizes in sheet px, and world units per sheet px
-const RIDE = { frames: 4, w: 300, h: 224, px: 0.5 };
-const WIPE = { frames: 4, w: 360, h: 262, px: 0.42 };
+const RIDE = { frames: 4, w: 300, h: 224, px: 0.44 };
+const WIPE = { frames: 4, w: 360, h: 262, px: 0.37 };
+const CYCLIST_LIFT = 0; // wheels sit on the deck surface (tuned against the fighters' feet)
 
 const SPEED = 4.4;
 const WARN = 90;
@@ -138,9 +139,8 @@ export function drawBridgeHazards(ctx, list) {
   }
   ctx.save();
   ctx.globalAlpha = hz.alpha ?? 1;
-  ctx.translate(hz.x, hz.y);
-  // the sheets face right; he rides left, so flip him to face the way he's going
-  ctx.scale(-1, 1);
+  // the sheets already face left, the way he rides, so no flip
+  ctx.translate(hz.x, hz.y - CYCLIST_LIFT);
   const dw = def.w * def.px;
   const dh = def.h * def.px;
   ctx.drawImage(img, hz.frame * def.w, 0, def.w, def.h, -dw / 2, -dh, dw, dh);
