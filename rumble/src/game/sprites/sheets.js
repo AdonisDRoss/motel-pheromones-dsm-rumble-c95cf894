@@ -137,6 +137,14 @@ import spritesHalvorsenTauntBImg from "../../assets/sprites/halvorsen/tauntB.web
 import spritesHalvorsenJumpAirImg from "../../assets/sprites/halvorsen/jumpAir.webp";
 import spritesHalvorsenJumpLandImg from "../../assets/sprites/halvorsen/jumpLand.webp";
 import spritesHalvorsenJumpKickImg from "../../assets/sprites/halvorsen/jumpKick.webp";
+import spritesHalvorsenJumpAttackImg from "../../assets/sprites/halvorsen/jumpAttack.webp";
+import spritesHalvorsenLightAttack2Img from "../../assets/sprites/halvorsen/lightAttack2.webp";
+import spritesHalvorsenCrouchEnterImg from "../../assets/sprites/halvorsen/crouchEnter.webp";
+import spritesHalvorsenCrouchImg from "../../assets/sprites/halvorsen/crouch.webp";
+import spritesHalvorsenCrouchIdleImg from "../../assets/sprites/halvorsen/crouchIdle.webp";
+import spritesHalvorsenCrouchExitImg from "../../assets/sprites/halvorsen/crouchExit.webp";
+import spritesHalvorsenCrouchHeavyImg from "../../assets/sprites/halvorsen/crouchHeavy.webp";
+import spritesHalvorsenCrouchLightImg from "../../assets/sprites/halvorsen/crouchLight.webp";
 import spritesDummyThrowImg from "../../assets/sprites/dummy/throw.webp";
 import spritesDummySpecial2Img from "../../assets/sprites/dummy/special2.webp";
 import spritesDummyTauntBImg from "../../assets/sprites/dummy/tauntB.webp";
@@ -883,6 +891,14 @@ const HALVORSEN_SHEETS = {
   jumpAir: { url: spritesHalvorsenJumpAirImg, frames: 2, dur: 8, loop: true, w: 83, h: 128 },
   jumpLand: { url: spritesHalvorsenJumpLandImg, frames: 2, dur: 5, loop: false, w: 105, h: 128 },
   jumpKick: { url: spritesHalvorsenJumpKickImg, frames: 2, dur: 4, loop: false, w: 120, h: 128 },
+  jumpAttack: { url: spritesHalvorsenJumpAttackImg, frames: 3, dur: 5, loop: false, w: 97, h: 128 },
+  lightAttack2: { url: spritesHalvorsenLightAttack2Img, frames: 2, dur: 4, loop: false, w: 110, h: 128 },
+  crouchEnter: { url: spritesHalvorsenCrouchEnterImg, frames: 2, dur: 5, loop: false, w: 94, h: 128 },
+  crouch: { url: spritesHalvorsenCrouchImg, frames: 2, dur: 10, loop: true, w: 104, h: 128 },
+  crouchIdle: { url: spritesHalvorsenCrouchIdleImg, frames: 2, dur: 12, loop: true, w: 115, h: 128 },
+  crouchExit: { url: spritesHalvorsenCrouchExitImg, frames: 2, dur: 5, loop: false, w: 99, h: 128 },
+  crouchHeavy: { url: spritesHalvorsenCrouchHeavyImg, frames: 3, dur: 4, loop: false, w: 111, h: 128 },
+  crouchLight: { url: spritesHalvorsenCrouchLightImg, frames: 3, dur: 4, loop: false, w: 115, h: 128 },
 };
 
 let spritesInstalled = false;

@@ -27,6 +27,14 @@ SHEETS = [
     ("jumpAir", "c63c1045", 2),
     ("jumpLand", "f55b3a74", 2),
     ("jumpKick", "f33b6a3b", 2),
+    ("jumpAttack", "f40e048d", 3),
+    ("lightAttack2", "acb5acef", 2),
+    ("crouchEnter", "b74a3516", 2),
+    ("crouch", "f9947426", 2),
+    ("crouchIdle", "6a063c37", 2),
+    ("crouchExit", "277d8644", 2),
+    ("crouchHeavy", "83ae1985", 3),
+    ("crouchLight", "535d8541", 3),
 ]
 
 
@@ -89,7 +97,10 @@ print(f"idle reference: median figure height {np.median(idle_heights):.0f}px at 
 
 # one ground line for the whole set: the median feet line of the grounded sheets (normalized height).
 # Airborne-only sheets (jump, kick) have no grounded frame of their own, so they use this line too.
-GROUNDED = {"idle", "walk", "run", "dash", "jumpStart", "tauntB", "jumpLand"}
+# per-sheet size trim: this crouch is drawn taller than the other crouch sheets, so it is brought down to match them
+SCALE_K = {"crouchIdle": 0.89}
+GROUNDED = {"idle", "walk", "run", "dash", "jumpStart", "tauntB", "jumpLand", "lightAttack2",
+            "crouchEnter", "crouch", "crouchIdle", "crouchExit", "crouchLight", "crouchHeavy"}
 feet = []
 for name, uid, n in SHEETS:
     if name in GROUNDED:
@@ -102,9 +113,13 @@ os.makedirs(OUT_DIR, exist_ok=True)
 for name, uid, n in SHEETS:
     rgba, fg, H = load(uid)
     cells = frames_of(fg, n)
-    s = scale_for(H, IDLE_NORM)
+    s = scale_for(H, IDLE_NORM) * SCALE_K.get(name, 1.0)
     boxes = [bbox(c) for c in cells]
     ground = GROUND_NORM * H / NORM_H  # source pixels for this sheet
+    # a sheet whose frames stand on their own floor (its feet are drawn lower or higher than the set's line)
+    # uses that floor, so its feet still meet the cell's ground line
+    own = [b[3] for b in boxes if abs(b[3] - ground) * s < 1.5]
+    ground = max(own) if own else max(b[3] for b in boxes)
     lifts = [round((ground - b[3]) * s, 1) for b in boxes]  # how far each frame sits above the ground line, in cell px
     print(f"  {name} lift above ground per frame (cell px): {lifts}")
     cw = max(int(np.ceil((b[2] - b[0]) * s)) for b in boxes) + 8
