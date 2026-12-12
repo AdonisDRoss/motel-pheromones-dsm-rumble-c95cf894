@@ -4,9 +4,18 @@
 import { applyHit, rectsOverlap } from "./fighter";
 import { burstAt } from "./fx/particles";
 import { pace } from "./hazardPace";
+import fireArt from "../assets/stages/basement-fire.webp";
 import { BASEMENT_FIRE_X, BASEMENT_FIRE_Y, BASEMENT_ZAP } from "./stages/Stage_07_Basement";
 
-const FIRE_MAX = 118;
+// the flare: six frames from the fire sprite strip (basement-fire.webp), rising from low embers to the peak
+// (frame 3, 118 px) and dying back down (frames 4 and 5). Each frame's flame height is its hitbox height.
+const FIRE_CW = 64;
+const FIRE_CH = 120;
+const FIRE_HEIGHTS = [59, 76, 101, 118, 89, 62];
+const fireImg = typeof Image !== "undefined" ? new Image() : null;
+if (fireImg) {
+  fireImg.src = fireArt;
+}
 const FIRE_WARN = 40;
 const FIRE_RISE = 16;
 const FIRE_BURST = 72;
@@ -58,15 +67,20 @@ function tickBonfire(hz, fighters, out) {
     }
     return;
   }
-  // burst: rise fast, hold, then die down
-  const rise = Math.min(1, hz.t / FIRE_RISE);
-  const fall = Math.min(1, Math.max(0, FIRE_BURST - hz.t) / FIRE_FALL);
-  hz.h = FIRE_MAX * Math.min(rise, fall);
-  if (hz.h > 30) {
-    hitFighters({ x: BASEMENT_FIRE_X - 30, y: BASEMENT_FIRE_Y - hz.h, w: 60, h: hz.h, damage: FIRE_DMG, knockback: FIRE_KB }, fighters, out, "bonfire", -Math.PI / 2);
-    if (hz.t % 5 === 0) {
-      burstAt(BASEMENT_FIRE_X + (Math.random() - 0.5) * 40, BASEMENT_FIRE_Y - hz.h * 0.8, 1);
-    }
+  // burst: rise through frames 0 to 3, flicker on the peak (2 and 3), then die down through 4 and 5
+  const fallAt = FIRE_BURST - FIRE_FALL;
+  if (hz.t < FIRE_RISE) {
+    hz.frame = Math.min(3, Math.floor((hz.t / FIRE_RISE) * 4));
+  } else if (hz.t < fallAt) {
+    hz.frame = (hz.t >> 3) % 2 ? 3 : 2;
+  } else {
+    hz.frame = hz.t < fallAt + FIRE_FALL / 2 ? 4 : 5;
+  }
+  hz.h = FIRE_HEIGHTS[hz.frame];
+  // every frame of the burst hits, including the low embers at the start and end
+  hitFighters({ x: BASEMENT_FIRE_X - 30, y: BASEMENT_FIRE_Y - hz.h, w: 60, h: hz.h, damage: FIRE_DMG, knockback: FIRE_KB }, fighters, out, "bonfire", -Math.PI / 2);
+  if (hz.t % 5 === 0) {
+    burstAt(BASEMENT_FIRE_X + (Math.random() - 0.5) * 40, BASEMENT_FIRE_Y - hz.h * 0.8, 1);
   }
   if (hz.t > FIRE_BURST) {
     hz.phase = "rest";
@@ -159,7 +173,12 @@ function drawBonfire(ctx, hz, t) {
     }
     ctx.restore();
   } else if (hz.phase === "burst" && hz.h > 2) {
-    drawFlame(ctx, BASEMENT_FIRE_X, BASEMENT_FIRE_Y - 4, hz.h, t);
+    if (fireImg && fireImg.complete && fireImg.naturalWidth) {
+      // the sprite frame for this moment of the flare, its base sitting on the deck
+      ctx.drawImage(fireImg, hz.frame * FIRE_CW, 0, FIRE_CW, FIRE_CH, BASEMENT_FIRE_X - FIRE_CW / 2, BASEMENT_FIRE_Y - FIRE_CH + 1, FIRE_CW, FIRE_CH);
+    } else {
+      drawFlame(ctx, BASEMENT_FIRE_X, BASEMENT_FIRE_Y - 4, hz.h, t);
+    }
   }
 }
 
