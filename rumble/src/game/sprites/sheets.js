@@ -315,6 +315,9 @@ import gregCarryImg from "../../assets/sprites/greg/carry.webp";
 import gregSlamImg from "../../assets/sprites/greg/slam.webp";
 import gregKickImg from "../../assets/sprites/greg/kick.webp";
 import gregSpecial2Img from "../../assets/sprites/greg/special2.webp";
+import gregSprayWashImg from "../../assets/sprites/greg/sprayWash.webp";
+import gregRushDropImg from "../../assets/sprites/greg/rushDrop.webp";
+import gregBassStrikeImg from "../../assets/sprites/greg/bassStrike.webp";
 import gregHitLightImg from "../../assets/sprites/greg/hitLight.webp";
 import gregHitHeavyImg from "../../assets/sprites/greg/hitHeavy.webp";
 import gregKnockdownImg from "../../assets/sprites/greg/knockdown.webp";
@@ -359,6 +362,9 @@ const GREG_SHEETS = {
   madeToOrder: { url: gregMadeToOrderImg, frames: 4, dur: 4, loop: false, w: 142, h: 229 },
   inkSplash: { url: gregInkSplashImg, frames: 4, dur: 4, loop: false, w: 147, h: 220 },
   bassBlast: { url: gregBassBlastImg, frames: 4, dur: 4, loop: false, w: 149, h: 223 },
+  sprayWash: { url: gregSprayWashImg, frames: 4, dur: 6, loop: false, w: 322, h: 227 },
+  rushDrop: { url: gregRushDropImg, frames: 3, dur: 6, loop: false, w: 228, h: 227 },
+  bassStrike: { url: gregBassStrikeImg, frames: 4, dur: 6, loop: false, w: 216, h: 281 },
   grab: { url: gregGrabImg, frames: 2, dur: 4, loop: false, w: 141, h: 219 },
   throw: { url: gregThrowImg, frames: 4, dur: 4, loop: false, w: 130, h: 219 },
   carry: { url: gregCarryImg, frames: 4, dur: 8, loop: true, w: 122, h: 220 },

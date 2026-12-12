@@ -60,7 +60,7 @@ const pickImg = typeof Image !== "undefined" ? new Image() : null;
 if (pickImg) {
   pickImg.src = pickArt;
 }
-const DRAWN = new Set(["hairWhip", "tomRing", "needles", "trophy", "hoop", "bassToss", "drumstick", "shockwave", "hat", "pick", "echo", "shirt", "inkGlob", "riffWave", "cigarette", "fireSpit", "sprayJet"]);
+const DRAWN = new Set(["hairWhip", "tomRing", "needles", "trophy", "hoop", "bassToss", "drumstick", "shockwave", "hat", "pick", "echo", "shirt", "inkGlob", "riffWave", "cigarette", "fireSpit", "sprayJet", "needleRain", "needleFlash"]);
 const drumstickImg = typeof Image !== "undefined" ? new Image() : null;
 if (drumstickImg) {
   drumstickImg.src = drumstickArt;
@@ -80,6 +80,20 @@ export function hasProjectile(owner, anim) {
 }
 
 export function spawnProjectile(owner, spec) {
+  if (spec.drop) {
+    // Amber's needle volley: needles start above her and fall straight down through the opponent, fanned across their body
+    const foe = owner.foe ?? owner;
+    const cx = foe.x + foe.w / 2;
+    const floorY = foe.y + foe.h;
+    const n = spec.count ?? 1;
+    for (let i = 0; i < n; i++) {
+      const off = n === 1 ? 0 : (i / (n - 1) - 0.5) * (spec.spread ?? 0) * 2;
+      // released one after another, so each needle lands on its own (a hit makes the target briefly invulnerable)
+      projectiles.push({ x: cx + off - spec.w / 2, y: owner.y - 24, w: spec.w, h: spec.h, vx: 0, vy: spec.vy ?? 10, grav: 0.001, floorY, damage: spec.dmg, knockback: spec.kb, life: spec.life, age: 0, owner, spec, anim: spec.anim ?? "needleRain", delay: i * (spec.gap ?? 10), foe, offX: off });
+    }
+    projectiles.push({ x: cx - 75, y: foe.y + foe.h / 2 - 75, w: 150, h: 150, vx: 0, vy: 0, grav: 0, floorY: 1e9, damage: 0, knockback: 0, life: 26, age: 0, owner, spec: {}, anim: "needleFlash", fx: true });
+    return;
+  }
   const dir = owner.facing;
   const floorY = owner.y + owner.h;
   projectiles.push({ x: dir === 1 ? owner.x + owner.w : owner.x - spec.w, y: spec.floor ? floorY - spec.h : owner.y + spec.yOff, w: spec.w, h: spec.h, vx: dir * spec.speed, vy: spec.vy ?? 0, grav: spec.grav ?? 0, floorY, damage: spec.dmg, knockback: spec.kb, life: spec.life, age: 0, owner, spec, anim: spec.anim, ink: spec.ink, stitch: spec.stitch, snare: spec.snare, hue: spec.hue, fx: spec.fx });
@@ -110,6 +124,14 @@ export function updateProjectiles(fighters, onHit, hurtboxOf) {
   clashProjectiles();
   for (let idx = projectiles.length - 1; idx >= 0; idx--) {
     const p = projectiles[idx];
+    if (p.delay > 0) {
+      p.delay--;
+      if (p.delay === 0 && p.foe) {
+        // released: this needle drops on wherever the opponent is now
+        p.x = p.foe.x + p.foe.w / 2 + p.offX - p.w / 2;
+      }
+      continue;
+    }
     p.x += p.vx;
     p.age++;
     if (p.grav) {
@@ -412,12 +434,82 @@ function drawSprayJet(ctx, p) {
   ctx.restore();
 }
 
+// Amber's needle: a long pink-glowing needle with a bright eye and a short streak behind it
+function drawNeedleRain(ctx, p) {
+  const cx = p.x + p.w / 2;
+  const top = p.y;
+  const bot = p.y + p.h;
+  ctx.save();
+  for (let i = 0; i < 3; i++) {
+    ctx.globalAlpha = 0.28 - i * 0.08;
+    ctx.strokeStyle = "hsl(330,100%,86%)";
+    ctx.lineWidth = 7 - i * 2;
+    ctx.beginPath();
+    ctx.moveTo(cx, top - 18 - i * 8);
+    ctx.lineTo(cx, top + 4);
+    ctx.stroke();
+  }
+  ctx.globalAlpha = 0.5;
+  ctx.strokeStyle = "hsl(330,100%,78%)";
+  ctx.lineWidth = 6;
+  ctx.beginPath();
+  ctx.moveTo(cx, top);
+  ctx.lineTo(cx, bot);
+  ctx.stroke();
+  ctx.globalAlpha = 1;
+  ctx.strokeStyle = "#f7f9ff";
+  ctx.lineWidth = 2.5;
+  ctx.beginPath();
+  ctx.moveTo(cx, top + 4);
+  ctx.lineTo(cx, bot);
+  ctx.stroke();
+  ctx.fillStyle = "#ffffff";
+  ctx.beginPath();
+  ctx.arc(cx, bot, 2.5, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.restore();
+}
+
+// Amber's needle burst: a pink starburst with a white ring that swells and fades (seen, not felt)
+function drawNeedleFlash(ctx, p) {
+  const t = Math.min(1, p.age / p.life);
+  const cx = p.x + p.w / 2;
+  const cy = p.y + p.h / 2;
+  const R = (p.w / 2) * Math.min(1, 0.4 + t * 0.8);
+  ctx.save();
+  ctx.globalAlpha = 1 - t * 0.85;
+  ctx.strokeStyle = "hsl(330,100%,86%)";
+  ctx.lineWidth = 3;
+  for (let i = 0; i < 12; i++) {
+    const a = (i / 12) * Math.PI * 2 + 0.2;
+    const r0 = R * 0.3;
+    const r1 = R * (0.82 + 0.16 * Math.sin(i * 2.3));
+    ctx.beginPath();
+    ctx.moveTo(cx + Math.cos(a) * r0, cy + Math.sin(a) * r0);
+    ctx.lineTo(cx + Math.cos(a) * r1, cy + Math.sin(a) * r1);
+    ctx.stroke();
+  }
+  ctx.strokeStyle = "rgba(255,255,255,0.9)";
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.arc(cx, cy, R * 0.5, 0, Math.PI * 2);
+  ctx.stroke();
+  ctx.fillStyle = `rgba(255,240,250,${0.8 * (1 - t)})`;
+  ctx.beginPath();
+  ctx.arc(cx, cy, R * 0.16, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.restore();
+}
+
 export function drawProjectiles(ctx, list = projectiles) {
   if (list === projectiles) {
     drawPuffs(ctx);
     drawBursts(ctx);
   }
   for (const p of list) {
+    if (p.delay > 0) {
+      continue;
+    }
     if (p.snare) {
       // the thread trailing back to Amber's hand
       const o = p.owner;
@@ -464,6 +556,14 @@ export function drawProjectiles(ctx, list = projectiles) {
         ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
       }
       ctx.restore();
+      continue;
+    }
+    if (!anim && p.anim === "needleRain") {
+      drawNeedleRain(ctx, p);
+      continue;
+    }
+    if (!anim && p.anim === "needleFlash") {
+      drawNeedleFlash(ctx, p);
       continue;
     }
     if (!anim && p.anim === "sprayJet") {

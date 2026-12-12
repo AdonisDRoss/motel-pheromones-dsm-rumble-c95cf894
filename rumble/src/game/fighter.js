@@ -164,6 +164,10 @@ export function updateFighter(f, input) {
     f.attackCooldown--;
   }
   // a rampage plays its steps in order: the next one starts when the last one's recovery runs out
+  // a follow-up only plays if the move's hit landed (Amber's needles need Best in Show to connect)
+  if (f.attackCooldown === 0 && f.move?.followUp && !f.moveHit) {
+    f.chain = null;
+  }
   if (f.attackCooldown === 0 && f.chain?.length) {
     const step = f.chain.shift();
     f.move = step;
@@ -174,6 +178,17 @@ export function updateFighter(f, input) {
     f.attackCooldown = step.startup + step.active + step.recovery;
     f.moveTotal = f.attackCooldown;
     placeRampage(f, step);
+  }
+  // Amber's leap rises off the floor and drifts over the opponent; her needle drop hovers there
+  if ((f.move?.rise || f.move?.hover) && f.attackCooldown > 0 && f.foe) {
+    const foe = f.foe;
+    const tx = foe.x + foe.w / 2 - f.w / 2;
+    const ty = foe.y - 70;
+    const k = f.move.rise ? 0.2 : 1;
+    f.x = Math.max(0, Math.min(STAGE_W - f.w, f.x + (tx - f.x) * k));
+    f.y += (ty - f.y) * (f.move.rise ? 0.25 : 1);
+    f.vx = 0;
+    f.vy = 0;
   }
   // Greg's rush closes in on the opponent from the center side (the wall pins them); the strike stays on them
   if ((f.move?.rush || f.move?.snap) && f.attackStartup > 0 && f.foe) {
@@ -416,6 +431,7 @@ export function updateFighter(f, input) {
           f.attackCooldown = m.startup + m.active + m.recovery;
           f.moveTotal = f.attackCooldown;
           f.chain = m.chain ? m.chain.slice() : null;
+          f.moveHit = false;
           if (m.chain) {
             f.rampSide = f.foe && f.x + f.w / 2 < f.foe.x + f.foe.w / 2 ? -1 : 1;
           }
@@ -614,6 +630,7 @@ export function applyHit(target, hb) {
     return;
   }
   if (hb.owner.move?.ultimate) {
+    hb.owner.moveHit = true;
     target.cineBy = hb.owner;
     // an ultimate's melee box just starts the cinematic; Zach's ring (a projectile) also hits for damage
     if (!hb.spec) {
