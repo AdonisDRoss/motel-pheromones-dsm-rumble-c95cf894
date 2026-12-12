@@ -1192,7 +1192,7 @@ export function GameCanvas({ p1Roster = ["JT", "Hew", "Donny"], p2Roster = ["Jac
     {paused && (() => {
         const roster = Array.from(/* @__PURE__ */ new Set([...p1Roster, ...training ? [] : p2Roster]));
         const shown = roster[Math.min(moveTab, roster.length - 1)];
-        const MOVE_NAMES = { threadPull: "Thread the Needle", micWhip: "Mic Whip", cordSnag: "Cord Snag", stageDive: "Stage Dive", blastBeat: "Blast Beat", rollingRuin: "Rolling Ruin", floorTom: "Floor Tom", needleToss: "Needle Toss", trophyWife: "Trophy Wife", hemmedIn: "Hemmed In", thimbleUppercut: "Thimble Uppercut", lightAttack: "Jab", heavyAttack: "Instrument Swing", kick: "Kick", grab: "Grab", crouchLight: "Low Jab", crouchHeavy: "Low Swing", sweep: "Sweep", jumpPunch: "Air Punch", jumpAttack: "Air Swing", jumpKick: "Air Kick", spinKick: "Spin Kick", scream: "Scream Wave", groundSlam: "Ground Slam", hatThrow: "Hat Throw", bassSpin: "Bass Spin", uppercut: "Spinning Uppercut", karateKick: "Karate Kick", supermanPunch: "Superman Punch", risingKnee: "Rising Knee", stickThrow: "Stick Throw", crashSlam: "Crash Slam", kickRush: "Kick Drum Rush", cymbalLeap: "Cymbal Leap", bassToss: "Guitar Toss", holyLight: "Holy Light", pickShot: "Pick Shot", slapbackEcho: "Slapback Echo", duckWalk: "Duck Walk Rush", upstroke: "Upstroke Uppercut", riffWave: "Riff Wave", cigFlick: "Cigarette Flick", whammySlide: "Whammy Slide", scissorKick: "Scissor Kick" };
+        const MOVE_NAMES = { threadPull: "Thread the Needle", micWhip: "Mic Whip", cordSnag: "Cord Snag", stageDive: "Stage Dive", blastBeat: "Blast Beat", rollingRuin: "Rolling Ruin", floorTom: "Floor Tom", needleToss: "Needle Toss", trophyWife: "Trophy Wife", hemmedIn: "Hemmed In", thimbleUppercut: "Thimble Uppercut", lightAttack: "Jab", heavyAttack: "Instrument Swing", kick: "Kick", grab: "Grab", crouchLight: "Low Jab", crouchHeavy: "Low Swing", sweep: "Sweep", jumpPunch: "Air Punch", jumpAttack: "Air Swing", jumpKick: "Air Kick", spinKick: "Spin Kick", scream: "Scream Wave", groundSlam: "Ground Slam", hatThrow: "Hat Throw", bassSpin: "Bass Spin", uppercut: "Spinning Uppercut", karateKick: "Karate Kick", supermanPunch: "Superman Punch", risingKnee: "Rising Knee", stickThrow: "Stick Throw", crashSlam: "Crash Slam", kickRush: "Kick Drum Rush", cymbalLeap: "Cymbal Leap", bassToss: "Guitar Toss", holyLight: "Holy Light", pickShot: "Pick Shot", slapbackEcho: "Slapback Echo", duckWalk: "Duck Walk Rush", upstroke: "Upstroke Uppercut", riffWave: "Riff Wave", cigFlick: "Cigarette Flick", whammySlide: "Whammy Slide", scissorKick: "Scissor Kick", bicycleKick: "Bicycle Kick", backKick: "Back Kick" };
         const rows = [];
         rows.push(["Class", classStats(shown).label, classStats(shown).perk]);
         ["stand", "crouch", "air"].forEach((pos) => ["light", "heavy", "kick"].forEach((btn) => {
@@ -1204,8 +1204,12 @@ export function GameCanvas({ p1Roster = ["JT", "Hew", "Donny"], p2Roster = ["Jac
         const specials = SPECIALS[shown] ?? {};
         const jumpIns = JUMPINS[shown];
         if (jumpIns) {
-          rows.push(["\u2191 + A", MOVE_NAMES[jumpIns.light.anim] ?? jumpIns.light.anim, `S${jumpIns.light.startup} A${jumpIns.light.active} R${jumpIns.light.recovery} \xB7 ${jumpIns.light.damage} dmg`]);
-          rows.push(["\u2191 + X", MOVE_NAMES[jumpIns.kick.anim] ?? jumpIns.kick.anim, `S${jumpIns.kick.startup} A${jumpIns.kick.active} R${jumpIns.kick.recovery} \xB7 ${jumpIns.kick.damage} dmg`]);
+          ["light", "kick", "heavy"].forEach((btn) => {
+            const j = jumpIns[btn];
+            if (j) {
+              rows.push([`\u2191 + ${btn === "kick" ? "X" : btn === "light" ? "A" : "B"}`, MOVE_NAMES[j.anim] ?? j.anim, `S${j.startup} A${j.active} R${j.recovery} \xB7 ${j.damage} dmg`]);
+            }
+          });
         }
         ["light", "kick", "heavy"].forEach((btn) => {
           const b = BACK_SPECIALS[shown]?.[btn];

@@ -341,9 +341,9 @@ export function updateFighter(f, input) {
         let m = getMove(f.id, pos, btn);
         const special = SPECIALS[f.id]?.[btn];
         let rank = btn === "heavy" ? 3 : btn === "kick" ? 2 : btn === "light" ? 1 : 0;
-        // Up + A / Up + X: pressed together, or within the first 8 frames of the jump while still rising
+        // Up + A / Up + X / Up + B: pressed together, or within the first 8 frames of the jump while still rising
         const risingJump = pos === "air" && f.jumpAge <= 8 && f.vy < 0;
-        const jumpIn = (f.jumpBuf > 0 && pos === "stand" || risingJump) && (btn === "light" || btn === "kick") ? JUMPINS[f.id]?.[btn] : undefined;
+        const jumpIn = (f.jumpBuf > 0 && pos === "stand" || risingJump) && (btn === "light" || btn === "kick" || (btn === "heavy" && !ult)) ? JUMPINS[f.id]?.[btn] : undefined;
         if (jumpIn) {
           m = jumpIn;
           rank = 3;
