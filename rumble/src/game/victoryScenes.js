@@ -146,7 +146,10 @@ const ROOM_FOR = { JT: "JT", Hew: "Hew", Donny: "Donny", Jackson: "Jackson", Bir
 export function sceneFor(player) {
   const key = ROOM_FOR[player] ?? "LMNOP";
   if (key === "LMNOP") {
-    return { ...SCENES.LMNOP, figures: lmnopFigures(player) };
+    // the leave-home clip (docs/clips/johnny-leave.mp4, silent, 10 s): Johnny drives off down 104th Street after the still.
+    // The crew shares the room, so the clip only plays when Johnny is the winner.
+    const clip = player === "Johnny" ? { src: "clips/johnny-leave.mp4" } : undefined;
+    return { ...SCENES.LMNOP, figures: lmnopFigures(player), clip };
   }
   return SCENES[key];
 }
