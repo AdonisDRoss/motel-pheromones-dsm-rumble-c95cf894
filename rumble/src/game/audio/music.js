@@ -7,6 +7,7 @@ import oneFinalHit from "../../assets/audio/one-final-hit.mp3";
 import skateShedSlam from "../../assets/audio/skate-shed-slam.mp3";
 import victoryAtDaybreak from "../../assets/audio/victory-at-daybreak.mp3";
 import bridgeTheme from "../../assets/audio/bridge-theme.mp3";
+import streetLogic from "../../assets/audio/street-logic.mp3";
 
 const TRACKS = {
   title: { url: titleTheme, volume: 0.55 },
@@ -19,6 +20,8 @@ const TRACKS = {
   arena: { url: victoryAtDaybreak, volume: 0.42 },
   // Rider Way Bridge
   bridge: { url: bridgeTheme, volume: 0.42 },
+  // The Basement Party
+  basement: { url: streetLogic, volume: 0.42 },
 };
 
 let el = null;

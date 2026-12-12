@@ -66,5 +66,5 @@ export const BASEMENT_STAGE = {
   platforms: PLATFORMS,
   platformIndex: { floor: 0, stairs: 1, deck: 2 },
   draw,
-  music: "coop",
+  music: "basement",
 };
