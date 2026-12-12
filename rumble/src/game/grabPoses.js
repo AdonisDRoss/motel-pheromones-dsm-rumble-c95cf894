@@ -20,11 +20,12 @@ export const CARRY_POSE = {
 
 // keys: one pose per slam-sheet frame until `impact`; then the victim is dropped at `land`
 export const SLAM_SEQ = {
-  // Zach: the guitar slam. Held overhead lying across his arms, then driven down into the floor in front
+  // Zach: the overhead driver. Scooped at the waist, hoisted overhead, held high, then driven down in front
   Zach: {
-    impact: 2, land: 22, keys: [
-      { anim: "down", frame: 0, rot: -90, x: 0, y: -90 },
-      { anim: "down", frame: 0, rot: -40, x: 14, y: -40 },
+    impact: 3, land: 24, keys: [
+      { anim: "crouch", frame: 0, rot: -25, x: 14, y: -30 },
+      { anim: "down", frame: 0, rot: -90, x: 0, y: -84 },
+      { anim: "down", frame: 0, rot: -90, x: 0, y: -94 },
     ],
   },
   // Jumping Pile Driver: upside down against his chest, up into the jump, head first into the floor
