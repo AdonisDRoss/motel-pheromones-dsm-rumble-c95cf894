@@ -152,6 +152,9 @@ import spritesHalvorsenSpecial1Img from "../../assets/sprites/halvorsen/special1
 import spritesHalvorsenSpecial2Img from "../../assets/sprites/halvorsen/special2.webp";
 import spritesHalvorsenGrabImg from "../../assets/sprites/halvorsen/grab.webp";
 import spritesHalvorsenThrowImg from "../../assets/sprites/halvorsen/throw.webp";
+import spritesHalvorsenBlockImg from "../../assets/sprites/halvorsen/block.webp";
+import spritesHalvorsenHurtImg from "../../assets/sprites/halvorsen/hurt.webp";
+import spritesHalvorsenHitLightImg from "../../assets/sprites/halvorsen/hitLight.webp";
 import spritesDummyThrowImg from "../../assets/sprites/dummy/throw.webp";
 import spritesDummySpecial2Img from "../../assets/sprites/dummy/special2.webp";
 import spritesDummyTauntBImg from "../../assets/sprites/dummy/tauntB.webp";
@@ -913,6 +916,9 @@ const HALVORSEN_SHEETS = {
   special2: { url: spritesHalvorsenSpecial2Img, frames: 6, dur: 5, loop: false, w: 75, h: 128 },
   grab: { url: spritesHalvorsenGrabImg, frames: 2, dur: 4, loop: false, w: 112, h: 128 },
   throw: { url: spritesHalvorsenThrowImg, frames: 4, dur: 5, loop: false, w: 99, h: 128 },
+  block: { url: spritesHalvorsenBlockImg, frames: 3, dur: 8, loop: true, w: 99, h: 128 },
+  hurt: { url: spritesHalvorsenHurtImg, frames: 2, dur: 5, loop: false, w: 86, h: 128 },
+  hitLight: { url: spritesHalvorsenHitLightImg, frames: 2, dur: 4, loop: false, w: 80, h: 128 },
 };
 
 let spritesInstalled = false;
