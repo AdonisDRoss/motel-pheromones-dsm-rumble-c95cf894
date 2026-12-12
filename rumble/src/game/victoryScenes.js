@@ -100,6 +100,9 @@ const SCENES = {
       { kind: "winner", x: 50 },
       { kind: "still", src: arRedhairJackson, x: 80, bottom: STANDING_LINE, height: STANDING_HEIGHT, pixel: true },
     ],
+    // the gold record clip (docs/clips/jackson-office.mp4, silent, 9 s), after the still: the friends clap in the office, the
+    // suit man brings out the gold record plaque, and Jackson's push-in with confetti fades to black.
+    clip: { src: "clips/jackson-office.mp4" },
   },
   Bird: {
     title: "NEON STREET",
