@@ -130,10 +130,7 @@ const SCENES = {
     title: "LMNOP",
     room: { src: roomLmnop, w: 1600, h: 600 },
     figures: [], // filled in by lmnopFigures(), since the crew is always there
-    // the LMNOP clip (docs/clips/lmnop-scene.mp4, silent, 18.4 s): Amber and Greg toast, the son's paper airplane hits the
-    // camera, the camera falls and the picture fades to black; then Johnny drives off down 104th Street (the second part is
-    // johnny-leave.mp4). The crew's still holds first, then the clip plays for every winner in this room.
-    clip: { src: "clips/lmnop-scene.mp4" },
+    // no clip here: each winner's own ending is added in sceneFor (see LMNOP_CLIP)
   },
   Dummy: {
     // Dummy finishes training alone in the dojo and says so (his victory line is "Training complete.")
@@ -141,6 +138,16 @@ const SCENES = {
     room: { src: roomDojo, w: 1672, h: 941 },
     figures: [{ kind: "winner", x: 50, bottom: DOJO_FEET, height: personPct(DOJO_FEET) }],
   },
+};
+
+// each LMNOP winner has their own ending, played after the crew's still (the still is the same for all three). Amber's is
+// docs/clips/amber-plane.mp4 (silent, 8.4 s): she and Greg toast, the son's paper airplane hits the camera, the camera falls
+// and the picture fades to black. Johnny's is docs/clips/johnny-leave.mp4 (silent, 10 s): he drives off down 104th Street.
+// Greg has no ending yet, so for him the crew's still is the whole scene. These are module constants on purpose:
+// VictoryScene keys its clip timer on the clip object, so it must keep the same identity across renders.
+const LMNOP_CLIP = {
+  Amber: { src: "clips/amber-plane.mp4" },
+  Johnny: { src: "clips/johnny-leave.mp4" },
 };
 
 // the LMNOP crew all stand on the floor, evenly spaced. A winner from outside the crew (Dummy, the boss) stands with them.
@@ -163,7 +170,8 @@ const ROOM_FOR = { JT: "JT", Hew: "Hew", Donny: "Donny", Jackson: "Jackson", Bir
 export function sceneFor(player) {
   const key = ROOM_FOR[player] ?? "LMNOP";
   if (key === "LMNOP") {
-    return { ...SCENES.LMNOP, figures: lmnopFigures(player) };
+    const clip = LMNOP_CLIP[player];
+    return { ...SCENES.LMNOP, figures: lmnopFigures(player), ...(clip ? { clip } : {}) };
   }
   return SCENES[key];
 }
