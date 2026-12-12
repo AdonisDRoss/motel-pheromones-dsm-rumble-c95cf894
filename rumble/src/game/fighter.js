@@ -81,13 +81,20 @@ function carriedEscape(f, input) {
   if (f.tossBtn && BUTTON_EDGES[f.tossBtn].some((k) => input[k])) {
     return "counter";
   }
-  // mash: each fresh press is stamped with its frame; enough of them close together break the hold
+  // mash: MASH_PRESSES presses of the SAME attack button within MASH_WINDOW frames break the hold.
+  // Switching buttons starts the count over, so mashing across several buttons never breaks it
   f.carryFrame = (f.carryFrame ?? 0) + 1;
-  f.mashAt = (f.mashAt ?? []).filter((t) => f.carryFrame - t < MASH_WINDOW);
-  if (input.lightPressed || input.heavyPressed || input.kickPressed) {
-    f.mashAt.push(f.carryFrame);
+  const fresh = ["light", "heavy", "kick"].find((b) => BUTTON_EDGES[b].some((k) => input[k]));
+  if (fresh) {
+    if (fresh === f.mashBtn && f.carryFrame - f.mashStart < MASH_WINDOW) {
+      f.mashN = (f.mashN ?? 0) + 1;
+    } else {
+      f.mashBtn = fresh;
+      f.mashStart = f.carryFrame;
+      f.mashN = 1;
+    }
   }
-  return f.mashAt.length >= MASH_PRESSES ? "mash" : null;
+  return (f.mashN ?? 0) >= MASH_PRESSES ? "mash" : null;
 }
 
 // the victim gets loose: they jump out of the carrier's arms, and the carrier is left a beat to recover
@@ -100,7 +107,8 @@ function breakFree(f, carrier, how) {
   f.carryTimer = 0;
   f.tossKind = null;
   f.tossBtn = null;
-  f.mashAt = [];
+  f.mashN = 0;
+  f.mashBtn = null;
   f.carryFrame = 0;
   f.pose = null;
   f.onGround = false;
@@ -839,7 +847,8 @@ export function applyHit(target, hb) {
     target.carriedBy = hb.owner;
     hb.owner.carrying = target;
     target.carryTimer = 120; // up to 2 s to pick a toss before he auto-throws
-    target.mashAt = [];
+    target.mashN = 0;
+    target.mashBtn = null;
     target.carryFrame = 0;
     target.tossBtn = null;
     hb.owner.attackActive = 0;
