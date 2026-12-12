@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { VENUES } from "../../game/arcade";
+import { MAP_VENUES, VENUES } from "../../game/arcade";
 import { PORTRAIT_ART } from "../../game/sprites/manifest";
 import mapArt from "../../assets/stages/arcade-map.jpg";
 
@@ -108,7 +108,7 @@ export function ArcadeMap({ player, ladder, index, status, onFight, onQuit }) {
           <div className="absolute -translate-x-1/2 -translate-y-1/2 font-display text-[10px] text-paper px-1" style={{ left: `${START.x}%`, top: `${START.y}%`, background: "rgba(8,8,8,0.7)" }}>START</div>
         )}
 
-        {VENUES.map((v) => {
+        {MAP_VENUES.map((v) => {
           const here = v.id === venueNow.id;
           return (
             <div key={v.id} className="absolute -translate-x-1/2 -translate-y-1/2 text-center" style={{ left: `${v.x}%`, top: `${v.y}%` }}>

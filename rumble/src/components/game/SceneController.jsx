@@ -3,7 +3,8 @@ import { playMusic } from "../../game/audio/music";
 import { getHost, hasStreamGuest, hostScene, hostStreamCanvas, stopHost } from "../../game/net";
 import { CharacterSelect } from "./CharacterSelect";
 import { ArcadeMap } from "./ArcadeMap";
-import { ARCADE_CONTINUES, buildLadder } from "../../game/arcade";
+import { ARCADE_CONTINUES, BOSS_OPPONENT, buildLadder } from "../../game/arcade";
+import { markBossBeaten } from "../../game/bosses";
 import { ContinueScreen } from "./ContinueScreen";
 import { ControlsScreen } from "./ControlsScreen";
 import { GameCanvas } from "./GameCanvas";
@@ -12,6 +13,7 @@ import { OptionsScreen } from "./OptionsScreen";
 import { StageSelect } from "./StageSelect";
 import { VersusIntro } from "./VersusIntro";
 import { TitleScreen } from "./TitleScreen";
+import { VictoryScene } from "./VictoryScene";
 
 export function SceneController() {
   const [scene, setScene] = useState("title");
@@ -26,6 +28,8 @@ export function SceneController() {
   const [stageId, setStageId] = useState("leftys");
   // single-player arcade run: the player's fighter, the position on the ladder, and how the last fight ended
   const [arcade, setArcade] = useState(null);
+  // the last fight (the boss) is won: the screen fades to black before the victory scene
+  const [clearing, setClearing] = useState(false);
   // the versus intro (stage preview, VS, taunts) plays between picking and the round
   const [introOn, setIntroOn] = useState(false);
   const startFight = () => {
@@ -165,21 +169,41 @@ export function SceneController() {
     const inArcade = !!(arcade && arcadeVenue);
     return <VersusIntro p1={inArcade ? arcade.player : p1[0]} p2={inArcade ? arcadeLadder[arcade.index].opponent : p2[0]} stageId={inArcade ? arcadeVenue.stage : stageId} onDone={() => setIntroOn(false)} />;
   }
+  if (scene === "victory" && arcade) {
+    // the arcade ending: the winner's room fades up while the title theme plays (the music effect above starts it)
+    return <VictoryScene player={arcade.player} onDone={() => {
+        setArcade(null);
+        setClearing(false);
+        setScene("title");
+      }} />;
+  }
   if (arcade && arcadeVenue) {
     // each arcade fight: the player's fighter against the next opponent, at the next venue
-    return <GameCanvas key={`arcade-${arcade.index}`} p1Roster={[arcade.player]} p2Roster={[arcadeLadder[arcade.index].opponent]} stageId={arcadeVenue.stage} training={false} spectate={false} aiOpponent onExit={() => {
-        setArcade(null);
-        setScene("title");
-      }} onMatchEnd={(side) => {
-        setArcade((a) => {
-          if (side === "P1") {
-            const next = a.index + 1;
-            return { ...a, index: next, status: next >= buildLadder(a.player).length ? "clear" : "win" };
+    return <>
+      <GameCanvas key={`arcade-${arcade.index}`} p1Roster={[arcade.player]} p2Roster={[arcadeLadder[arcade.index].opponent]} stageId={arcadeVenue.stage} training={false} spectate={false} aiOpponent onExit={() => {
+          setArcade(null);
+          setScene("title");
+        }} onMatchEnd={(side) => {
+          if (side === "P1" && arcadeLadder[arcade.index].opponent === BOSS_OPPONENT) {
+            markBossBeaten(BOSS_OPPONENT);
           }
-          return { ...a, status: "lose" };
-        });
-        setScene("arcadeMap");
-      }} />;
+          setArcade((a) => {
+            if (side === "P1") {
+              const next = a.index + 1;
+              return { ...a, index: next, status: next >= buildLadder(a.player).length ? "clear" : "win" };
+            }
+            return { ...a, status: "lose" };
+          });
+          if (side === "P1" && arcade.index + 1 >= arcadeLadder.length) {
+            // the boss was the last fight: fade to black, then the victory scene
+            setClearing(true);
+            setTimeout(() => setScene("victory"), 1100);
+          } else {
+            setScene("arcadeMap");
+          }
+        }} />
+      {clearing && <div className="fixed inset-0 z-50 bg-black pointer-events-none" style={{ animation: "mpr-fade-to-black 1s ease-in forwards" }} />}
+    </>;
   }
   return <GameCanvas p1Roster={p1} p2Roster={p2} stageId={stageId} training={mode === "training"} spectate={spectate} aiOpponent={!versus} onExit={() => setScene("select")} />;
 }

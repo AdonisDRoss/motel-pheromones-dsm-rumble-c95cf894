@@ -13,10 +13,22 @@ export const VENUES = [
   { id: "coop", name: "Chicken Coop", stage: "coop", x: 92, y: 49 },
 ];
 
-// every playable fighter except the player's own, in roster order; each fight takes the next venue
+// the final fight: Halvorsen, on the Rider Way bridge. Beating him is what ends the run (the victory scene plays after it)
+// and what unlocks him in the roster.
+export const BOSS_OPPONENT = "Halvorsen";
+export const BOSS_VENUE = { id: "bridge", name: "Rider Way Bridge", stage: "bridge", x: 67, y: 70 };
+
+// every playable fighter except the player's own, in roster order; each fight takes the next venue. The boss comes last.
 export function buildLadder(player) {
-  return BUILTIN_FIGHTERS.filter((id) => id !== player && !LOCKED_FIGHTERS.has(id)).map((opponent, i) => ({
+  const fights = BUILTIN_FIGHTERS.filter((id) => id !== player && !LOCKED_FIGHTERS.has(id)).map((opponent, i) => ({
     opponent,
     venue: VENUES[i % VENUES.length],
   }));
+  if (player !== BOSS_OPPONENT) {
+    fights.push({ opponent: BOSS_OPPONENT, venue: BOSS_VENUE, boss: true });
+  }
+  return fights;
 }
+
+// every venue the map draws, the bridge included
+export const MAP_VENUES = [...VENUES, BOSS_VENUE];

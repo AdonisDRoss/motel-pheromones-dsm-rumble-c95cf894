@@ -1803,4 +1803,8 @@ body:has(.game-shell:fullscreen) > *:not(:has(.game-shell:fullscreen)) {
   .arcade-map-info { grid-area: info; }
   .arcade-map-buttons { grid-area: buttons; flex-direction: column; align-items: stretch; gap: 8px; }
 }
+
+/* the arcade ending: the screen fades to black after the boss, then the victory scene fades up from black */
+@keyframes mpr-fade-to-black { from { opacity: 0; } to { opacity: 1; } }
+@keyframes mpr-fade-from-black { from { opacity: 1; } to { opacity: 0; } }
 `;
