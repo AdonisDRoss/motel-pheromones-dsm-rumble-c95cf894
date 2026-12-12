@@ -82,7 +82,7 @@ export function hasProjectile(owner, anim) {
 export function spawnProjectile(owner, spec) {
   const dir = owner.facing;
   const floorY = owner.y + owner.h;
-  projectiles.push({ x: dir === 1 ? owner.x + owner.w : owner.x - spec.w, y: spec.floor ? floorY - spec.h : owner.y + spec.yOff, w: spec.w, h: spec.h, vx: dir * spec.speed, vy: spec.vy ?? 0, grav: spec.grav ?? 0, floorY, damage: spec.dmg, knockback: spec.kb, life: spec.life, age: 0, owner, spec, anim: spec.anim, ink: spec.ink, stitch: spec.stitch, snare: spec.snare, hue: spec.hue });
+  projectiles.push({ x: dir === 1 ? owner.x + owner.w : owner.x - spec.w, y: spec.floor ? floorY - spec.h : owner.y + spec.yOff, w: spec.w, h: spec.h, vx: dir * spec.speed, vy: spec.vy ?? 0, grav: spec.grav ?? 0, floorY, damage: spec.dmg, knockback: spec.kb, life: spec.life, age: 0, owner, spec, anim: spec.anim, ink: spec.ink, stitch: spec.stitch, snare: spec.snare, hue: spec.hue, fx: spec.fx });
 }
 
 // two projectiles from opposing fighters that touch cancel each other out
@@ -140,7 +140,8 @@ export function updateProjectiles(fighters, onHit, hurtboxOf) {
         bursts.push({ x: p.x + p.w / 2, y: p.floorY - 20, age: 0, art: ART[p.anim].burst, flip: p.vx < 0 });
       }
     }
-    if (!dead) {
+    // fx projectiles (Zach's ultimate ring) are seen, not felt: the cinematic already does the damage
+    if (!dead && !p.fx) {
       for (const f of fighters) {
         if (f === p.owner || f.ko) {
           continue;

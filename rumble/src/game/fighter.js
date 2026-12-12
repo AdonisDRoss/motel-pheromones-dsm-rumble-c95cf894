@@ -473,7 +473,8 @@ export function updateFighter(f, input) {
 }
 
 export function getActiveHitbox(f) {
-  if (f.attackActive === 0 || f.attackStartup > 0 || f.move?.proj) {
+  // a ranged move has no melee box, except an ultimate: its own box starts the cinematic, the projectile is only the show
+  if (f.attackActive === 0 || f.attackStartup > 0 || (f.move?.proj && !f.move?.ultimate)) {
     return null;
   }
   const m = f.move ?? getMove(f.id, "stand", f.attackKind === "none" ? "light" : f.attackKind);

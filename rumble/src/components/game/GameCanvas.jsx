@@ -800,6 +800,8 @@ export function GameCanvas({ p1Roster = ["JT", "Hew", "Donny"], p2Roster = ["Jac
           attacker.attackKind = "none";
           cine = null;
         }
+        // projectiles keep flying through the ultimate, so Zach's sound ring is seen (no fighter collisions here)
+        updateProjectiles([], () => {});
         input.endFrame();
         tickParticles();
         tickSplashes();
