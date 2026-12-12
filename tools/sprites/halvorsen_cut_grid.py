@@ -20,6 +20,12 @@ SHEETS = [
     ("block", "7699d12d", [(42, 230, 283, 514), (296, 484, 283, 514), (568, 763, 287, 514)]),
     ("hurt", "7699d12d", [(931, 1098, 281, 515), (1148, 1324, 266, 515)]),
     ("hitLight", "3790d034", [(473, 700, 419, 753), (722, 949, 410, 751)]),
+    # 6ea2b2ba: 3x5 pose grid. Row 1 frames 3, 5, 2 are the jab (windup, full extension, retract);
+    # row 3 frames 2 to 5 are the tablet swing (windup, arc, follow-through, recover).
+    ("lightAttack", "6ea2b2ba", [(486, 681, 22, 262), (952, 1186, 22, 262), (242, 473, 22, 262)]),
+    ("heavyAttack", "6ea2b2ba", [(217, 408, 514, 768), (434, 752, 514, 768), (764, 1126, 514, 768), (1137, 1348, 514, 768)]),
+    # 74583242: one row of four walking frames, tablet hand and free hand both drawn in every frame
+    ("tagOut", "74583242", [(44, 373, 66, 716), (375, 695, 66, 716), (709, 1037, 66, 716), (1044, 1364, 66, 716)]),
 ]
 
 
