@@ -136,14 +136,21 @@ HAT_SRC = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "
 
 def fx_hatoff(a, fg):
     # Donny's hat (hat.webp, second of his six spin views, the one with the clearest band) shrunk to Halvorsen's
-    # hat size (46 source px wide, about 23 cell px for the brim), its grey band recoloured to Halvorsen's maroon
-    # (sampled from his own hat), and placed in the clear air above-left of his head in the bareheaded frame.
+    # hat size (46 source px wide, about 23 cell px for the brim), with Donny's crown and bolts taken off, its grey
+    # band recoloured to Halvorsen's maroon (sampled from his own hat), and placed in the clear air above-left of
+    # his head in the bareheaded frame.
     hat = np.array(Image.open(HAT_SRC).convert("RGBA")).astype(np.float32)
     x0h, x1h, y0h, y1h = 104, 196, 17, 82
     v = hat[y0h:y1h, x0h:x1h]
     rgb = v[..., :3].copy()
     al = v[..., 3]
     yy, xx = np.mgrid[y0h:y1h, x0h:x1h]
+    # Donny's emblem (the gold crown and pink bolts) is the saturated part; it is filled with the hat's own dark
+    # body colour, so the hat reads as the boss's black hat
+    emblem = (al > 128) & (rgb.max(-1) - rgb.min(-1) > 35)
+    plain = (al > 128) & ~emblem
+    body = plain & (rgb.mean(-1) < 50)
+    rgb[emblem] = np.median(rgb[body], axis=0)
     mx = rgb.max(-1)
     lum = rgb.mean(-1)
     sat = mx - rgb.min(-1)
