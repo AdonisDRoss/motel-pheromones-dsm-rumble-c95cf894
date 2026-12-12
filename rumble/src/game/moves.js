@@ -51,8 +51,7 @@ const BIRD_MOVES = scaleMoves(DONNY_MOVES, { s: -2, r: -1, dmg: 1.08, kb: 1.05 }
 // the Dummy: a crash-test tank. Slow, hits hard, shrugs off light hits (heavy class in classes.js)
 const DUMMY_MOVES = scaleMoves(DONNY_MOVES, { s: 1, r: 2, dmg: 1.1, kb: 1.1 });
 DUMMY_MOVES.stand.heavy = makeMove("heavyAttack", 13, 5, 25, 18, 10, 70, 50, 8, 0.55);
-// placeholder: no kick sheet cut for the Dummy yet, so the kick borrows the heavy strike
-DUMMY_MOVES.stand.kick = makeMove("heavyAttack", 9, 4, 16, 11, 6.5, 60, 40, 14, 0.2);
+DUMMY_MOVES.stand.kick = makeMove("kick", 8, 4, 16, 11, 6.5, 60, 28, 30, 0.2);
 
 // Zach: the Parabola frontman. Mid class, Donny's base speed and damage; the hair whip reaches across the screen
 // (QCF + X), the stage dive replaces the flying kick (jump + X), and the back kick is a jump + A flip kick
