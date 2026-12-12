@@ -59,6 +59,8 @@ DUMMY_MOVES.stand.kick = makeMove("heavyAttack", 9, 4, 16, 11, 6.5, 60, 40, 14, 
 const ZACH_MOVES = scaleMoves(DONNY_MOVES, { s: 0, r: 0, dmg: 1, kb: 1 });
 // standing heavy: the ground slam, guitar raised overhead and smashed down in front
 ZACH_MOVES.stand.heavy = makeMove("groundSlam", 12, 5, 24, 16, 9, 70, 50, 8, 0.8);
+// air heavy: the crescent kick, a wide arcing kick out of the jump
+ZACH_MOVES.air.heavy = makeMove("crescentKick", 5, 8, 10, 12, 7, 58, 44, 10, 0.2);
 
 const MOVES = { Zach: ZACH_MOVES, Bird: BIRD_MOVES, "Stan Lee": STAN_MOVES, Amber: AMBER_MOVES, Donny: DONNY_MOVES, Dummy: DUMMY_MOVES, Hew: HEW_MOVES, JT: JT_MOVES, Jackson: JACKSON_MOVES, Greg: GREG_MOVES, Johnny: JOHNNY_MOVES };
 
