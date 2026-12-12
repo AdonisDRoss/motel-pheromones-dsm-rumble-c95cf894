@@ -1,7 +1,7 @@
 import { activeFighter } from "./team";
 import { difficultyProfile } from "./settings";
 import { profileFor } from "./moves";
-import { PLATFORMS } from "./stages/current";
+import { PLATFORMS, WORLD } from "./stages/current";
 import { WALK_MAX } from "./types";
 
 // CPU opponent. Instead of walking in and jabbing forever, it reads the
@@ -98,9 +98,24 @@ const STYLES = {
 };
 
 // the final boss plays at this level whatever the player's CPU setting is: he reacts at once, makes his decisions fastest,
-// always presses forward, and fires his ultimate whenever he can
+// always presses forward, and fires his ultimate whenever he can. In the red third of his health he turns defensive and heals,
+// like any CPU (see tickAi)
 export const BOSS_DIFFICULTY = { id: "boss", label: "BOSS", react: 1.6, delay: 0, patience: 0.4, aggro: 1.5, ult: 1, slip: 0, chase: 1 };
 const BOSS_IDS = ["Halvorsen"];
+
+// the health bar's red third (under a third of max health): a CPU this hurt turns defensive. It guards about twice as often,
+// keeps its distance, and when its groove is full it heals instead of walking in (see tickAi)
+const HURT_FRAC = 1 / 3;
+const HURT_BLOCK = 2;
+// a melee ultimate's box reaches about 145 px centre to centre (reach 110 from the fighter's edge), so the CPU throws it inside
+// 120. JT's beam crosses the room, so JT throws from further off. A full-groove CPU out of range walks in this often.
+const ULT_RANGE = 120;
+const JT_ULT_RANGE = 260;
+const ULT_WALK_IN = 0.5;
+// the groove heal (fighter.js) is a 3-second hold of the ultimate button: 180 frames, plus a margin
+const HEAL_FRAMES = 185;
+// a hurt CPU heals only with this much room (px centre to centre); closer than that it backs off first
+const HEAL_SPACE = 120;
 
 const DEFAULT_STYLE = {
   range: 100, patience: 16, block: 0.4, antiAir: 0.35, punish: 0.6, aggro: 0.5,
@@ -115,10 +130,10 @@ export function makeAiBrain() {
 }
 
 function clearAll(into) {
-  for (const k of ["left", "right", "up", "down", "attack", "kickHeld", "grabHeld"]) {
+  for (const k of ["left", "right", "up", "down", "attack", "kickHeld", "grabHeld", "specialHeld"]) {
     into[k] = false;
   }
-  for (const k of ["upPressed", "attackPressed", "tagPressed", "superPressed", "lightPressed", "heavyPressed", "kickPressed", "grabPressed", "grabCarryPressed", "grabThrowPressed", "specialPressed", "groovePressed"]) {
+  for (const k of ["upPressed", "attackPressed", "tagPressed", "superPressed", "lightPressed", "heavyPressed", "kickPressed", "grabPressed", "grabCarryPressed", "grabThrowPressed", "specialPressed", "specialTap", "groovePressed"]) {
     into[k] = false;
   }
 }
@@ -133,6 +148,18 @@ function pickWeighted(list) {
     }
   }
   return list[0][0];
+}
+
+// what a hurt CPU does instead of pressing: guard and keep its distance, and let the foe come to it. Up close and in the
+// middle it doesn't lunge with its specials (those carry it forward). From far off it may still throw a ranged special.
+function defensivePick(adx, style) {
+  if (adx < 70) {
+    return pickWeighted([["backOff", 5], ["block", 3], ["wait", 2]]);
+  }
+  if (adx < 200) {
+    return pickWeighted([["backOff", 4], ["wait", 4], ["block", 1]]);
+  }
+  return pickWeighted([["wait", 3], ...style.far.filter(([name]) => name !== "walkIn" && !name.startsWith("jumpIn:"))]);
 }
 
 const rep = (n, frame) => Array.from({ length: n }, () => ({ ...frame }));
@@ -164,7 +191,11 @@ function buildPlan(name, style) {
     case "grab":
       return [...rep(4, { fwd: true }), press("grabPressed", { fwd: true }), ...rep(14, {})];
     case "ultimate":
-      return [press("specialPressed"), ...rep(30, {})];
+      // fighter.js reads a tap of the ultimate button from specialTap (the CPU's specialHeld is always set now)
+      return [press("specialPressed", { specialTap: true }), ...rep(30, {})];
+    case "heal":
+      // hold the ultimate button: after 3 seconds with a full groove, half the lost health comes back (fighter.js)
+      return rep(HEAL_FRAMES, { specialHeld: true });
     default:
       if (name.startsWith("special:")) {
         // quarter circle forward: down, down-forward, forward + button
@@ -377,6 +408,8 @@ export function tickAi(brain, selfTeam, enemyTeam, into) {
   const adx = Math.abs(dx);
   const toward = dx >= 0 ? "right" : "left";
   const away = dx >= 0 ? "left" : "right";
+  // the red third of its health bar
+  const hurt = me.hp <= me.maxHp * HURT_FRAC;
 
   // holding someone: walk a beat, then finish with this fighter's favourite toss
   if (me.carrying) {
@@ -413,12 +446,12 @@ export function tickAi(brain, selfTeam, enemyTeam, into) {
     if (blockRoll) {
       brain.blockRolled = atkKey;
     }
-    if (blockRoll && Math.random() < chance(style.block)) {
+    if (blockRoll && Math.random() < chance(style.block * (hurt ? HURT_BLOCK : 1))) {
       brain.plan = buildPlan("block", style);
       brain.reactAt = atkKey;
     } else if (foeDiving && Math.random() < chance(style.antiAir) * 0.08) {
       brain.plan = buildPlan("jumpIn:light", style);
-    } else if (foeRecovering && adx < 90 && Math.random() < chance(style.punish) * 0.25) {
+    } else if (foeRecovering && !hurt && adx < 90 && Math.random() < chance(style.punish) * 0.25) {
       brain.plan = buildPlan(adx < 60 ? "heavy" : "kick", style);
       brain.reactAt = foe.moveTotal + ":" + foe.attackKind;
     }
@@ -427,8 +460,9 @@ export function tickAi(brain, selfTeam, enemyTeam, into) {
   if (brain.plan.length === 0) {
     if (brain.wait > 0) {
       brain.wait--;
-      // drift toward its preferred spacing while thinking
-      if (adx > style.range + 30) {
+      // drift toward its preferred spacing while thinking. A hurt CPU with a full groove keeps the room it backed into for the heal.
+      const keepingRoom = hurt && me.meterFull;
+      if (adx > style.range + 30 && !keepingRoom) {
         into[toward] = true;
       } else if (adx < style.range - 50 && Math.random() < 0.5) {
         into[away] = true;
@@ -442,8 +476,27 @@ export function tickAi(brain, selfTeam, enemyTeam, into) {
       brain.wait = Math.floor(style.patience * diff.patience);
       return;
     }
-    if (me.meterFull && adx < (me.id === "JT" ? 260 : 90) && Math.random() < diff.ult) {
+    const ultRange = me.id === "JT" ? JT_ULT_RANGE : ULT_RANGE;
+    const cornered = (away === "left" && me.x <= 4) || (away === "right" && me.x + me.w >= WORLD.w - 4);
+    if (hurt && me.meterFull) {
+      // hurt with a full groove: heal before anything else. It backs off until it has the room, then holds the ultimate button
+      // (a hit cancels the hold, see fighter.js). Backed into a corner with the foe in range, it spends the groove instead.
+      if (cornered && adx < ultRange) {
+        choice = "ultimate";
+      } else if (!me.onGround || foeAttacking) {
+        choice = defensivePick(adx, style);
+      } else if (adx < HEAL_SPACE) {
+        choice = "backOff";
+      } else {
+        choice = "heal";
+      }
+    } else if (me.meterFull && adx < ultRange && Math.random() < diff.ult) {
       choice = "ultimate";
+    } else if (hurt) {
+      choice = defensivePick(adx, style);
+    } else if (me.meterFull && adx >= ultRange && Math.random() < ULT_WALK_IN) {
+      // full groove but too far for the ultimate to reach: step in
+      choice = "walkIn";
     } else if (adx < 70) {
       choice = pickWeighted(style.close);
     } else if (adx < 200) {
@@ -452,7 +505,7 @@ export function tickAi(brain, selfTeam, enemyTeam, into) {
       choice = pickWeighted(style.far);
     }
     // don't spam the exact same plan back to back
-    if (choice === brain.lastPlan && choice !== "walkIn" && Math.random() < 0.6) {
+    if (choice === brain.lastPlan && choice !== "walkIn" && choice !== "heal" && !(hurt && choice === "backOff") && Math.random() < 0.6) {
       choice = adx < 70 ? "backOff" : "wait";
     }
     brain.lastPlan = choice;
