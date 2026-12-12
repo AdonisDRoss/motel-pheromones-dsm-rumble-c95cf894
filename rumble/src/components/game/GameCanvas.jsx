@@ -13,6 +13,7 @@ import { clearAllHandlers, emitHit, onHit, onJump, onLand, onMeterFull, onTag } 
 import { FIGHTER_COLORS, applyHit, drawFighter, getActiveHitbox, getHurtbox, rectsOverlap, updateFighter } from "../../game/fighter";
 import { tickEgoDrain } from "../../game/egoDrain";
 import { tickOpenMic } from "../../game/openMic";
+import { tickCrashTest } from "../../game/crashTest";
 import { consumeHitstop, freeze, resetHitstop } from "../../game/fx/hitstop";
 import { burstAt, drawParticles, resetParticles, snapshotParticles, tickParticles } from "../../game/fx/particles";
 import { addTrauma, getShakeOffset, resetShake, tickShake } from "../../game/fx/shake";
@@ -785,6 +786,11 @@ export function GameCanvas({ p1Roster = ["JT", "Hew", "Donny"], p2Roster = ["Jac
           if (tickEgoDrain(cine)) {
             cine = null;
           }
+        } else if (attacker.move?.crashTest) {
+          // Dummy's Crash Test (crashTest.js)
+          if (tickCrashTest(cine)) {
+            cine = null;
+          }
         } else if (attacker.move?.openMic) {
           // Bird's Open Mic (openMic.js)
           if (tickOpenMic(cine)) {
@@ -1178,7 +1184,7 @@ export function GameCanvas({ p1Roster = ["JT", "Hew", "Donny"], p2Roster = ["Jac
         ctx.font = "bold 64px Bangers, Impact, sans-serif";
         ctx.lineWidth = 8;
         ctx.strokeStyle = "#000";
-        const cineTitle = cine.a.move?.egoDrain ? "EGO DRAIN!" : cine.a.move?.openMic ? "OPEN MIC!" : "ULTIMATE!";
+        const cineTitle = cine.a.move?.egoDrain ? "EGO DRAIN!" : cine.a.move?.openMic ? "OPEN MIC!" : cine.a.move?.crashTest ? "CRASH TEST!" : "ULTIMATE!";
         const wobble = Math.sin(cine.n / 3) * 4;
         ctx.strokeText(cineTitle, STAGE_W / 2 + wobble, STAGE_H / 2 - 80);
         ctx.fillStyle = cine.n % 6 < 3 ? "hsl(48,100%,60%)" : "hsl(26,100%,58%)";
