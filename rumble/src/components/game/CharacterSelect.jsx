@@ -5,11 +5,12 @@ import { Trash2 } from "./icons";
 import { ImportFighterDialog } from "./ImportFighterDialog";
 import { deleteCustomFighter } from "../../game/sprites/customFightersStore";
 import { isGamepadConnected } from "../../game/gamepad";
+import { isBossHidden } from "../../game/bosses";
 import { CARD_ART, TEAM_FACTIONS, isCustomFighter, listCustomFighters, onCustomFightersChange } from "../../game/sprites/manifest";
 
-export const BUILTIN_FIGHTERS = ["JT", "Hew", "Donny", "Jackson", "Greg", "Johnny", "Bird", "Amber", "Stan Lee", "Dummy", "Zach", "Phil", "J.E.D.", "Trent", "Sam", "Buddy Harley"];
-// shown greyed out and not pickable until their sprite sets are in
-export const LOCKED_FIGHTERS = new Set(["Phil", "J.E.D.", "Trent", "Sam", "Buddy Harley"]);
+export const BUILTIN_FIGHTERS = ["JT", "Hew", "Donny", "Jackson", "Greg", "Johnny", "Bird", "Amber", "Stan Lee", "Dummy", "Zach", "Phil", "J.E.D.", "Trent", "Sam", "Buddy Harley", "Halvorsen"];
+// shown greyed out and not pickable until their sprite sets are in (Halvorsen is hidden entirely until beaten in arcade)
+export const LOCKED_FIGHTERS = new Set(["Phil", "J.E.D.", "Trent", "Sam", "Buddy Harley", "Halvorsen"]);
 
 function cardArtFor(id) {
   return CARD_ART[id] ?? "";
@@ -32,7 +33,7 @@ export function CharacterSelect({ onConfirm, onBack, mode = "3v3", training = fa
     refresh();
     return onCustomFightersChange(refresh);
   }, []);
-  const allFighters = [...BUILTIN_FIGHTERS, ...customs.map((cf) => cf.id)];
+  const allFighters = [...BUILTIN_FIGHTERS, ...customs.map((cf) => cf.id)].filter((id) => !isBossHidden(id));
   const ready = p1.length === PICKS && (solo || p2.length === PICKS);
   // keyboard / controller cursor over the fighter grid (3 columns)
   const [cur, setCur] = useState(0);
