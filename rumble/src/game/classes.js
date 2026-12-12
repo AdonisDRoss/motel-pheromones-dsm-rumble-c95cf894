@@ -18,9 +18,14 @@ export const CLASS_STATS = {
 export const classOf = (id) => CLASS_BY_FIGHTER[id] ?? "mid";
 export const classStats = (id) => CLASS_STATS[classOf(id)];
 
+// extra outgoing damage for individual fighters, on top of their class: a bit more than a plain mid,
+// still under every heavy (heavy move tables run from 1.08 to 1.3)
+export const DMG_OUT_BY_FIGHTER = { Zach: 1.05 };
+
 // damage a hitbox does to a target after both fighters' classes
 export function classDamage(hb, target) {
-  const out = classStats(hb.owner?.id).dmgOut;
+  const id = hb.owner?.id;
+  const out = classStats(id).dmgOut * (DMG_OUT_BY_FIGHTER[id] ?? 1);
   const tin = classStats(target.id);
   const kind = hb.owner?.attackKind;
   const vsLightKick = kind === "light" || kind === "kick";
