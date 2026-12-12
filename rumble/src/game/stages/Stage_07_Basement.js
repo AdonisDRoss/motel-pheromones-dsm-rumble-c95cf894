@@ -3,14 +3,16 @@
 import { STAGE_H } from "../types";
 import basementBg from "../../assets/stages/basement-bg.webp";
 
-// painting 2172 x 724 drawn at half scale
-export const BASEMENT_S = 0.5;
+// painting 2172 x 724, drawn 1024 wide so it fills the screen width (about 0.47 scale, so the props sit
+// slightly smaller next to the fighters)
+export const BASEMENT_S = 1024 / 2172;
 const PAINT_W = 2172 * BASEMENT_S;
 const PAINT_H = 724 * BASEMENT_S;
 export const BASEMENT_W = Math.round(PAINT_W);
 const FLOOR_TOP = STAGE_H - 80;
-// the concrete floor sits at painting y 548 and lands on the fighters' floor
-export const BASEMENT_BG_Y = FLOOR_TOP - 548 * BASEMENT_S;
+// the fighters stand on the painted floor at painting y 640 (the middle of the floor plane, not the back wall),
+// so they read as standing on the ground
+export const BASEMENT_BG_Y = FLOOR_TOP - 640 * BASEMENT_S;
 // the yard deck's surface is at painting y 262, starting at painting x 1330
 const DECK_TOP = Math.round(BASEMENT_BG_Y + 262 * BASEMENT_S);
 const DECK_LEFT = Math.round(1330 * BASEMENT_S);
