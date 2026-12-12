@@ -7,9 +7,9 @@ import { deleteCustomFighter } from "../../game/sprites/customFightersStore";
 import { isGamepadConnected } from "../../game/gamepad";
 import { CARD_ART, TEAM_FACTIONS, isCustomFighter, listCustomFighters, onCustomFightersChange } from "../../game/sprites/manifest";
 
-export const BUILTIN_FIGHTERS = ["JT", "Hew", "Donny", "Jackson", "Greg", "Johnny", "Bird", "Amber", "Stan Lee", "Dummy", "Zach", "Phil", "J.E.D.", "Trent", "Sam"];
+export const BUILTIN_FIGHTERS = ["JT", "Hew", "Donny", "Jackson", "Greg", "Johnny", "Bird", "Amber", "Stan Lee", "Dummy", "Zach", "Phil", "J.E.D.", "Trent", "Sam", "Buddy Harley"];
 // shown greyed out and not pickable until their sprite sets are in
-export const LOCKED_FIGHTERS = new Set(["Phil", "J.E.D.", "Trent", "Sam"]);
+export const LOCKED_FIGHTERS = new Set(["Phil", "J.E.D.", "Trent", "Sam", "Buddy Harley"]);
 
 function cardArtFor(id) {
   return CARD_ART[id] ?? "";
@@ -311,7 +311,7 @@ function CompactTeam({ side, picks, slots, active, onClick }) {
           const id = picks[i];
           return <div key={i} className="flex-1 min-h-0 rounded border border-ink/40 bg-night/40 overflow-hidden relative">
             {id ? <>
-            <img src={cardArtFor(id)} alt={labelFor(id)} className="absolute inset-0 w-full h-full object-cover object-top" />
+            <img src={cardArtFor(id)} alt={labelFor(id)} className="absolute inset-0 w-full h-full object-contain" />
             <div className="absolute inset-x-0 bottom-0 bg-ink/80 text-paper font-display text-[8px] text-center">
               {labelFor(id).toUpperCase()}
             </div>
