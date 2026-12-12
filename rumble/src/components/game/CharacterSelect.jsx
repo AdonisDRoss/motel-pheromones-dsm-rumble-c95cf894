@@ -9,8 +9,9 @@ import { isBossHidden } from "../../game/bosses";
 import { CARD_ART, TEAM_FACTIONS, isCustomFighter, listCustomFighters, onCustomFightersChange } from "../../game/sprites/manifest";
 
 export const BUILTIN_FIGHTERS = ["JT", "Hew", "Donny", "Jackson", "Greg", "Johnny", "Bird", "Amber", "Stan Lee", "Dummy", "Zach", "Phil", "J.E.D.", "Trent", "Sam", "Buddy Harley", "Halvorsen"];
-// shown greyed out and not pickable until their sprite sets are in (Halvorsen is hidden entirely until beaten in arcade)
-export const LOCKED_FIGHTERS = new Set(["Phil", "J.E.D.", "Trent", "Sam", "Buddy Harley", "Halvorsen"]);
+// shown greyed out and not pickable until their sprite sets are in. Halvorsen is not in here: he is hidden until beaten
+// in arcade (bosses.js), then he is a normal pick.
+export const LOCKED_FIGHTERS = new Set(["Phil", "J.E.D.", "Trent", "Sam", "Buddy Harley"]);
 
 function cardArtFor(id) {
   return CARD_ART[id] ?? "";

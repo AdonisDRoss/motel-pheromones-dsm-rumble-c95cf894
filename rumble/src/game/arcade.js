@@ -1,6 +1,7 @@
 // Arcade (single-player) ladder: pick a fighter, then beat every other fighter in roster order.
 // Each fight happens at the next venue on the map, cycling through the venues.
 import { BUILTIN_FIGHTERS, LOCKED_FIGHTERS } from "../components/game/CharacterSelect";
+import { BOSS_FIGHTERS } from "./bosses";
 
 // continues per arcade run: losing a fight offers CONTINUE (replays that fight) until these are used up
 export const ARCADE_CONTINUES = 3;
@@ -20,7 +21,8 @@ export const BOSS_VENUE = { id: "bridge", name: "Rider Way Bridge", stage: "brid
 
 // every playable fighter except the player's own, in roster order; each fight takes the next venue. The boss comes last.
 export function buildLadder(player) {
-  const fights = BUILTIN_FIGHTERS.filter((id) => id !== player && !LOCKED_FIGHTERS.has(id)).map((opponent, i) => ({
+  // bosses are not regular ladder fights: they only come at the end (below)
+  const fights = BUILTIN_FIGHTERS.filter((id) => id !== player && !LOCKED_FIGHTERS.has(id) && !BOSS_FIGHTERS.includes(id)).map((opponent, i) => ({
     opponent,
     venue: VENUES[i % VENUES.length],
   }));
