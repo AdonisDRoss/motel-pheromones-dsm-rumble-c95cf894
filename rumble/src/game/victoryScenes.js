@@ -56,6 +56,9 @@ const SCENES = {
       { kind: "winner", x: 30 },
       { kind: "sign", x: 78, bottom: 70, height: personPct(70) * 0.9 },
     ],
+    // the send-off: Des Moines in the mirror, then the ride out. A silent 16:9 MP4 at docs/clips/hew-leave.mp4 (any
+    // missing or broken file is skipped). It plays over the room after the still and stays on its last frame.
+    clip: { src: "clips/hew-leave.mp4" },
   },
   Donny: {
     title: "THE BAR",

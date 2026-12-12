@@ -2,6 +2,7 @@
 // Browsers only start audio after a tap/key press, so a wanted track that
 // was blocked starts on the first input anywhere on the page.
 import titleTheme from "../../assets/audio/title-theme.mp3";
+import versusIntro from "../../assets/audio/versus-intro.mp3";
 import lastCoinStanding from "../../assets/audio/last-coin-standing.mp3";
 import oneFinalHit from "../../assets/audio/one-final-hit.mp3";
 import skateShedSlam from "../../assets/audio/skate-shed-slam.mp3";
@@ -12,8 +13,8 @@ import chinatown from "../../assets/audio/chinatown.mp3";
 
 const TRACKS = {
   title: { url: titleTheme, volume: 0.55 },
-  // versus intro (stage preview, VS, taunts). Placeholder: the title theme until the intro track is added
-  intro: { url: titleTheme, volume: 0.5 },
+  // versus intro (stage preview, VS, slams, taunts)
+  intro: { url: versusIntro, volume: 0.5 },
   // Lefty's stage
   leftys: { url: lastCoinStanding, volume: 0.42 },
   // LMNOP warehouse ("One Final Hit", count-in trimmed off)

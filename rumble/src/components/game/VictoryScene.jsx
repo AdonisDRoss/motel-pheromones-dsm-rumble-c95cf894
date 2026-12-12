@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import "../../game/sprites/sheets"; // fills FIGHTER_ANIMS with each fighter's victory strip
 import { FIGHTER_ANIMS, PORTRAIT_ART } from "../../game/sprites/manifest";
 import { pickVictoryLine } from "../../game/victoryLines";
@@ -7,6 +7,8 @@ import { SIGN_TEXT, STANDING_HEIGHT, STANDING_LINE, sceneFor } from "../../game/
 // The arcade ending. SceneController fades the screen to black and then mounts this, which fades back up on the winner's room
 // while the title theme plays. Every room keeps its own proportions, and the figures are sized from the same rule (victoryScenes.js).
 const FRAME_MS = 170;
+const CLIP_DELAY_MS = 2200; // the still holds this long, then the scene's clip (if it has one) plays over the room
+const KEYS = ["Enter", "Space", "Escape", "KeyF", "KeyJ", "KeyB"];
 
 // absolutely placed figure: x is the centre (percent across), bottom is the feet line (percent down), height is percent of the room
 const place = (x, bottom, height) => ({
@@ -91,9 +93,14 @@ function Figure({ player, f }) {
 
 export function VictoryScene({ player, onDone, doneLabel = "BACK TO TITLE" }) {
   const scene = sceneFor(player);
-  const { room } = scene;
+  const { room, clip } = scene;
   const [line] = useState(() => pickVictoryLine(player));
   const [ready, setReady] = useState(false);
+  // a scene can have a short silent clip (clips/<name>.mp4, see victoryScenes.js). It plays over the room after the still,
+  // then freezes on its last frame and the scene can be left. A missing or broken file is skipped.
+  const [clipOn, setClipOn] = useState(false);
+  const [clipDone, setClipDone] = useState(!clip);
+  const videoRef = useRef(null);
 
   // the button and the keys work once the fade has finished, so a held key from the fight cannot skip it
   useEffect(() => {
@@ -101,18 +108,44 @@ export function VictoryScene({ player, onDone, doneLabel = "BACK TO TITLE" }) {
     return () => clearTimeout(t);
   }, []);
   useEffect(() => {
+    if (!clip) {
+      return undefined;
+    }
+    const t = setTimeout(() => setClipOn(true), CLIP_DELAY_MS);
+    return () => clearTimeout(t);
+  }, [clip]);
+
+  // a key during the clip jumps it to the end. That needs the browser to be able to seek (HTTP range support); when it
+  // cannot, the clip is dropped instead so the scene is never stuck with a disabled button.
+  const skipClip = () => {
+    const v = videoRef.current;
+    const canSeek = v && Number.isFinite(v.duration) && v.seekable.length > 0 && v.seekable.end(0) >= v.duration - 0.1;
+    if (canSeek) {
+      v.currentTime = v.duration - 0.05;
+    } else {
+      v?.pause();
+      setClipOn(false);
+      setClipDone(true);
+    }
+  };
+  useEffect(() => {
     if (!ready) {
       return undefined;
     }
     const onKey = (e) => {
-      if (["Enter", "Space", "Escape", "KeyF", "KeyJ", "KeyB"].includes(e.code)) {
-        e.preventDefault();
+      if (!KEYS.includes(e.code)) {
+        return;
+      }
+      e.preventDefault();
+      if (clipDone) {
         onDone();
+      } else {
+        skipClip();
       }
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [ready, onDone]);
+  }, [ready, clipDone, onDone]);
 
   return (
     <div className="fixed inset-0 flex flex-col items-center justify-center gap-3 bg-ink p-3 text-paper">
@@ -124,12 +157,28 @@ export function VictoryScene({ player, onDone, doneLabel = "BACK TO TITLE" }) {
         {scene.figures.map((f, i) => (
           <Figure key={i} player={player} f={f} />
         ))}
+        {clipOn && (
+          <video
+            ref={videoRef}
+            src={clip.src}
+            autoPlay
+            muted
+            playsInline
+            preload="auto"
+            onEnded={() => setClipDone(true)}
+            onError={() => {
+              setClipOn(false);
+              setClipDone(true);
+            }}
+            className="absolute inset-0 w-full h-full object-cover"
+          />
+        )}
       </div>
       <div className="font-display text-sm text-electric-yellow">{scene.title}</div>
       <p className="font-display text-lg text-center max-w-xl">&ldquo;{line}&rdquo;</p>
       <button
         type="button"
-        disabled={!ready}
+        disabled={!ready || !clipDone}
         onClick={onDone}
         className="border-2 border-hot-pink bg-hot-pink text-ink px-6 py-2 font-display text-lg hover:bg-ink hover:text-hot-pink disabled:opacity-40"
       >
