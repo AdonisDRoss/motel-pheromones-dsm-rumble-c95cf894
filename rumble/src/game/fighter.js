@@ -982,6 +982,37 @@ function drawWireframe(ctx, f) {
   ctx.restore();
 }
 
+// Donny's Rock It Fuel: a little flame on the lit zippo. The wick sits at these sprite pixels in rockItFuel frames 2 to 4
+// (frame 4 is the spit pose, where the lighter is still up). Drawn on the sprite's tint canvas, so it flips with him.
+const ZIPPO_WICK = { 2: [100.5, 109.5], 3: [86, 109.5], 4: [111, 102] };
+function drawZippoFlame(ctx, W, H, frame, facing) {
+  const wick = ZIPPO_WICK[frame.idx];
+  if (!wick) {
+    return;
+  }
+  const kx = W / frame.sw;
+  const ky = H / frame.sh;
+  const bx = facing === -1 ? W - wick[0] * kx : wick[0] * kx;
+  const by = wick[1] * ky;
+  const h = 8 * ky;
+  const half = 1.7 * kx;
+  const t = performance.now() / 60;
+  const tipX = bx + Math.sin(t) * 0.5 * kx;
+  const tipY = by - h * (0.88 + 0.12 * Math.sin(t * 1.9));
+  ctx.save();
+  // outer red-orange, then a yellow body, then a pale core
+  for (const [col, k] of [["hsl(14,100%,50%)", 1], ["hsl(38,100%,60%)", 0.6], ["hsl(56,100%,86%)", 0.28]]) {
+    ctx.fillStyle = col;
+    ctx.beginPath();
+    ctx.moveTo(bx - half * k, by);
+    ctx.quadraticCurveTo(bx - half * k, by - h * 0.5 * k, tipX, tipY + h * (1 - k) * 0.25);
+    ctx.quadraticCurveTo(bx + half * k, by - h * 0.5 * k, bx + half * k, by);
+    ctx.closePath();
+    ctx.fill();
+  }
+  ctx.restore();
+}
+
 export function drawFighter(ctx, f) {
   // KO'd fighters vanish, except while the KO slow-mo / replay is showing them fall
   if (f.ko && !f.koShow) {
@@ -1091,6 +1122,9 @@ export function drawFighter(ctx, f) {
     tctx.drawImage(frame.img, sx, frame.sy, frame.sw, frame.sh, 0, 0, tint.width, tint.height);
     // (no crossfade into the next frame: blending two poses read as a ghost image)
     tctx.restore();
+    if (frame.key === "rockItFuel") {
+      drawZippoFlame(tctx, tint.width, tint.height, frame, f.facing);
+    }
     if (hitFlash) {
       tctx.globalCompositeOperation = "source-atop";
       tctx.fillStyle = "hsla(0,0%,100%,0.6)";

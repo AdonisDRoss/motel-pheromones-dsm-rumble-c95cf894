@@ -105,7 +105,7 @@ export function spawnProjectile(owner, spec) {
   }
   const dir = owner.facing;
   const floorY = owner.y + owner.h;
-  projectiles.push({ x: dir === 1 ? owner.x + owner.w : owner.x - spec.w, y: spec.floor ? floorY - spec.h : owner.y + spec.yOff, w: spec.w, h: spec.h, vx: dir * spec.speed, vy: spec.vy ?? 0, grav: spec.grav ?? 0, floorY, damage: spec.dmg, knockback: spec.kb, life: spec.life, age: 0, owner, spec, anim: spec.anim, ink: spec.ink, stitch: spec.stitch, snare: spec.snare, hue: spec.hue, fx: spec.fx });
+  projectiles.push({ x: dir === 1 ? owner.x + owner.w : owner.x - spec.w, y: spec.floor ? floorY - spec.h : owner.y + spec.yOff, w: spec.w, h: spec.h, vx: dir * spec.speed, vy: spec.vy ?? 0, grav: spec.grav ?? 0, floorY, damage: spec.dmg, knockback: spec.kb, life: spec.life, age: 0, owner, spec, anim: spec.anim, ink: spec.ink, stitch: spec.stitch, snare: spec.snare, hue: spec.hue, fx: spec.fx, pierce: spec.pierce });
 }
 
 // Hew's finale bike (moves.js FINALE_BIKE): it rides in from the far side at floor level, toward the edge `dir` points at.
@@ -477,6 +477,17 @@ export function updateProjectiles(fighters, onHit, hurtboxOf) {
             }
             continue;
           }
+          if (p.pierce) {
+            // Donny's fire stream burns through everyone in its path, once each, and keeps flowing.
+            // (It used to die on the first touch, so a close opponent hid the whole stream.)
+            p.hitFoes ??= new Set();
+            if (!p.hitFoes.has(f)) {
+              p.hitFoes.add(f);
+              const angle = p.vx > 0 ? -0.35 : Math.PI + 0.35;
+              onHit(p.owner, f, { x: p.x, y: p.y, w: p.w, h: p.h, damage: p.damage, knockback: p.knockback, angle, owner: p.owner, spec: p.spec });
+            }
+            continue;
+          }
           if (p.ball && p.hitCd > 0) {
             break;
           }
@@ -674,7 +685,9 @@ export function drawHairLashes(ctx, fighters) {
 function drawFireSpit(ctx, p) {
   const t = p.age;
   const layers = [["hsl(6,92%,44%)", 1, 0], ["hsl(24,100%,54%)", 0.72, 1.7], ["hsl(46,100%,70%)", 0.45, 3.1], ["hsl(0,0%,100%)", 0.18, 4.4]];
-  const n = 8;
+  // the shape: a thin tail out of the mouth that swells into a round fireball head at the front (u ~ 0.78)
+  const profile = (u) => (u < 0.78 ? 0.22 + 0.78 * Math.sin((u / 0.78) * Math.PI / 2) : Math.sqrt(Math.max(0, 1 - ((u - 0.78) / 0.22) ** 2)));
+  const n = 14;
   ctx.save();
   ctx.translate(p.x + p.w / 2, p.y + p.h / 2);
   if (p.vx < 0) {
@@ -688,13 +701,13 @@ function drawFireSpit(ctx, p) {
     ctx.moveTo(-p.w / 2, 0);
     for (let i = 0; i <= n; i++) {
       const u = i / n;
-      const hh = (p.h / 2) * k * (1 - u * 0.55) * (0.7 + 0.3 * Math.abs(Math.sin(t * 0.35 + i * 1.1 + ph)));
+      const hh = (p.h / 2) * k * profile(u) * (0.7 + 0.3 * Math.abs(Math.sin(t * 0.35 + i * 1.1 + ph)));
       ctx.lineTo(-p.w / 2 + u * p.w, -hh);
     }
     ctx.lineTo(p.w / 2, 0);
     for (let i = n; i >= 0; i--) {
       const u = i / n;
-      const hh = (p.h / 2) * k * (1 - u * 0.55) * (0.7 + 0.3 * Math.abs(Math.cos(t * 0.35 + i * 1.3 + ph)));
+      const hh = (p.h / 2) * k * profile(u) * (0.7 + 0.3 * Math.abs(Math.cos(t * 0.35 + i * 1.3 + ph)));
       ctx.lineTo(-p.w / 2 + u * p.w, hh);
     }
     ctx.closePath();

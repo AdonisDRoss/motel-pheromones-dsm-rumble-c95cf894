@@ -190,7 +190,7 @@ export const BIRD_ULTIMATE = { ...ULTIMATE, openMic: true };
 const ROLLING_BALL = { anim: "rollingBall", ball: true, speed: 9, hop: 11, life: 300, w: 64, h: 80, dmg: 5, kb: 5, stickDmg: 9, stickKb: 16, hitCd: 18, standUp: makeMove("rollingRuinUp", 14, 0, 0, 0, 0, 0, 0, 0, 0) };
 export const STAN_ULTIMATE = { ...makeMove("rollingRuinWindup", 18, 0, 0, 0, 0, 0, 0, 0, 0), proj: ROLLING_BALL };
 // Donny: Rock It Fuel. He drinks, lights the zippo and spits a stream of fire (drawn in code, see projectiles.js)
-export const DONNY_ULTIMATE = { ...ULTIMATE, anim: "rockItFuel", startup: 40, active: 8, recovery: 4, proj: { anim: "fireSpit", speed: 9, dmg: 20, kb: 6, life: 40, w: 150, h: 70, yOff: -40 } };
+export const DONNY_ULTIMATE = { ...ULTIMATE, anim: "rockItFuel", startup: 40, active: 8, recovery: 4, proj: { anim: "fireSpit", speed: 9, dmg: 20, kb: 6, life: 40, w: 150, h: 70, yOff: -40, pierce: true } };
 // Johnny: Rampage. He rocks out in front of the opponent, reappears behind them, drops in from above, drags on his cigarette
 // and uppercuts them. Each step is an ordinary hit (no cinematic), and he can't be interrupted until the last step ends.
 // The engine chains the steps (fighter.js): "at" says where he appears, "center" centers the box under him.
