@@ -60,7 +60,7 @@ const pickImg = typeof Image !== "undefined" ? new Image() : null;
 if (pickImg) {
   pickImg.src = pickArt;
 }
-const DRAWN = new Set(["hairWhip", "tomRing", "needles", "trophy", "hoop", "bassToss", "drumstick", "shockwave", "hat", "pick", "echo", "shirt", "inkGlob", "riffWave", "cigarette", "fireSpit"]);
+const DRAWN = new Set(["hairWhip", "tomRing", "needles", "trophy", "hoop", "bassToss", "drumstick", "shockwave", "hat", "pick", "echo", "shirt", "inkGlob", "riffWave", "cigarette", "fireSpit", "sprayJet"]);
 const drumstickImg = typeof Image !== "undefined" ? new Image() : null;
 if (drumstickImg) {
   drumstickImg.src = drumstickArt;
@@ -367,6 +367,51 @@ function drawFireSpit(ctx, p) {
   ctx.restore();
 }
 
+// Greg: Spray and Pray. A pressure washer jet: a pale blue stream that starts at the nozzle (his hands) and slopes down
+// to the hit box at the target's torso. It widens toward the target, with a white core and droplets along it. Drawn in code.
+function drawSprayJet(ctx, p) {
+  const t = p.age;
+  const dir = p.vx < 0 ? -1 : 1;
+  const front = dir > 0 ? p.x : p.x + p.w;
+  // the stream starts at his hands, just inside his body, not at the edge of the hit box
+  const near = p.owner ? (dir > 0 ? Math.min(front, p.owner.x + p.owner.w / 2 + 6) : Math.max(front, p.owner.x + p.owner.w / 2 - 6)) : front;
+  const far = dir > 0 ? p.x + p.w : p.x;
+  const midY = p.y + p.h / 2;
+  const noseY = p.owner ? p.owner.y - 14 : midY;
+  const yAt = (u) => noseY + (midY - noseY) * u;
+  const layers = [["hsla(205,90%,70%,0.45)", 1, 0], ["hsla(195,100%,84%,0.7)", 0.55, 1.3], ["hsla(0,0%,100%,0.95)", 0.2, 2.6]];
+  ctx.save();
+  for (const [col, k, ph] of layers) {
+    ctx.fillStyle = col;
+    ctx.beginPath();
+    for (let i = 0; i <= 6; i++) {
+      const u = i / 6;
+      const hh = (p.h / 2) * k * (0.5 + 0.5 * u) * (0.75 + 0.25 * Math.sin(t * 0.6 + i * 0.9 + ph));
+      const x = near + (far - near) * u;
+      if (i === 0) {
+        ctx.moveTo(x, yAt(u) - hh);
+      } else {
+        ctx.lineTo(x, yAt(u) - hh);
+      }
+    }
+    for (let i = 6; i >= 0; i--) {
+      const u = i / 6;
+      const hh = (p.h / 2) * k * (0.5 + 0.5 * u) * (0.75 + 0.25 * Math.cos(t * 0.6 + i * 1.1 + ph));
+      ctx.lineTo(near + (far - near) * u, yAt(u) + hh);
+    }
+    ctx.closePath();
+    ctx.fill();
+  }
+  for (let i = 0; i < 10; i++) {
+    const u = (t * 0.12 + i / 10) % 1;
+    const x = near + (far - near) * u;
+    const y = yAt(u) + Math.sin(i * 1.7 + t * 0.4) * p.h * 0.4 * (0.5 + u);
+    ctx.fillStyle = `hsla(200,100%,88%,${0.9 - u * 0.6})`;
+    ctx.fillRect(x, y, 2, 2);
+  }
+  ctx.restore();
+}
+
 export function drawProjectiles(ctx, list = projectiles) {
   if (list === projectiles) {
     drawPuffs(ctx);
@@ -419,6 +464,10 @@ export function drawProjectiles(ctx, list = projectiles) {
         ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
       }
       ctx.restore();
+      continue;
+    }
+    if (!anim && p.anim === "sprayJet") {
+      drawSprayJet(ctx, p);
       continue;
     }
     if (!anim && p.anim === "fireSpit") {

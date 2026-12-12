@@ -175,6 +175,17 @@ export function updateFighter(f, input) {
     f.moveTotal = f.attackCooldown;
     placeRampage(f, step);
   }
+  // Greg's rush closes in on the opponent from the center side (the wall pins them); the strike stays on them
+  if ((f.move?.rush || f.move?.snap) && f.attackStartup > 0 && f.foe) {
+    const foe = f.foe;
+    const side = foe.x + foe.w / 2 > WORLD.w / 2 ? -1 : 1;
+    const tx = side < 0 ? foe.x - f.w - 4 : foe.x + foe.w + 4;
+    f.x = Math.max(0, Math.min(WORLD.w - f.w, f.x + (tx - f.x) * (f.move.snap ? 1 : 0.3)));
+    f.facing = -side;
+    f.y = foe.y + foe.h - f.h;
+    f.vx = 0;
+    f.vy = 0;
+  }
   // while dropping from above he hangs over the opponent's head
   if (f.move?.at === "above" && f.attackCooldown > 0 && f.foe) {
     f.x = f.foe.x + f.foe.w / 2 - f.w / 2;
