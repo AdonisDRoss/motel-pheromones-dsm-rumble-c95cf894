@@ -3,7 +3,8 @@ import { playMusic } from "../../game/audio/music";
 import { getHost, hasStreamGuest, hostScene, hostStreamCanvas, stopHost } from "../../game/net";
 import { CharacterSelect } from "./CharacterSelect";
 import { ArcadeMap } from "./ArcadeMap";
-import { buildLadder } from "../../game/arcade";
+import { ARCADE_CONTINUES, buildLadder } from "../../game/arcade";
+import { ContinueScreen } from "./ContinueScreen";
 import { ControlsScreen } from "./ControlsScreen";
 import { GameCanvas } from "./GameCanvas";
 import { HostLobby, JoinScreen, WaitForGuest } from "./Multiplayer";
@@ -89,8 +90,19 @@ export function SceneController() {
   }
   if (scene === "arcadeSelect") {
     return <CharacterSelect mode="1v1" solo onBack={() => setScene("title")} onConfirm={(picked) => {
-        setArcade({ player: picked[0], index: 0, status: "map" });
+        setArcade({ player: picked[0], index: 0, status: "map", continues: ARCADE_CONTINUES });
         setScene("arcadeMap");
+      }} />;
+  }
+  if (scene === "arcadeMap" && arcade && arcade.status === "lose") {
+    // a lost fight: CONTINUE replays the same fight (ARCADE_CONTINUES per run); TITLE, or the countdown running out, ends the run
+    const foe = arcadeLadder[arcade.index];
+    return <ContinueScreen opponent={foe.opponent} venueName={foe.venue.name} continuesLeft={arcade.continues} onContinue={() => {
+        setArcade((a) => ({ ...a, status: "map", continues: a.continues - 1 }));
+        startFight();
+      }} onTitle={() => {
+        setArcade(null);
+        setScene("title");
       }} />;
   }
   if (scene === "arcadeMap" && arcade) {

@@ -2,6 +2,9 @@
 // Each fight happens at the next venue on the map, cycling through the venues.
 import { BUILTIN_FIGHTERS, LOCKED_FIGHTERS } from "../components/game/CharacterSelect";
 
+// continues per arcade run: losing a fight offers CONTINUE (replays that fight) until these are used up
+export const ARCADE_CONTINUES = 3;
+
 // x / y are percentages across the Des Moines map art (top-left is 0, 0), measured from the painted map.
 export const VENUES = [
   { id: "leftys", name: "Lefty's Live Music", stage: "leftys", x: 74, y: 45 },
