@@ -60,7 +60,7 @@ const pickImg = typeof Image !== "undefined" ? new Image() : null;
 if (pickImg) {
   pickImg.src = pickArt;
 }
-const DRAWN = new Set(["hairWhip", "tomRing", "needles", "trophy", "hoop", "bassToss", "drumstick", "shockwave", "hat", "pick", "echo", "shirt", "inkGlob", "riffWave", "cigarette"]);
+const DRAWN = new Set(["hairWhip", "tomRing", "needles", "trophy", "hoop", "bassToss", "drumstick", "shockwave", "hat", "pick", "echo", "shirt", "inkGlob", "riffWave", "cigarette", "fireSpit"]);
 const drumstickImg = typeof Image !== "undefined" ? new Image() : null;
 if (drumstickImg) {
   drumstickImg.src = drumstickArt;
@@ -318,6 +318,48 @@ export function drawHairLashes(ctx, fighters) {
   }
 }
 
+// Donny: Rock It Fuel. A stream of fire from his mouth: red outside, orange, yellow, and a white core, all flickering,
+// with embers lifting off it. Drawn in code, facing right, mirrored when it flies left.
+function drawFireSpit(ctx, p) {
+  const t = p.age;
+  const layers = [["hsl(6,92%,44%)", 1, 0], ["hsl(24,100%,54%)", 0.72, 1.7], ["hsl(46,100%,70%)", 0.45, 3.1], ["hsl(0,0%,100%)", 0.18, 4.4]];
+  const n = 8;
+  ctx.save();
+  ctx.translate(p.x + p.w / 2, p.y + p.h / 2);
+  if (p.vx < 0) {
+    ctx.scale(-1, 1);
+  }
+  ctx.shadowColor = "hsl(28,100%,55%)";
+  ctx.shadowBlur = 12;
+  for (const [col, k, ph] of layers) {
+    ctx.fillStyle = col;
+    ctx.beginPath();
+    ctx.moveTo(-p.w / 2, 0);
+    for (let i = 0; i <= n; i++) {
+      const u = i / n;
+      const hh = (p.h / 2) * k * (1 - u * 0.55) * (0.7 + 0.3 * Math.abs(Math.sin(t * 0.35 + i * 1.1 + ph)));
+      ctx.lineTo(-p.w / 2 + u * p.w, -hh);
+    }
+    ctx.lineTo(p.w / 2, 0);
+    for (let i = n; i >= 0; i--) {
+      const u = i / n;
+      const hh = (p.h / 2) * k * (1 - u * 0.55) * (0.7 + 0.3 * Math.abs(Math.cos(t * 0.35 + i * 1.3 + ph)));
+      ctx.lineTo(-p.w / 2 + u * p.w, hh);
+    }
+    ctx.closePath();
+    ctx.fill();
+  }
+  ctx.shadowBlur = 0;
+  for (let i = 0; i < 6; i++) {
+    const u = (t * 0.07 + i / 6) % 1;
+    const x = -p.w / 2 + u * p.w;
+    const y = -p.h * 0.3 * Math.sin(i * 2.1 + t * 0.2) - u * 10;
+    ctx.fillStyle = `hsla(${30 + i * 6},100%,62%,${0.9 - u * 0.7})`;
+    ctx.fillRect(x, y, 2.5, 2.5);
+  }
+  ctx.restore();
+}
+
 export function drawProjectiles(ctx, list = projectiles) {
   if (list === projectiles) {
     drawPuffs(ctx);
@@ -370,6 +412,10 @@ export function drawProjectiles(ctx, list = projectiles) {
         ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
       }
       ctx.restore();
+      continue;
+    }
+    if (!anim && p.anim === "fireSpit") {
+      drawFireSpit(ctx, p);
       continue;
     }
     if (!anim && p.anim === "hat") {
