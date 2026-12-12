@@ -12,6 +12,7 @@ import { attachDebugHotkey, isDebug, onDebugChange, toggleDebug } from "../../ga
 import { clearAllHandlers, emitHit, onHit, onJump, onLand, onMeterFull, onTag } from "../../game/events";
 import { FIGHTER_COLORS, applyHit, drawFighter, getActiveHitbox, getHurtbox, rectsOverlap, updateFighter } from "../../game/fighter";
 import { tickEgoDrain } from "../../game/egoDrain";
+import { tickOpenMic } from "../../game/openMic";
 import { consumeHitstop, freeze, resetHitstop } from "../../game/fx/hitstop";
 import { burstAt, drawParticles, resetParticles, snapshotParticles, tickParticles } from "../../game/fx/particles";
 import { addTrauma, getShakeOffset, resetShake, tickShake } from "../../game/fx/shake";
@@ -784,6 +785,11 @@ export function GameCanvas({ p1Roster = ["JT", "Hew", "Donny"], p2Roster = ["Jac
           if (tickEgoDrain(cine)) {
             cine = null;
           }
+        } else if (attacker.move?.openMic) {
+          // Bird's Open Mic (openMic.js)
+          if (tickOpenMic(cine)) {
+            cine = null;
+          }
         } else {
           if (cine.n % 16 === 8 && cine.n < 90) {
             const tick = victim.maxHp * 0.4 / 5 * ultimateScale(attacker.id);
@@ -1172,7 +1178,7 @@ export function GameCanvas({ p1Roster = ["JT", "Hew", "Donny"], p2Roster = ["Jac
         ctx.font = "bold 64px Bangers, Impact, sans-serif";
         ctx.lineWidth = 8;
         ctx.strokeStyle = "#000";
-        const cineTitle = cine.a.move?.egoDrain ? "EGO DRAIN!" : "ULTIMATE!";
+        const cineTitle = cine.a.move?.egoDrain ? "EGO DRAIN!" : cine.a.move?.openMic ? "OPEN MIC!" : "ULTIMATE!";
         const wobble = Math.sin(cine.n / 3) * 4;
         ctx.strokeText(cineTitle, STAGE_W / 2 + wobble, STAGE_H / 2 - 80);
         ctx.fillStyle = cine.n % 6 < 3 ? "hsl(48,100%,60%)" : "hsl(26,100%,58%)";

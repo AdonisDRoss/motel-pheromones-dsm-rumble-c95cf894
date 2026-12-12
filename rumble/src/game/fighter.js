@@ -7,6 +7,7 @@ import { drawThread, smokePoof, spawnBike, spawnProjectile } from "./projectiles
 import { getSpriteFrame, tickAnimator } from "./sprites/animator";
 import { PLATFORMS, WORLD } from "./stages/current";
 import { TRAINING } from "./training";
+import { drawOpenMicCord, drawOpenMicWrap } from "./openMic";
 import { noteLessonHit } from "./lessons";
 import { AIR_FRICTION, DEFAULT_HP, FRICTION, MAX_FALL, METER_KIND_BY_FIGHTER, STAGE_H, STAGE_W, WALK_MAX } from "./types";
 
@@ -1058,8 +1059,13 @@ export function drawFighter(ctx, f) {
       tctx.fillRect(0, tint.height * 0.2, tint.width, tint.height * 0.6);
       tctx.globalCompositeOperation = "source-over";
     }
-    if (f.id === "Bird") {
+    if (f.id === "Bird" && !f.omOn) {
       drawMicCable(ctx, f, drawX, dy, drawW, drawH);
+    }
+    if (f.omCord) {
+      // Open Mic: Bird's cord from his hand to the hanging victim's feet (openMic.js); the feet turn with the pose
+      const th = (f.pose?.rot ?? 0) * Math.PI / 180;
+      drawOpenMicCord(ctx, f.omCord.x, f.omCord.y, drawX + drawW / 2 - f.h * 0.6 * Math.sin(th), dy + drawH + f.h * 0.6 * (Math.cos(th) - 1));
     }
     if (f.snaredBy) {
       const o = f.snaredBy;
@@ -1097,6 +1103,10 @@ export function drawFighter(ctx, f) {
     }
     ctx.drawImage(tint, -drawW / 2, -drawH);
     ctx.restore();
+    if (f.omWrap != null) {
+      // Open Mic: the cord wrapped round their feet as Bird passed (openMic.js)
+      drawOpenMicWrap(ctx, f, drawX, drawW, drawH, dy);
+    }
     if (frame.key === "supermanPunch") {
       // the fist sits at ~82% across / 50% down the sprite cell; flip with facing
       const fistX = drawX + drawW * (f.facing === 1 ? 0.83 : 0.17);

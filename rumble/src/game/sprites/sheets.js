@@ -533,6 +533,16 @@ import birdJumpAttackImg from "../../assets/sprites/bird/jumpAttack.webp";
 import birdJumpKickImg from "../../assets/sprites/bird/jumpKick.webp";
 import birdCrowdSurfImg from "../../assets/sprites/bird/crowdSurf.webp";
 import birdCableDropImg from "../../assets/sprites/bird/cableDrop.webp";
+import birdOpenMicRunImg from "../../assets/sprites/bird/openMicRun.webp";
+import birdOpenMicCordWrapImg from "../../assets/sprites/bird/openMicCordWrap.webp";
+import birdOpenMicCordLiftImg from "../../assets/sprites/bird/openMicCordLift.webp";
+import birdOpenMicPunchImg from "../../assets/sprites/bird/openMicPunch.webp";
+import birdOpenMicKickImg from "../../assets/sprites/bird/openMicKick.webp";
+import birdOpenMicUppercutImg from "../../assets/sprites/bird/openMicUppercut.webp";
+import birdOpenMicKneeImg from "../../assets/sprites/bird/openMicKnee.webp";
+import birdOpenMicCordCutJumpImg from "../../assets/sprites/bird/openMicCordCutJump.webp";
+import birdOpenMicElbowDiveImg from "../../assets/sprites/bird/openMicElbowDive.webp";
+import birdOpenMicElbowDropImg from "../../assets/sprites/bird/openMicElbowDrop.webp";
 import amberIdleImg from "../../assets/sprites/amber/idle.webp";
 import amberWalkImg from "../../assets/sprites/amber/walk.webp";
 import amberDashImg from "../../assets/sprites/amber/dash.webp";
@@ -831,6 +841,17 @@ const BIRD_SHEETS = {
   micWhip: { url: birdMicWhipImg, frames: 6, dur: 4, loop: false, w: 218, h: 298 },
   sweep: { url: birdSweepImg, frames: 4, dur: 4, loop: false, w: 333, h: 226 },
   hurt: { url: birdHitLightImg, frames: 2, dur: 6, loop: false, w: 209, h: 238 },
+  // Open Mic (Bird's Q ultimate, openMic.js): frame timings match the cinematic's phase lengths
+  openMicRun: { url: birdOpenMicRunImg, frames: 6, dur: 4, loop: true, w: 180, h: 215 },
+  openMicCordWrap: { url: birdOpenMicCordWrapImg, frames: 4, dur: 4, loop: false, w: 122, h: 215 },
+  openMicCordLift: { url: birdOpenMicCordLiftImg, frames: 4, dur: 9, loop: false, w: 142, h: 215 },
+  openMicPunch: { url: birdOpenMicPunchImg, frames: 3, dur: 3, loop: false, w: 192, h: 215 },
+  openMicKick: { url: birdOpenMicKickImg, frames: 3, dur: 3, loop: false, w: 192, h: 215 },
+  openMicUppercut: { url: birdOpenMicUppercutImg, frames: 3, dur: 3, loop: false, w: 119, h: 215 },
+  openMicKnee: { url: birdOpenMicKneeImg, frames: 3, dur: 3, loop: false, w: 145, h: 215 },
+  openMicCordCutJump: { url: birdOpenMicCordCutJumpImg, frames: 4, dur: 5, loop: false, w: 125, h: 215 },
+  openMicElbowDive: { url: birdOpenMicElbowDiveImg, frames: 1, dur: 5, loop: false, w: 256, h: 215 },
+  openMicElbowDrop: { url: birdOpenMicElbowDropImg, frames: 3, dur: 4, loop: false, w: 192, h: 215 },
   kick: { url: birdKickImg, frames: 4, dur: 4, loop: false, w: 210, h: 239 },
   crouchLight: { url: birdCrouchLightImg, frames: 3, dur: 4, loop: false, w: 234, h: 227 },
   crouchHeavy: { url: birdCrouchHeavyImg, frames: 4, dur: 5, loop: false, w: 161, h: 303 },
