@@ -190,8 +190,9 @@ export function getSpriteFrame(f) {
   }
   const sw = Math.floor(img.width / def.frames);
   const sh = img.height;
-  // scale: per-strip size correction so every animation draws the fighter at the same body size
-  const out = { img, sx: sw * frame, sy: 0, sw, sh, idx: frame, frames: def.frames, key, scale: def.scale ?? 1, tilt: def.tilt ?? 0, tiltLift: def.tiltLift ?? 0.15 };
+  // scale: per-strip size correction so every animation draws the fighter at the same body size.
+  // frameScale (optional, per frame) trims single frames that were cut taller than the rest of their strip (Hew's getUp, Donny's sweep)
+  const out = { img, sx: sw * frame, sy: 0, sw, sh, idx: frame, frames: def.frames, key, scale: (def.scale ?? 1) * (def.frameScale?.[frame] ?? 1), tilt: def.tilt ?? 0, tiltLift: def.tiltLift ?? 0.15 };
   if ((key === "walk" || key === "run") && def.loop && def.frames > 1) {
     out.nsx = sw * ((frame + 1) % def.frames);
     out.blend = Math.min(1, s.ticks / Math.max(1, def.dur));
