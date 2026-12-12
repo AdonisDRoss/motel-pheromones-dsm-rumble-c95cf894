@@ -236,57 +236,62 @@ export function drawThread(ctx, x1, y1, x2, y2) {
   ctx.restore();
 }
 
-// Zach's hair whip is a mid-range melee move (no projectile): while the move is winding up or active,
-// a lash of blond strands snaps out from his head to the move's reach, drawn over him
+// Zach's hair whip is a mid-range melee move (no projectile). Like Amber's thread, a lash of blond hair
+// is drawn in code from his head: it coils, snaps out to the move's reach over the first active frames,
+// then whips back in during recovery.
 export function drawHairLashes(ctx, fighters) {
   for (const f of fighters) {
     const m = f.move;
     if (!m || m.anim !== "hairWhip" || f.attackKind === "none") {
       continue;
     }
-    const windup = f.attackStartup > 0;
-    if (!windup && !(f.attackActive > 0)) {
+    const total = m.startup + m.active + m.recovery;
+    const t = total - f.attackCooldown;
+    if (t < 0 || t >= total) {
+      continue;
+    }
+    let ext;
+    if (t < m.startup) {
+      ext = 0.2 * (t / Math.max(1, m.startup));
+    } else if (t < m.startup + m.active) {
+      ext = 0.2 + 0.8 * Math.min(1, (t - m.startup + 1) / 3);
+    } else {
+      ext = Math.max(0, 1 - (t - m.startup - m.active) / Math.max(1, m.recovery * 0.8));
+    }
+    if (ext < 0.02) {
       continue;
     }
     const dir = f.facing === 1 ? 1 : -1;
-    const baseX = f.facing === 1 ? f.x + f.w - 2 : f.x + 2;
-    const baseY = f.y + f.h * 0.4;
-    // windup: a short coil by the head; active: the lash snaps out to full reach
-    const reach = m.reach;
-    const prog = windup ? 0.3 : Math.min(1, 0.55 + (1 - f.attackActive / Math.max(1, m.active)) * 0.9);
-    const len = reach * prog;
-    const age = windup ? m.startup - f.attackStartup : m.startup + (m.active - f.attackActive);
-    const amp = windup ? 0.5 : 1;
+    const bx = f.x + f.w / 2 + dir * f.w * 0.2;
+    const by = f.y + f.h * 0.22;
+    const tipX = bx + dir * m.reach * ext;
+    const tipY = by + 4 + Math.sin(t * 0.7) * 5 * ext;
+    const midX = (bx + tipX) / 2;
+    const midY = (by + tipY) / 2 - 8 * ext;
     ctx.save();
     ctx.lineCap = "round";
-    for (let i = 0; i < 9; i++) {
-      const spread = (i - 4) * 3.4;
-      const wave = Math.sin(age * 0.6 + i * 0.8) * (5 + i * 0.5) * amp;
-      const sx = baseX;
-      const sy = baseY + spread * 0.4;
-      const ex = baseX + dir * len * (0.86 + (i % 3) * 0.05);
-      const ey = baseY + spread * 1.5 + wave;
-      const cx = baseX + dir * len * 0.5;
-      const cy = baseY + spread + wave * 1.5 - 10;
-      // dark outline first so the blond strands read against the brick
+    // five strands fanning from the head; the centre one is the main lash
+    for (let k = -2; k <= 2; k++) {
+      const ak = Math.abs(k);
+      const ty = tipY + k * 2.5 * ext;
+      const my = midY + k * 2 * ext;
       ctx.strokeStyle = "rgba(40,20,8,0.9)";
-      ctx.lineWidth = 4.2 - i * 0.12;
+      ctx.lineWidth = 4 - ak * 0.5;
       ctx.beginPath();
-      ctx.moveTo(sx, sy);
-      ctx.quadraticCurveTo(cx, cy, ex, ey);
+      ctx.moveTo(bx, by);
+      ctx.quadraticCurveTo(midX, my, tipX, ty);
       ctx.stroke();
-      ctx.strokeStyle = `hsl(${40 + (i % 3) * 3},90%,${70 - (i % 2) * 6}%)`;
-      ctx.lineWidth = 2.6 - i * 0.08;
+      ctx.strokeStyle = `hsl(${40 + ak * 3},92%,${72 - ak * 5}%)`;
+      ctx.lineWidth = 2.6 - ak * 0.4;
       ctx.beginPath();
-      ctx.moveTo(sx, sy);
-      ctx.quadraticCurveTo(cx, cy, ex, ey);
+      ctx.moveTo(bx, by);
+      ctx.quadraticCurveTo(midX, my, tipX, ty);
       ctx.stroke();
-      // a bright tip on each strand
-      ctx.fillStyle = "hsl(46,100%,85%)";
-      ctx.beginPath();
-      ctx.arc(ex, ey, 1.8, 0, Math.PI * 2);
-      ctx.fill();
     }
+    ctx.fillStyle = "hsl(46,100%,88%)";
+    ctx.beginPath();
+    ctx.arc(tipX, tipY, 2.2, 0, Math.PI * 2);
+    ctx.fill();
     ctx.restore();
   }
 }

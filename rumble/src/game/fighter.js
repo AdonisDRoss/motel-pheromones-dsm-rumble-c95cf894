@@ -335,7 +335,7 @@ export function updateFighter(f, input) {
       const holdingBack = f.facing === 1 && input.left || f.facing === -1 && input.right;
       const grabKind = input.grabCarryPressed ? "carry" : input.grabThrowPressed ? "throw" : input.grabPressed ? holdingBack ? "throw" : "carry" : null;
       const ult = ultTap && f.meterFull;
-      const btn = grabKind ? "grab" : ult || input.heavyPressed ? "heavy" : input.kickPressed && !(f.facing === 1 && input.left || f.facing === -1 && input.right) ? "kick" : input.lightPressed || input.attackPressed ? "light" : null;
+      const btn = grabKind ? "grab" : ult || input.heavyPressed ? "heavy" : input.kickPressed && (!(f.facing === 1 && input.left || f.facing === -1 && input.right) || BACK_SPECIALS[f.id]?.kick) ? "kick" : input.lightPressed || input.attackPressed ? "light" : null;
       const pos = f.onGround ? f.crouching ? "crouch" : "stand" : "air";
       if (btn && !(btn === "grab" && pos === "air")) {
         let m = getMove(f.id, pos, btn);
