@@ -1,17 +1,78 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { VENUES } from "../../game/arcade";
+import { PORTRAIT_ART } from "../../game/sprites/manifest";
 import mapArt from "../../assets/stages/arcade-map.jpg";
 
 // The arcade map: the player's trail across Des Moines, one venue per fight.
+// Each venue holds the next opponent's face square, waiting. The player's face square travels to that venue, and FIGHT
+// (or A / Enter) only works once it has arrived. A win starts the trip from the venue just left; a lose, or the first
+// fight, starts where the player already is (the first trip starts at the highway shield, START).
 // status: "map" (next fight ahead), "win" (just won, moving on), "lose" (retry the same fight), "clear" (ladder finished).
+
+// where the tour starts: the I-80 shield at the bottom of the map (percentages, like the venues)
+const START = { x: 52, y: 90 };
+const TRAVEL_MS = 1200;
+const PLAYER_DX = -26; // the two squares sit side by side above their venue
+const OPPONENT_DX = 26;
+
+// the palette's hot pink and electric yellow, set inline so the frame color never depends on the utility classes
+const PINK = "hsl(330 95% 58%)";
+const YELLOW = "hsl(52 100% 55%)";
+
+function FaceSquare({ id, pt, dx, color, travel }) {
+  const url = PORTRAIT_ART[id];
+  return (
+    <div
+      className="absolute z-10 overflow-hidden shadow-lg"
+      style={{
+        width: 44,
+        height: 44,
+        borderWidth: 3,
+        borderStyle: "solid",
+        borderColor: color,
+        background: "#141414",
+        left: `${pt.x}%`,
+        top: `${pt.y}%`,
+        transform: `translate(calc(-50% + ${dx}px), calc(-100% - 12px))`,
+        transition: travel ? `left ${TRAVEL_MS}ms ease-in-out, top ${TRAVEL_MS}ms ease-in-out` : undefined,
+      }}
+    >
+      {url ? (
+        <img src={url} alt="" draggable={false} className="w-full h-full object-cover" />
+      ) : (
+        <div className="w-full h-full flex items-center justify-center font-display text-xs text-paper">{id.slice(0, 2).toUpperCase()}</div>
+      )}
+    </div>
+  );
+}
+
 export function ArcadeMap({ player, ladder, index, status, onFight, onQuit }) {
   const current = ladder[index];
   const venueNow = current?.venue ?? VENUES[0];
   const cleared = status === "clear";
+  const fromVenue = status === "win" && index > 0 ? ladder[index - 1].venue : status === "lose" ? venueNow : null;
+  const fromPt = fromVenue ?? START;
+  const startedHere = fromVenue?.id === venueNow.id;
+  const [go, setGo] = useState(false);
+  const [arrived, setArrived] = useState(startedHere);
+  const ready = arrived && !cleared;
+
+  // the player's square sets off after a beat, and FIGHT unlocks when it has reached the venue
+  useEffect(() => {
+    if (cleared || startedHere) {
+      return undefined;
+    }
+    const a = setTimeout(() => setGo(true), 200);
+    const b = setTimeout(() => setArrived(true), 200 + TRAVEL_MS + 100);
+    return () => {
+      clearTimeout(a);
+      clearTimeout(b);
+    };
+  }, [cleared, startedHere]);
 
   useEffect(() => {
     const onKey = (e) => {
-      if (["Enter", "Space", "KeyF", "KeyJ"].includes(e.code) && !cleared) {
+      if (["Enter", "Space", "KeyF", "KeyJ"].includes(e.code) && ready) {
         e.preventDefault();
         onFight();
       } else if (["Escape", "KeyB"].includes(e.code)) {
@@ -21,7 +82,7 @@ export function ArcadeMap({ player, ladder, index, status, onFight, onQuit }) {
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [cleared, onFight, onQuit]);
+  }, [ready, onFight, onQuit]);
 
   const banner = {
     win: `VICTORY. Next stop: ${venueNow.name}`,
@@ -30,7 +91,7 @@ export function ArcadeMap({ player, ladder, index, status, onFight, onQuit }) {
   }[status];
 
   return (
-    <div className="w-full max-w-[1024px] mx-auto flex flex-col gap-3 p-3 text-paper">
+    <div className="w-full mx-auto flex flex-col gap-3 p-3 text-paper" style={{ maxWidth: 820 }}>
       <div className="flex items-center justify-between">
         <h2 className="font-display text-3xl text-hot-pink">DES MOINES TOUR</h2>
         <span className="font-display text-sm text-electric-yellow">FIGHT {Math.min(index + 1, ladder.length)} / {ladder.length}</span>
@@ -38,8 +99,13 @@ export function ArcadeMap({ player, ladder, index, status, onFight, onQuit }) {
 
       {banner && <div className="font-display text-lg text-center bg-ink/80 border-2 border-electric-yellow py-1">{banner}</div>}
 
-      <div className="relative w-full aspect-video rounded border-4 border-ink overflow-hidden" style={{ background: "linear-gradient(160deg, #1a1030, #0b0814 60%, #1f0f1a)" }}>
+      {/* the 16:9 ratio is set inline: the aspect-video class is not in this build's CSS, which left the map box 8px tall */}
+      <div className="relative w-full rounded border-4 border-ink overflow-hidden" style={{ aspectRatio: "16 / 9", background: "linear-gradient(160deg, #1a1030, #0b0814 60%, #1f0f1a)" }}>
         <img src={mapArt} alt="" className="absolute inset-0 w-full h-full object-cover" draggable={false} />
+
+        {!fromVenue && !cleared && (
+          <div className="absolute -translate-x-1/2 -translate-y-1/2 font-display text-[10px] text-paper px-1" style={{ left: `${START.x}%`, top: `${START.y}%`, background: "rgba(8,8,8,0.7)" }}>START</div>
+        )}
 
         {VENUES.map((v) => {
           const here = v.id === venueNow.id;
@@ -47,10 +113,12 @@ export function ArcadeMap({ player, ladder, index, status, onFight, onQuit }) {
             <div key={v.id} className="absolute -translate-x-1/2 -translate-y-1/2 text-center" style={{ left: `${v.x}%`, top: `${v.y}%` }}>
               <div className={`mx-auto w-4 h-4 rounded-full border-2 ${here ? "bg-hot-pink border-paper animate-pulse" : "bg-ink border-paper/60"}`} />
               <div className={`font-display text-[11px] sm:text-xs whitespace-nowrap px-1 ${here ? "text-electric-yellow" : "text-paper/70"}`}>{v.name}</div>
-              {here && <div className="font-display text-[10px] text-hot-pink">{player.toUpperCase()}</div>}
             </div>
           );
         })}
+
+        {current && <FaceSquare id={current.opponent} pt={venueNow} dx={OPPONENT_DX} color={YELLOW} />}
+        {!cleared && <FaceSquare id={player} pt={go ? venueNow : fromPt} dx={PLAYER_DX} color={PINK} travel={!startedHere} />}
       </div>
 
       {!cleared && current && (
@@ -59,9 +127,13 @@ export function ArcadeMap({ player, ladder, index, status, onFight, onQuit }) {
         </div>
       )}
 
+      {!cleared && (
+        <div className="font-display text-xs text-center text-paper/70">{arrived ? "PRESS A (OR ENTER) TO FIGHT" : "ON THE WAY..."}</div>
+      )}
+
       <div className="flex justify-center gap-4">
         {!cleared && (
-          <button type="button" onClick={onFight} className="border-2 border-hot-pink bg-hot-pink text-ink px-6 py-2 font-display text-lg hover:bg-ink hover:text-hot-pink">
+          <button type="button" disabled={!arrived} onClick={onFight} className="border-2 border-hot-pink bg-hot-pink text-ink px-6 py-2 font-display text-lg hover:bg-ink hover:text-hot-pink" style={{ opacity: arrived ? 1 : 0.4 }}>
             {status === "lose" ? "RETRY" : "FIGHT"}
           </button>
         )}
