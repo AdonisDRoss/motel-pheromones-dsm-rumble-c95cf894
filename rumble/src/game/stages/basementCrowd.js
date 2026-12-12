@@ -1,10 +1,12 @@
-// Party-goers for the basement background. They sit behind the fighters, so they're dimmed.
-//  - a back row of smaller, darker people along the back wall (drawn first, so the front crowd overlaps them)
+// Party-goers for the basement background. Everyone is drawn at the same figure height (about 96 px, the
+// headbanger's size), so the crowd reads as one group. The back row is dimmed and stands further back,
+// so it reads as the far side of the room. They all sit behind the fighters.
+//  - a back row along the back wall (drawn first, so the front crowd overlaps it)
 //  - a guy throwing up in the corner by the cups table (slowed down so the puke reads)
 //  - three people with red cups, cheering, in front of the stage
 //  - a headbanger near the stage
 //  - a couple smoking at the yard rail on the deck (the smoke is drawn in code from the man's mouth)
-// Each sheet is four equal frames, 128 px tall, feet on row 124.
+//  - the selfie girl behind the DJ booth
 import vomitArt from "../../assets/stages/crowd-vomit.webp";
 import cupsArt from "../../assets/stages/crowd-cups.webp";
 import headArt from "../../assets/stages/crowd-headbanger.webp";
@@ -18,6 +20,8 @@ const FEET_ROW = 124;
 const SHEET_H = 128;
 // ms per animation frame for each sheet (the puke is slow on purpose)
 const FRAME_MS = { vomit: 320, cups: 140, head: 140, smokers: 220, dancers: 200, passed: 260, selfie: 300 };
+// each sheet is scaled so its figure is about 96 px tall (the headbanger at 0.8): target / measured figure height
+const SIZE = { vomit: 0.828, cups: 0.98, head: 0.8, smokers: 0.914, dancers: 1.17, passed: 0.857, selfie: 0.932 };
 
 const loadImg = (src) => {
   if (typeof Image === "undefined") {
@@ -37,16 +41,16 @@ const SHEETS = {
   selfie: loadImg(selfieArt),
 };
 
-// the man's mouth in the smoker sheet, in sheet pixels (cell local)
+// the man's mouth in the smoker sheet, in sheet pixels (cell local, before scaling)
 const SMOKE_MOUTH = { x: 25, y: 36 };
 
-// back-row party-goers: smaller and darker, standing at the back wall
+// back-row party-goers: dimmed, standing further back along the back wall
 const BACK_ROW = [
-  { sheet: "cups", x: 300, lift: 34, scale: 0.6, phase: 500 },
-  { sheet: "head", x: 700, lift: 34, scale: 0.52, phase: 900 },
-  { sheet: "cups", x: 60, lift: 40, scale: 0.5, phase: 1300 },
-  { sheet: "dancers", x: 560, lift: 34, scale: 0.5, phase: 700 },
-  { sheet: "passed", x: 930, lift: 34, scale: 0.5, phase: 200 },
+  { sheet: "cups", x: 300, lift: 34, phase: 500 },
+  { sheet: "head", x: 700, lift: 34, phase: 900 },
+  { sheet: "cups", x: 60, lift: 40, phase: 1300 },
+  { sheet: "dancers", x: 560, lift: 34, phase: 700 },
+  { sheet: "passed", x: 930, lift: 34, phase: 200 },
 ];
 
 // the selfie girl stands behind the DJ booth: the booth covers her hips and legs, which her sprite cuts off
@@ -56,12 +60,15 @@ function frameAt(now, sheet, phase = 0) {
   return Math.floor((now + phase) / FRAME_MS[sheet]) % FRAMES;
 }
 
-function drawSheet(ctx, img, frame, x, feetY, scale = 1) {
+// draws one frame of a sheet with its feet on feetY; extra is a per-placement multiplier on top of SIZE
+function drawSheet(ctx, key, frame, x, feetY, extra = 1) {
+  const img = SHEETS[key];
   if (!img || !img.complete || !img.naturalWidth) {
     return;
   }
+  const s = SIZE[key] * extra;
   const cw = img.naturalWidth / FRAMES;
-  ctx.drawImage(img, frame * cw, 0, cw, img.naturalHeight, x, feetY - FEET_ROW * scale, cw * scale, SHEET_H * scale);
+  ctx.drawImage(img, frame * cw, 0, cw, img.naturalHeight, x, feetY - FEET_ROW * s, cw * s, SHEET_H * s);
 }
 
 function drawSmoke(ctx, ox, oy, now) {
@@ -90,7 +97,7 @@ export function drawBasementCrowd(ctx, now, layout) {
   }
   ctx.globalAlpha = 0.85;
   for (const b of BACK_ROW) {
-    drawSheet(ctx, SHEETS[b.sheet], frameAt(now, b.sheet, b.phase), b.x, layout.floorY - b.lift, b.scale);
+    drawSheet(ctx, b.sheet, frameAt(now, b.sheet, b.phase), b.x, layout.floorY - b.lift);
   }
   ctx.restore();
 
@@ -99,14 +106,13 @@ export function drawBasementCrowd(ctx, now, layout) {
     ctx.filter = "brightness(0.72)";
   }
   ctx.globalAlpha = 0.92;
-  drawSheet(ctx, SHEETS.vomit, frameAt(now, "vomit"), 40, layout.floorY - 16);
-  drawSheet(ctx, SHEETS.cups, frameAt(now, "cups"), 470, layout.floorY - 14);
-  drawSheet(ctx, SHEETS.head, frameAt(now, "head"), 215, layout.floorY - 14, 0.8);
-  drawSheet(ctx, SHEETS.smokers, frameAt(now, "smokers"), 700, layout.deckY + 2);
-  drawSheet(ctx, SHEETS.selfie, frameAt(now, "selfie"), SELFIE_LEFT, layout.floorY - 14);
+  drawSheet(ctx, "vomit", frameAt(now, "vomit"), 40, layout.floorY - 16);
+  drawSheet(ctx, "cups", frameAt(now, "cups"), 470, layout.floorY - 14);
+  drawSheet(ctx, "head", frameAt(now, "head"), 215, layout.floorY - 14);
+  drawSheet(ctx, "selfie", frameAt(now, "selfie"), SELFIE_LEFT, layout.floorY - 14);
+  drawSheet(ctx, "smokers", frameAt(now, "smokers"), 700, layout.deckY + 2);
   ctx.restore();
   // the smoke is drawn at full strength in code, so the man's puffs stay visible
-  const smokerX = 700;
-  const smokerFeet = layout.deckY + 2;
-  drawSmoke(ctx, smokerX + SMOKE_MOUTH.x, smokerFeet - FEET_ROW + SMOKE_MOUTH.y, now);
+  const sm = SIZE.smokers;
+  drawSmoke(ctx, 700 + SMOKE_MOUTH.x * sm, layout.deckY + 2 - FEET_ROW * sm + SMOKE_MOUTH.y * sm, now);
 }
