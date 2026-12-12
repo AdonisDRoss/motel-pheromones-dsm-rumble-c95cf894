@@ -39,7 +39,7 @@ const ART = { shirt: { img: loadImg(shirtArt), frames: 4, w: 58, every: 4 }, ink
   needles: { img: loadImg(needlesArt), frames: 1, w: 66, every: 99 },
   trophy: { img: loadImg(trophyArt), frames: 1, w: 40, every: 99, spin: 0.22, burst: { img: loadImg(trophyBurstArt), frames: 1, w: 70, every: 12 } },
   hoop: { img: loadImg(hoopArt), frames: 1, w: 40, every: 99, roll: true },
-  // Zach: Feedback Overload sends a ring of sound out in front of him
+  // Zach: Ego Drain sends a ring of sound out in front of him
   soundRing: { img: loadImg(soundRingArt), frames: 1, w: 96, every: 99 },
   // Zach: Flame of '94 (down-forward + A) throws a fireball forward; six frames flicker and swell as it flies
   flame: { img: loadImg(flameArt), frames: 6, w: 80, every: 4 },
@@ -132,68 +132,22 @@ export function spawnBike(owner, spec, dir) {
   });
 }
 
-// Hew's bike is a placeholder drawn in code until the bike art lands: a black highway bike, side view, with Hew on it.
+// Hew's finale bike: the art faces right, so it flips when it's riding left
 function drawBike(ctx, p) {
-  const w = p.w;
-  const h = p.h;
-  const dir = p.vx < 0 ? -1 : 1;
-  const wr = h * 0.25;
-  const wy = h - wr;
-  const rx = w * 0.24;
-  const fx = w * 0.76;
-  ctx.save();
-  ctx.translate(p.x + w / 2, p.y);
-  ctx.scale(dir, 1);
-  ctx.translate(-w / 2, 0);
-  // tyres with a chrome hub
-  for (const cx of [rx, fx]) {
-    ctx.beginPath();
-    ctx.arc(cx, wy, wr, 0, Math.PI * 2);
-    ctx.fillStyle = "#060606";
-    ctx.fill();
-    ctx.lineWidth = 2;
-    ctx.strokeStyle = "#9aa0a6";
-    ctx.stroke();
-    ctx.beginPath();
-    ctx.arc(cx, wy, wr * 0.38, 0, Math.PI * 2);
-    ctx.fillStyle = "#c4cad0";
-    ctx.fill();
+  const anim = FIGHTER_ANIMS[p.owner.id]?.hewBike;
+  const img = anim && getKeyedSprite(anim.url);
+  if (!img) {
+    if (anim) {
+      loadKeyedSprite(anim.url).catch(() => {});
+    }
+    return;
   }
-  // frame, seat and tank in one black shape from the rear wheel to the front fork
-  ctx.beginPath();
-  ctx.moveTo(rx + 4, wy - 2);
-  ctx.lineTo(w * 0.36, h * 0.42);
-  ctx.lineTo(w * 0.6, h * 0.34);
-  ctx.lineTo(fx - 5, wy - wr * 0.7);
-  ctx.lineTo(fx + 3, wy - 1);
-  ctx.lineTo(w * 0.58, wy + 4);
-  ctx.lineTo(rx + 8, wy + 3);
-  ctx.closePath();
-  ctx.fillStyle = "#101010";
-  ctx.fill();
-  // chrome pipes under the seat
-  ctx.fillStyle = "#c4cad0";
-  ctx.fillRect(w * 0.3, wy - 3, w * 0.3, 3);
-  // rider: a dark jacket and a helmet, leaning over the tank
-  ctx.beginPath();
-  ctx.moveTo(w * 0.32, h * 0.44);
-  ctx.lineTo(w * 0.5, h * 0.12);
-  ctx.lineTo(w * 0.6, h * 0.16);
-  ctx.lineTo(w * 0.48, h * 0.5);
-  ctx.closePath();
-  ctx.fillStyle = "#1c1c1c";
-  ctx.fill();
-  ctx.beginPath();
-  ctx.arc(w * 0.56, h * 0.1, 7, 0, Math.PI * 2);
-  ctx.fillStyle = "#101010";
-  ctx.fill();
-  // headlight
-  ctx.beginPath();
-  ctx.arc(fx + 2, wy - wr * 0.9, 3.5, 0, Math.PI * 2);
-  ctx.fillStyle = "#fff4b8";
-  ctx.shadowColor = "#fff4b8";
-  ctx.shadowBlur = 10;
-  ctx.fill();
+  ctx.save();
+  ctx.translate(p.x + p.w / 2, p.y);
+  if (p.vx < 0) {
+    ctx.scale(-1, 1);
+  }
+  ctx.drawImage(img, -p.w / 2, 0, p.w, p.h);
   ctx.restore();
 }
 

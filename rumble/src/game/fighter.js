@@ -905,6 +905,10 @@ export function drawFighter(ctx, f) {
   if (f.ko && !f.koShow) {
     return;
   }
+  if ((f.shrink ?? 1) <= 0.01) {
+    // Ego Drain: drained away to nothing (egoDrain.js)
+    return;
+  }
   if (f.ballT > 0) {
     // Rolling Ruin: the bouncing ball is drawn in projectiles.js, not Stan
     return;
@@ -969,7 +973,7 @@ export function drawFighter(ctx, f) {
   const frame = getSpriteFrame(f);
   let dy = f.y;
   if (frame) {
-    const drawH = (f.h + 28) * 1.22 * Math.max(1, frame.sh / 128) * (BODY_SCALE[f.id] ?? 1) * frame.scale;
+    const drawH = (f.h + 28) * 1.22 * Math.max(1, frame.sh / 128) * (BODY_SCALE[f.id] ?? 1) * frame.scale * (f.shrink ?? 1);
     const drawW = drawH * (frame.sw / frame.sh);
     const drawX = f.x + f.w / 2 - drawW / 2;
     dy = f.y + f.h - drawH + WORLD.spriteDrop;
@@ -1062,6 +1066,12 @@ export function drawFighter(ctx, f) {
     ctx.save();
     const breathe = frame.key === "idle" ? Math.sin(performance.now() / 380) * 0.014 : 0;
     ctx.translate(drawX + drawW / 2, dy + drawH - bob);
+    if (f.spinAng) {
+      // Ego Drain's uppercut spins about the middle of the body
+      ctx.translate(0, -drawH * 0.5);
+      ctx.rotate(f.spinAng);
+      ctx.translate(0, drawH * 0.5);
+    }
     if (f.pose && f.pose.rot) {
       // held by a grab: turn the hit pose about the middle of the body
       ctx.translate(0, -f.h * 0.6);

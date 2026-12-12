@@ -11,6 +11,7 @@ import { applyCamera, focusCamera, makeCamera, minZoomFor, tickCamera } from "..
 import { attachDebugHotkey, isDebug, onDebugChange, toggleDebug } from "../../game/debug";
 import { clearAllHandlers, emitHit, onHit, onJump, onLand, onMeterFull, onTag } from "../../game/events";
 import { FIGHTER_COLORS, applyHit, drawFighter, getActiveHitbox, getHurtbox, rectsOverlap, updateFighter } from "../../game/fighter";
+import { tickEgoDrain } from "../../game/egoDrain";
 import { consumeHitstop, freeze, resetHitstop } from "../../game/fx/hitstop";
 import { burstAt, drawParticles, resetParticles, snapshotParticles, tickParticles } from "../../game/fx/particles";
 import { addTrauma, getShakeOffset, resetShake, tickShake } from "../../game/fx/shake";
@@ -778,27 +779,34 @@ export function GameCanvas({ p1Roster = ["JT", "Hew", "Donny"], p2Roster = ["Jac
       if (cine) {
         cine.n++;
         const { a: attacker, t: victim } = cine;
-        if (cine.n % 16 === 8 && cine.n < 90) {
-          const tick = victim.maxHp * 0.4 / 5 * ultimateScale(attacker.id);
-          victim.hp = Math.max(0, victim.hp - tick * classStats(victim.id).dmgIn);
-          victim.damage += tick * 0.5;
-          victim.flashTimer = 6;
-          victim.flashStage = "white";
-          victim.damageOverlay = Math.min(1, victim.damageOverlay + 0.1);
-          emitHit({ x: victim.x + victim.w / 2, y: victim.y + victim.h / 2, weight: "special" });
-        }
-        if (cine.n >= 96) {
-          victim.vx = attacker.facing * 13;
-          victim.vy = -10;
-          victim.hitstun = 42;
-          victim.onGround = false;
-          victim.invuln = 10;
-          if (victim.hp <= 0) {
-            victim.ko = true;
+        if (attacker.move?.egoDrain) {
+          // Zach's Ego Drain (egoDrain.js)
+          if (tickEgoDrain(cine)) {
+            cine = null;
           }
-          attacker.attackCooldown = 10;
-          attacker.attackKind = "none";
-          cine = null;
+        } else {
+          if (cine.n % 16 === 8 && cine.n < 90) {
+            const tick = victim.maxHp * 0.4 / 5 * ultimateScale(attacker.id);
+            victim.hp = Math.max(0, victim.hp - tick * classStats(victim.id).dmgIn);
+            victim.damage += tick * 0.5;
+            victim.flashTimer = 6;
+            victim.flashStage = "white";
+            victim.damageOverlay = Math.min(1, victim.damageOverlay + 0.1);
+            emitHit({ x: victim.x + victim.w / 2, y: victim.y + victim.h / 2, weight: "special" });
+          }
+          if (cine.n >= 96) {
+            victim.vx = attacker.facing * 13;
+            victim.vy = -10;
+            victim.hitstun = 42;
+            victim.onGround = false;
+            victim.invuln = 10;
+            if (victim.hp <= 0) {
+              victim.ko = true;
+            }
+            attacker.attackCooldown = 10;
+            attacker.attackKind = "none";
+            cine = null;
+          }
         }
         // projectiles keep flying through the ultimate: Zach's sound ring can still hit the victim during the cinematic
         updateProjectiles([victim], (owner, target, hb) => {
@@ -939,7 +947,7 @@ export function GameCanvas({ p1Roster = ["JT", "Hew", "Donny"], p2Roster = ["Jac
       }
       for (const f of [p1Active, p2Active]) {
         if (f.cineBy) {
-          cine = { a: f.cineBy, t: f, n: 0 };
+          cine = { a: f.cineBy, t: f, n: 0, baseY: f.cineBy.y };
           f.cineBy = null;
           f.hitstun = 120;
           f.vx = 0;
@@ -1163,10 +1171,11 @@ export function GameCanvas({ p1Roster = ["JT", "Hew", "Donny"], p2Roster = ["Jac
         ctx.font = "bold 64px Bangers, Impact, sans-serif";
         ctx.lineWidth = 8;
         ctx.strokeStyle = "#000";
+        const cineTitle = cine.a.move?.egoDrain ? "EGO DRAIN!" : "ULTIMATE!";
         const wobble = Math.sin(cine.n / 3) * 4;
-        ctx.strokeText("ULTIMATE!", STAGE_W / 2 + wobble, STAGE_H / 2 - 80);
+        ctx.strokeText(cineTitle, STAGE_W / 2 + wobble, STAGE_H / 2 - 80);
         ctx.fillStyle = cine.n % 6 < 3 ? "hsl(48,100%,60%)" : "hsl(26,100%,58%)";
-        ctx.fillText("ULTIMATE!", STAGE_W / 2 + wobble, STAGE_H / 2 - 80);
+        ctx.fillText(cineTitle, STAGE_W / 2 + wobble, STAGE_H / 2 - 80);
         ctx.restore();
       }
     };
