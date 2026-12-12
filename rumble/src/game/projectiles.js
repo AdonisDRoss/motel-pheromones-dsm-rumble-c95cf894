@@ -303,14 +303,28 @@ function spawnBall(owner, spec) {
   projectiles.push({ x: owner.ballX - spec.w / 2, y: groundY - spec.h - 10, w: spec.w, h: spec.h, vx: dir * spec.speed, vy: -10, grav: 0, floorY: 1e9, damage: spec.dmg, knockback: spec.kb, life: spec.life, age: 0, owner, spec, anim: "rollingBall", ball: true, hits: 0, hitCd: 0, animT: 0, groundY, dirSign: dir });
 }
 
+// Rolling Ruin's steering: the left stick (or the arrows / WASD) rolls the ball the way you push, and holding up lifts it
+// against gravity. With no input it drifts toward the opponent. It never stalls sideways.
+const BALL_STEER_SPEED = 1;   // the stick's sideways pull, as a multiple of the ball's speed
+const BALL_LIFT = 1.0;        // per frame, how hard holding up pushes the ball off the floor
+const BALL_DIVE = 0.6;        // per frame, how hard holding down drives it down
+
 function updateBall(p) {
   const foe = p.owner.foe;
+  const pad = p.owner.ballIn;
+  const S = p.spec.speed;
   p.animT++;
   p.hitCd = Math.max(0, p.hitCd - 1);
-  if (foe && !foe.ko) {
-    // steers gently toward the opponent, so the bounces keep coming back to them
+  const want = pad ? (pad.right ? 1 : 0) - (pad.left ? 1 : 0) : 0;
+  if (want !== 0) {
+    p.vx += (want * S * BALL_STEER_SPEED - p.vx) * 0.15;
+  } else if (foe && !foe.ko) {
+    // no input: it drifts toward the opponent, so the bounces keep coming back to them
     const dir = foe.x + foe.w / 2 >= p.x + p.w / 2 ? 1 : -1;
-    p.vx += (dir * p.spec.speed - p.vx) * 0.04;
+    p.vx += (dir * S - p.vx) * 0.04;
+  }
+  if (Math.abs(p.vx) < S * 0.4) {
+    p.vx = (p.vx < 0 ? -1 : 1) * S * 0.4;
   }
   // bounce off the sides of the stage
   if (p.x + p.vx < 0) {
@@ -319,12 +333,22 @@ function updateBall(p) {
   if (p.x + p.w + p.vx > STAGE_W) {
     p.vx = -Math.abs(p.vx);
   }
-  // bounce off the floor
+  if (pad?.up) {
+    p.vy = Math.max(-14, p.vy - BALL_LIFT);
+  } else if (pad?.down) {
+    p.vy += BALL_DIVE;
+  }
   p.vy += BALL_GRAV;
   p.y += p.vy;
+  // bounce off the ceiling
+  if (p.y < 0) {
+    p.y = 0;
+    p.vy = Math.abs(p.vy) * 0.6;
+  }
+  // bounce off the floor (holding up gives a bigger hop)
   if (p.y + p.h >= p.groundY) {
     p.y = p.groundY - p.h;
-    p.vy = -p.spec.hop;
+    p.vy = -p.spec.hop * (pad?.up ? 1.25 : 1);
   }
   p.owner.ballX = p.x + p.w / 2;
   p.owner.ballY = p.y + p.h / 2;
@@ -454,7 +478,7 @@ export function updateProjectiles(fighters, onHit, hurtboxOf) {
           // Stan's ball: every 4th hit is a stick hit that launches them upward
           const stick = !!p.ball && (p.hits + 1) % 4 === 0;
           const angle = stick ? (p.vx > 0 ? -0.9 : Math.PI + 0.9) : (p.vx > 0 ? -0.35 : Math.PI + 0.35);
-          onHit(p.owner, f, { x: p.x, y: p.y, w: p.w, h: p.h, damage: stick ? p.spec.stickDmg : p.damage, knockback: stick ? p.spec.stickKb : p.knockback, angle, owner: p.owner, spec: p.spec });
+          onHit(p.owner, f, { x: p.x, y: p.y, w: p.w, h: p.h, damage: stick ? p.spec.stickDmg : p.damage, knockback: stick ? p.spec.stickKb : p.knockback, angle, owner: p.owner, spec: p.spec, ball: !!p.ball, stick });
           if (p.ball) {
             p.hits++;
             p.hitCd = p.spec.hitCd;

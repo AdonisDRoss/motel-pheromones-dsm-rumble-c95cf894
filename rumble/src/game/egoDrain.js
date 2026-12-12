@@ -74,7 +74,7 @@ export function tickEgoDrain(cine) {
       attacker.y = cine.baseY - EGO.RISE * (1 - (n - EGO.UPPER_HIT) / (EGO.END - EGO.UPPER_HIT));
     }
     attacker.attackKind = "heavy";
-    attacker.moveAnim = "risingKnee";
+    attacker.moveAnim = "egoUppercut";
     attacker.moveTotal = 0;
     attacker.spinAng = attacker.facing * Math.PI * 2 * Math.min(1, (n - EGO.UPPER_START) / (EGO.UPPER_HIT + 8 - EGO.UPPER_START));
   }

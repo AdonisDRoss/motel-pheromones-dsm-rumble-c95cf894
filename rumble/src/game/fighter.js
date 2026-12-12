@@ -95,11 +95,14 @@ function standUpFromBall(f) {
     f.moveTotal = up.startup;
   }
   f.ballStand = null;
+  f.ballIn = null;
 }
 
 export function updateFighter(f, input) {
   if (f.ballT > 0) {
     f.ballT--;
+    // the ball is steered with the same input as a fighter (left stick / arrows / WASD)
+    f.ballIn = input ? { left: !!input.left, right: !!input.right, up: !!input.up, down: !!input.down } : null;
     if (f.ballT === 0) {
       standUpFromBall(f);
     }

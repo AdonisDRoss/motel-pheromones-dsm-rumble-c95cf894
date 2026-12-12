@@ -958,7 +958,8 @@ export function GameCanvas({ p1Roster = ["JT", "Hew", "Donny"], p2Roster = ["Jac
       }
       updateProjectiles([p1Active, p2Active], (owner, target, hb) => {
         applyHit(target, hb);
-        emitHit({ x: hb.x, y: hb.y, weight: "special" });
+        // Rolling Ruin's bounces are light hits (no hit freeze); only its stick hit freezes like a special
+        emitHit({ x: hb.x, y: hb.y, weight: hb.ball && !hb.stick ? "jab" : "special" });
       }, getHurtbox);
       updateBeams([p1Active, p2Active], (owner, target, hb) => {
         applyHit(target, hb);
