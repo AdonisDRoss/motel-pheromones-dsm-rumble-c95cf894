@@ -89,7 +89,7 @@ function Figure({ player, f }) {
   }
 }
 
-export function VictoryScene({ player, onDone }) {
+export function VictoryScene({ player, onDone, doneLabel = "BACK TO TITLE" }) {
   const scene = sceneFor(player);
   const { room } = scene;
   const [line] = useState(() => pickVictoryLine(player));
@@ -133,7 +133,7 @@ export function VictoryScene({ player, onDone }) {
         onClick={onDone}
         className="border-2 border-hot-pink bg-hot-pink text-ink px-6 py-2 font-display text-lg hover:bg-ink hover:text-hot-pink disabled:opacity-40"
       >
-        BACK TO TITLE
+        {doneLabel}
       </button>
       <div className="fixed inset-0 z-50 bg-black pointer-events-none" style={{ animation: "mpr-fade-from-black 1.2s ease-out forwards" }} />
     </div>

@@ -14,6 +14,7 @@ import { StageSelect } from "./StageSelect";
 import { VersusIntro } from "./VersusIntro";
 import { TitleScreen } from "./TitleScreen";
 import { VictoryScene } from "./VictoryScene";
+import { VictoryPicker } from "./VictoryPicker"; // TEST ONLY: remove with VictoryPicker.jsx
 
 export function SceneController() {
   const [scene, setScene] = useState("title");
@@ -30,6 +31,8 @@ export function SceneController() {
   const [arcade, setArcade] = useState(null);
   // the last fight (the boss) is won: the screen fades to black before the victory scene
   const [clearing, setClearing] = useState(false);
+  // TEST ONLY: the fighter whose victory scene is being watched from the options screen (null during a real run)
+  const [victoryTest, setVictoryTest] = useState(null);
   // the versus intro (stage preview, VS, taunts) plays between picking and the round
   const [introOn, setIntroOn] = useState(false);
   const startFight = () => {
@@ -119,7 +122,14 @@ export function SceneController() {
       }} />;
   }
   if (scene === "options") {
-    return <OptionsScreen onBack={() => setScene("title")} />;
+    return <OptionsScreen onBack={() => setScene("title")} onVictoryTest={() => setScene("victoryPicker")} />;
+  }
+  if (scene === "victoryPicker") {
+    // TEST ONLY: pick a victory scene to watch (see VictoryPicker.jsx)
+    return <VictoryPicker onBack={() => setScene("options")} onPick={(id) => {
+        setVictoryTest(id);
+        setScene("victory");
+      }} />;
   }
   if (scene === "controls") {
     return <ControlsScreen onBack={() => setScene("title")} />;
@@ -169,9 +179,15 @@ export function SceneController() {
     const inArcade = !!(arcade && arcadeVenue);
     return <VersusIntro p1={inArcade ? arcade.player : p1[0]} p2={inArcade ? arcadeLadder[arcade.index].opponent : p2[0]} stageId={inArcade ? arcadeVenue.stage : stageId} onDone={() => setIntroOn(false)} />;
   }
-  if (scene === "victory" && arcade) {
-    // the arcade ending: the winner's room fades up while the title theme plays (the music effect above starts it)
-    return <VictoryScene player={arcade.player} onDone={() => {
+  if (scene === "victory" && (arcade || victoryTest)) {
+    // the arcade ending: the winner's room fades up while the title theme plays (the music effect above starts it).
+    // A test preview (victoryTest) goes back to the picker instead of the title.
+    return <VictoryScene player={arcade ? arcade.player : victoryTest} doneLabel={victoryTest ? "BACK TO PICKER" : "BACK TO TITLE"} onDone={() => {
+        if (victoryTest) {
+          setVictoryTest(null);
+          setScene("victoryPicker");
+          return;
+        }
         setArcade(null);
         setClearing(false);
         setScene("title");

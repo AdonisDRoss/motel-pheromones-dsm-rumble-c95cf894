@@ -26,7 +26,7 @@ function VolumeBar({ value, onChange }) {
   </span>;
 }
 
-export function OptionsScreen({ onBack }) {
+export function OptionsScreen({ onBack, onVictoryTest }) {
   const [s, setS] = useState(getSettings());
   const [sel, setSel] = useState(0);
   useEffect(() => onSettingsChange(setS), []);
@@ -52,6 +52,8 @@ export function OptionsScreen({ onBack }) {
     { label: "MUSIC", left: () => vol("music", -1), right: () => vol("music", 1), value: <VolumeBar value={s.music} onChange={(v) => updateSettings({ music: v })} /> },
     { label: "SOUND FX", left: () => vol("sfx", -1), right: () => vol("sfx", 1), value: <VolumeBar value={s.sfx} onChange={(v) => { updateSettings({ sfx: v }); unlockAudio(); sfxJab(); }} /> },
     { label: "ONLINE RELAY", run: editRelay, value: <span style={{ color: "#fff" }}>{relay ? "MY OWN" : "BUILT-IN"}</span> },
+    // TEST ONLY: watch the victory scenes (see VictoryPicker.jsx). Remove this row with that file.
+    ...(onVictoryTest ? [{ label: "VICTORY SCENES", run: onVictoryTest, value: <span style={{ color: "#fff" }}>TEST</span> }] : []),
     { label: "BACK", run: onBack },
   ];
   useEffect(() => {
