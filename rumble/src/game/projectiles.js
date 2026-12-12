@@ -4,6 +4,7 @@ import { addTrauma } from "./fx/shake";
 import { FIGHTER_ANIMS } from "./sprites/manifest";
 import drumstickArt from "../assets/sprites/jt/new/drumstick.webp";
 import soundRingArt from "../assets/sprites/zach/soundRing.webp";
+import soundWaveArt from "../assets/sprites/zach/soundWave.webp";
 import pickArt from "../assets/sprites/jackson/pick.webp";
 import hatArt from "../assets/sprites/donny/hat.webp";
 import shirtArt from "../assets/sprites/greg/flamingShirt.webp";
@@ -39,6 +40,8 @@ const ART = { shirt: { img: loadImg(shirtArt), frames: 4, w: 58, every: 4 }, ink
   hoop: { img: loadImg(hoopArt), frames: 1, w: 40, every: 99, roll: true },
   // Zach: Feedback Overload sends a ring of sound out in front of him
   soundRing: { img: loadImg(soundRingArt), frames: 1, w: 96, every: 99 },
+  // Zach: the guitar strum (down-forward + A) sends a cut-down wave of the same sound forward
+  soundWave: { img: loadImg(soundWaveArt), frames: 1, w: 80, every: 99 },
   // Stan: Floor Tom sends a purple shockwave ring along the floor
   tomRing: { img: loadImg(tomRingArt), frames: 1, w: 74, every: 99, burst: { img: loadImg(stanCrashArt), frames: 1, w: 60, every: 12 } } };
 // short hit effects left behind by projectiles (the cigarette's ember explosion)
