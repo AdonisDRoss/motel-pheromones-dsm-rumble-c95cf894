@@ -4,6 +4,7 @@ import { spawnBeam } from "./beams";
 import { emitHit, emitJump, emitLand } from "./events";
 import { BACK_SPECIALS, GRAB_CARRY, GRAB_THROW, JT_BEAM, JUMPINS, SPECIALS, ULTIMATE, ULTIMATE_BY_FIGHTER, getMove, profileFor } from "./moves";
 import { drawThread, spawnProjectile } from "./projectiles";
+import { burstAt } from "./fx/particles";
 import { getSpriteFrame, tickAnimator } from "./sprites/animator";
 import { PLATFORMS, WORLD } from "./stages/current";
 import { TRAINING } from "./training";
@@ -162,6 +163,24 @@ export function updateFighter(f, input) {
   }
   if (f.attackCooldown > 0) {
     f.attackCooldown--;
+  }
+  // a rampage plays its steps in order: the next one starts when the last one's recovery runs out
+  if (f.attackCooldown === 0 && f.chain?.length) {
+    const step = f.chain.shift();
+    f.move = step;
+    f.moveAnim = step.anim;
+    f.attackKind = "heavy";
+    f.attackStartup = step.startup;
+    f.attackActive = step.active;
+    f.attackCooldown = step.startup + step.active + step.recovery;
+    f.moveTotal = f.attackCooldown;
+    placeRampage(f, step);
+  }
+  // while dropping from above he hangs over the opponent's head
+  if (f.move?.at === "above" && f.attackCooldown > 0 && f.foe) {
+    f.x = f.foe.x + f.foe.w / 2 - f.w / 2;
+    f.y = f.foe.y - 60;
+    f.vy = 0;
   }
   if (f.cancelWindow > 0) {
     f.cancelWindow--;
@@ -386,6 +405,13 @@ export function updateFighter(f, input) {
           f.attackActive = m.active;
           f.attackCooldown = m.startup + m.active + m.recovery;
           f.moveTotal = f.attackCooldown;
+          f.chain = m.chain ? m.chain.slice() : null;
+          if (m.chain) {
+            f.rampSide = f.foe && f.x + f.w / 2 < f.foe.x + f.foe.w / 2 ? -1 : 1;
+          }
+          if (m.at) {
+            placeRampage(f, m);
+          }
           f.lastRank = rank;
           f.cancelWindow = 0;
           if (btn === "light" && pos === "stand") {
@@ -472,6 +498,31 @@ export function updateFighter(f, input) {
   }
 }
 
+// Johnny's Rampage: a step puts him around the opponent, on the side he started (rampSide) or the other side, facing them
+function placeRampage(f, m) {
+  const foe = f.foe;
+  if (!m.at || !foe) {
+    return;
+  }
+  const side = f.rampSide ?? -1;
+  burstAt(f.x + f.w / 2, f.y + f.h / 2, 0.8);
+  if (m.at === "above") {
+    f.x = foe.x + foe.w / 2 - f.w / 2;
+    f.y = foe.y - 60;
+    f.facing = side < 0 ? 1 : -1;
+  } else {
+    const front = m.at === "front";
+    const onLeft = front === (side < 0);
+    f.x = onLeft ? foe.x - f.w - 4 : foe.x + foe.w + 4;
+    f.facing = onLeft ? 1 : -1;
+    f.y = foe.y + foe.h - f.h;
+  }
+  f.x = Math.max(0, Math.min(STAGE_W - f.w, f.x));
+  f.vx = 0;
+  f.vy = 0;
+  burstAt(f.x + f.w / 2, f.y + f.h / 2, 0.8);
+}
+
 export function getActiveHitbox(f) {
   // a ranged move has no melee box, except an ultimate: its own box starts the cinematic, the projectile is only the show
   if (f.attackActive === 0 || f.attackStartup > 0 || (f.move?.proj && !f.move?.ultimate)) {
@@ -490,7 +541,8 @@ export function getActiveHitbox(f) {
   if (m.throwKind === "throw") {
     angle = f.facing === 1 ? Math.PI + 1 : -1;
   }
-  return { x: f.facing === 1 ? f.x + f.w - 6 : f.x - reach + 6, y: f.y + yOff, w: reach, h, damage: dmg, knockback: kb, angle, owner: f };
+  const hx = m.center ? f.x + f.w / 2 - reach / 2 : f.facing === 1 ? f.x + f.w - 6 : f.x - reach + 6;
+  return { x: hx, y: f.y + yOff, w: reach, h, damage: dmg, knockback: kb, angle, owner: f };
 }
 
 export function getHurtbox(f) {
@@ -510,7 +562,7 @@ export function applyHit(target, hb) {
     return;
   }
   // an ultimate can't be interrupted: its frames play out start to finish
-  if (target.attackKind !== "none" && target.attackCooldown > 0 && (target.move?.ultimate || target.move?.beam)) {
+  if (target.attackKind !== "none" && target.attackCooldown > 0 && (target.move?.ultimate || target.move?.beam || target.move?.rampage)) {
     return;
   }
   const dmg = classDamage(hb, target);
