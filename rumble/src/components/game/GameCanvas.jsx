@@ -15,7 +15,7 @@ import { consumeHitstop, freeze, resetHitstop } from "../../game/fx/hitstop";
 import { burstAt, drawParticles, resetParticles, snapshotParticles, tickParticles } from "../../game/fx/particles";
 import { addTrauma, getShakeOffset, resetShake, tickShake } from "../../game/fx/shake";
 import { drawSplashes, resetSplashes, snapshotSplashes, splashAt, tickSplashes } from "../../game/fx/splashes";
-import { drawHazards, makeHazards, resetHazards, tickHazards } from "../../game/hazards";
+import { drawHazards, makeHazards, resetHazards, stageHasHazards, tickHazards } from "../../game/hazards";
 import { drawHud } from "../../game/hud";
 import { InputManager, P1_KEYS, P2_KEYS, makeInputState } from "../../game/input";
 import { onHitLanded, tickMeters } from "../../game/meters";
@@ -76,6 +76,8 @@ export function GameCanvas({ p1Roster = ["JT", "Hew", "Donny"], p2Roster = ["Jac
   const [matchSel, setMatchSel] = useState(0);
   const rematchRef = useRef(null);
   const pausedRef = useRef(false);
+  // HAZARDS ON/OFF from the pause screen. Kept for this fight screen, so it survives rematches.
+  const hazardsOnRef = useRef(true);
   const [moveTab, setMoveTab] = useState(0);
   const togglePause = () => {
     pausedRef.current = !pausedRef.current;
@@ -350,7 +352,7 @@ export function GameCanvas({ p1Roster = ["JT", "Hew", "Donny"], p2Roster = ["Jac
     const recordFrame = () => {
       const fighters = [activeFighter(teamP1), activeFighter(teamP2)];
       const sh = getShakeOffset();
-      rec.push({ fighters: fighters.map(cloneFighter), cam: { ...camera }, sh: { ...sh }, hz: hazards.map((h) => ({ ...h })), proj: snapshotProjectiles(), beams: snapshotBeams(), parts: snapshotParticles(), splashes: snapshotSplashes(), sup: snapshotSuperScene(), cine: !!cine });
+      rec.push({ fighters: fighters.map(cloneFighter), cam: { ...camera }, sh: { ...sh }, hz: hazardsOnRef.current ? hazards.map((h) => ({ ...h })) : [], proj: snapshotProjectiles(), beams: snapshotBeams(), parts: snapshotParticles(), splashes: snapshotSplashes(), sup: snapshotSuperScene(), cine: !!cine });
       if (rec.length > REC_MAX) {
         rec.shift();
       }
@@ -982,7 +984,7 @@ export function GameCanvas({ p1Roster = ["JT", "Hew", "Donny"], p2Roster = ["Jac
         }
       }
       tickMeters([...teamP1.fighters, ...teamP2.fighters]);
-      const hazardHits = tickHazards(hazards, [p1Active, p2Active]);
+      const hazardHits = hazardsOnRef.current ? tickHazards(hazards, [p1Active, p2Active]) : [];
       for (const h of hazardHits) {
         emitHit({ x: h.x, y: h.y, weight: h.fighter.hp <= 0 ? "ko" : h.weight ?? "jab" });
       }
@@ -1104,7 +1106,7 @@ export function GameCanvas({ p1Roster = ["JT", "Hew", "Donny"], p2Roster = ["Jac
         drawReplayOverlay();
         return;
       }
-      drawWorld({ live: true, sh: getShakeOffset(), cam: camera, hz: hazards, fighters: [activeFighter(teamP1), activeFighter(teamP2)], cine: !!cine });
+      drawWorld({ live: true, sh: getShakeOffset(), cam: camera, hz: hazardsOnRef.current ? hazards : [], fighters: [activeFighter(teamP1), activeFighter(teamP2)], cine: !!cine });
       if (phase === "victory") {
         drawVictoryOverlay();
         return;
@@ -1291,6 +1293,12 @@ export function GameCanvas({ p1Roster = ["JT", "Hew", "Donny"], p2Roster = ["Jac
               <Bug className="w-4 h-4" />
               {debugOn ? "HITBOXES ON" : "HITBOXES"}
             </button>
+            {stageHasHazards(stageId) && <button type="button" onClick={() => {
+              hazardsOnRef.current = !hazardsOnRef.current;
+              bumpUi((n) => n + 1);
+            }} className={"inline-flex items-center gap-1 border-2 px-2 py-0.5 font-display text-sm " + (hazardsOnRef.current ? "border-electric-yellow text-electric-yellow" : "bg-hot-pink text-ink border-hot-pink")}>
+              HAZARDS: {hazardsOnRef.current ? "ON" : "OFF"}
+            </button>}
             {onExit && <button type="button" onClick={onExit} className="border-2 border-hot-pink text-hot-pink px-2 py-0.5 font-display text-sm">
           MENU
         </button>}

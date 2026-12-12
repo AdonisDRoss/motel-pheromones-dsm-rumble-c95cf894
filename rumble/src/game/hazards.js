@@ -11,6 +11,10 @@ import { drawBasementHazards, makeBasementHazards, tickBasementHazards } from ".
 import { pace } from "./hazardPace";
 import { STAGE_H, STAGE_W } from "./types";
 
+// stages with no hazards at all (the arena ring and the dojo); every other stage has its own set
+const NO_HAZARD_STAGES = ["arena", "dojo"];
+export const stageHasHazards = (id) => !NO_HAZARD_STAGES.includes(id);
+
 const FLOOR_TOP = STAGE_H - 80;
 
 const DMG = 4;
@@ -52,7 +56,7 @@ export function makeHazards() {
     return makeBasementHazards();
   }
   // the gym ring has no hazards: falling off the ropes is the only way to drop. The dojo has none either.
-  if (WORLD.id === "arena" || WORLD.id === "dojo") {
+  if (!stageHasHazards(WORLD.id)) {
     return [];
   }
   if (WORLD.id === "lmnop") {
@@ -100,7 +104,7 @@ export function tickHazards(list, fighters) {
   if (WORLD.id === "basement") {
     return tickBasementHazards(list, fighters);
   }
-  if (WORLD.id === "arena" || WORLD.id === "dojo") {
+  if (!stageHasHazards(WORLD.id)) {
     return [];
   }
   if (WORLD.id === "lmnop") {
@@ -290,7 +294,7 @@ export function drawHazards(ctx, list) {
     drawBasementHazards(ctx, list);
     return;
   }
-  if (WORLD.id === "arena" || WORLD.id === "dojo") {
+  if (!stageHasHazards(WORLD.id)) {
     return;
   }
   if (WORLD.id === "lmnop") {
