@@ -87,7 +87,20 @@ const STYLES = {
     far: [["special:light", 4], ["special:heavy", 2], ["walkIn", 3], ["wait", 1]],
     toss: "slam",
   },
+  // the final boss: never lets up. Closes the distance, presses forward, punishes every gap and throws in grabs
+  Halvorsen: {
+    range: 80, patience: 6, block: 0.3, antiAir: 0.5, punish: 1, aggro: 0.95,
+    close: [["jab3", 4], ["heavy", 3], ["kick", 2], ["grab", 2]],
+    mid: [["walkIn", 4], ["jumpIn:kick", 3], ["special:heavy", 2], ["special:light", 2], ["kick", 2]],
+    far: [["walkIn", 6], ["special:light", 2], ["jumpIn:light", 1]],
+    toss: "heavy",
+  },
 };
+
+// the final boss plays at this level whatever the player's CPU setting is: he reacts at once, makes his decisions fastest,
+// always presses forward, and fires his ultimate whenever he can
+export const BOSS_DIFFICULTY = { id: "boss", label: "BOSS", react: 1.6, delay: 0, patience: 0.4, aggro: 1.5, ult: 1, slip: 0, chase: 1 };
+const BOSS_IDS = ["Halvorsen"];
 
 const DEFAULT_STYLE = {
   range: 100, patience: 16, block: 0.4, antiAir: 0.35, punish: 0.6, aggro: 0.5,
@@ -357,7 +370,7 @@ export function tickAi(brain, selfTeam, enemyTeam, into) {
     brain.plan = [];
     return;
   }
-  const diff = difficultyProfile();
+  const diff = BOSS_IDS.includes(me.id) ? BOSS_DIFFICULTY : difficultyProfile();
   const style = STYLES[brain.styleId ?? me.id] ?? DEFAULT_STYLE;
   const chance = (p) => Math.min(0.97, p * diff.react);
   const dx = foe.x + foe.w / 2 - (me.x + me.w / 2);
