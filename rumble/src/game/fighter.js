@@ -342,8 +342,10 @@ export function updateFighter(f, input) {
         let m = getMove(f.id, pos, btn);
         const special = SPECIALS[f.id]?.[btn];
         let rank = btn === "heavy" ? 3 : btn === "kick" ? 2 : btn === "light" ? 1 : 0;
-        // Up + A / Up + X / Up + B: pressed together, or within the first 8 frames of the jump while still rising
-        const risingJump = pos === "air" && f.jumpAge <= 8 && f.vy < 0;
+        // Up + A / Up + X / Up + B: pressed together, or within the first few frames of the jump while still rising.
+        // A jump-in can set its own riseWindow (in frames); Zach's bicycle kick has a longer one so it's easier to land.
+        const riseWin = JUMPINS[f.id]?.[btn]?.riseWindow ?? 8;
+        const risingJump = pos === "air" && f.jumpAge <= riseWin && f.vy < 0;
         const jumpIn = (f.jumpBuf > 0 && pos === "stand" || risingJump) && (btn === "light" || btn === "kick" || (btn === "heavy" && !ult)) ? JUMPINS[f.id]?.[btn] : undefined;
         if (jumpIn) {
           m = jumpIn;
