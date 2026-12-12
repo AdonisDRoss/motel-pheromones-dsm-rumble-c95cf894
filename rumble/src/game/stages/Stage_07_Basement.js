@@ -11,6 +11,7 @@ const PAINT_W = 2172 * BASEMENT_S;
 const PAINT_H = 724 * BASEMENT_S;
 export const BASEMENT_W = Math.round(PAINT_W);
 const FLOOR_TOP = STAGE_H - 80;
+export const BASEMENT_FLOOR_Y = FLOOR_TOP;
 // the fighters stand on the painted floor at painting y 640 (the middle of the floor plane, not the back wall),
 // so they read as standing on the ground
 export const BASEMENT_BG_Y = FLOOR_TOP - 640 * BASEMENT_S;

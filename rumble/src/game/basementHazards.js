@@ -5,7 +5,9 @@ import { applyHit, rectsOverlap } from "./fighter";
 import { burstAt } from "./fx/particles";
 import { pace } from "./hazardPace";
 import fireArt from "../assets/stages/basement-fire.webp";
-import { BASEMENT_FIRE_X, BASEMENT_FIRE_Y, BASEMENT_ZAP } from "./stages/Stage_07_Basement";
+import djArt from "../assets/stages/dj-table.webp";
+import recordArt from "../assets/stages/dj-record.webp";
+import { BASEMENT_FIRE_X, BASEMENT_FIRE_Y, BASEMENT_FLOOR_Y, BASEMENT_W, BASEMENT_ZAP } from "./stages/Stage_07_Basement";
 
 // the flare: six frames from the fire sprite strip (basement-fire.webp), rising from low embers to the peak
 // (frame 3, 118 px) and dying back down (frames 4 and 5). Each frame's flame height is its hitbox height.
@@ -29,12 +31,39 @@ const ZAP_H = 62;
 const ZAP_DMG = 6;
 const ZAP_KB = 3;
 
+// DJ Du Bee on the right side of the floor, under the stairs. He's mirrored so he throws left, toward the fighters.
+// When he bumps his table, a record flies out of his hand, arcs across the floor and lands.
+const DJ_CW = 98;
+const DJ_CH = 128;
+const DJ_FEET = 124;
+const DJ_LEFT = 831;
+const DJ_FEET_Y = BASEMENT_FLOOR_Y - 14;
+const DJ_HAND = { x: 85, y: 48 };
+const DJ_BUMP = 36;
+const DJ_THROW = 10;
+const DJ_RECOVER = 40;
+const REC_HIT = 30;
+const REC_DMG = 7;
+const REC_KB = 5;
+const REC_VX = -6.5;
+const REC_VY = -4.5;
+const REC_G = 0.22;
+const djImg = typeof Image !== "undefined" ? new Image() : null;
+if (djImg) {
+  djImg.src = djArt;
+}
+const recImg = typeof Image !== "undefined" ? new Image() : null;
+if (recImg) {
+  recImg.src = recordArt;
+}
+
 const restFor = (base) => pace(base + Math.floor(Math.random() * base * 0.4));
 
 export function makeBasementHazards() {
   return [
     { kind: "bonfire", phase: "rest", t: 0, wait: restFor(360), h: 0, hit: [] },
     { kind: "zap", phase: "rest", t: 0, wait: restFor(300), arcs: [], hit: [] },
+    { kind: "dj", phase: "rest", t: 0, wait: restFor(300), frame: 0, recs: [] },
   ];
 }
 
@@ -120,6 +149,52 @@ function tickZap(hz, fighters, out) {
   }
 }
 
+function tickDj(hz, fighters, out) {
+  hz.t++;
+  if (hz.phase === "rest") {
+    if (hz.t > hz.wait) {
+      hz.phase = "bump";
+      hz.t = 0;
+    }
+  } else if (hz.phase === "bump") {
+    if (hz.t > DJ_BUMP) {
+      hz.phase = "throw";
+      hz.t = 0;
+      // the record leaves his hand as the throw starts
+      hz.recs.push({ x: DJ_LEFT + (DJ_CW - DJ_HAND.x), y: DJ_FEET_Y - DJ_FEET + DJ_HAND.y, vx: REC_VX, vy: REC_VY, t: 0, done: false });
+    }
+  } else if (hz.phase === "throw") {
+    if (hz.t > DJ_THROW) {
+      hz.phase = "recover";
+      hz.t = 0;
+    }
+  } else if (hz.t > DJ_RECOVER) {
+    hz.phase = "rest";
+    hz.t = 0;
+    hz.wait = restFor(300);
+  }
+  hz.frame = hz.phase === "bump" ? 1 : hz.phase === "throw" ? 2 : hz.phase === "recover" ? 3 : 0;
+  // each flying record arcs left, hits the first fighter in its path, and is gone when it lands or leaves the floor
+  for (const r of hz.recs) {
+    r.t++;
+    r.vy += REC_G;
+    r.x += r.vx;
+    r.y += r.vy;
+    const before = out.length;
+    hitFighters({ x: r.x - REC_HIT / 2, y: r.y - REC_HIT / 2, w: REC_HIT, h: REC_HIT, damage: REC_DMG, knockback: REC_KB }, fighters, out, "record", Math.PI);
+    if (out.length > before) {
+      r.done = true;
+    }
+    if (r.y >= BASEMENT_FLOOR_Y - 4 || r.x < -40 || r.x > BASEMENT_W + 40) {
+      if (!r.done) {
+        burstAt(r.x, Math.min(r.y, BASEMENT_FLOOR_Y - 4), 1);
+      }
+      r.done = true;
+    }
+  }
+  hz.recs = hz.recs.filter((r) => !r.done);
+}
+
 export function tickBasementHazards(list, fighters) {
   const out = [];
   for (const hz of list) {
@@ -127,6 +202,8 @@ export function tickBasementHazards(list, fighters) {
       tickBonfire(hz, fighters, out);
     } else if (hz.kind === "zap") {
       tickZap(hz, fighters, out);
+    } else if (hz.kind === "dj") {
+      tickDj(hz, fighters, out);
     }
   }
   return out;
@@ -214,12 +291,35 @@ function drawZap(ctx, hz, t) {
   ctx.restore();
 }
 
+function drawDj(ctx, hz, t) {
+  if (djImg && djImg.complete && djImg.naturalWidth) {
+    const cw = djImg.naturalWidth / 4;
+    ctx.save();
+    // mirrored: the cell's left edge lands on DJ_LEFT + cw, so he faces and throws toward the fighters
+    ctx.translate(DJ_LEFT + cw, 0);
+    ctx.scale(-1, 1);
+    ctx.drawImage(djImg, hz.frame * cw, 0, cw, djImg.naturalHeight, 0, DJ_FEET_Y - DJ_FEET, cw, DJ_CH);
+    ctx.restore();
+  }
+  if (recImg && recImg.complete && recImg.naturalWidth) {
+    const cw = recImg.naturalWidth / 4;
+    const ch = recImg.naturalHeight;
+    for (const r of hz.recs) {
+      // spin through the four record frames
+      const f = Math.floor(r.t / 3) % 4;
+      ctx.drawImage(recImg, f * cw, 0, cw, ch, r.x - cw / 2, r.y - ch / 2, cw, ch);
+    }
+  }
+}
+
 export function drawBasementHazards(ctx, list, t = Date.now() / 16) {
   for (const hz of list) {
     if (hz.kind === "bonfire") {
       drawBonfire(ctx, hz, t);
     } else if (hz.kind === "zap") {
       drawZap(ctx, hz, t);
+    } else if (hz.kind === "dj") {
+      drawDj(ctx, hz, t);
     }
   }
 }
