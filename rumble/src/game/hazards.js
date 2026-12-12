@@ -5,6 +5,7 @@ import { addTrauma } from "./fx/shake";
 import { PLATFORMS, PLATFORM_INDEX, WORLD } from "./stages/current";
 import { drawLmnopHazards, makeLmnopHazards, tickLmnopHazards } from "./lmnopHazards";
 import { drawCoopHazards, makeCoopHazards, tickCoopHazards } from "./coopHazards";
+import { drawBridgeHazards, makeBridgeHazards, tickBridgeHazards } from "./bridgeHazards";
 import { drawLeftysHazards, makeLeftysHazards, tickLeftysHazards } from "./leftysHazards";
 import { STAGE_H, STAGE_W } from "./types";
 
@@ -55,6 +56,9 @@ export function makeHazards() {
   if (WORLD.id === "coop") {
     return makeCoopHazards();
   }
+  if (WORLD.id === "bridge") {
+    return makeBridgeHazards();
+  }
   if (WORLD.id === "leftys") {
     return makeLeftysHazards();
   }
@@ -96,6 +100,9 @@ export function tickHazards(list, fighters) {
   }
   if (WORLD.id === "coop") {
     return tickCoopHazards(list, fighters);
+  }
+  if (WORLD.id === "bridge") {
+    return tickBridgeHazards(list, fighters);
   }
   if (WORLD.id === "leftys") {
     return tickLeftysHazards(list, fighters);
@@ -280,6 +287,10 @@ export function drawHazards(ctx, list) {
   }
   if (WORLD.id === "coop") {
     drawCoopHazards(ctx, list);
+    return;
+  }
+  if (WORLD.id === "bridge") {
+    drawBridgeHazards(ctx, list);
     return;
   }
   if (WORLD.id === "leftys") {
