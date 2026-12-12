@@ -40,7 +40,9 @@ SHEETS = [
     ("taunt", "697661ff", [(714, 832, 274, 509), (842, 954, 274, 509)], 213.0),
     # bottom row: victory 1-3 (contract signing), hatOff 5-7 (hat on, tipping, hat in hand), tagIn 8-10 (walking in)
     ("victory", "697661ff", [(11, 190, 522, 752), (187, 331, 522, 752), (332, 451, 522, 752)], 213.0),
-    ("hatOff", "697661ff", [(590, 707, 522, 752), (710, 827, 522, 752), (833, 944, 522, 752)], 213.0),
+    # hatOff: hat on, tipping, then middle-row frame 9 (bareheaded, hand in hair) with Donny's hat flying off
+    # (fx_hatoff), then hat in hand. Frame 9 sits on the middle row, so it is set to its own ground line (own-ground index 2).
+    ("hatOff", "697661ff", [(590, 707, 522, 752), (710, 827, 522, 752), (1090, 1222, 258, 509), (833, 944, 522, 752)], 213.0, [], [2]),
     ("tagIn", "697661ff", [(946, 1102, 522, 752), (1102, 1243, 522, 752), (1243, 1394, 522, 752)], 213.0),
     # 894fc6dc: middle row, first three frames, used as a stand-in carry until the real carry sheet arrives.
     # These frames show him with the tablet raised, not holding an opponent.
@@ -129,7 +131,39 @@ def fx_light3(a, fg):
     return a, fg | L
 
 
-FX = {"lightAttack3": fx_light3}
+HAT_SRC = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "rumble", "src", "assets", "sprites", "donny", "hat.webp")
+
+
+def fx_hatoff(a, fg):
+    # Donny's hat (hat.webp, second of his six spin views, the one with the clearest band) shrunk to Halvorsen's
+    # hat size (46 source px wide, about 23 cell px for the brim), its grey band recoloured to Halvorsen's maroon
+    # (sampled from his own hat), and placed in the clear air above-left of his head in the bareheaded frame.
+    hat = np.array(Image.open(HAT_SRC).convert("RGBA")).astype(np.float32)
+    x0h, x1h, y0h, y1h = 104, 196, 17, 82
+    v = hat[y0h:y1h, x0h:x1h]
+    rgb = v[..., :3].copy()
+    al = v[..., 3]
+    yy, xx = np.mgrid[y0h:y1h, x0h:x1h]
+    mx = rgb.max(-1)
+    lum = rgb.mean(-1)
+    sat = mx - rgb.min(-1)
+    band = (al > 128) & (yy >= 56) & (yy <= 68) & (xx >= 116) & (xx <= 160) & (mx >= 45) & (mx < 110) & (sat < 30)
+    ref = np.median(lum[band])
+    maroon = np.array([115.0, 39.0, 54.0])                # Halvorsen's band colour (median of his hat's band)
+    rgb[band] = np.clip(maroon * (lum[band] / ref)[:, None], 0, 255)   # keeps the band's own shading
+    nw, nh = 46, 33
+    hr = resize_premult(np.dstack([rgb, al]).astype(np.uint8), nw, nh)
+    ox, oy = 1096, 266                                    # clear of his head (hair starts about x 1147) and row 1
+    m = hr[..., 3] >= 128
+    a = a.copy()
+    region = a[oy:oy + nh, ox:ox + nw]
+    region[m] = hr[..., :3][m]
+    fg = fg.copy()
+    fg[oy:oy + nh, ox:ox + nw] |= m
+    return a, fg
+
+
+FX = {"lightAttack3": fx_light3, "hatOff": fx_hatoff}
 
 
 os.makedirs(OUT_DIR, exist_ok=True)
@@ -148,8 +182,12 @@ for entry in SHEETS:
     # a sheet may pin its reference figure height (4th item); otherwise its own median is used
     ref = entry[3] if len(entry) > 3 else float(np.median([b[3] - b[1] for b in bxs]))
     s = STAND_H / ref
-    ground = max(b[3] for b in bxs)              # the lowest feet in the sheet stand on the ground line
-    lifts = [round((ground - b[3]) * s, 1) for b in bxs]
+    # frames listed as own-ground come from another row of the grid, so their feet stand on the ground line
+    # by themselves (no lift); every other frame stands on the sheet's lowest feet
+    own = entry[5] if len(entry) > 5 else []
+    ground = max(b[3] for i, b in enumerate(bxs) if i not in own)  # the lowest feet in the sheet stand on the ground line
+    grounds = [b[3] if i in own else ground for i, b in enumerate(bxs)]
+    lifts = [round((g - b[3]) * s, 1) for g, b in zip(grounds, bxs)]
     heights = [round((b[3] - b[1]) * s) for b in bxs]
     print(f"{name}: frame heights (cell px) {heights}, lift above ground {lifts}, scale {s:.4f}")
     cw = max(int(np.ceil((b[2] - b[0]) * s)) for b in bxs) + 8
@@ -159,7 +197,7 @@ for entry in SHEETS:
         w = max(1, round((x1 - x0) * s))
         h = max(1, round((y1 - y0) * s))
         fr = resize_premult(rgba, w, h)
-        bottom = FOOT_Y - round((ground - y1) * s)
+        bottom = FOOT_Y - round((grounds[i] - y1) * s)
         if bottom > CELL_H:
             raise SystemExit(f"{name} frame {i} sits below the cell floor (bottom {bottom})")
         top = bottom - h
