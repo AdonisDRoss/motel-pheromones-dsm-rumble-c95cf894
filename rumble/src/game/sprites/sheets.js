@@ -145,6 +145,10 @@ import spritesHalvorsenCrouchIdleImg from "../../assets/sprites/halvorsen/crouch
 import spritesHalvorsenCrouchExitImg from "../../assets/sprites/halvorsen/crouchExit.webp";
 import spritesHalvorsenCrouchHeavyImg from "../../assets/sprites/halvorsen/crouchHeavy.webp";
 import spritesHalvorsenCrouchLightImg from "../../assets/sprites/halvorsen/crouchLight.webp";
+import spritesHalvorsenKickImg from "../../assets/sprites/halvorsen/kick.webp";
+import spritesHalvorsenSweepImg from "../../assets/sprites/halvorsen/sweep.webp";
+import spritesHalvorsenUppercutImg from "../../assets/sprites/halvorsen/uppercut.webp";
+import spritesHalvorsenSpecial1Img from "../../assets/sprites/halvorsen/special1.webp";
 import spritesDummyThrowImg from "../../assets/sprites/dummy/throw.webp";
 import spritesDummySpecial2Img from "../../assets/sprites/dummy/special2.webp";
 import spritesDummyTauntBImg from "../../assets/sprites/dummy/tauntB.webp";
@@ -899,6 +903,10 @@ const HALVORSEN_SHEETS = {
   crouchExit: { url: spritesHalvorsenCrouchExitImg, frames: 2, dur: 5, loop: false, w: 99, h: 128 },
   crouchHeavy: { url: spritesHalvorsenCrouchHeavyImg, frames: 3, dur: 4, loop: false, w: 111, h: 128 },
   crouchLight: { url: spritesHalvorsenCrouchLightImg, frames: 3, dur: 4, loop: false, w: 115, h: 128 },
+  kick: { url: spritesHalvorsenKickImg, frames: 2, dur: 4, loop: false, w: 96, h: 128 },
+  sweep: { url: spritesHalvorsenSweepImg, frames: 4, dur: 4, loop: false, w: 125, h: 128 },
+  uppercut: { url: spritesHalvorsenUppercutImg, frames: 3, dur: 5, loop: false, w: 89, h: 128 },
+  special1: { url: spritesHalvorsenSpecial1Img, frames: 4, dur: 5, loop: false, w: 86, h: 128 },
 };
 
 let spritesInstalled = false;
