@@ -7,6 +7,7 @@ import { drawThread, spawnProjectile } from "./projectiles";
 import { getSpriteFrame, tickAnimator } from "./sprites/animator";
 import { PLATFORMS, WORLD } from "./stages/current";
 import { TRAINING } from "./training";
+import { noteLessonHit } from "./lessons";
 import { AIR_FRICTION, DEFAULT_HP, FRICTION, MAX_FALL, METER_KIND_BY_FIGHTER, STAGE_H, STAGE_W, WALK_MAX } from "./types";
 
 // Per-fighter body scale so everyone stands the same height on screen.
@@ -557,6 +558,9 @@ export function applyHit(target, hb) {
     TRAINING.comboDmg = target.hitstun > 0 ? TRAINING.comboDmg + dmg : dmg;
     TRAINING.lastDmg = dmg;
     TRAINING.hitAge = 0;
+  }
+  if (TRAINING.lesson && target.isDummy) {
+    noteLessonHit(TRAINING.lesson, hb);
   }
   target.damage += dmg;
   target.hp = Math.max(0, target.hp - dmg);

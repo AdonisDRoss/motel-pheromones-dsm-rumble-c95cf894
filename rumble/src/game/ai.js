@@ -358,7 +358,7 @@ export function tickAi(brain, selfTeam, enemyTeam, into) {
     return;
   }
   const diff = difficultyProfile();
-  const style = STYLES[me.id] ?? DEFAULT_STYLE;
+  const style = STYLES[brain.styleId ?? me.id] ?? DEFAULT_STYLE;
   const chance = (p) => Math.min(0.97, p * diff.react);
   const dx = foe.x + foe.w / 2 - (me.x + me.w / 2);
   const adx = Math.abs(dx);

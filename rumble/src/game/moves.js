@@ -94,6 +94,42 @@ export const GRAB_CARRY = { ...makeMove("grab", 6, 6, 12, 3, 0, 72, 60, 6, 0), t
 
 export const GRAB_THROW = { ...makeMove("throw", 6, 6, 16, 14, 9, 72, 60, 6, 0), throwKind: "throw" };
 
+// every move's name, for the controls screen, the pause list and the training lessons
+export const MOVE_NAMES = { micStandSlam: "Mic Stand Slam", backflipKick: "Backflip Kick", threadPull: "Thread the Needle",micWhip: "Mic Whip", cordSnag: "Cord Snag", stageDive: "Stage Dive", blastBeat: "Blast Beat", rollingRuin: "Rolling Ruin", floorTom: "Floor Tom", needleToss: "Needle Toss", trophyWife: "Trophy Wife", hemmedIn: "Hemmed In", thimbleUppercut: "Thimble Uppercut", lightAttack: "Jab", heavyAttack: "Instrument Swing", kick: "Kick", grab: "Grab", crouchLight: "Low Jab", crouchHeavy: "Low Swing", sweep: "Sweep", jumpPunch: "Air Punch", jumpAttack: "Air Swing", jumpKick: "Air Kick", spinKick: "Spin Kick", scream: "Scream Wave", groundSlam: "Ground Slam", hatThrow: "Hat Throw", bassSpin: "Bass Spin", uppercut: "Spinning Uppercut", karateKick: "Karate Kick", supermanPunch: "Superman Punch", risingKnee: "Rising Knee", stickThrow: "Stick Throw", crashSlam: "Crash Slam", kickRush: "Kick Drum Rush", cymbalLeap: "Cymbal Leap", bassToss: "Guitar Toss", holyLight: "Holy Light", pickShot: "Pick Shot", slapbackEcho: "Slapback Echo", duckWalk: "Duck Walk Rush", upstroke: "Upstroke Uppercut", riffWave: "Riff Wave", cigFlick: "Cigarette Flick", whammySlide: "Whammy Slide", scissorKick: "Scissor Kick", bicycleKick: "Bicycle Kick", pinDrop: "Pin Drop", backKick: "Back Kick", special: "Flame of '94" };
+
+// the moves a training lesson teaches: every normal (stand, crouch, air), special, back special and jump-in,
+// but never the ultimate or the shared grab. Each entry keeps the move object itself, so a landed hit can be matched to it.
+export function lessonMoveList(id) {
+  const table = MOVES[id];
+  if (!table) {
+    return [];
+  }
+  const letter = { light: "A", heavy: "B", kick: "X" };
+  const nameOf = (m) => MOVE_NAMES[m.anim] ?? m.anim.replace(/([A-Z])/g, " $1").replace(/^./, (c) => c.toUpperCase());
+  const out = [];
+  const add = (move, input) => {
+    if (move) {
+      out.push({ move, name: nameOf(move), input });
+    }
+  };
+  for (const pos of ["stand", "crouch", "air"]) {
+    for (const btn of ["light", "heavy", "kick"]) {
+      const where = pos === "stand" ? letter[btn] : pos === "crouch" ? `↓ + ${letter[btn]}` : `${letter[btn]} in the air`;
+      add(table[pos]?.[btn], where);
+    }
+  }
+  for (const btn of ["light", "heavy", "kick"]) {
+    add(SPECIALS[id]?.[btn], `↓→ + ${letter[btn]}`);
+  }
+  for (const btn of ["light", "heavy", "kick"]) {
+    add(BACK_SPECIALS[id]?.[btn], `↓← + ${letter[btn]}`);
+  }
+  for (const btn of ["light", "heavy", "kick"]) {
+    add(JUMPINS[id]?.[btn], `↑ + ${letter[btn]}`);
+  }
+  return out;
+}
+
 export const ULTIMATE = { ...makeMove("special2", 16, 8, 30, 0, 0, 110, 70, 2, 0.3), ultimate: true };
 
 // Zach's Feedback Overload: same ultimate, plus a sound ring rolling out in front of him

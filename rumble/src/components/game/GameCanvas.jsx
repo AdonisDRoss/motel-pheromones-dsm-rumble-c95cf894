@@ -20,7 +20,7 @@ import { drawHud } from "../../game/hud";
 import { InputManager, P1_KEYS, P2_KEYS, makeInputState } from "../../game/input";
 import { onHitLanded, tickMeters } from "../../game/meters";
 import { classStats } from "../../game/classes";
-import { BACK_SPECIALS, COMBOS, JUMPINS, SPECIALS, getMove } from "../../game/moves";
+import { BACK_SPECIALS, COMBOS, JUMPINS, MOVE_NAMES, SPECIALS, getMove } from "../../game/moves";
 import { drawHairLashes, drawProjectiles, resetProjectiles, snapshotProjectiles, updateProjectiles } from "../../game/projectiles";
 import { getAnimState, preloadFighter, setAnimState } from "../../game/sprites/animator";
 import { WORLD, drawStage, drawStageFront, drawsOverFront } from "../../game/stages/current";
@@ -28,6 +28,7 @@ import { selectStage } from "../../game/stages";
 import { drawSuperScene, endSuperScene, getSuperScene, isSuperSceneActive, resetSupers, snapshotSuperScene, tickSuperScene, tryFireSuper } from "../../game/supers";
 import { activeFighter, autoTagIfDown, makeTeam, resetTeam, tickTeam, tryTag } from "../../game/team";
 import { TRAINING, dummyHidden } from "../../game/training";
+import { drawLessonBubble, drawLessonPanel, makeLesson, tickLesson } from "../../game/lessons";
 import { METER_MAX, STAGE_H, STAGE_W } from "../../game/types";
 import { pickVictoryLine } from "../../game/victoryLines";
 
@@ -803,10 +804,26 @@ export function GameCanvas({ p1Roster = ["JT", "Hew", "Donny"], p2Roster = ["Jac
         tickShake(FIXED_DT / 1e3);
         return;
       }
-      if (aiOpponent && !training) {
-        tickAi(aiBrainP2, teamP2, teamP1, i2);
+      if (training && TRAINING.behavior === "teach") {
+        // the dummy teaches the picked fighter's moves, then fights back until each taught move has landed
+        TRAINING.dummyOn = true;
+        const picked = activeFighter(teamP1).id;
+        if (!TRAINING.lesson || TRAINING.lesson.fighterId !== picked) {
+          TRAINING.lesson = makeLesson(picked);
+        }
+        if (tickLesson(TRAINING.lesson, i1.lightPressed || i1.heavyPressed || i1.kickPressed) === "ai") {
+          aiBrainP2.styleId = TRAINING.lesson.fighterId;
+          tickAi(aiBrainP2, teamP2, teamP1, i2);
+        } else {
+          Object.assign(i2, makeInputState());
+        }
       } else {
-        input.read(P2_KEYS, i2);
+        TRAINING.lesson = null;
+        if (aiOpponent && !training) {
+          tickAi(aiBrainP2, teamP2, teamP1, i2);
+        } else {
+          input.read(P2_KEYS, i2);
+        }
       }
       if (isDebug()) {
         const p1InputTrace = JSON.stringify({ left: i1.left, right: i1.right, up: i1.up, down: i1.down, attack: i1.attack, upPressed: i1.upPressed, attackPressed: i1.attackPressed, tagPressed: i1.tagPressed, superPressed: i1.superPressed });
@@ -1058,6 +1075,12 @@ export function GameCanvas({ p1Roster = ["JT", "Hew", "Donny"], p2Roster = ["Jac
       for (const f of onstage) {
         if (drawsOverFront(f) && !dummyHidden(f)) drawFighter(ctx, f);
       }
+      if (training && TRAINING.lesson && !w.cine) {
+        const teacher = w.fighters.find((f) => f.isDummy);
+        if (teacher) {
+          drawLessonBubble(ctx, TRAINING.lesson, teacher);
+        }
+      }
       drawProjectiles(ctx, w.proj);
       drawBeams(ctx, w.beams);
       drawSuperScene(ctx, w.sup);
@@ -1094,6 +1117,9 @@ export function GameCanvas({ p1Roster = ["JT", "Hew", "Donny"], p2Roster = ["Jac
         return;
       }
       drawHud(ctx, teamP1, teamP2, training ? null : Math.max(0, Math.ceil(clock / 60)), roundNo, training ? null : wins);
+      if (training && TRAINING.lesson) {
+        drawLessonPanel(ctx, TRAINING.lesson);
+      }
       if (phase === "intro") {
         // big round title for the whole announcer call
         ctx.save();
@@ -1192,8 +1218,7 @@ export function GameCanvas({ p1Roster = ["JT", "Hew", "Donny"], p2Roster = ["Jac
     {paused && (() => {
         const roster = Array.from(/* @__PURE__ */ new Set([...p1Roster, ...training ? [] : p2Roster]));
         const shown = roster[Math.min(moveTab, roster.length - 1)];
-        const MOVE_NAMES = { micStandSlam: "Mic Stand Slam", backflipKick: "Backflip Kick", threadPull: "Thread the Needle",micWhip: "Mic Whip", cordSnag: "Cord Snag", stageDive: "Stage Dive", blastBeat: "Blast Beat", rollingRuin: "Rolling Ruin", floorTom: "Floor Tom", needleToss: "Needle Toss", trophyWife: "Trophy Wife", hemmedIn: "Hemmed In", thimbleUppercut: "Thimble Uppercut", lightAttack: "Jab", heavyAttack: "Instrument Swing", kick: "Kick", grab: "Grab", crouchLight: "Low Jab", crouchHeavy: "Low Swing", sweep: "Sweep", jumpPunch: "Air Punch", jumpAttack: "Air Swing", jumpKick: "Air Kick", spinKick: "Spin Kick", scream: "Scream Wave", groundSlam: "Ground Slam", hatThrow: "Hat Throw", bassSpin: "Bass Spin", uppercut: "Spinning Uppercut", karateKick: "Karate Kick", supermanPunch: "Superman Punch", risingKnee: "Rising Knee", stickThrow: "Stick Throw", crashSlam: "Crash Slam", kickRush: "Kick Drum Rush", cymbalLeap: "Cymbal Leap", bassToss: "Guitar Toss", holyLight: "Holy Light", pickShot: "Pick Shot", slapbackEcho: "Slapback Echo", duckWalk: "Duck Walk Rush", upstroke: "Upstroke Uppercut", riffWave: "Riff Wave", cigFlick: "Cigarette Flick", whammySlide: "Whammy Slide", scissorKick: "Scissor Kick", bicycleKick: "Bicycle Kick", pinDrop: "Pin Drop", backKick: "Back Kick", special: "Flame of '94" };
-        const rows = [];
+                const rows = [];
         rows.push(["Class", classStats(shown).label, classStats(shown).perk]);
         ["stand", "crouch", "air"].forEach((pos) => ["light", "heavy", "kick"].forEach((btn) => {
           const m = getMove(shown, pos, btn);
@@ -1304,7 +1329,7 @@ export function GameCanvas({ p1Roster = ["JT", "Hew", "Donny"], p2Roster = ["Jac
       })()}
     {training && <div className="absolute top-14 left-3 z-30 flex flex-col gap-1 font-punk text-[11px] sm:text-xs">
         {[["DUMMY", TRAINING.behavior.toUpperCase(), () => {
-              TRAINING.behavior = TRAINING.behavior === "stand" ? "crouch" : TRAINING.behavior === "crouch" ? "block" : "stand";
+              TRAINING.behavior = TRAINING.behavior === "stand" ? "crouch" : TRAINING.behavior === "crouch" ? "block" : TRAINING.behavior === "block" ? "teach" : "stand";
             }], ["HITBOXES", debugOn ? "ON" : "OFF", () => {
               toggleDebug();
             }], ["INFINITE", TRAINING.infinite ? "ON" : "OFF", () => {

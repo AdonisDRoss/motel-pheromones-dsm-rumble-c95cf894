@@ -82,7 +82,7 @@ export function hasProjectile(owner, anim) {
 export function spawnProjectile(owner, spec) {
   const dir = owner.facing;
   const floorY = owner.y + owner.h;
-  projectiles.push({ x: dir === 1 ? owner.x + owner.w : owner.x - spec.w, y: spec.floor ? floorY - spec.h : owner.y + spec.yOff, w: spec.w, h: spec.h, vx: dir * spec.speed, vy: spec.vy ?? 0, grav: spec.grav ?? 0, floorY, damage: spec.dmg, knockback: spec.kb, life: spec.life, age: 0, owner, anim: spec.anim, ink: spec.ink, stitch: spec.stitch, snare: spec.snare, hue: spec.hue });
+  projectiles.push({ x: dir === 1 ? owner.x + owner.w : owner.x - spec.w, y: spec.floor ? floorY - spec.h : owner.y + spec.yOff, w: spec.w, h: spec.h, vx: dir * spec.speed, vy: spec.vy ?? 0, grav: spec.grav ?? 0, floorY, damage: spec.dmg, knockback: spec.kb, life: spec.life, age: 0, owner, spec, anim: spec.anim, ink: spec.ink, stitch: spec.stitch, snare: spec.snare, hue: spec.hue });
 }
 
 // two projectiles from opposing fighters that touch cancel each other out
@@ -148,7 +148,7 @@ export function updateProjectiles(fighters, onHit, hurtboxOf) {
         const hb = hurtboxOf(f);
         if (hb && p.x < hb.x + hb.w && p.x + p.w > hb.x && p.y < hb.y + hb.h && p.y + p.h > hb.y) {
           const angle = p.vx > 0 ? -0.35 : Math.PI + 0.35;
-          onHit(p.owner, f, { x: p.x, y: p.y, w: p.w, h: p.h, damage: p.damage, knockback: p.knockback, angle, owner: p.owner });
+          onHit(p.owner, f, { x: p.x, y: p.y, w: p.w, h: p.h, damage: p.damage, knockback: p.knockback, angle, owner: p.owner, spec: p.spec });
           if (p.snare && !f.ko && !(f.blockstun > 0)) {
             // Amber's Thread the Needle: knocked flat and reeled in by the feet
             f.snaredBy = p.owner;
