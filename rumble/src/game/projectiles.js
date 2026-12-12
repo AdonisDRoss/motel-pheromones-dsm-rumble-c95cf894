@@ -41,7 +41,7 @@ const ART = { shirt: { img: loadImg(shirtArt), frames: 4, w: 58, every: 4 }, ink
   // Zach: Feedback Overload sends a ring of sound out in front of him
   soundRing: { img: loadImg(soundRingArt), frames: 1, w: 96, every: 99 },
   // Zach: the guitar strum (down-forward + A) sends a cut-down wave of the same sound forward
-  soundWave: { img: loadImg(soundWaveArt), frames: 1, w: 80, every: 99 },
+  soundWave: { img: loadImg(soundWaveArt), frames: 1, w: 53, every: 99 },
   // Stan: Floor Tom sends a purple shockwave ring along the floor
   tomRing: { img: loadImg(tomRingArt), frames: 1, w: 74, every: 99, burst: { img: loadImg(stanCrashArt), frames: 1, w: 60, every: 12 } } };
 // short hit effects left behind by projectiles (the cigarette's ember explosion)
