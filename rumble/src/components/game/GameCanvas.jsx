@@ -10,7 +10,7 @@ import { playMusic, setMusicDuck, setMusicRate } from "../../game/audio/music";
 import { applyCamera, focusCamera, makeCamera, minZoomFor, tickCamera } from "../../game/camera";
 import { attachDebugHotkey, isDebug, onDebugChange, toggleDebug } from "../../game/debug";
 import { clearAllHandlers, emitHit, onHit, onJump, onLand, onMeterFull, onTag } from "../../game/events";
-import { FIGHTER_COLORS, applyHit, drawFighter, getActiveHitbox, getHurtbox, rectsOverlap, updateFighter } from "../../game/fighter";
+import { FIGHTER_COLORS, ULT_BANNER_FRAMES, applyHit, drawFighter, getActiveHitbox, getHurtbox, rectsOverlap, updateFighter } from "../../game/fighter";
 import { tickEgoDrain } from "../../game/egoDrain";
 import { tickOpenMic } from "../../game/openMic";
 import { tickCrashTest } from "../../game/crashTest";
@@ -960,6 +960,7 @@ export function GameCanvas({ p1Roster = ["JT", "Hew", "Donny"], p2Roster = ["Jac
       for (const f of [p1Active, p2Active]) {
         if (f.cineBy) {
           cine = { a: f.cineBy, t: f, n: 0, baseY: f.cineBy.y };
+          cine.a.ultBanner = null; // the cinematic's own title takes over
           f.cineBy = null;
           f.hitstun = 120;
           f.vx = 0;
@@ -1177,6 +1178,26 @@ export function GameCanvas({ p1Roster = ["JT", "Hew", "Donny"], p2Roster = ["Jac
       ctx.fillText("Arrows \xB7 J=A K=B U=X I=Y \xB7 L tag :P2", STAGE_W - 20, STAGE_H - 14);
       }
       ctx.restore();
+      // the ultimate's name, from the moment it starts: shown whether the ultimate hits, is blocked or misses
+      if (!cine) {
+        for (const f of [activeFighter(teamP1), activeFighter(teamP2)]) {
+          if (!f?.ultBanner) {
+            continue;
+          }
+          const t = f.ultBanner.t;
+          ctx.save();
+          ctx.globalAlpha = Math.max(0, Math.min(1, t / 6, (ULT_BANNER_FRAMES - t) / 14));
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          ctx.font = "bold 40px Bangers, Impact, sans-serif";
+          ctx.lineWidth = 6;
+          ctx.strokeStyle = "#000";
+          ctx.strokeText(f.ultBanner.name, STAGE_W / 2, STAGE_H / 2 - 150);
+          ctx.fillStyle = f.color;
+          ctx.fillText(f.ultBanner.name, STAGE_W / 2, STAGE_H / 2 - 150);
+          ctx.restore();
+        }
+      }
       if (cine) {
         ctx.save();
         ctx.textAlign = "center";

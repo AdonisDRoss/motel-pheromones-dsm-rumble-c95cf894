@@ -2,7 +2,7 @@ import { classDamage, classStats, ultimateScale } from "./classes";
 import { carryPoseFor, slamSeqFor } from "./grabPoses";
 import { spawnBeam } from "./beams";
 import { emitHit, emitJump, emitLand } from "./events";
-import { BACK_SPECIALS, GRAB_CARRY, GRAB_THROW, JT_BEAM, JUGGLE_HIT, JUMPINS, SPECIALS, ULTIMATE, ULTIMATE_BY_FIGHTER, getMove, profileFor } from "./moves";
+import { BACK_SPECIALS, GRAB_CARRY, GRAB_THROW, JT_BEAM, JUGGLE_HIT, JUMPINS, SPECIALS, ULTIMATE, ULTIMATE_BY_FIGHTER, ULTIMATE_NAMES, getMove, profileFor } from "./moves";
 import { drawThread, smokePoof, spawnBike, spawnProjectile } from "./projectiles";
 import { getSpriteFrame, tickAnimator } from "./sprites/animator";
 import { PLATFORMS, WORLD } from "./stages/current";
@@ -18,6 +18,8 @@ const JUGGLE_CEILING = 220;
 // Hew's finale (moves.js): how far a px he runs per tick off the edge, and back on
 const FINALE_RUN = 13;
 const FINALE_BACK_RUN = 9;
+// how many frames an ultimate's name stays up (f.ultBanner, drawn by GameCanvas)
+export const ULT_BANNER_FRAMES = 84;
 
 // Per-fighter body scale so everyone stands the same height on screen.
 // The Dummy is the reference (1.0); the others were measured head-to-toe
@@ -55,6 +57,56 @@ function placeHeld(f, carrier, pose) {
   f.vy = 0;
   f.onGround = false;
   f.hitstun = Math.max(f.hitstun, 3);
+}
+
+// Breaking out of a carry. While carried, the victim's own buttons matter:
+//   - a press of the grab button (the one the carrier grabbed with) cancels the grab;
+//   - the same button as the carrier's armed toss blocks the toss, and the victim jumps out of the arms (a counter);
+//   - enough quick presses of the attack buttons (MASH_PRESSES within MASH_WINDOW frames) break the hold.
+// The carrier's toss is armed for COUNTER_WINDOW frames after the toss button, so the counter has time to land.
+export const COUNTER_WINDOW = 12;
+const MASH_PRESSES = 4;
+const MASH_WINDOW = 30;
+const GRAB_EDGES = ["grabPressed", "grabCarryPressed", "grabThrowPressed"];
+const BUTTON_EDGES = { light: ["lightPressed"], heavy: ["heavyPressed"], kick: ["kickPressed"], grab: GRAB_EDGES };
+
+// this frame's escape from a carry: "cancel", "counter", "mash", or null
+function carriedEscape(f, input) {
+  if (!input) {
+    return null;
+  }
+  if (GRAB_EDGES.some((k) => input[k])) {
+    return "cancel";
+  }
+  if (f.tossBtn && BUTTON_EDGES[f.tossBtn].some((k) => input[k])) {
+    return "counter";
+  }
+  // mash: each fresh press is stamped with its frame; enough of them close together break the hold
+  f.carryFrame = (f.carryFrame ?? 0) + 1;
+  f.mashAt = (f.mashAt ?? []).filter((t) => f.carryFrame - t < MASH_WINDOW);
+  if (input.lightPressed || input.heavyPressed || input.kickPressed) {
+    f.mashAt.push(f.carryFrame);
+  }
+  return f.mashAt.length >= MASH_PRESSES ? "mash" : null;
+}
+
+// the victim gets loose: they jump out of the carrier's arms, and the carrier is left a beat to recover
+function breakFree(f, carrier, how) {
+  const away = f.x + f.w / 2 < carrier.x + carrier.w / 2 ? -1 : 1;
+  const counter = how === "counter";
+  carrier.carrying = null;
+  carrier.attackCooldown = Math.max(carrier.attackCooldown, counter ? 22 : 12);
+  f.carriedBy = null;
+  f.carryTimer = 0;
+  f.tossKind = null;
+  f.tossBtn = null;
+  f.mashAt = [];
+  f.carryFrame = 0;
+  f.pose = null;
+  f.onGround = false;
+  f.vx = away * (counter ? 4.5 : 3.5);
+  f.vy = counter ? -9.5 : -7;
+  f.invuln = Math.max(f.invuln, 14);
 }
 
 function landToss(f, carrier, toss, behind) {
@@ -100,6 +152,9 @@ function standUpFromBall(f) {
 }
 
 export function updateFighter(f, input) {
+  if (f.ultBanner && ++f.ultBanner.t > ULT_BANNER_FRAMES) {
+    f.ultBanner = null;
+  }
   if (f.ballT > 0) {
     f.ballT--;
     // the ball is steered with the same input as a fighter (left stick / arrows / WASD)
@@ -134,6 +189,11 @@ export function updateFighter(f, input) {
   }
   if (f.carriedBy) {
     const carrier = f.carriedBy;
+    const how = carriedEscape(f, input);
+    if (how) {
+      breakFree(f, carrier, how);
+      return;
+    }
     f.carryTimer--;
     placeHeld(f, carrier, carryPoseFor(carrier.id));
     if (f.carryTimer <= 0 || carrier.ko) {
@@ -141,6 +201,7 @@ export function updateFighter(f, input) {
       const kind = f.tossKind;
       const toss = TOSSES[kind] ?? TOSSES.auto;
       f.tossKind = null;
+      f.tossBtn = null;
       f.carriedBy = null;
       carrier.carrying = null;
       if (!carrier.ko) {
@@ -447,10 +508,13 @@ export function updateFighter(f, input) {
       // while holding someone, the button picks the toss:
       //   A = quick shove, B = power slam, X = punt (kick them away), Y = toss behind you
       const zachSlams = f.id === "Zach";
-      const pick = input.lightPressed ? (zachSlams ? "slamBearHug" : "shove") : input.heavyPressed ? "slam" : input.kickPressed ? (zachSlams ? "slamBackdrop" : "punt") : input.grabPressed || input.grabCarryPressed || input.grabThrowPressed ? "behind" : null;
+      const pickBtn = input.lightPressed ? "light" : input.heavyPressed ? "heavy" : input.kickPressed ? "kick" : GRAB_EDGES.some((k) => input[k]) ? "grab" : null;
+      const pick = pickBtn === null ? null : { light: zachSlams ? "slamBearHug" : "shove", heavy: "slam", kick: zachSlams ? "slamBackdrop" : "punt", grab: "behind" }[pickBtn];
       if (pick && f.carrying.carryTimer > 1) {
+        // armed: the victim has COUNTER_WINDOW frames to press the same button and block the toss (carriedEscape)
         f.carrying.tossKind = pick;
-        f.carrying.carryTimer = 1;
+        f.carrying.tossBtn = pickBtn;
+        f.carrying.carryTimer = Math.min(f.carrying.carryTimer, COUNTER_WINDOW);
       }
     } else if (free || canCancel || lateGrab) {
       // Grabs: Y or forward + Y = grab and carry, back + Y = over-the-shoulder throw (Y+B / Y+X still work too)
@@ -499,6 +563,7 @@ export function updateFighter(f, input) {
           if (ult) {
             f.meterFull = false;
             f.meter = 0;
+            f.ultBanner = { name: ULTIMATE_NAMES[f.id] ?? "ULTIMATE", t: 0 };
           }
           f.attackKind = btn;
           f.move = m;
@@ -774,11 +839,15 @@ export function applyHit(target, hb) {
     target.carriedBy = hb.owner;
     hb.owner.carrying = target;
     target.carryTimer = 120; // up to 2 s to pick a toss before he auto-throws
+    target.mashAt = [];
+    target.carryFrame = 0;
+    target.tossBtn = null;
     hb.owner.attackActive = 0;
     hb.owner.attackCooldown = Math.min(hb.owner.attackCooldown, 8);
     return;
   }
-  if (target.blocking && facingAttacker && !isGrab) {
+  // an ultimate can't be blocked: it hits for full damage and plays out (its cinematic still runs)
+  if (target.blocking && facingAttacker && !isGrab && !hb.owner.move?.ultimate) {
     const chip = hb.owner.move?.ultimate ? target.maxHp * 0.05 * ultimateScale(hb.owner.id) : dmg * 0.12;
     target.damage += chip;
     target.hp = Math.max(1, target.hp - chip);
