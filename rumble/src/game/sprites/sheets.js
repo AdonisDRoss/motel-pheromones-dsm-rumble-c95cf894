@@ -148,6 +148,7 @@ import spritesZachCrescentKickImg from "../../assets/sprites/zach/crescentKick.w
 import spritesZachVictoryImg from "../../assets/sprites/zach/victory.webp";
 import spritesZachGetUpImg from "../../assets/sprites/zach/getUp.webp";
 import spritesZachTauntImg from "../../assets/sprites/zach/taunt.webp";
+import spritesZachTagOutImg from "../../assets/sprites/zach/tagOut.webp";
 import spritesJtIdleImg from "../../assets/sprites/jt/idle.webp";
 import spritesJtWalkImg from "../../assets/sprites/jt/walk.webp";
 import spritesJtRunImg from "../../assets/sprites/jt/run.webp";
