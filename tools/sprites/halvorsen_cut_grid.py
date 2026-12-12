@@ -26,6 +26,8 @@ SHEETS = [
     ("heavyAttack", "6ea2b2ba", [(217, 408, 514, 768), (434, 752, 514, 768), (764, 1126, 514, 768), (1137, 1348, 514, 768)]),
     # 74583242: one row of four walking frames, tablet hand and free hand both drawn in every frame
     ("tagOut", "74583242", [(44, 373, 66, 716), (375, 695, 66, 716), (709, 1037, 66, 716), (1044, 1364, 66, 716)]),
+    # 2d02bea1: bottom row, frames 1, 3 and 4 (coat spread, tablet out). The grey figure in frame 2 is off-palette, so it is skipped.
+    ("victory", "2d02bea1", [(31, 210, 530, 768), (873, 1090, 530, 768), (1124, 1323, 530, 768)]),
 ]
 
 
