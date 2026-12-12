@@ -2,6 +2,8 @@ import { useEffect, useState } from "react";
 import { playMusic } from "../../game/audio/music";
 import { getHost, hasStreamGuest, hostScene, hostStreamCanvas, stopHost } from "../../game/net";
 import { CharacterSelect } from "./CharacterSelect";
+import { ArcadeMap } from "./ArcadeMap";
+import { buildLadder } from "../../game/arcade";
 import { ControlsScreen } from "./ControlsScreen";
 import { GameCanvas } from "./GameCanvas";
 import { HostLobby, JoinScreen, WaitForGuest } from "./Multiplayer";
@@ -20,6 +22,10 @@ export function SceneController() {
   const [p1, setP1] = useState(["JT", "Hew", "Donny"]);
   const [p2, setP2] = useState(["Jackson", "Amber", "Johnny"]);
   const [stageId, setStageId] = useState("leftys");
+  // single-player arcade run: the player's fighter, the position on the ladder, and how the last fight ended
+  const [arcade, setArcade] = useState(null);
+  const arcadeLadder = arcade ? buildLadder(arcade.player) : [];
+  const arcadeVenue = arcade && arcadeLadder[arcade.index] ? arcadeLadder[arcade.index].venue : null;
   // title theme everywhere outside a fight; the stage starts its own track
   useEffect(() => {
     if (scene !== "fight") {
@@ -66,7 +72,28 @@ export function SceneController() {
         } else {
           setScene(kind);
         }
+      }} onArcade={() => {
+        stopHost();
+        setVersus(false);
+        setOnline(false);
+        setArcade(null);
+        setScene("arcadeSelect");
       }} onControls={() => setScene("controls")} onOptions={() => setScene("options")} />;
+  }
+  if (scene === "arcadeSelect") {
+    return <CharacterSelect mode="1v1" solo onBack={() => setScene("title")} onConfirm={(picked) => {
+        setArcade({ player: picked[0], index: 0, status: "map" });
+        setScene("arcadeMap");
+      }} />;
+  }
+  if (scene === "arcadeMap" && arcade) {
+    return <ArcadeMap player={arcade.player} ladder={arcadeLadder} index={arcade.index} status={arcade.status} onFight={() => {
+        setArcade((a) => ({ ...a, status: "map" }));
+        setScene("fight");
+      }} onQuit={() => {
+        setArcade(null);
+        setScene("title");
+      }} />;
   }
   if (scene === "options") {
     return <OptionsScreen onBack={() => setScene("title")} />;
@@ -106,6 +133,22 @@ export function SceneController() {
     return <StageSelect initial={stageId} onBack={() => setScene("select")} onConfirm={(id) => {
         setStageId(id);
         setScene("fight");
+      }} />;
+  }
+  if (arcade && arcadeVenue) {
+    // each arcade fight: the player's fighter against the next opponent, at the next venue
+    return <GameCanvas key={`arcade-${arcade.index}`} p1Roster={[arcade.player]} p2Roster={[arcadeLadder[arcade.index].opponent]} stageId={arcadeVenue.stage} training={false} spectate={false} aiOpponent onExit={() => {
+        setArcade(null);
+        setScene("title");
+      }} onMatchEnd={(side) => {
+        setArcade((a) => {
+          if (side === "P1") {
+            const next = a.index + 1;
+            return { ...a, index: next, status: next >= buildLadder(a.player).length ? "clear" : "win" };
+          }
+          return { ...a, status: "lose" };
+        });
+        setScene("arcadeMap");
       }} />;
   }
   return <GameCanvas p1Roster={p1} p2Roster={p2} stageId={stageId} training={mode === "training"} spectate={spectate} aiOpponent={!versus} onExit={() => setScene("select")} />;

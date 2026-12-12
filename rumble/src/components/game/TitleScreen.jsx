@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import titleArt from "../../assets/title.jpg";
 
-export function TitleScreen({ onStart, onControls, onOptions, onMulti }) {
+export function TitleScreen({ onStart, onControls, onOptions, onMulti, onArcade }) {
   // SPECTATE opens a second menu: CPU vs CPU as a 3v3 or a 1v1
   const [sub, setSub] = useState(null);
   const [selected, setSelected] = useState(0);
@@ -12,7 +12,7 @@ export function TitleScreen({ onStart, onControls, onOptions, onMulti }) {
   const items = sub === "multi" ? [{ label: "SAME SCREEN 1V1", run: () => onMulti("local1v1") }, { label: "SAME SCREEN 3V3", run: () => onMulti("local3v3") }, { label: "HOST A ROOM", run: () => onMulti("host") }, { label: "JOIN A ROOM", run: () => onMulti("join") }, { label: "\u25C0 BACK", run: back(2) }] : sub === "spectate" ? [{ label: "3V3 RUMBLE", run: () => onStart("3v3", true) }, { label: "1V1 DUEL", run: () => onStart("1v1", true) }, { label: "\u25C0 BACK", run: () => {
       setSub(null);
       setSelected(3);
-    } }] : [{ label: "3V3 RUMBLE", run: () => onStart("3v3") }, { label: "1V1 DUEL", run: () => onStart("1v1") }, ...onMulti ? [{ label: "MULTIPLAYER", run: () => {
+    } }] : [{ label: "3V3 RUMBLE", run: () => onStart("3v3") }, { label: "1V1 DUEL", run: () => onStart("1v1") }, ...onArcade ? [{ label: "ARCADE", run: onArcade }] : [], ...onMulti ? [{ label: "MULTIPLAYER", run: () => {
       setSub("multi");
       setSelected(0);
     } }] : [], { label: "SPECTATE", run: () => {

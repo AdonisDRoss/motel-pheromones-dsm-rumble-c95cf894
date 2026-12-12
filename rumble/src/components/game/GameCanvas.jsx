@@ -55,7 +55,10 @@ function drawDebugBoxes(ctx, fighters) {
   ctx.restore();
 }
 
-export function GameCanvas({ p1Roster = ["JT", "Hew", "Donny"], p2Roster = ["Jackson", "Amber", "Johnny"], aiOpponent = true, training = false, spectate = false, stageId = "leftys", onExit }) {
+export function GameCanvas({ p1Roster = ["JT", "Hew", "Donny"], p2Roster = ["Jackson", "Amber", "Johnny"], aiOpponent = true, training = false, spectate = false, stageId = "leftys", onExit, onMatchEnd }) {
+  // the game loop is set up once per roster, so it calls the latest callback through this ref
+  const matchEndRef = useRef(onMatchEnd);
+  matchEndRef.current = onMatchEnd;
   // a connected controller replaces the on-screen buttons
   const [padOn, setPadOn] = useState(isGamepadConnected());
   useEffect(() => onGamepadChange(setPadOn), []);
@@ -510,10 +513,14 @@ export function GameCanvas({ p1Roster = ["JT", "Hew", "Donny"], p2Roster = ["Jac
       focusCamera(camera, f.x + f.w / 2, f.y + f.h / 2 - 40, 1.55, 0.08);
       if (victory.n > 480 || skip && victory.n > 50) {
         if (victory.match) {
-          // best of three is over: ask rematch / character select
+          // best of three is over: arcade hands the result back to the map; otherwise ask rematch / character select
           phase = "matchEnd";
-          setMatchSel(0);
-          setMatchMenu({ side: victory.side, score: `${wins.P1} \u2013 ${wins.P2}` });
+          if (matchEndRef.current) {
+            matchEndRef.current(victory.side);
+          } else {
+            setMatchSel(0);
+            setMatchMenu({ side: victory.side, score: `${wins.P1} \u2013 ${wins.P2}` });
+          }
         } else {
           newRound();
         }
