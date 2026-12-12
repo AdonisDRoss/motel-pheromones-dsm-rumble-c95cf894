@@ -27,7 +27,7 @@ import { WORLD, drawStage, drawStageFront, drawsOverFront } from "../../game/sta
 import { selectStage } from "../../game/stages";
 import { drawSuperScene, endSuperScene, getSuperScene, isSuperSceneActive, resetSupers, snapshotSuperScene, tickSuperScene, tryFireSuper } from "../../game/supers";
 import { activeFighter, autoTagIfDown, makeTeam, resetTeam, tickTeam, tryTag } from "../../game/team";
-import { TRAINING } from "../../game/training";
+import { TRAINING, dummyHidden } from "../../game/training";
 import { METER_MAX, STAGE_H, STAGE_W } from "../../game/types";
 import { pickVictoryLine } from "../../game/victoryLines";
 
@@ -238,6 +238,7 @@ export function GameCanvas({ p1Roster = ["JT", "Hew", "Donny"], p2Roster = ["Jac
     } };
     playMusic(WORLD.music);
     TRAINING.on = training;
+    TRAINING.dummyOn = true;
     resetProjectiles();
     resetBeams();
     if (training) {
@@ -887,6 +888,13 @@ export function GameCanvas({ p1Roster = ["JT", "Hew", "Donny"], p2Roster = ["Jac
         if (!dummy.pose && !dummy.floorTimer) {
           dummy.facing = p1Active.x < dummy.x ? -1 : 1;
         }
+        if (!TRAINING.dummyOn) {
+          // switched off: stays out of the way, can't be hit, and never goes down
+          dummy.invuln = Math.max(dummy.invuln, 2);
+          dummy.hp = dummy.maxHp;
+          dummy.damage = 0;
+          dummy.ko = false;
+        }
         dummy.crouching = TRAINING.behavior === "crouch" && dummy.onGround && dummy.hitstun === 0;
         dummy.blocking = TRAINING.behavior === "block" && dummy.hitstun === 0;
         if (TRAINING.infinite) {
@@ -1042,11 +1050,11 @@ export function GameCanvas({ p1Roster = ["JT", "Hew", "Donny"], p2Roster = ["Jac
       }
       // fighters inside the ring draw under the ropes; fighters off the ring draw over them
       for (const f of onstage) {
-        if (!drawsOverFront(f)) drawFighter(ctx, f);
+        if (!drawsOverFront(f) && !dummyHidden(f)) drawFighter(ctx, f);
       }
       drawStageFront(ctx, w.cam);
       for (const f of onstage) {
-        if (drawsOverFront(f)) drawFighter(ctx, f);
+        if (drawsOverFront(f) && !dummyHidden(f)) drawFighter(ctx, f);
       }
       drawProjectiles(ctx, w.proj);
       drawBeams(ctx, w.beams);
@@ -1231,6 +1239,12 @@ export function GameCanvas({ p1Roster = ["JT", "Hew", "Donny"], p2Roster = ["Jac
           <span style={{ color: "hsl(var(--hot-pink))" }}>CPU</span>
           <DifficultyPicker compact />
         </span>}
+            {training && <button type="button" onClick={() => {
+              TRAINING.dummyOn = !TRAINING.dummyOn;
+              bumpUi((n) => n + 1);
+            }} className="inline-flex items-center gap-1 border-2 border-acid-green text-acid-green px-2 py-0.5 font-display text-sm">
+              DUMMY: {TRAINING.dummyOn ? "ON" : "OFF"}
+            </button>}
             <button type="button" onClick={togglePause} className="bg-electric-yellow text-ink font-display px-3 py-0.5 border-2 border-ink text-sm">
               RESUME
             </button>
