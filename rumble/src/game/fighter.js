@@ -2,13 +2,18 @@ import { classDamage, classStats, ultimateScale } from "./classes";
 import { carryPoseFor, slamSeqFor } from "./grabPoses";
 import { spawnBeam } from "./beams";
 import { emitHit, emitJump, emitLand } from "./events";
-import { BACK_SPECIALS, GRAB_CARRY, GRAB_THROW, JT_BEAM, JUMPINS, SPECIALS, ULTIMATE, ULTIMATE_BY_FIGHTER, getMove, profileFor } from "./moves";
+import { BACK_SPECIALS, GRAB_CARRY, GRAB_THROW, JT_BEAM, JUGGLE_HIT, JUMPINS, SPECIALS, ULTIMATE, ULTIMATE_BY_FIGHTER, getMove, profileFor } from "./moves";
 import { drawThread, smokePoof, spawnProjectile } from "./projectiles";
 import { getSpriteFrame, tickAnimator } from "./sprites/animator";
 import { PLATFORMS, WORLD } from "./stages/current";
 import { TRAINING } from "./training";
 import { noteLessonHit } from "./lessons";
 import { AIR_FRICTION, DEFAULT_HP, FRICTION, MAX_FALL, METER_KIND_BY_FIGHTER, STAGE_H, STAGE_W, WALK_MAX } from "./types";
+
+// Greg's juggle: how many frames before the next swing a press still counts (the last frames of each swing)
+const JUGGLE_WINDOW = 10;
+// ...and the highest a juggle lifts them (their top edge, px): a long juggle hangs there instead of flying off the top
+const JUGGLE_CEILING = 220;
 
 // Per-fighter body scale so everyone stands the same height on screen.
 // The Dummy is the reference (1.0); the others were measured head-to-toe
@@ -197,6 +202,22 @@ export function updateFighter(f, input) {
   if (f.attackCooldown === 0 && f.move?.followUp && !f.moveHit) {
     f.chain = null;
   }
+  // Greg's juggle (moves.js): the strike launches them, then two swings come on their own; after that a swing comes only if
+  // the player pressed on time (juggleQueued). The juggle ends when a swing misses or the opponent is back on the floor.
+  if (f.attackCooldown === 0 && f.juggleOn) {
+    const foeUp = f.foe && !f.foe.onGround && !f.foe.ko;
+    if (f.moveHit && foeUp && (f.juggleAuto > 0 || f.juggleQueued)) {
+      if (f.juggleAuto > 0) {
+        f.juggleAuto--;
+      }
+      f.chain = [JUGGLE_HIT];
+      f.moveHit = false;
+    } else {
+      f.juggleOn = false;
+      f.chain = null;
+    }
+    f.juggleQueued = false;
+  }
   if (f.attackCooldown === 0 && f.chain?.length) {
     const step = f.chain.shift();
     f.move = step;
@@ -229,6 +250,18 @@ export function updateFighter(f, input) {
     f.y = foe.y + foe.h - f.h;
     f.vx = 0;
     f.vy = 0;
+  }
+  // Greg's juggle: he rises level with the opponent, beside them, and swings into them in the air
+  if (f.juggleOn && f.attackCooldown > 0 && f.foe) {
+    const foe = f.foe;
+    const side = foe.x + foe.w / 2 > WORLD.w / 2 ? -1 : 1;
+    const tx = side < 0 ? foe.x - f.w - 4 : foe.x + foe.w + 4;
+    f.x = Math.max(0, Math.min(WORLD.w - f.w, f.x + (tx - f.x) * 0.3));
+    f.facing = -side;
+    f.y = foe.y + foe.h / 2 - f.h / 2;
+    f.vx = 0;
+    f.vy = 0;
+    f.onGround = false;
   }
   // while dropping from above he hangs over the opponent's head
   if (f.move?.at === "above" && f.attackCooldown > 0 && f.foe) {
@@ -391,6 +424,10 @@ export function updateFighter(f, input) {
       f.grooveActive = 90;
       f.meter = Math.min(100, f.meter + 35);
     }
+    // a press in the last frames of a juggle swing books the next one (the juggle's timing)
+    if (f.juggleOn && f.attackCooldown > 0 && f.attackCooldown <= JUGGLE_WINDOW && (input.lightPressed || input.heavyPressed || input.kickPressed || input.attackPressed)) {
+      f.juggleQueued = true;
+    }
     const canCancel = f.cancelWindow > 0 && f.attackKind !== "none" && f.onGround && f.tauntTimer === 0;
     // Pressing the second grab button a hair late (touch screens!) turns a just-started normal into the grab.
     const grabInput = input.grabPressed || input.grabCarryPressed || input.grabThrowPressed;
@@ -461,6 +498,8 @@ export function updateFighter(f, input) {
           f.moveTotal = f.attackCooldown;
           f.chain = m.chain ? m.chain.slice() : null;
           f.moveHit = false;
+          f.juggleOn = false;
+          f.juggleQueued = false;
           if (m.chain) {
             f.rampSide = f.foe && f.x + f.w / 2 < f.foe.x + f.foe.w / 2 ? -1 : 1;
           }
@@ -597,7 +636,7 @@ export function getActiveHitbox(f) {
     angle = f.facing === 1 ? Math.PI + 1 : -1;
   }
   const hx = m.center ? f.x + f.w / 2 - reach / 2 : f.facing === 1 ? f.x + f.w - 6 : f.x - reach + 6;
-  return { x: hx, y: f.y + yOff, w: reach, h, damage: dmg, knockback: kb, angle, owner: f };
+  return { x: hx, y: f.y + yOff, w: reach, h, damage: dmg, knockback: kb, angle, owner: f, launch: m.launch };
 }
 
 export function getHurtbox(f) {
@@ -688,6 +727,22 @@ export function applyHit(target, hb) {
   const power = kb * scale;
   target.vx = Math.cos(hb.angle) * power;
   target.vy = Math.sin(hb.angle) * power - 2.2;
+  if (hb.launch) {
+    // a launch lifts them straight up at the move's rise speed instead of by knockback (Greg's juggle), but never past
+    // the ceiling: the rise is capped at what it takes to get there from where they are
+    const room = target.y - JUGGLE_CEILING;
+    target.vx = Math.cos(hb.angle) * 2.5;
+    target.vy = -Math.min(hb.launch, Math.sqrt(Math.max(0, 2 * profileFor(target.id).gravity * room)));
+  }
+  if (hb.owner.move?.juggleStart) {
+    // the strike lands: the juggle starts, with two swings on their own (the strike's recovery is cut short)
+    hb.owner.juggleOn = true;
+    hb.owner.juggleAuto = 2;
+    hb.owner.attackCooldown = Math.min(hb.owner.attackCooldown, 2);
+  }
+  if (hb.owner.move?.juggleStart || hb.owner.move?.juggle) {
+    hb.owner.moveHit = true;
+  }
   target.hitstun = Math.min(40, 10 + Math.floor(target.damage / 6));
   target.onGround = false;
   target.invuln = Math.max(target.invuln, 8);
