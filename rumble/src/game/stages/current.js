@@ -13,6 +13,7 @@ export const CAMERA_BOUNDS = { minX: 0, minY: 0, maxX: STAGE_W, maxY: STAGE_H };
 
 let drawFn = null;
 let drawFrontFn = null;
+let overFrontFn = null;
 
 export function setStage(def) {
   WORLD.id = def.id;
@@ -33,6 +34,8 @@ export function setStage(def) {
   drawFn = def.draw;
   // optional layer drawn over the fighters (ring ropes, for example)
   drawFrontFn = def.drawFront ?? null;
+  // optional per-fighter test: true when that fighter should draw over the front layer (off the ring, for example)
+  overFrontFn = def.overFront ?? null;
 }
 
 export function drawStage(ctx, camera) {
@@ -41,4 +44,8 @@ export function drawStage(ctx, camera) {
 
 export function drawStageFront(ctx, camera) {
   drawFrontFn?.(ctx, camera);
+}
+
+export function drawsOverFront(f) {
+  return overFrontFn ? overFrontFn(f) : false;
 }

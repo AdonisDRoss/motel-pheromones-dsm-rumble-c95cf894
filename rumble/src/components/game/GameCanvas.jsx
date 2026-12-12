@@ -23,7 +23,7 @@ import { classStats } from "../../game/classes";
 import { BACK_SPECIALS, COMBOS, JUMPINS, SPECIALS, getMove } from "../../game/moves";
 import { drawProjectiles, resetProjectiles, snapshotProjectiles, updateProjectiles } from "../../game/projectiles";
 import { getAnimState, preloadFighter, setAnimState } from "../../game/sprites/animator";
-import { WORLD, drawStage, drawStageFront } from "../../game/stages/current";
+import { WORLD, drawStage, drawStageFront, drawsOverFront } from "../../game/stages/current";
 import { selectStage } from "../../game/stages";
 import { drawSuperScene, endSuperScene, getSuperScene, isSuperSceneActive, resetSupers, snapshotSuperScene, tickSuperScene, tryFireSuper } from "../../game/supers";
 import { activeFighter, autoTagIfDown, makeTeam, resetTeam, tickTeam, tryTag } from "../../game/team";
@@ -1040,10 +1040,14 @@ export function GameCanvas({ p1Roster = ["JT", "Hew", "Donny"], p2Roster = ["Jac
         ctx.fillStyle = "rgba(12,0,24,0.55)";
         ctx.fillRect(-3e3, -3e3, 9e3, 9e3);
       }
+      // fighters inside the ring draw under the ropes; fighters off the ring draw over them
       for (const f of onstage) {
-        drawFighter(ctx, f);
+        if (!drawsOverFront(f)) drawFighter(ctx, f);
       }
       drawStageFront(ctx, w.cam);
+      for (const f of onstage) {
+        if (drawsOverFront(f)) drawFighter(ctx, f);
+      }
       drawProjectiles(ctx, w.proj);
       drawBeams(ctx, w.beams);
       drawSuperScene(ctx, w.sup);
