@@ -91,16 +91,17 @@ export function ArcadeMap({ player, ladder, index, status, onFight, onQuit }) {
   }[status];
 
   return (
-    <div className="w-full mx-auto flex flex-col gap-3 p-3 text-paper" style={{ maxWidth: 820 }}>
-      <div className="flex items-center justify-between">
+    // arcade-map* classes: on a short landscape phone the map sits on the left and the text and buttons on the right
+    <div className="arcade-map w-full mx-auto flex flex-col gap-3 p-3 text-paper" style={{ maxWidth: 820 }}>
+      <div className="arcade-map-head flex items-center justify-between">
         <h2 className="font-display text-3xl text-hot-pink">DES MOINES TOUR</h2>
         <span className="font-display text-sm text-electric-yellow">FIGHT {Math.min(index + 1, ladder.length)} / {ladder.length}</span>
       </div>
 
-      {banner && <div className="font-display text-lg text-center bg-ink/80 border-2 border-electric-yellow py-1">{banner}</div>}
+      {banner && <div className="arcade-map-banner font-display text-lg text-center bg-ink/80 border-2 border-electric-yellow py-1">{banner}</div>}
 
       {/* the 16:9 ratio is set inline: the aspect-video class is not in this build's CSS, which left the map box 8px tall */}
-      <div className="relative w-full rounded border-4 border-ink overflow-hidden" style={{ aspectRatio: "16 / 9", background: "linear-gradient(160deg, #1a1030, #0b0814 60%, #1f0f1a)" }}>
+      <div className="arcade-map-board relative w-full rounded border-4 border-ink overflow-hidden" style={{ aspectRatio: "16 / 9", background: "linear-gradient(160deg, #1a1030, #0b0814 60%, #1f0f1a)" }}>
         <img src={mapArt} alt="" className="absolute inset-0 w-full h-full object-cover" draggable={false} />
 
         {!fromVenue && !cleared && (
@@ -121,17 +122,18 @@ export function ArcadeMap({ player, ladder, index, status, onFight, onQuit }) {
         {!cleared && <FaceSquare id={player} pt={go ? venueNow : fromPt} dx={PLAYER_DX} color={PINK} travel={!startedHere} />}
       </div>
 
-      {!cleared && current && (
-        <div className="font-display text-base text-center">
-          NEXT: <span className="text-hot-pink">{current.opponent.toUpperCase()}</span> at <span className="text-electric-yellow">{venueNow.name}</span>
+      {!cleared && (
+        <div className="arcade-map-info flex flex-col gap-3">
+          {current && (
+            <div className="font-display text-base text-center">
+              NEXT: <span className="text-hot-pink">{current.opponent.toUpperCase()}</span> at <span className="text-electric-yellow">{venueNow.name}</span>
+            </div>
+          )}
+          <div className="font-display text-xs text-center text-paper/70">{arrived ? "PRESS A (OR ENTER) TO FIGHT" : "ON THE WAY..."}</div>
         </div>
       )}
 
-      {!cleared && (
-        <div className="font-display text-xs text-center text-paper/70">{arrived ? "PRESS A (OR ENTER) TO FIGHT" : "ON THE WAY..."}</div>
-      )}
-
-      <div className="flex justify-center gap-4">
+      <div className="arcade-map-buttons flex justify-center gap-4">
         {!cleared && (
           <button type="button" disabled={!arrived} onClick={onFight} className="border-2 border-hot-pink bg-hot-pink text-ink px-6 py-2 font-display text-lg hover:bg-ink hover:text-hot-pink" style={{ opacity: arrived ? 1 : 0.4 }}>
             {status === "lose" ? "RETRY" : "FIGHT"}

@@ -1784,4 +1784,23 @@ body:has(.game-shell.is-fullscreen) > *:not(:has(.game-shell.is-fullscreen)),
 body:has(.game-shell:fullscreen) > *:not(:has(.game-shell:fullscreen)) {
 /* keep only the fullscreen subtree visible \u2014 siblings stay but overlay covers them */
 }
+
+/* Arcade map on a short landscape phone: the map on the left, the NEXT line, hint and buttons stacked on the right.
+   The stacked layout put FIGHT and QUIT below a 390px-tall screen. The board's width follows its height. */
+@media (orientation: landscape) and (max-height: 500px) {
+  .arcade-map {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) 200px;
+    grid-template-areas: "head head" "banner banner" "board info" "board buttons";
+    align-content: start;
+    column-gap: 12px;
+    row-gap: 8px;
+    padding: 8px;
+  }
+  .arcade-map-head { grid-area: head; }
+  .arcade-map-banner { grid-area: banner; }
+  .arcade-map-board { grid-area: board; justify-self: center; width: min(100%, calc((100dvh - 130px) * 16 / 9)); }
+  .arcade-map-info { grid-area: info; }
+  .arcade-map-buttons { grid-area: buttons; flex-direction: column; align-items: stretch; gap: 8px; }
+}
 `;
