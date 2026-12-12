@@ -77,6 +77,14 @@ export const VICTORY_LINES = {
     "...",
     "*creak*",
   ],
+  // grunge kid from Des Moines: happy just to be here, corny Nirvana quips
+  Zach: [
+    "Grandma, can you take me home now? ...Kidding! I had the best time.",
+    "Smells like teen spirit... and that's just my shirt after that fight.",
+    "Come as you are! Honestly, I'm not sure what I'm doing either.",
+    "Hey, that was awesome! I'm just happy to be here, you know?",
+    "I'm gonna go find my cardigan. Teen spirit can wait.",
+  ],
 };
 
 const FALLBACK = ["Who's next?", "That's how we do it at Lefty's.", "Stay down."];
