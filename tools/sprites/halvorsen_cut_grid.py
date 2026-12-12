@@ -52,6 +52,8 @@ SHEETS = [
     ("slam", "74ba5155", [(66, 434, 22, 616), (483, 946, 22, 616), (970, 1430, 22, 616)], 557.0),
     # ea6e5003 frame 2, used as the light attack 3 stand-in. Gold FX burst off the tablet (see fx_light3).
     ("lightAttack3", "ea6e5003", [(798, 1292, 46, 612)]),
+    # 06c3abac: two airborne frames, knees tucked and coat billowing (rising jump, loops)
+    ("jump", "06c3abac", [(167, 556, 44, 718), (727, 1188, 44, 718)]),
 ]
 
 

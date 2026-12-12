@@ -170,6 +170,7 @@ import spritesHalvorsenCarryImg from "../../assets/sprites/halvorsen/carry.webp"
 import spritesHalvorsenJumpPunchImg from "../../assets/sprites/halvorsen/jumpPunch.webp";
 import spritesHalvorsenSlamImg from "../../assets/sprites/halvorsen/slam.webp";
 import spritesHalvorsenLightAttack3Img from "../../assets/sprites/halvorsen/lightAttack3.webp";
+import spritesHalvorsenJumpImg from "../../assets/sprites/halvorsen/jump.webp";
 import spritesDummyThrowImg from "../../assets/sprites/dummy/throw.webp";
 import spritesDummySpecial2Img from "../../assets/sprites/dummy/special2.webp";
 import spritesDummyTauntBImg from "../../assets/sprites/dummy/tauntB.webp";
@@ -949,6 +950,7 @@ const HALVORSEN_SHEETS = {
   jumpPunch: { url: spritesHalvorsenJumpPunchImg, frames: 2, dur: 5, loop: false, w: 111, h: 128 },
   slam: { url: spritesHalvorsenSlamImg, frames: 3, dur: 5, loop: false, w: 96, h: 128 },
   lightAttack3: { url: spritesHalvorsenLightAttack3Img, frames: 1, dur: 4, loop: false, w: 101, h: 128 },
+  jump: { url: spritesHalvorsenJumpImg, frames: 2, dur: 8, loop: true, w: 87, h: 128 },
 };
 
 let spritesInstalled = false;
