@@ -1210,7 +1210,7 @@ export function GameCanvas({ p1Roster = ["JT", "Hew", "Donny"], p2Roster = ["Jac
         ["light", "kick", "heavy"].forEach((btn) => {
           const b = BACK_SPECIALS[shown]?.[btn];
           if (b) {
-            rows.push([`\u2193 \u2190 + ${btn === "kick" ? "X" : btn === "light" ? "A" : "B"}`, MOVE_NAMES[b.anim] ?? b.anim, `Ranged \xB7 ${b.proj.dmg} dmg \xB7 reels them in`]);
+            rows.push([`\u2193 \u2190 + ${btn === "kick" ? "X" : btn === "light" ? "A" : "B"}`, MOVE_NAMES[b.anim] ?? b.anim, b.proj ? `Ranged \xB7 ${b.proj.dmg} dmg \xB7 reels them in` : `S${b.startup} A${b.active} R${b.recovery} \xB7 ${b.damage} dmg`]);
           }
         });
         ["light", "kick", "heavy"].forEach((btn) => {
