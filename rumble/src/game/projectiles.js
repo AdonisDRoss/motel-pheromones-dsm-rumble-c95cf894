@@ -316,15 +316,20 @@ function updateBall(p) {
   p.animT++;
   p.hitCd = Math.max(0, p.hitCd - 1);
   const want = pad ? (pad.right ? 1 : 0) - (pad.left ? 1 : 0) : 0;
+  let dirWant = 0;               // the way the ball is being pushed this frame (stick, or the drift toward the opponent)
   if (want !== 0) {
+    dirWant = want;
     p.vx += (want * S * BALL_STEER_SPEED - p.vx) * 0.15;
   } else if (foe && !foe.ko) {
     // no input: it drifts toward the opponent, so the bounces keep coming back to them
-    const dir = foe.x + foe.w / 2 >= p.x + p.w / 2 ? 1 : -1;
-    p.vx += (dir * S - p.vx) * 0.04;
+    dirWant = foe.x + foe.w / 2 >= p.x + p.w / 2 ? 1 : -1;
+    p.vx += (dirWant * S - p.vx) * 0.04;
   }
+  // minimum roll speed, in the direction it is being pushed. This used to keep the current sign, so a reversal
+  // that dipped under this speed was snapped back and the ball kept going the wrong way until it hit a wall.
   if (Math.abs(p.vx) < S * 0.4) {
-    p.vx = (p.vx < 0 ? -1 : 1) * S * 0.4;
+    const sign = dirWant !== 0 ? dirWant : (p.vx < 0 ? -1 : 1);
+    p.vx = sign * S * 0.4;
   }
   // bounce off the sides of the stage
   if (p.x + p.vx < 0) {
