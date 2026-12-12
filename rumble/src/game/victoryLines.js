@@ -73,10 +73,7 @@ export const VICTORY_LINES = {
     "Get up, you're fine. ...You're fine, right? Good. Loser.",
     "Horns up, you're down. Hell yeah.",
   ],
-  Dummy: [
-    "...",
-    "*creak*",
-  ],
+  Dummy: ["Training complete."],
   // grunge kid from Des Moines: happy just to be here, corny Nirvana quips
   Zach: [
     "Grandma, can you take me home now? ...Kidding! I had the best time.",

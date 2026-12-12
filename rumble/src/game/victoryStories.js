@@ -1,0 +1,56 @@
+// What each winner did after the tournament. The victory scene shows it as a crawl: the text scrolls up under the room
+// and stops on the last line. Each entry is a list of paragraphs. These are first drafts; edit them here.
+const STORIES = {
+  JT: [
+    "Three days after the tournament, JT was back behind the kit at Crestwood Studios. No speech, no parade. He counted the band in four times, the same way he counted every song.",
+    "The first take was the keeper. The engineer asked what got into him. JT said faith over fear, and hit the kick hard enough to rattle the glass.",
+  ],
+  Hew: [
+    "Hew took the prize money and filled the bike's tank before the crowd had cleared out. He didn't stay for the photos.",
+    "He rode out of Des Moines with the skyline in his mirror and the low E still ringing in his chest. Somewhere past the city limits he stopped looking back. The road was the only groove he needed.",
+  ],
+  Donny: [
+    "Donny closed out the night at the bar like it was his own show. He told the story of the final round to anyone who would listen, and he told it better every time.",
+    "The bartender kept the drinks coming and slid him one on the house, with a wink. By last call he had a free round, a phone number on a napkin, and a tab he never meant to pay.",
+  ],
+  "Stan Lee": [
+    "Stan walked the trophy into the pawn shop. He didn't want the money for himself. He wanted a better kit and a van big enough to tour alone.",
+    "The pawnbroker looked the cup over, looked at Stan, and counted out the cash. Mass times velocity, Stan said, and went shopping for cymbals.",
+  ],
+  Jackson: [
+    "Jackson had a plan, and the tournament was step two. Two days after the win, two men from Indy Records were waiting in the hallway.",
+    "He read every line of the contract before he signed. Practice, show up, get paid. He shook their hands like a rehearsal he had already done.",
+  ],
+  Bird: [
+    "The friends Bird got thrown out of Lefty's with came back for the victory party, and they took over the sidewalk on Neon Street one shove at a time.",
+    "Bird climbed on a crate and called it the greatest night of his life. Then he helped the friend who had landed face-first back up. Loser. He bought him a drink.",
+  ],
+  Zach: [
+    "Zach called home first. Then he loaded the green SUV with the band's gear, a thermos and his cardigan, and pointed it at the next town.",
+    "The rain followed them down the highway. The band sang along to the radio, badly, all the way to the next gig. Teen spirit could wait.",
+  ],
+  Greg: [
+    "Greg had the winner's shirts printed before the crowd left the warehouse: a skull on black, a crown on white, and a name on the back that nobody had to ask for.",
+    "He didn't say much at the party. He handed out the shirts, nodded at the stage, and waited for Johnny to finish tuning. It was a rush order, and he was on time.",
+  ],
+  Amber: [
+    "Amber made the trophy herself. She had been making it since the first round, just in case, and she set it on the stage before anyone else could.",
+    "The crew cheered and Johnny played the first song. Greg printed a shirt with her name on the back. She stitched a patch onto somebody's jacket and told them to stay put.",
+  ],
+  Johnny: [
+    "Johnny won and went straight to the stage at LMNOP. He played a solo that ran six minutes, and the crew stood on the floor below him and roared.",
+    "After the last note he signed a dozen T-shirts and tossed his pick into the crowd. Make noise. Break faces. Victory lap.",
+  ],
+  Dummy: [
+    "Everyone else went out to celebrate. Dummy went back to the dojo, turned on the lights over the tatami, and ran the drills once more.",
+    "He didn't need a crowd. He bowed to the empty room, set the trophy on the bench, and stood still until the lights clicked off.",
+  ],
+};
+
+const DEFAULT_STORY = [
+  "The tournament is over, and the winner heads out with a story nobody believes at first. The crowd knows better by morning.",
+];
+
+export function storyFor(player) {
+  return STORIES[player] ?? DEFAULT_STORY;
+}

@@ -2,12 +2,17 @@ import { useEffect, useRef, useState } from "react";
 import "../../game/sprites/sheets"; // fills FIGHTER_ANIMS with each fighter's victory strip
 import { FIGHTER_ANIMS, PORTRAIT_ART } from "../../game/sprites/manifest";
 import { pickVictoryLine } from "../../game/victoryLines";
+import { storyFor } from "../../game/victoryStories";
 import { SIGN_TEXT, STANDING_HEIGHT, STANDING_LINE, sceneFor } from "../../game/victoryScenes";
 
 // The arcade ending. SceneController fades the screen to black and then mounts this, which fades back up on the winner's room
 // while the title theme plays. Every room keeps its own proportions, and the figures are sized from the same rule (victoryScenes.js).
 const FRAME_MS = 170;
 const CLIP_DELAY_MS = 2200; // the still holds this long, then the scene's clip (if it has one) plays over the room
+const CRAWL_PX_PER_S = 26; // how fast the story scrolls up when the scene is not timed
+const CRAWL_MASK = "linear-gradient(to bottom, transparent, #000 16%, #000 84%, transparent)";
+const CRAWL_END_PAD = 28; // px kept between the last line and the bottom of the box, which the mask fades
+const ROOM_VH = 54; // the room's height as a share of the screen, leaving space under it for the story
 const KEYS = ["Enter", "Space", "Escape", "KeyF", "KeyJ", "KeyB"];
 
 // absolutely placed figure: x is the centre (percent across), bottom is the feet line (percent down), height is percent of the room
@@ -44,8 +49,9 @@ function Strip({ url, frames, fw, fh, pixel, style }) {
   );
 }
 
-function Winner({ player, x }) {
-  const style = place(x, STANDING_LINE, STANDING_HEIGHT);
+// a fighter's victory pose: their own victory strip, or their portrait if they have none
+function Winner({ player, x, bottom = STANDING_LINE, height = STANDING_HEIGHT, scale = 1 }) {
+  const style = place(x, bottom, height * scale);
   const victory = FIGHTER_ANIMS[player]?.victory;
   if (victory) {
     return <Strip url={victory.url} frames={victory.frames} fw={victory.w} fh={victory.h} style={style} />;
@@ -72,7 +78,9 @@ function HighwaySign({ x, bottom, height }) {
 function Figure({ player, f }) {
   switch (f.kind) {
     case "winner":
-      return <Winner player={player} x={f.x} />;
+      return <Winner player={player} x={f.x} bottom={f.bottom} height={f.height} scale={f.scale} />;
+    case "member":
+      return <Winner player={f.name} x={f.x} bottom={f.bottom} height={f.height} />;
     case "still":
       return (
         <img
@@ -91,9 +99,98 @@ function Figure({ player, f }) {
   }
 }
 
+// the bike rides across the room, left to right, and the scene ends once it is out of frame. ride.seconds is the crossing time.
+function Ride({ ride, room, go, onEnd }) {
+  const ref = useRef(null);
+  const sheet = FIGHTER_ANIMS[ride.sprite]?.[ride.anim];
+  // the bike's width as a share of the room's width, worked out from its height as a share of the room's height
+  const width = ride.height * (room.h / room.w) * (sheet ? sheet.w / sheet.h : 1.6);
+  useEffect(() => {
+    if (!go) {
+      return undefined;
+    }
+    let raf = 0;
+    let startAt = null;
+    let finished = false;
+    const frame = (now) => {
+      if (startAt === null) {
+        startAt = now;
+      }
+      const t = Math.min(1, (now - startAt) / (ride.seconds * 1000));
+      if (ref.current) {
+        ref.current.style.left = `${-width + (100 + width) * t}%`;
+      }
+      if (t < 1) {
+        raf = requestAnimationFrame(frame);
+      } else if (!finished) {
+        finished = true;
+        onEnd();
+      }
+    };
+    raf = requestAnimationFrame(frame);
+    return () => cancelAnimationFrame(raf);
+  }, [go]);
+  return (
+    <img
+      ref={ref}
+      src={sheet?.url}
+      alt=""
+      draggable={false}
+      style={{ position: "absolute", bottom: `${100 - ride.bottom}%`, left: `${-width}%`, height: `${ride.height}%`, width: "auto" }}
+    />
+  );
+}
+
+// the story: it scrolls up under the room and stops with its last line showing. `seconds` times the whole crawl (used when
+// the scene is timed); otherwise it scrolls at CRAWL_PX_PER_S.
+function Crawl({ paragraphs, go, seconds, width }) {
+  const boxRef = useRef(null);
+  const textRef = useRef(null);
+  useEffect(() => {
+    let raf = 0;
+    let startAt = null;
+    const frame = (now) => {
+      const box = boxRef.current;
+      const text = textRef.current;
+      if (!box || !text) {
+        return;
+      }
+      const from = box.clientHeight; // the text starts just below the box
+      const to = Math.min(0, from - text.offsetHeight - CRAWL_END_PAD); // and stops with its last line just above the faded bottom
+      if (!go) {
+        text.style.transform = `translateY(${from}px)`;
+        raf = requestAnimationFrame(frame);
+        return;
+      }
+      if (startAt === null) {
+        startAt = now;
+      }
+      const ms = seconds ? seconds * 1000 : ((from - to) / CRAWL_PX_PER_S) * 1000;
+      const t = Math.min(1, (now - startAt) / ms);
+      text.style.transform = `translateY(${from + (to - from) * t}px)`;
+      if (t < 1) {
+        raf = requestAnimationFrame(frame);
+      }
+    };
+    raf = requestAnimationFrame(frame);
+    return () => cancelAnimationFrame(raf);
+  }, [go, paragraphs, seconds]);
+  return (
+    <div ref={boxRef} className="relative overflow-hidden" style={{ width, height: "clamp(80px, 20vh, 150px)", WebkitMaskImage: CRAWL_MASK, maskImage: CRAWL_MASK }}>
+      <div ref={textRef} className="absolute left-0 right-0 top-0 text-center text-paper leading-relaxed" style={{ transform: "translateY(100%)" }}>
+        {paragraphs.map((p, i) => (
+          <p key={i} style={{ margin: "0 0 0.8em" }}>
+            {p}
+          </p>
+        ))}
+      </div>
+    </div>
+  );
+}
+
 export function VictoryScene({ player, onDone, doneLabel = "BACK TO TITLE" }) {
   const scene = sceneFor(player);
-  const { room, clip } = scene;
+  const { room, clip, ride } = scene;
   const [line] = useState(() => pickVictoryLine(player));
   const [ready, setReady] = useState(false);
   // a scene can have a short silent clip (clips/<name>.mp4, see victoryScenes.js). It plays over the room after the still,
@@ -101,6 +198,7 @@ export function VictoryScene({ player, onDone, doneLabel = "BACK TO TITLE" }) {
   const [clipOn, setClipOn] = useState(false);
   const [clipDone, setClipDone] = useState(!clip);
   const videoRef = useRef(null);
+  const roomWidth = `min(100%, calc(${ROOM_VH}vh * ${room.w / room.h}))`;
 
   // the button and the keys work once the fade has finished, so a held key from the fight cannot skip it
   useEffect(() => {
@@ -149,14 +247,12 @@ export function VictoryScene({ player, onDone, doneLabel = "BACK TO TITLE" }) {
 
   return (
     <div className="fixed inset-0 flex flex-col items-center justify-center gap-3 bg-ink p-3 text-paper">
-      <div
-        className="relative overflow-hidden rounded border-4 border-ink"
-        style={{ width: `min(100%, calc(70vh * ${room.w / room.h}))`, aspectRatio: `${room.w} / ${room.h}` }}
-      >
+      <div className="relative overflow-hidden rounded border-4 border-ink" style={{ width: roomWidth, aspectRatio: `${room.w} / ${room.h}` }}>
         <img src={room.src} alt="" draggable={false} className="absolute inset-0 w-full h-full" />
         {scene.figures.map((f, i) => (
           <Figure key={i} player={player} f={f} />
         ))}
+        {ride && <Ride ride={ride} room={room} go={ready} onEnd={onDone} />}
         {clipOn && (
           <video
             ref={videoRef}
@@ -176,6 +272,7 @@ export function VictoryScene({ player, onDone, doneLabel = "BACK TO TITLE" }) {
       </div>
       <div className="font-display text-sm text-electric-yellow">{scene.title}</div>
       <p className="font-display text-lg text-center max-w-xl">&ldquo;{line}&rdquo;</p>
+      <Crawl paragraphs={storyFor(player)} go={ready} seconds={ride?.seconds} width={roomWidth} />
       <button
         type="button"
         disabled={!ready || !clipDone}

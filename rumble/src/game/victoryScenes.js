@@ -13,6 +13,7 @@ import roomJtStudio from "../assets/victory/room-jt-studio.webp";
 import roomDonnyBar from "../assets/victory/room-donny-bar.webp";
 import roomJacksonHallway from "../assets/victory/room-jackson-hallway.webp";
 import roomLmnop from "../assets/stages/lmnop-warehouse.jpg";
+import roomDojo from "../assets/stages/dojo-bg.webp";
 import carZach from "../assets/victory/car-zach.webp";
 import pawnbrokerStan from "../assets/victory/pawnbroker-stan.webp";
 import bartenderDonny from "../assets/victory/bartender-donny.webp";
@@ -38,11 +39,21 @@ const HEAD_TO_WAIST = 0.44; // share of a standing person's height from the top 
 // strict perspective puts someone behind a counter at about a tenth of the room's height, too small to read on screen.
 // Figures behind a counter are scaled up by this. Set it to 1 for strict perspective.
 const BEHIND_SCALE = 2;
+const BAR_SCALE = 1.6; // the bartender sits a little smaller than the pawnbroker's BEHIND_SCALE gives her
+const PATRON_SCALE = 0.6; // the thrown-out friends on Neon Street are drawn at 60% of a standing winner
+const ZACH_SCALE = 0.75; // Zach stands at 75% of a standing winner; the car is scaled with him (see below)
+const CAR_HEIGHT = 0.9; // an SUV is about 0.9 of a person's height (1.6 m against 1.8 m)
+const FLOOR_LINE = 95; // the LMNOP crew stand on the warehouse floor in front of the stage, not on the stage
+const DOJO_FEET = 74; // Dummy stands alone on the tatami, a little in front of the far edge of the floor
+const CREW = ["Greg", "Amber", "Johnny"]; // the LMNOP crew: all three are in the LMNOP scene whoever wins
+const OUTSIDE_SCALE = 0.6; // an LMNOP winner who is not in the crew (Dummy) stands at 60% of a crew member's height
 
 export const SIGN_TEXT = ["NOW LEAVING", "DES MOINES"];
 
-// figure kinds: winner = the player's own victory pose (plays its strip); still = one image; cycle = a pixel strip
-// (`frames` across, `fw` x `fh` each); sign = the highway sign. x is the centre, bottom is where the feet (or the cut) sit.
+// figure kinds: winner = the player's own victory pose (plays its strip, `scale` shrinks it); member = a named fighter's
+// victory pose at its own feet line (the LMNOP crew); still = one image; cycle = a pixel strip (`frames` across, `fw` x
+// `fh` each); sign = the highway sign. x is the centre, bottom is where the feet (or the cut) sit. A scene can also have a
+// `ride`: a bike that crosses the room and ends the scene.
 const SCENES = {
   JT: {
     title: "CRESTWOOD STUDIOS",
@@ -52,19 +63,16 @@ const SCENES = {
   Hew: {
     title: "OUT OF TOWN",
     room: { src: roomHewRoad, w: 1200, h: 675 },
-    figures: [
-      { kind: "winner", x: 30 },
-      { kind: "sign", x: 78, bottom: 70, height: personPct(70) * 0.9 },
-    ],
-    // the send-off: Des Moines in the mirror, then the ride out. A silent 16:9 MP4 at docs/clips/hew-leave.mp4 (any
-    // missing or broken file is skipped). It plays over the room after the still and stays on its last frame.
-    clip: { src: "clips/hew-leave.mp4" },
+    figures: [{ kind: "sign", x: 78, bottom: 70, height: personPct(70) * 0.9 }],
+    // Hew rides his bike across the room, left to right (the same bike as his finale in the fight). The scene ends when
+    // the bike is out of frame, after `seconds`.
+    ride: { sprite: "Hew", anim: "hewBike", height: STANDING_HEIGHT * 0.6, bottom: 86, seconds: 12 },
   },
   Donny: {
     title: "THE BAR",
     room: { src: roomDonnyBar, w: 1200, h: 675 },
     figures: [
-      { kind: "still", src: bartenderDonny, x: 56, bottom: BAR_TOP, height: personPct(BAR_FEET) * HEAD_TO_WAIST * BEHIND_SCALE },
+      { kind: "still", src: bartenderDonny, x: 56, bottom: BAR_TOP, height: personPct(BAR_FEET) * HEAD_TO_WAIST * BAR_SCALE },
       { kind: "winner", x: 28 },
     ],
   },
@@ -89,9 +97,9 @@ const SCENES = {
     title: "NEON STREET",
     room: { src: roomBirdNeon, w: 1200, h: 515 },
     figures: [
-      { kind: "cycle", src: patronSuit, frames: 4, fw: 104, fh: 97, x: 12, bottom: STANDING_LINE, height: STANDING_HEIGHT, pixel: true },
-      { kind: "cycle", src: patronRedpunk, frames: 4, fw: 105, fh: 86, x: 76, bottom: STANDING_LINE, height: STANDING_HEIGHT, pixel: true },
-      { kind: "cycle", src: patronCamo, frames: 4, fw: 107, fh: 96, x: 90, bottom: STANDING_LINE, height: STANDING_HEIGHT, pixel: true },
+      { kind: "cycle", src: patronSuit, frames: 4, fw: 104, fh: 97, x: 12, bottom: STANDING_LINE, height: STANDING_HEIGHT * PATRON_SCALE, pixel: true },
+      { kind: "cycle", src: patronRedpunk, frames: 4, fw: 105, fh: 86, x: 76, bottom: STANDING_LINE, height: STANDING_HEIGHT * PATRON_SCALE, pixel: true },
+      { kind: "cycle", src: patronCamo, frames: 4, fw: 107, fh: 96, x: 90, bottom: STANDING_LINE, height: STANDING_HEIGHT * PATRON_SCALE, pixel: true },
       { kind: "winner", x: 44 },
     ],
   },
@@ -99,21 +107,45 @@ const SCENES = {
     title: "ROAD TRIP",
     room: { src: roomZachRain, w: 1200, h: 514 },
     figures: [
-      // an SUV is about 0.9 of a person's height (1.6 m against 1.8 m)
-      { kind: "still", src: carZach, x: 72, bottom: STANDING_LINE, height: STANDING_HEIGHT * 0.9 },
-      { kind: "winner", x: 18 },
+      // the car keeps its size against Zach (CAR_HEIGHT of a person), so it shrinks with him
+      { kind: "still", src: carZach, x: 72, bottom: STANDING_LINE, height: STANDING_HEIGHT * ZACH_SCALE * CAR_HEIGHT },
+      { kind: "winner", x: 18, scale: ZACH_SCALE },
     ],
   },
   LMNOP: {
     title: "LMNOP",
     room: { src: roomLmnop, w: 1600, h: 600 },
-    figures: [{ kind: "winner", x: 50 }],
+    figures: [], // filled in by lmnopFigures(), since the crew is always there
+  },
+  Dummy: {
+    // Dummy finishes training alone in the dojo and says so (his victory line is "Training complete.")
+    title: "THE DOJO",
+    room: { src: roomDojo, w: 1672, h: 941 },
+    figures: [{ kind: "winner", x: 50, bottom: DOJO_FEET, height: personPct(DOJO_FEET) }],
   },
 };
 
-// which room each winner gets. Anyone without one of their own (Greg, Amber, Johnny, Dummy, the boss) ends up at LMNOP with the crew.
-const ROOM_FOR = { JT: "JT", Hew: "Hew", Donny: "Donny", Jackson: "Jackson", Bird: "Bird", Zach: "Zach", "Stan Lee": "Stan" };
+// the LMNOP crew all stand on the floor, evenly spaced. A winner from outside the crew (Dummy, the boss) stands with them.
+function lmnopFigures(player) {
+  const names = CREW.includes(player) ? CREW : [...CREW, player];
+  return names.map((name, i) => ({
+    kind: "member",
+    name,
+    x: (100 * (i + 1)) / (names.length + 1),
+    bottom: FLOOR_LINE,
+    // a winner from outside the crew is drawn smaller, since their victory art is wider, so the four fit across the floor
+    height: CREW.includes(name) ? STANDING_HEIGHT : STANDING_HEIGHT * OUTSIDE_SCALE,
+  }));
+}
+
+// which room each winner gets. Greg, Amber and Johnny (and anyone else without one of their own, such as the boss) end up
+// at LMNOP with the crew. Dummy has the dojo to himself.
+const ROOM_FOR = { JT: "JT", Hew: "Hew", Donny: "Donny", Jackson: "Jackson", Bird: "Bird", Zach: "Zach", "Stan Lee": "Stan", Dummy: "Dummy" };
 
 export function sceneFor(player) {
-  return SCENES[ROOM_FOR[player] ?? "LMNOP"];
+  const key = ROOM_FOR[player] ?? "LMNOP";
+  if (key === "LMNOP") {
+    return { ...SCENES.LMNOP, figures: lmnopFigures(player) };
+  }
+  return SCENES[key];
 }
