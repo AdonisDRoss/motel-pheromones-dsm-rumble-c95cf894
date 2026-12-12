@@ -14,8 +14,8 @@ export const CARRY_POSE = {
   Jackson: { rot: -90, x: 0, y: -86 }, // held up overhead
   Donny: { rot: -75, x: 20, y: -30 }, // side headlock, bent over at his hip
   JT: { anim: "hitLight", frame: 0, rot: 6, x: 16, y: -40 }, // front bear hug, feet off the floor
-  // Zach: bent forward in his arms, like a crouch
-  Zach: { anim: "crouch", frame: 0, rot: -25, x: 16, y: -40 },
+  // Zach: held upright high in his arms, at chest height, so they sit above him
+  Zach: { anim: "hurt", frame: 0, rot: 0, x: 12, y: -78 },
   // Stan Lee: bear hug, held upright in his arms (the shoulder pose left them upside down)
   "Stan Lee": { anim: "hurt", frame: 0, rot: 0, x: 16, y: -40 },
 };
