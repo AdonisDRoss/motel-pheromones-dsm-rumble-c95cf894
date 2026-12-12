@@ -87,6 +87,6 @@ export const ARENA_STAGE = {
   draw,
   drawFront: drawRopes,
   // ropes sit in front of fighters inside the ring; anyone off the ring (or fallen below it) draws over the ropes
-  overFront: (f) => f.x < RING_LEFT || f.x > RING_RIGHT || f.y > RING_TOP + 1,
+  overFront: (f) => f.x < RING_LEFT || f.x > RING_RIGHT || f.y + f.h > RING_TOP + 1,
   music: "arena",
 };

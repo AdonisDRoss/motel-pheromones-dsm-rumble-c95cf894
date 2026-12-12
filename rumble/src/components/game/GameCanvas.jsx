@@ -21,7 +21,7 @@ import { InputManager, P1_KEYS, P2_KEYS, makeInputState } from "../../game/input
 import { onHitLanded, tickMeters } from "../../game/meters";
 import { classStats } from "../../game/classes";
 import { BACK_SPECIALS, COMBOS, JUMPINS, SPECIALS, getMove } from "../../game/moves";
-import { drawProjectiles, resetProjectiles, snapshotProjectiles, updateProjectiles } from "../../game/projectiles";
+import { drawHairLashes, drawProjectiles, resetProjectiles, snapshotProjectiles, updateProjectiles } from "../../game/projectiles";
 import { getAnimState, preloadFighter, setAnimState } from "../../game/sprites/animator";
 import { WORLD, drawStage, drawStageFront, drawsOverFront } from "../../game/stages/current";
 import { selectStage } from "../../game/stages";
@@ -1056,6 +1056,7 @@ export function GameCanvas({ p1Roster = ["JT", "Hew", "Donny"], p2Roster = ["Jac
       for (const f of onstage) {
         if (drawsOverFront(f) && !dummyHidden(f)) drawFighter(ctx, f);
       }
+      drawHairLashes(ctx, onstage);
       drawProjectiles(ctx, w.proj);
       drawBeams(ctx, w.beams);
       drawSuperScene(ctx, w.sup);
