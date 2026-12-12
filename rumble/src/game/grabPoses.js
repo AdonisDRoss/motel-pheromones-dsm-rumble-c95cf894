@@ -14,10 +14,19 @@ export const CARRY_POSE = {
   Jackson: { rot: -90, x: 0, y: -86 }, // held up overhead
   Donny: { rot: -75, x: 20, y: -30 }, // side headlock, bent over at his hip
   JT: { anim: "hitLight", frame: 0, rot: 6, x: 16, y: -40 }, // front bear hug, feet off the floor
+  // Zach: bent forward in his arms, like a crouch
+  Zach: { anim: "crouch", frame: 0, rot: -25, x: 16, y: -40 },
 };
 
 // keys: one pose per slam-sheet frame until `impact`; then the victim is dropped at `land`
 export const SLAM_SEQ = {
+  // Zach: the guitar slam. Held overhead lying across his arms, then driven down into the floor in front
+  Zach: {
+    impact: 2, land: 22, keys: [
+      { anim: "down", frame: 0, rot: -90, x: 0, y: -90 },
+      { anim: "down", frame: 0, rot: -40, x: 14, y: -40 },
+    ],
+  },
   // Jumping Pile Driver: upside down against his chest, up into the jump, head first into the floor
   Hew: {
     impact: 4, land: 24, keys: [
