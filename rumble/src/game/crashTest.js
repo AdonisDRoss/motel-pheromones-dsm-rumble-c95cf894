@@ -12,7 +12,7 @@ import { STAGE_H, STAGE_W } from "./types";
 
 // frame counts and timings here match the Dummy sheets in sheets.js (frames x dur)
 export const CT = {
-  ROLL_T: 20, // airbagRoll: 4 frames x 5
+  ROLL_T: 20, // crashTestRoll: 4 frames x 5
   SNAP_T: 25, // slam: 5 frames x 5
   LAUNCH_V: 13, // how fast they go up
   GRAV: 0.9,
@@ -76,7 +76,7 @@ export function tickCrashTest(cine) {
   if (ct.ph === "roll") {
     pinFoe(victim, floorY);
     dummy.facing = ct.dir;
-    dummy.moveAnim = "airbagRoll";
+    dummy.moveAnim = "crashTestRoll";
     dummy.attackKind = "heavy";
     dummy.moveTotal = 0;
     if (t >= CT.ROLL_T) {

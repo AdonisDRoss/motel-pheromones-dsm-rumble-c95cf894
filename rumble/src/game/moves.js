@@ -108,7 +108,7 @@ const DUMMY_JUMPINS = {
 };
 // Crash Test (Q): a cinematic (crashTest.js). The airbag roll's hit starts it (ultimate: true), and the cinematic
 // drives the knee snap, the shockwave launch and the landing blow. Its hits are the cinematic's, not the move's.
-const DUMMY_ULTIMATE = { ...makeMove("airbagRoll", 16, 4, 6, 0, 0, 60, 46, 18, 0), rush: true, ultimate: true, crashTest: true };
+const DUMMY_ULTIMATE = { ...makeMove("crashTestRoll", 16, 4, 6, 0, 0, 60, 46, 18, 0), rush: true, ultimate: true, crashTest: true };
 
 export const BACK_SPECIALS = {
   Dummy: DUMMY_BACK_SPECIALS,
