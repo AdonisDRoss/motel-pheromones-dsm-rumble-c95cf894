@@ -194,9 +194,9 @@ export const JACKSON_ULTIMATE = {
 // Hew: Sold-Out Tour. A biker bassist who practices hard and sells the band's merch: he rides in at the opponent,
 // drills a flurry of licks, then tosses a volley of band tees down on them from above. Each step is an ordinary hit;
 // he can't be interrupted until the last one ends. "rush" closes in, "hover" keeps him above the opponent for the toss.
-const HEW_RUSH = { ...makeMove("run", 14, 0, 6, 0, 0, 0, 0, 0, 0), rush: true, rampage: true };
-const HEW_DRILL = { ...makeMove("lightAttack", 8, 5, 10, 5, 3, 60, 60, 10, 0), rampage: true };
-const HEW_MERCH = { ...makeMove("throw", 14, 0, 52, 0, 0, 0, 0, 0, 0), hover: true, rampage: true, proj: { anim: "merchTee", drop: true, count: 6, gap: 10, spread: 44, vy: 11, dmg: 6, kb: 2, life: 34, w: 30, h: 30, colors: ["#151515", "#c8102e", "#f2efe6"] } };
+const HEW_RUSH = { ...makeMove("hewRush", 14, 0, 6, 0, 0, 0, 0, 0, 0), rush: true, rampage: true };
+const HEW_DRILL = { ...makeMove("hewDrill", 8, 5, 10, 5, 3, 60, 60, 10, 0), rampage: true };
+const HEW_MERCH = { ...makeMove("throw", 14, 0, 52, 0, 0, 0, 0, 0, 0), hover: true, rampage: true, proj: { anim: "hewMerchTee", drop: true, count: 6, gap: 10, spread: 44, vy: 11, dmg: 6, kb: 2, life: 34, w: 30, h: 30 } };
 export const HEW_ULTIMATE = { ...HEW_RUSH, chain: [HEW_DRILL, HEW_MERCH] };
 
 // ultimates that throw a projectile instead of a plain melee box; everyone else uses ULTIMATE

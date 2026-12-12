@@ -98,7 +98,7 @@ export function spawnProjectile(owner, spec) {
     for (let i = 0; i < n; i++) {
       const off = n === 1 ? 0 : (i / (n - 1) - 0.5) * (spec.spread ?? 0) * 2;
       // released one after another, so each needle lands on its own (a hit makes the target briefly invulnerable)
-      projectiles.push({ color: spec.colors?.[i % spec.colors.length], x: cx + off - spec.w / 2, y: owner.y - 24, w: spec.w, h: spec.h, vx: 0, vy: spec.vy ?? 10, grav: 0.001, floorY, damage: spec.dmg, knockback: spec.kb, life: spec.life, age: 0, owner, spec, anim: spec.anim ?? "needleRain", delay: i * (spec.gap ?? 10), foe, offX: off });
+      projectiles.push({ x: cx + off - spec.w / 2, y: owner.y - 24, w: spec.w, h: spec.h, vx: 0, vy: spec.vy ?? 10, grav: 0.001, floorY, damage: spec.dmg, knockback: spec.kb, life: spec.life, age: 0, owner, spec, anim: spec.anim ?? "needleRain", delay: i * (spec.gap ?? 10), foe, offX: off });
     }
     projectiles.push({ x: cx - 75, y: foe.y + foe.h / 2 - 75, w: 150, h: 150, vx: 0, vy: 0, grav: 0, floorY: 1e9, damage: 0, knockback: 0, life: 26, age: 0, owner, spec: {}, anim: "needleFlash", fx: true });
     return;
@@ -222,40 +222,25 @@ function drawEchoPop(ctx, p) {
   ctx.restore();
 }
 
-// a band tee tossed down: a tee shape in the band's colors with a bolt logo, tumbling as it falls
+// Hew's merch tee: his three-frame tee art (tumbling), tossed down; drawn at a fixed world width
+const TEE_WORLD_W = 42;
 function drawMerchTee(ctx, p) {
+  const anim = FIGHTER_ANIMS[p.owner.id]?.hewMerchTee;
+  const img = anim && getKeyedSprite(anim.url);
+  if (!img) {
+    if (anim) {
+      loadKeyedSprite(anim.url).catch(() => {});
+    }
+    return;
+  }
+  const fw = Math.floor(img.width / anim.frames);
+  const fh = img.height;
+  const frame = Math.floor(p.age / 4) % anim.frames;
+  const dw = TEE_WORLD_W;
+  const dh = dw * (fh / fw);
   ctx.save();
   ctx.translate(p.x + p.w / 2, p.y + p.h / 2);
-  ctx.rotate(Math.sin(p.age * 0.3) * 0.7);
-  ctx.fillStyle = p.color ?? "#c8102e";
-  ctx.strokeStyle = "rgba(0,0,0,0.85)";
-  ctx.lineWidth = 2;
-  ctx.beginPath();
-  ctx.moveTo(-8, -12);
-  ctx.lineTo(-15, -6);
-  ctx.lineTo(-13, 2);
-  ctx.lineTo(-8, 0);
-  ctx.lineTo(-8, 12);
-  ctx.lineTo(8, 12);
-  ctx.lineTo(8, 0);
-  ctx.lineTo(13, 2);
-  ctx.lineTo(15, -6);
-  ctx.lineTo(8, -12);
-  ctx.quadraticCurveTo(0, -6, -8, -12);
-  ctx.closePath();
-  ctx.fill();
-  ctx.stroke();
-  ctx.fillStyle = "#ffd23f";
-  ctx.beginPath();
-  ctx.moveTo(-1, -4);
-  ctx.lineTo(3, -4);
-  ctx.lineTo(0, 1);
-  ctx.lineTo(3, 1);
-  ctx.lineTo(-3, 7);
-  ctx.lineTo(-1, 1);
-  ctx.lineTo(-4, 1);
-  ctx.closePath();
-  ctx.fill();
+  ctx.drawImage(img, fw * frame, 0, fw, fh, -dw / 2, -dh / 2, dw, dh);
   ctx.restore();
 }
 
@@ -788,7 +773,7 @@ export function drawProjectiles(ctx, list = projectiles) {
       drawEchoPop(ctx, p);
       continue;
     }
-    if (p.anim === "merchTee") {
+    if (p.anim === "hewMerchTee") {
       drawMerchTee(ctx, p);
       continue;
     }
