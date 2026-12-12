@@ -13,6 +13,10 @@ JPG_Q = int(sys.argv[3]) if len(sys.argv) > 3 else 74
 WEBP_Q = int(sys.argv[4]) if len(sys.argv) > 4 else 80
 MAX_H = int(sys.argv[5]) if len(sys.argv) > 5 else 0  # 0 = keep sprite resolution
 MAX_W = int(sys.argv[6]) if len(sys.argv) > 6 else 0  # 0 = keep JPEG size; else cap the longest side (chat copy only)
+# chat copies of the music tracks: 24 kbps at 22.05 kHz (MPEG-2 rates; 24 kbps is not a valid MPEG-1 rate and
+# encoders round it up to 32). Keeps the single-file build under 16 MB with the dojo track in it.
+AUDIO_KBPS = 24
+AUDIO_HZ = 22050
 done = 0
 for dirpath, _, files in os.walk(src):
     for f in files:
@@ -22,7 +26,7 @@ for dirpath, _, files in os.walk(src):
         sp = os.path.join(dirpath, f)
         dp = os.path.join(cache, os.path.relpath(sp, src))
         st = os.stat(sp)
-        stamp = f"{st.st_mtime_ns}:{st.st_size}:{JPG_Q}:{WEBP_Q}:{MAX_H}:{MAX_W}"
+        stamp = f"{st.st_mtime_ns}:{st.st_size}:{JPG_Q}:{WEBP_Q}:{MAX_H}:{MAX_W}" + (f":{AUDIO_KBPS}:{AUDIO_HZ}" if ext == 'mp3' else "")
         if os.path.exists(dp) and os.path.exists(dp + '.stamp') and open(dp + '.stamp').read() == stamp:
             continue
         os.makedirs(os.path.dirname(dp), exist_ok=True)
@@ -30,7 +34,7 @@ for dirpath, _, files in os.walk(src):
             # long music tracks: re-encode at a lower bitrate for the chat copy only
             if st.st_size > 300_000:
                 import subprocess
-                subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-i', sp, '-b:a', '32k', '-ac', '2', dp], check=True)
+                subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-i', sp, '-ar', str(AUDIO_HZ), '-b:a', f'{AUDIO_KBPS}k', '-ac', '2', dp], check=True)
             else:
                 open(dp, 'wb').write(open(sp, 'rb').read())
             open(dp + '.stamp', 'w').write(stamp)

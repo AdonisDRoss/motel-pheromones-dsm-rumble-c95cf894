@@ -4,6 +4,8 @@ import { COOP_STAGE } from "./Stage_04_ChickenCoop";
 import { ARENA_STAGE } from "./Stage_05_Arena";
 import { BRIDGE_STAGE } from "./Stage_06_Bridge";
 import { BASEMENT_STAGE } from "./Stage_07_Basement";
+import { DOJO_STAGE } from "./Stage_08_Dojo";
+import dojoThumb from "../../assets/stages/dojo-thumb.jpg";
 import basementThumb from "../../assets/stages/basement-thumb.jpg";
 import arenaThumb from "../../assets/stages/arena-thumb.jpg";
 import bridgeThumb from "../../assets/stages/bridge-thumb.jpg";
@@ -19,6 +21,7 @@ export const STAGES = [
   { ...ARENA_STAGE, thumb: arenaThumb, blurb: "Boxing gym ring. Start in the ring; get knocked off the ropes and you drop to the gym floor." },
   { ...BRIDGE_STAGE, thumb: bridgeThumb, blurb: "Rider Way Bridge over the river. Watch the cyclist come across the deck, and don't go over the rail." },
   { ...BASEMENT_STAGE, thumb: basementThumb, blurb: "Basement house party. Watch the bonfire flare up on the backyard deck, and the live PA cable on the floor." },
+  { ...DOJO_STAGE, thumb: dojoThumb, blurb: "Quiet training hall: tatami floor, shoji screens and a garden view. No hazards." },
 ];
 
 export function selectStage(id) {

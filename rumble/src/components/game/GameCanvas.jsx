@@ -19,7 +19,7 @@ import { drawHazards, makeHazards, resetHazards, tickHazards } from "../../game/
 import { drawHud } from "../../game/hud";
 import { InputManager, P1_KEYS, P2_KEYS, makeInputState } from "../../game/input";
 import { onHitLanded, tickMeters } from "../../game/meters";
-import { classStats } from "../../game/classes";
+import { classStats, ultimateScale } from "../../game/classes";
 import { BACK_SPECIALS, COMBOS, JUMPINS, MOVE_NAMES, SPECIALS, getMove } from "../../game/moves";
 import { drawHairLashes, drawProjectiles, resetProjectiles, snapshotProjectiles, updateProjectiles } from "../../game/projectiles";
 import { getAnimState, preloadFighter, setAnimState } from "../../game/sprites/animator";
@@ -777,7 +777,7 @@ export function GameCanvas({ p1Roster = ["JT", "Hew", "Donny"], p2Roster = ["Jac
         cine.n++;
         const { a: attacker, t: victim } = cine;
         if (cine.n % 16 === 8 && cine.n < 90) {
-          const tick = victim.maxHp * 0.4 / 5;
+          const tick = victim.maxHp * 0.4 / 5 * ultimateScale(attacker.id);
           victim.hp = Math.max(0, victim.hp - tick * classStats(victim.id).dmgIn);
           victim.damage += tick * 0.5;
           victim.flashTimer = 6;

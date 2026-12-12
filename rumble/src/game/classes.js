@@ -18,6 +18,11 @@ export const CLASS_STATS = {
 export const classOf = (id) => CLASS_BY_FIGHTER[id] ?? "mid";
 export const classStats = (id) => CLASS_STATS[classOf(id)];
 
+// the shared ultimate lands the same whoever throws it, so heavies get their own dial:
+// their ultimate's damage (the cinematic ticks and the block chip) is scaled by this
+export const ULT_DMG_BY_CLASS = { heavy: 0.85 };
+export const ultimateScale = (id) => ULT_DMG_BY_CLASS[classOf(id)] ?? 1;
+
 // extra outgoing damage for individual fighters, on top of their class: a bit more than a plain mid,
 // still under every heavy (heavy move tables run from 1.08 to 1.3)
 export const DMG_OUT_BY_FIGHTER = { Zach: 1.05 };

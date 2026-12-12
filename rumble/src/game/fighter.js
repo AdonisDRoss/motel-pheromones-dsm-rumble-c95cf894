@@ -1,4 +1,4 @@
-import { classDamage, classStats } from "./classes";
+import { classDamage, classStats, ultimateScale } from "./classes";
 import { carryPoseFor, slamSeqFor } from "./grabPoses";
 import { spawnBeam } from "./beams";
 import { emitHit, emitJump, emitLand } from "./events";
@@ -533,7 +533,7 @@ export function applyHit(target, hb) {
     return;
   }
   if (target.blocking && facingAttacker && !isGrab) {
-    const chip = hb.owner.move?.ultimate ? target.maxHp * 0.05 : dmg * 0.12;
+    const chip = hb.owner.move?.ultimate ? target.maxHp * 0.05 * ultimateScale(hb.owner.id) : dmg * 0.12;
     target.damage += chip;
     target.hp = Math.max(1, target.hp - chip);
     const push = hb.owner.x < target.x ? 1 : -1;

@@ -51,8 +51,8 @@ export function makeHazards() {
   if (WORLD.id === "basement") {
     return makeBasementHazards();
   }
-  // the gym ring has no hazards: falling off the ropes is the only way to drop
-  if (WORLD.id === "arena") {
+  // the gym ring has no hazards: falling off the ropes is the only way to drop. The dojo has none either.
+  if (WORLD.id === "arena" || WORLD.id === "dojo") {
     return [];
   }
   if (WORLD.id === "lmnop") {
@@ -100,7 +100,7 @@ export function tickHazards(list, fighters) {
   if (WORLD.id === "basement") {
     return tickBasementHazards(list, fighters);
   }
-  if (WORLD.id === "arena") {
+  if (WORLD.id === "arena" || WORLD.id === "dojo") {
     return [];
   }
   if (WORLD.id === "lmnop") {
@@ -290,7 +290,7 @@ export function drawHazards(ctx, list) {
     drawBasementHazards(ctx, list);
     return;
   }
-  if (WORLD.id === "arena") {
+  if (WORLD.id === "arena" || WORLD.id === "dojo") {
     return;
   }
   if (WORLD.id === "lmnop") {

@@ -119,7 +119,13 @@ export function SceneController() {
           setScene("wait");
         } else {
           setP2(b);
-          setScene("stage");
+          if (mode === "training") {
+            // training has no stage picker: it always runs in the dojo
+            setStageId("dojo");
+            setScene("fight");
+          } else {
+            setScene("stage");
+          }
         }
       }} />;
   }
