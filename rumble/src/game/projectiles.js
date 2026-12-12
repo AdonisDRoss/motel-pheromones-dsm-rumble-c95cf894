@@ -239,6 +239,21 @@ export function drawThread(ctx, x1, y1, x2, y2) {
 // Zach's hair whip is a mid-range melee move (no projectile). Like Amber's thread, a lash of blond hair
 // is drawn in code from his head: it coils, snaps out to the move's reach over the first active frames,
 // then whips back in during recovery.
+// the head in each hair-whip frame, in sprite cell pixels (the cell is 119 px wide, 128 tall; the head is ~36 px tall)
+const WHIP_HEAD = [[52, 34], [68, 38], [72, 32], [62, 36]];
+const WHIP_CELL_W = 119;
+const WHIP_CELL_H = 128;
+
+// where the head is in the world for this fighter and whip frame; mirrors the sprite draw in fighter.js
+function whipHeadAt(f, frameIdx) {
+  const drawH = (f.h + 28) * 1.22;
+  const k = drawH / WHIP_CELL_H;
+  const dir = f.facing === 1 ? 1 : -1;
+  const [hx, hy] = WHIP_HEAD[frameIdx];
+  const cx = f.x + f.w / 2;
+  return { x: cx + dir * (hx - WHIP_CELL_W / 2) * k, y: f.y + f.h - drawH + hy * k };
+}
+
 export function drawHairLashes(ctx, fighters) {
   for (const f of fighters) {
     const m = f.move;
@@ -262,8 +277,11 @@ export function drawHairLashes(ctx, fighters) {
       continue;
     }
     const dir = f.facing === 1 ? 1 : -1;
-    const bx = f.x + f.w / 2 + dir * f.w * 0.2;
-    const by = f.y + f.h * 0.22;
+    // the lash comes out of the back of the head: the sprite's head covers the root, and the lash is drawn behind the fighter
+    const frameIdx = t < m.startup ? 0 : t < m.startup + m.active ? (t - m.startup < m.active / 2 ? 1 : 2) : 3;
+    const head = whipHeadAt(f, frameIdx);
+    const bx = head.x;
+    const by = head.y;
     const tipX = bx + dir * m.reach * ext;
     const tipY = by + 4 + Math.sin(t * 0.7) * 5 * ext;
     const midX = (bx + tipX) / 2;

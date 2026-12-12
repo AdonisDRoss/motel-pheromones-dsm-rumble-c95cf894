@@ -1048,6 +1048,8 @@ export function GameCanvas({ p1Roster = ["JT", "Hew", "Donny"], p2Roster = ["Jac
         ctx.fillStyle = "rgba(12,0,24,0.55)";
         ctx.fillRect(-3e3, -3e3, 9e3, 9e3);
       }
+      // hair whip lashes come out from behind the head, so they draw before the fighters
+      drawHairLashes(ctx, onstage);
       // fighters inside the ring draw under the ropes; fighters off the ring draw over them
       for (const f of onstage) {
         if (!drawsOverFront(f) && !dummyHidden(f)) drawFighter(ctx, f);
@@ -1056,7 +1058,6 @@ export function GameCanvas({ p1Roster = ["JT", "Hew", "Donny"], p2Roster = ["Jac
       for (const f of onstage) {
         if (drawsOverFront(f) && !dummyHidden(f)) drawFighter(ctx, f);
       }
-      drawHairLashes(ctx, onstage);
       drawProjectiles(ctx, w.proj);
       drawBeams(ctx, w.beams);
       drawSuperScene(ctx, w.sup);
