@@ -3,8 +3,7 @@ import { carryPoseFor, slamSeqFor } from "./grabPoses";
 import { spawnBeam } from "./beams";
 import { emitHit, emitJump, emitLand } from "./events";
 import { BACK_SPECIALS, GRAB_CARRY, GRAB_THROW, JT_BEAM, JUMPINS, SPECIALS, ULTIMATE, ULTIMATE_BY_FIGHTER, getMove, profileFor } from "./moves";
-import { drawThread, spawnProjectile } from "./projectiles";
-import { burstAt } from "./fx/particles";
+import { drawThread, smokePoof, spawnProjectile } from "./projectiles";
 import { getSpriteFrame, tickAnimator } from "./sprites/animator";
 import { PLATFORMS, WORLD } from "./stages/current";
 import { TRAINING } from "./training";
@@ -505,7 +504,7 @@ function placeRampage(f, m) {
     return;
   }
   const side = f.rampSide ?? -1;
-  burstAt(f.x + f.w / 2, f.y + f.h / 2, 0.8);
+  smokePoof(f.x + f.w / 2, f.y + f.h / 2, 5, 0.8);
   if (m.at === "above") {
     f.x = foe.x + foe.w / 2 - f.w / 2;
     f.y = foe.y - 60;
@@ -520,7 +519,7 @@ function placeRampage(f, m) {
   f.x = Math.max(0, Math.min(STAGE_W - f.w, f.x));
   f.vx = 0;
   f.vy = 0;
-  burstAt(f.x + f.w / 2, f.y + f.h / 2, 0.8);
+  smokePoof(f.x + f.w / 2, f.y + f.h / 2, 8, 1.1);
 }
 
 export function getActiveHitbox(f) {

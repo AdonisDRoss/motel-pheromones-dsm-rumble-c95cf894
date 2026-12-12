@@ -159,11 +159,11 @@ export const DONNY_ULTIMATE = { ...ULTIMATE, anim: "rockItFuel", startup: 40, ac
 // Johnny: Rampage. He rocks out in front of the opponent, reappears behind them, drops in from above, drags on his cigarette
 // and uppercuts them. Each step is an ordinary hit (no cinematic), and he can't be interrupted until the last step ends.
 // The engine chains the steps (fighter.js): "at" says where he appears, "center" centers the box under him.
-const RAMPAGE_FRONT = { ...makeMove("heavyAttack", 10, 6, 6, 6, 3, 60, 60, 14, 0.2), at: "front", rampage: true };
-const RAMPAGE_BEHIND = { ...makeMove("shredKick", 8, 6, 6, 6, 3, 60, 60, 14, 0.2), at: "behind", rampage: true };
-const RAMPAGE_ABOVE = { ...makeMove("headstockDrop", 10, 8, 6, 9, 4, 70, 60, 60, -0.6), at: "above", rampage: true, center: true };
-const RAMPAGE_DRAG = { ...makeMove("cigFlick", 22, 0, 0, 0, 0, 0, 0, 0, 0), at: "front", rampage: true };
-const RAMPAGE_UPPERCUT = { ...makeMove("risingHeadstock", 6, 8, 20, 14, 12, 54, 80, 0, 0.9), at: "front", rampage: true };
+const RAMPAGE_FRONT = { ...makeMove("rampHeavy", 10, 6, 6, 6, 3, 60, 60, 14, 0.2), at: "front", rampage: true };
+const RAMPAGE_BEHIND = { ...makeMove("rampKick", 8, 6, 6, 6, 3, 60, 60, 14, 0.2), at: "behind", rampage: true };
+const RAMPAGE_ABOVE = { ...makeMove("rampDrop", 10, 8, 6, 9, 4, 70, 60, 60, -0.6), at: "above", rampage: true, center: true };
+const RAMPAGE_DRAG = { ...makeMove("rampCig", 22, 0, 0, 0, 0, 0, 0, 0, 0), at: "front", rampage: true };
+const RAMPAGE_UPPERCUT = { ...makeMove("rampRise", 6, 8, 20, 14, 12, 54, 80, 0, 0.9), at: "front", rampage: true };
 export const JOHNNY_ULTIMATE = { ...RAMPAGE_FRONT, chain: [RAMPAGE_BEHIND, RAMPAGE_ABOVE, RAMPAGE_DRAG, RAMPAGE_UPPERCUT] };
 
 // ultimates that throw a projectile instead of a plain melee box; everyone else uses ULTIMATE

@@ -183,6 +183,13 @@ export function updateProjectiles(fighters, onHit, hurtboxOf) {
 // copy of the live projectiles for the KO replay recorder
 export const snapshotProjectiles = () => projectiles.map((p) => ({ ...p }));
 
+// a little cloud of smoke where a fighter vanishes or reappears (Johnny's Rampage)
+export function smokePoof(x, y, n = 7, size = 1) {
+  for (let i = 0; i < n; i++) {
+    puffs.push({ x: x + (Math.random() - 0.5) * 40 * size, y: y + (Math.random() - 0.5) * 30 * size, age: 0, r: (4 + Math.random() * 4) * size });
+  }
+}
+
 function drawPuffs(ctx) {
   for (let i = puffs.length - 1; i >= 0; i--) {
     const q = puffs[i];

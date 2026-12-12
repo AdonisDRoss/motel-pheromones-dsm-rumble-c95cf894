@@ -382,6 +382,11 @@ import johnnyGrabImg from "../../assets/sprites/johnny/grab.webp";
 import johnnyThrowImg from "../../assets/sprites/johnny/throw.webp";
 import johnnyRiffWaveImg from "../../assets/sprites/johnny/riffWave.webp";
 import johnnyCigFlickImg from "../../assets/sprites/johnny/cigFlick.webp";
+import johnnyRampHeavyImg from "../../assets/sprites/johnny/rampHeavy.webp";
+import johnnyRampKickImg from "../../assets/sprites/johnny/rampKick.webp";
+import johnnyRampDropImg from "../../assets/sprites/johnny/rampDrop.webp";
+import johnnyRampCigImg from "../../assets/sprites/johnny/rampCig.webp";
+import johnnyRampRiseImg from "../../assets/sprites/johnny/rampRise.webp";
 import johnnyWhammySlideImg from "../../assets/sprites/johnny/whammySlide.webp";
 import johnnySmokoImg from "../../assets/sprites/johnny/smoko.webp";
 import johnnyNewHitLightImg from "../../assets/sprites/johnny/hitLight.webp";
@@ -547,6 +552,11 @@ import johnnyHeadstockDropImg from "../../assets/sprites/johnny/headstockDrop.we
 // until then those fall back through ANIM_FALLBACK.
 const JOHNNY_SHEETS = {
   headstockDrop: { url: johnnyHeadstockDropImg, frames: 4, dur: 5, loop: false, w: 250, h: 315 },
+  rampHeavy: { url: johnnyRampHeavyImg, frames: 4, dur: 4, loop: false, w: 165, h: 221 },
+  rampKick: { url: johnnyRampKickImg, frames: 4, dur: 5, loop: false, w: 214, h: 263 },
+  rampDrop: { url: johnnyRampDropImg, frames: 4, dur: 5, loop: false, w: 250, h: 315 },
+  rampCig: { url: johnnyRampCigImg, frames: 6, dur: 5, loop: false, w: 153, h: 226 },
+  rampRise: { url: johnnyRampRiseImg, frames: 2, dur: 5, loop: false, w: 163, h: 245 },
   shredKick: { url: johnnyShredKickImg, frames: 4, dur: 5, loop: false, w: 214, h: 263 },
   idle: { url: johnnyIdleImg, frames: 4, dur: 10, loop: true, w: 122, h: 231 },
   walk: { url: johnnyWalkImg, frames: 8, dur: 5, loop: true, w: 124, h: 224 },
