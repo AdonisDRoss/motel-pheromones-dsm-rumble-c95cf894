@@ -3,6 +3,7 @@ import { burstAt } from "./fx/particles";
 import { addTrauma } from "./fx/shake";
 import { FIGHTER_ANIMS } from "./sprites/manifest";
 import drumstickArt from "../assets/sprites/jt/new/drumstick.webp";
+import soundRingArt from "../assets/sprites/zach/soundRing.webp";
 import pickArt from "../assets/sprites/jackson/pick.webp";
 import hatArt from "../assets/sprites/donny/hat.webp";
 import shirtArt from "../assets/sprites/greg/flamingShirt.webp";
@@ -36,6 +37,8 @@ const ART = { shirt: { img: loadImg(shirtArt), frames: 4, w: 58, every: 4 }, ink
   needles: { img: loadImg(needlesArt), frames: 1, w: 66, every: 99 },
   trophy: { img: loadImg(trophyArt), frames: 1, w: 40, every: 99, spin: 0.22, burst: { img: loadImg(trophyBurstArt), frames: 1, w: 70, every: 12 } },
   hoop: { img: loadImg(hoopArt), frames: 1, w: 40, every: 99, roll: true },
+  // Zach: Feedback Overload sends a ring of sound out in front of him
+  soundRing: { img: loadImg(soundRingArt), frames: 1, w: 96, every: 99 },
   // Stan: Floor Tom sends a purple shockwave ring along the floor
   tomRing: { img: loadImg(tomRingArt), frames: 1, w: 74, every: 99, burst: { img: loadImg(stanCrashArt), frames: 1, w: 60, every: 12 } } };
 // short hit effects left behind by projectiles (the cigarette's ember explosion)
@@ -54,7 +57,7 @@ const pickImg = typeof Image !== "undefined" ? new Image() : null;
 if (pickImg) {
   pickImg.src = pickArt;
 }
-const DRAWN = new Set(["tomRing", "needles", "trophy", "hoop", "bassToss", "drumstick", "shockwave", "hat", "pick", "echo", "shirt", "inkGlob", "riffWave", "cigarette"]);
+const DRAWN = new Set(["hairWhip", "tomRing", "needles", "trophy", "hoop", "bassToss", "drumstick", "shockwave", "hat", "pick", "echo", "shirt", "inkGlob", "riffWave", "cigarette"]);
 const drumstickImg = typeof Image !== "undefined" ? new Image() : null;
 if (drumstickImg) {
   drumstickImg.src = drumstickArt;
@@ -233,6 +236,26 @@ export function drawThread(ctx, x1, y1, x2, y2) {
   ctx.restore();
 }
 
+// Zach's hair whip: a sweep of blond strands that flicks out ahead of him and fades
+function drawHairWhip(ctx, p) {
+  const dir = p.vx < 0 ? -1 : 1;
+  const fade = Math.max(0, 1 - p.age / p.life);
+  const baseX = dir > 0 ? p.x : p.x + p.w;
+  const cy = p.y + p.h / 2;
+  ctx.save();
+  for (let i = 0; i < 6; i++) {
+    const wave = Math.sin(p.age * 0.45 + i * 0.9) * (6 + i * 1.5);
+    const len = p.w * (0.55 + i * 0.08);
+    ctx.strokeStyle = `hsla(${38 - i * 2},70%,${62 - i * 3}%,${0.85 * fade})`;
+    ctx.lineWidth = 3 - i * 0.25;
+    ctx.beginPath();
+    ctx.moveTo(baseX, cy - 10 + i * 3);
+    ctx.quadraticCurveTo(baseX + dir * len * 0.5, cy - 30 + i * 4 + wave * 1.4, baseX + dir * len, cy - 14 + i * 6 + wave);
+    ctx.stroke();
+  }
+  ctx.restore();
+}
+
 export function drawProjectiles(ctx, list = projectiles) {
   if (list === projectiles) {
     drawPuffs(ctx);
@@ -243,6 +266,10 @@ export function drawProjectiles(ctx, list = projectiles) {
       // the thread trailing back to Amber's hand
       const o = p.owner;
       drawThread(ctx, o.x + o.w / 2 + o.facing * o.w * 0.55, o.y + o.h * 0.62, p.vx > 0 ? p.x + 4 : p.x + p.w - 4, p.y + p.h / 2);
+    }
+    if (p.anim === "hairWhip") {
+      drawHairWhip(ctx, p);
+      continue;
     }
     const anim = DRAWN.has(p.anim) ? null : FIGHTER_ANIMS[p.owner.id]?.[p.anim];
     if (!anim && ART[p.anim]) {

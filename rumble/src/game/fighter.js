@@ -2,7 +2,7 @@ import { classDamage, classStats } from "./classes";
 import { carryPoseFor, slamSeqFor } from "./grabPoses";
 import { spawnBeam } from "./beams";
 import { emitHit, emitJump, emitLand } from "./events";
-import { BACK_SPECIALS, GRAB_CARRY, GRAB_THROW, JT_BEAM, JUMPINS, SPECIALS, ULTIMATE, getMove, profileFor } from "./moves";
+import { BACK_SPECIALS, GRAB_CARRY, GRAB_THROW, JT_BEAM, JUMPINS, SPECIALS, ULTIMATE, ZACH_ULTIMATE, getMove, profileFor } from "./moves";
 import { drawThread, spawnProjectile } from "./projectiles";
 import { getSpriteFrame, tickAnimator } from "./sprites/animator";
 import { PLATFORMS, WORLD } from "./stages/current";
@@ -355,7 +355,7 @@ export function updateFighter(f, input) {
           rank = 5;
         } else {
           if (ult) {
-            m = ULTIMATE;
+            m = f.id === "Zach" ? ZACH_ULTIMATE : ULTIMATE;
             rank = 5;
           } else if (BACK_SPECIALS[f.id]?.[btn] && pos !== "air" && hasQcf(f, 4)) {
             m = BACK_SPECIALS[f.id][btn];
