@@ -9,12 +9,15 @@ import vomitArt from "../../assets/stages/crowd-vomit.webp";
 import cupsArt from "../../assets/stages/crowd-cups.webp";
 import headArt from "../../assets/stages/crowd-headbanger.webp";
 import smokersArt from "../../assets/stages/crowd-smokers.webp";
+import dancersArt from "../../assets/stages/crowd-dancers.webp";
+import passedArt from "../../assets/stages/crowd-passed.webp";
+import selfieArt from "../../assets/stages/crowd-selfie.webp";
 
 const FRAMES = 4;
 const FEET_ROW = 124;
 const SHEET_H = 128;
 // ms per animation frame for each sheet (the puke is slow on purpose)
-const FRAME_MS = { vomit: 320, cups: 140, head: 140, smokers: 220 };
+const FRAME_MS = { vomit: 320, cups: 140, head: 140, smokers: 220, dancers: 200, passed: 260, selfie: 300 };
 
 const loadImg = (src) => {
   if (typeof Image === "undefined") {
@@ -29,6 +32,9 @@ const SHEETS = {
   cups: loadImg(cupsArt),
   head: loadImg(headArt),
   smokers: loadImg(smokersArt),
+  dancers: loadImg(dancersArt),
+  passed: loadImg(passedArt),
+  selfie: loadImg(selfieArt),
 };
 
 // the man's mouth in the smoker sheet, in sheet pixels (cell local)
@@ -39,7 +45,12 @@ const BACK_ROW = [
   { sheet: "cups", x: 300, lift: 34, scale: 0.6, phase: 500 },
   { sheet: "head", x: 700, lift: 34, scale: 0.52, phase: 900 },
   { sheet: "cups", x: 60, lift: 40, scale: 0.5, phase: 1300 },
+  { sheet: "dancers", x: 560, lift: 34, scale: 0.5, phase: 700 },
+  { sheet: "passed", x: 930, lift: 34, scale: 0.5, phase: 200 },
 ];
+
+// the selfie girl stands behind the DJ booth: the booth covers her hips and legs, which her sprite cuts off
+const SELFIE_LEFT = 836;
 
 function frameAt(now, sheet, phase = 0) {
   return Math.floor((now + phase) / FRAME_MS[sheet]) % FRAMES;
@@ -92,6 +103,7 @@ export function drawBasementCrowd(ctx, now, layout) {
   drawSheet(ctx, SHEETS.cups, frameAt(now, "cups"), 470, layout.floorY - 14);
   drawSheet(ctx, SHEETS.head, frameAt(now, "head"), 215, layout.floorY - 14, 0.8);
   drawSheet(ctx, SHEETS.smokers, frameAt(now, "smokers"), 700, layout.deckY + 2);
+  drawSheet(ctx, SHEETS.selfie, frameAt(now, "selfie"), SELFIE_LEFT, layout.floorY - 14);
   ctx.restore();
   // the smoke is drawn at full strength in code, so the man's puffs stay visible
   const smokerX = 700;
