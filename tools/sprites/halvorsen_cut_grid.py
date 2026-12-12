@@ -41,8 +41,8 @@ SHEETS = [
     # bottom row: victory 1-3 (contract signing), hatOff 5-7 (hat on, tipping, hat in hand), tagIn 8-10 (walking in)
     ("victory", "697661ff", [(11, 190, 522, 752), (187, 331, 522, 752), (332, 451, 522, 752)], 213.0),
     # hatOff: hat on, tipping, then middle-row frame 9 (bareheaded, hand in hair) with Donny's hat flying off
-    # (fx_hatoff), then hat in hand. Frame 9 sits on the middle row, so it is set to its own ground line (own-ground index 2).
-    ("hatOff", "697661ff", [(590, 707, 522, 752), (710, 827, 522, 752), (1090, 1222, 258, 509), (833, 944, 522, 752)], 213.0, [], [2]),
+    # (fx_hatoff). Frame 9 sits on the middle row, so it is set to its own ground line (own-ground index 2).
+    ("hatOff", "697661ff", [(590, 707, 522, 752), (710, 827, 522, 752), (1090, 1222, 258, 509)], 213.0, [], [2]),
     ("tagIn", "697661ff", [(946, 1102, 522, 752), (1102, 1243, 522, 752), (1243, 1394, 522, 752)], 213.0),
     # 894fc6dc: middle row, first three frames, used as a stand-in carry until the real carry sheet arrives.
     # These frames show him with the tablet raised, not holding an opponent.

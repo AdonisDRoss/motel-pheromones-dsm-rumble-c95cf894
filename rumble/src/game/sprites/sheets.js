@@ -944,7 +944,7 @@ const HALVORSEN_SHEETS = {
   down: { url: spritesHalvorsenDownImg, frames: 2, dur: 10, loop: true, w: 102, h: 128 },
   getUp: { url: spritesHalvorsenGetUpImg, frames: 5, dur: 7, loop: false, w: 82, h: 128 },
   taunt: { url: spritesHalvorsenTauntImg, frames: 2, dur: 10, loop: true, w: 64, h: 128 },
-  hatOff: { url: spritesHalvorsenHatOffImg, frames: 4, dur: 8, loop: false, w: 72, h: 128 },
+  hatOff: { url: spritesHalvorsenHatOffImg, frames: 3, dur: 8, loop: false, w: 72, h: 128 },
   tagIn: { url: spritesHalvorsenTagInImg, frames: 3, dur: 6, loop: false, w: 84, h: 128 },
   carry: { url: spritesHalvorsenCarryImg, frames: 3, dur: 8, loop: true, w: 99, h: 128 },
   jumpPunch: { url: spritesHalvorsenJumpPunchImg, frames: 2, dur: 5, loop: false, w: 111, h: 128 },
