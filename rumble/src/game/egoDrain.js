@@ -76,7 +76,8 @@ export function tickEgoDrain(cine) {
     attacker.attackKind = "heavy";
     attacker.moveAnim = "egoUppercut";
     attacker.moveTotal = 0;
-    attacker.spinAng = attacker.facing * Math.PI * 2 * Math.min(1, (n - EGO.UPPER_START) / (EGO.UPPER_HIT + 8 - EGO.UPPER_START));
+    // a horizontal turn, like Ryu's or Ken's uppercut: the sprite squeezes through its width and back (fighter.js)
+    attacker.spinTurn = Math.PI * 2 * Math.min(1, (n - EGO.UPPER_START) / (EGO.UPPER_HIT + 8 - EGO.UPPER_START));
   }
 
   if (n === EGO.UPPER_HIT) {
@@ -99,7 +100,7 @@ export function tickEgoDrain(cine) {
   if (n >= EGO.END) {
     attacker.attackCooldown = 10;
     attacker.attackKind = "none";
-    attacker.spinAng = 0;
+    attacker.spinTurn = 0;
     attacker.y = cine.baseY;
     victim.shrink = 1;
     victim.offstage = false;

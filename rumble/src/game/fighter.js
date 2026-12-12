@@ -1069,12 +1069,6 @@ export function drawFighter(ctx, f) {
     ctx.save();
     const breathe = frame.key === "idle" ? Math.sin(performance.now() / 380) * 0.014 : 0;
     ctx.translate(drawX + drawW / 2, dy + drawH - bob);
-    if (f.spinAng) {
-      // Ego Drain's uppercut spins about the middle of the body
-      ctx.translate(0, -drawH * 0.5);
-      ctx.rotate(f.spinAng);
-      ctx.translate(0, drawH * 0.5);
-    }
     if (f.pose && f.pose.rot) {
       // held by a grab: turn the hit pose about the middle of the body
       ctx.translate(0, -f.h * 0.6);
@@ -1086,6 +1080,11 @@ export function drawFighter(ctx, f) {
       const t = frame.tilt / 90;
       ctx.translate(f.facing * drawH * 0.42 * t, -drawW * frame.tiltLift * t);
       ctx.rotate(-f.facing * frame.tilt * Math.PI / 180);
+    }
+    if (f.spinTurn) {
+      // Zach's Ego Drain uppercut turns horizontally about the feet, like Ryu's or Ken's
+      const turn = Math.cos(f.spinTurn);
+      spinScale = (turn < 0 ? -1 : 1) * Math.max(0.16, Math.abs(turn));
     }
     ctx.scale(spinScale, 1 + breathe);
     if (f.meterFull) {
