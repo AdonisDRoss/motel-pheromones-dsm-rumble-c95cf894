@@ -462,7 +462,7 @@ export function drawProjectiles(ctx, list = projectiles) {
       ctx.imageSmoothingEnabled = false;
       ctx.shadowColor = "hsla(85,100%,60%,0.8)";
       ctx.shadowBlur = 10;
-      const gh = 64; // about as long as Hew is tall from waist up
+      const gh = 80; // about as long as Hew is tall from waist up
       const gw = gh * (guitarImg.naturalWidth / guitarImg.naturalHeight);
       ctx.drawImage(guitarImg, -gw / 2, -gh / 2, gw, gh);
       ctx.restore();
