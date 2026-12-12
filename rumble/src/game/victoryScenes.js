@@ -121,9 +121,10 @@ const SCENES = {
     title: "LMNOP",
     room: { src: roomLmnop, w: 1600, h: 600 },
     figures: [], // filled in by lmnopFigures(), since the crew is always there
-    // the leave-home clip (docs/clips/johnny-leave.mp4, silent, 10 s): Johnny drives off down 104th Street. The crew's still
-    // holds first, then the clip plays for every winner in this room.
-    clip: { src: "clips/johnny-leave.mp4" },
+    // the LMNOP clip (docs/clips/lmnop-scene.mp4, silent, 18.4 s): Amber and Greg toast, the son's paper airplane hits the
+    // camera, the camera falls and the picture fades to black; then Johnny drives off down 104th Street (the second part is
+    // johnny-leave.mp4). The crew's still holds first, then the clip plays for every winner in this room.
+    clip: { src: "clips/lmnop-scene.mp4" },
   },
   Dummy: {
     // Dummy finishes training alone in the dojo and says so (his victory line is "Training complete.")
