@@ -4,7 +4,7 @@
 //   LIGHT (Amber, Bird): fast, take more damage and fly further, but strike faster and build groove much quicker.
 export const CLASS_BY_FIGHTER = {
   Donny: "mid", Jackson: "mid", Johnny: "mid", JT: "mid",
-  Hew: "heavy", Greg: "heavy", "Stan Lee": "heavy", Dummy: "heavy",
+  Hew: "heavy", Greg: "heavy", "Stan Lee": "heavy", Dummy: "heavy", Zach: "mid",
   Amber: "light", Bird: "light",
 };
 

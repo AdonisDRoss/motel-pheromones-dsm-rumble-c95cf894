@@ -7,9 +7,10 @@ import { deleteCustomFighter } from "../../game/sprites/customFightersStore";
 import { isGamepadConnected } from "../../game/gamepad";
 import { CARD_ART, TEAM_FACTIONS, isCustomFighter, listCustomFighters, onCustomFightersChange } from "../../game/sprites/manifest";
 
-const BUILTIN_FIGHTERS = ["JT", "Hew", "Donny", "Jackson", "Greg", "Johnny", "Bird", "Amber", "Stan Lee", "Dummy"];
+const BUILTIN_FIGHTERS = ["JT", "Hew", "Donny", "Jackson", "Greg", "Johnny", "Bird", "Amber", "Stan Lee", "Dummy", "Zach"];
 // shown greyed out and not pickable until their sprite sets are in
-export const LOCKED_FIGHTERS = new Set([]);
+// greyed out with COMING SOON until his sprites and moves are ready
+export const LOCKED_FIGHTERS = new Set(["Zach"]);
 
 function cardArtFor(id) {
   return CARD_ART[id] ?? "";
