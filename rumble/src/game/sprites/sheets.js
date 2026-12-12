@@ -166,6 +166,7 @@ import spritesHalvorsenGetUpImg from "../../assets/sprites/halvorsen/getUp.webp"
 import spritesHalvorsenTauntImg from "../../assets/sprites/halvorsen/taunt.webp";
 import spritesHalvorsenHatOffImg from "../../assets/sprites/halvorsen/hatOff.webp";
 import spritesHalvorsenTagInImg from "../../assets/sprites/halvorsen/tagIn.webp";
+import spritesHalvorsenCarryImg from "../../assets/sprites/halvorsen/carry.webp";
 import spritesDummyThrowImg from "../../assets/sprites/dummy/throw.webp";
 import spritesDummySpecial2Img from "../../assets/sprites/dummy/special2.webp";
 import spritesDummyTauntBImg from "../../assets/sprites/dummy/tauntB.webp";
@@ -941,6 +942,7 @@ const HALVORSEN_SHEETS = {
   taunt: { url: spritesHalvorsenTauntImg, frames: 2, dur: 10, loop: true, w: 64, h: 128 },
   hatOff: { url: spritesHalvorsenHatOffImg, frames: 3, dur: 8, loop: false, w: 63, h: 128 },
   tagIn: { url: spritesHalvorsenTagInImg, frames: 3, dur: 6, loop: false, w: 84, h: 128 },
+  carry: { url: spritesHalvorsenCarryImg, frames: 3, dur: 8, loop: true, w: 99, h: 128 },
 };
 
 let spritesInstalled = false;

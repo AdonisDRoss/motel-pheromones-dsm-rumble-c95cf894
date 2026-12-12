@@ -42,6 +42,9 @@ SHEETS = [
     ("victory", "697661ff", [(11, 190, 522, 752), (187, 331, 522, 752), (332, 451, 522, 752)], 213.0),
     ("hatOff", "697661ff", [(590, 707, 522, 752), (710, 827, 522, 752), (833, 944, 522, 752)], 213.0),
     ("tagIn", "697661ff", [(946, 1102, 522, 752), (1102, 1243, 522, 752), (1243, 1394, 522, 752)], 213.0),
+    # 894fc6dc: middle row, first three frames, used as a stand-in carry until the real carry sheet arrives.
+    # These frames show him with the tablet raised, not holding an opponent.
+    ("carry", "894fc6dc", [(38, 234, 270, 518), (292, 488, 270, 518), (564, 767, 270, 518)]),
 ]
 
 
