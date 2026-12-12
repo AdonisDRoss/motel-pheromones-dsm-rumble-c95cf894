@@ -64,9 +64,10 @@ const SCENES = {
     title: "OUT OF TOWN",
     room: { src: roomHewRoad, w: 1200, h: 675 },
     figures: [{ kind: "sign", x: 78, bottom: 70, height: personPct(70) * 0.9 }],
-    // Hew rides his bike across the room, left to right (the same bike as his finale in the fight). The scene ends when
-    // the bike is out of frame, after `seconds`.
-    ride: { sprite: "Hew", anim: "hewBike", height: STANDING_HEIGHT * 0.6, bottom: 86, seconds: 12 },
+    // the leave-town clip (docs/clips/hew-leave.mp4, silent, 10 s): Hew rides off past the NOW LEAVING DES MOINES sign.
+    // It plays over the room after the still. (The code bike ride, `ride: { sprite: "Hew", anim: "hewBike", ... }`, is no
+    // longer on this scene; the Ride component is still there if the scene needs it again.)
+    clip: { src: "clips/hew-leave.mp4" },
   },
   Donny: {
     title: "THE BAR",
