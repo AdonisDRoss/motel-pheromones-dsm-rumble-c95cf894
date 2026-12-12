@@ -1,7 +1,7 @@
 import { classDamage, classStats, ultimateScale } from "./classes";
 import { carryPoseFor, slamSeqFor } from "./grabPoses";
 import { spawnBeam } from "./beams";
-import { emitHit, emitJump, emitLand } from "./events";
+import { emitHit, emitJump, emitLand, emitUltimate } from "./events";
 import { BACK_SPECIALS, GRAB_CARRY, GRAB_THROW, JT_BEAM, JUGGLE_HIT, JUMPINS, SPECIALS, ULTIMATE, ULTIMATE_BY_FIGHTER, ULTIMATE_NAMES, getMove, profileFor } from "./moves";
 import { drawThread, smokePoof, spawnBike, spawnProjectile } from "./projectiles";
 import { getSpriteFrame, tickAnimator } from "./sprites/animator";
@@ -572,6 +572,7 @@ export function updateFighter(f, input) {
             f.meterFull = false;
             f.meter = 0;
             f.ultBanner = { name: ULTIMATE_NAMES[f.id] ?? "ULTIMATE", t: 0 };
+            emitUltimate(f.id);
           }
           f.attackKind = btn;
           f.move = m;

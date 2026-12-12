@@ -1,6 +1,6 @@
 
 
-const handlers = { hit: [], jump: [], land: [], tag: [], meterFull: [] };
+const handlers = { hit: [], jump: [], land: [], tag: [], meterFull: [], ultimate: [], bounce: [] };
 
 export function onHit(fn) {
   handlers.hit.push(fn);
@@ -20,6 +20,28 @@ export function onTag(fn) {
 
 export function onMeterFull(fn) {
   handlers.meterFull.push(fn);
+}
+
+export function onUltimate(fn) {
+  handlers.ultimate.push(fn);
+}
+
+export function onBounce(fn) {
+  handlers.bounce.push(fn);
+}
+
+// a fighter has just unleashed their ultimate (by id)
+export function emitUltimate(id) {
+  for (const h of handlers.ultimate) {
+    h(id);
+  }
+}
+
+// Stan's Rolling Ruin ball has just bounced off a wall, the ceiling or the floor
+export function emitBounce() {
+  for (const h of handlers.bounce) {
+    h();
+  }
 }
 
 export function emitHit(e) {
@@ -58,4 +80,6 @@ export function clearAllHandlers() {
   handlers.land.length = 0;
   handlers.tag.length = 0;
   handlers.meterFull.length = 0;
+  handlers.ultimate.length = 0;
+  handlers.bounce.length = 0;
 }

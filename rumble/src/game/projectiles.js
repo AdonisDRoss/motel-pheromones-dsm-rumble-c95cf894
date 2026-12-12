@@ -2,6 +2,7 @@ import { getKeyedSprite, loadKeyedSprite } from "./sprites/loader";
 import { burstAt } from "./fx/particles";
 import { addTrauma } from "./fx/shake";
 import { FIGHTER_ANIMS } from "./sprites/manifest";
+import { emitBounce } from "./events";
 import drumstickArt from "../assets/sprites/jt/new/drumstick.webp";
 import soundRingArt from "../assets/sprites/zach/soundRing.webp";
 import flameArt from "../assets/sprites/zach/flame.webp";
@@ -334,9 +335,11 @@ function updateBall(p) {
   // bounce off the sides of the stage
   if (p.x + p.vx < 0) {
     p.vx = Math.abs(p.vx);
+    emitBounce();
   }
   if (p.x + p.w + p.vx > STAGE_W) {
     p.vx = -Math.abs(p.vx);
+    emitBounce();
   }
   if (pad?.up) {
     p.vy = Math.max(-14, p.vy - BALL_LIFT);
@@ -349,11 +352,13 @@ function updateBall(p) {
   if (p.y < 0) {
     p.y = 0;
     p.vy = Math.abs(p.vy) * 0.6;
+    emitBounce();
   }
   // bounce off the floor (holding up gives a bigger hop)
   if (p.y + p.h >= p.groundY) {
     p.y = p.groundY - p.h;
     p.vy = -p.spec.hop * (pad?.up ? 1.25 : 1);
+    emitBounce();
   }
   p.owner.ballX = p.x + p.w / 2;
   p.owner.ballY = p.y + p.h / 2;

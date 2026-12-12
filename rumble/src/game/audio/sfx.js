@@ -44,6 +44,18 @@ import gruntF04 from "../../assets/audio/grunts/grunt_f04.mp3";
 import gruntF05 from "../../assets/audio/grunts/grunt_f05.mp3";
 import gruntF06 from "../../assets/audio/grunts/grunt_f06.mp3";
 import gruntF07 from "../../assets/audio/grunts/grunt_f07.mp3";
+import ultDummy from "../../assets/audio/ultimates/dummy.mp3";
+import ultZach from "../../assets/audio/ultimates/zach.mp3";
+import ultHew from "../../assets/audio/ultimates/hew.mp3";
+import ultDonny from "../../assets/audio/ultimates/donny.mp3";
+import ultJt from "../../assets/audio/ultimates/jt.mp3";
+import ultJackson from "../../assets/audio/ultimates/jackson.mp3";
+import ultGreg from "../../assets/audio/ultimates/greg.mp3";
+import ultJohnny from "../../assets/audio/ultimates/johnny.mp3";
+import ultAmber from "../../assets/audio/ultimates/amber.mp3";
+import ultBird from "../../assets/audio/ultimates/bird.mp3";
+import ultHalvorsen from "../../assets/audio/ultimates/halvorsen.mp3";
+import ultBell from "../../assets/audio/ultimates/bell.mp3";
 
 // Sound effects and announcer, played by a Web Audio engine running at 44.1 kHz (the rate
 // every clip and song is at) next to the music's own <audio> element.
@@ -70,8 +82,12 @@ const VOICES = {
   Zach: ["07", "20"],
   Amber: ["f01", "f02", "f03", "f04", "f05", "f06", "f07"],
 };
+// ultimate sounds, one per fighter, played when they unleash their ultimate. "bell" is Stan's: it rings on
+// every bounce and every hit of Rolling Ruin (sfxBell), so he has no sound on unleashing.
+const ULTS = { dummy: ultDummy, zach: ultZach, hew: ultHew, donny: ultDonny, jt: ultJt, jackson: ultJackson, greg: ultGreg, johnny: ultJohnny, amber: ultAmber, bird: ultBird, halvorsen: ultHalvorsen, bell: ultBell };
+const ULT_BY_FIGHTER = { Dummy: "dummy", Zach: "zach", Hew: "hew", Donny: "donny", JT: "jt", Jackson: "jackson", Greg: "greg", Johnny: "johnny", Amber: "amber", Bird: "bird", Halvorsen: "halvorsen" };
 // recorded clips: name -> [url, gain]
-const CLIPS = { ko: [koSample, 1.4], ...Object.fromEntries(Object.entries(ROUND).map(([n, u]) => ["round" + n, [u, 1.3]])), ...Object.fromEntries(Object.entries(ANNOUNCER).map(([n, u]) => ["ann:" + n, [u, 1.6]])), ...Object.fromEntries(Object.entries(GRUNTS).map(([n, u]) => ["grunt:" + n, [u, 1]])) };
+const CLIPS = { ko: [koSample, 1.4], ...Object.fromEntries(Object.entries(ROUND).map(([n, u]) => ["round" + n, [u, 1.3]])), ...Object.fromEntries(Object.entries(ANNOUNCER).map(([n, u]) => ["ann:" + n, [u, 1.6]])), ...Object.fromEntries(Object.entries(GRUNTS).map(([n, u]) => ["grunt:" + n, [u, 1]])), ...Object.fromEntries(Object.entries(ULTS).map(([n, u]) => ["ult:" + n, [u, 1]])) };
 
 let ctx = null;
 let master = null;
@@ -377,6 +393,17 @@ export function sfxGrunt(fighterId, weight) {
   src.start();
   gruntNow[fighterId] = { src, t: now };
 }
+
+// a fighter's ultimate sound, as they unleash it (no entry = silent)
+export function sfxUltimate(fighterId) {
+  const key = ULT_BY_FIGHTER[fighterId];
+  if (key) {
+    playClip("ult:" + key);
+  }
+}
+
+// Stan's Rolling Ruin: the bell on every bounce and every hit
+export const sfxBell = () => playClip("ult:bell");
 
 // player's sound-effect volume from the options menu, 0..1
 export function setSfxVolume(v) {

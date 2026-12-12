@@ -4,12 +4,12 @@ import { MobileGamepad } from "./MobileGamepad";
 import { isGamepadConnected, onGamepadChange } from "../../game/gamepad";
 import { makeAiBrain, tickAi } from "../../game/ai";
 import { DifficultyPicker } from "./OptionsScreen";
-import { isMuted, setMuted, sfxGrunt, sfxJab, sfxJump, sfxAnnounce, sfxKO, sfxLand, sfxRoundCall, sfxMeterFull, sfxSpecial, sfxSuper, sfxTag, unlockAudio } from "../../game/audio/sfx";
+import { isMuted, setMuted, sfxBell, sfxGrunt, sfxJab, sfxJump, sfxAnnounce, sfxKO, sfxLand, sfxRoundCall, sfxMeterFull, sfxSpecial, sfxSuper, sfxTag, sfxUltimate, unlockAudio } from "../../game/audio/sfx";
 import { drawBeams, resetBeams, snapshotBeams, updateBeams } from "../../game/beams";
 import { playMusic, setMusicDuck, setMusicRate } from "../../game/audio/music";
 import { applyCamera, focusCamera, makeCamera, minZoomFor, tickCamera } from "../../game/camera";
 import { attachDebugHotkey, isDebug, onDebugChange, toggleDebug } from "../../game/debug";
-import { clearAllHandlers, emitHit, onHit, onJump, onLand, onMeterFull, onTag } from "../../game/events";
+import { clearAllHandlers, emitHit, onBounce, onHit, onJump, onLand, onMeterFull, onTag, onUltimate } from "../../game/events";
 import { FIGHTER_COLORS, ULT_BANNER_FRAMES, applyHit, drawFighter, getActiveHitbox, getHurtbox, rectsOverlap, updateFighter } from "../../game/fighter";
 import { tickEgoDrain } from "../../game/egoDrain";
 import { tickOpenMic } from "../../game/openMic";
@@ -231,6 +231,8 @@ export function GameCanvas({ p1Roster = ["JT", "Hew", "Donny"], p2Roster = ["Jac
       addTrauma(0.2);
     });
     onMeterFull(() => sfxMeterFull());
+    onUltimate((id) => sfxUltimate(id));
+    onBounce(() => sfxBell());
     selectStage(stageId); // before teams/hazards so spawns, platforms and size match the level
     const teamP1 = makeTeam("P1", p1Roster);
     const teamP2 = makeTeam("P2", p2Roster);
@@ -975,6 +977,10 @@ export function GameCanvas({ p1Roster = ["JT", "Hew", "Donny"], p2Roster = ["Jac
       updateProjectiles([p1Active, p2Active], (owner, target, hb) => {
         applyHit(target, hb);
         // Rolling Ruin's bounces are light hits (no hit freeze); only its stick hit freezes like a special
+        // Stan's ball rings the bell on every hit it lands
+        if (hb.ball) {
+          sfxBell();
+        }
         emitHit({ x: hb.x, y: hb.y, weight: hb.ball && !hb.stick ? "jab" : "special", victim: target.id });
       }, getHurtbox);
       updateBeams([p1Active, p2Active], (owner, target, hb) => {
