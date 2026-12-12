@@ -2,6 +2,7 @@
 // climb to a backyard deck with a bonfire. The deck is a second walkable level.
 import { STAGE_H } from "../types";
 import basementBg from "../../assets/stages/basement-bg.webp";
+import { drawBasementCrowd } from "./basementCrowd";
 
 // painting 2172 x 724, drawn 1024 wide so it fills the screen width (about 0.47 scale, so the props sit
 // slightly smaller next to the fighters)
@@ -56,6 +57,7 @@ function draw(ctx) {
   ctx.drawImage(bgImg, 0, 0, iw, 1, 0, 0, BASEMENT_W, BASEMENT_BG_Y + 1);
   ctx.drawImage(bgImg, 0, 0, iw, ih, 0, BASEMENT_BG_Y, PAINT_W, PAINT_H);
   ctx.drawImage(bgImg, 0, ih - 1, iw, 1, 0, BASEMENT_BG_Y + PAINT_H - 1, BASEMENT_W, STAGE_H - (BASEMENT_BG_Y + PAINT_H) + 2);
+  drawBasementCrowd(ctx, Date.now(), { floorY: FLOOR_TOP, deckY: DECK_TOP });
 }
 
 export const BASEMENT_STAGE = {
