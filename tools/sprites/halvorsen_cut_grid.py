@@ -26,13 +26,30 @@ SHEETS = [
     ("heavyAttack", "6ea2b2ba", [(217, 408, 514, 768), (434, 752, 514, 768), (764, 1126, 514, 768), (1137, 1348, 514, 768)]),
     # 74583242: one row of four walking frames, tablet hand and free hand both drawn in every frame
     ("tagOut", "74583242", [(44, 373, 66, 716), (375, 695, 66, 716), (709, 1037, 66, 716), (1044, 1364, 66, 716)]),
-    # 2d02bea1: bottom row, frames 1, 3 and 4 (coat spread, tablet out). The grey figure in frame 2 is off-palette, so it is skipped.
-    ("victory", "2d02bea1", [(31, 210, 530, 768), (873, 1090, 530, 768), (1124, 1323, 530, 768)]),
+    # 697661ff: a pose sheet with lying and standing frames. Every sheet from it is scaled from the standing
+    # figure height measured in its bottom row (213px), not its own median, so the lying frames keep the same size.
+    # top row: hitHeavy 1-2, knockdown 4-6, down 7-8 (lying, tablet beside him)
+    ("hitHeavy", "697661ff", [(12, 185, 22, 257), (184, 325, 22, 257)], 213.0),
+    # the lying man's outstretched arm reaches into the falling frame's box, and the falling figure's head reaches
+    # into the lying frame's box; each frame gets the other's piece cleared (erase: frame index, (x0, x1, y0, y1))
+    ("knockdown", "697661ff", [(498, 650, 22, 257), (650, 829, 22, 257), (800, 1030, 22, 257)], 213.0,
+     [(1, (800, 829, 200, 257)), (2, (800, 829, 22, 200))]),
+    ("down", "697661ff", [(1028, 1206, 22, 257), (1206, 1398, 22, 257)], 213.0),
+    # middle row: getUp 1-5 (one knee, then stands), taunt 6-7 (watch check, sneer)
+    ("getUp", "697661ff", [(19, 174, 274, 509), (179, 325, 274, 509), (328, 466, 274, 509), (466, 580, 274, 509), (584, 694, 274, 509)], 213.0),
+    ("taunt", "697661ff", [(714, 832, 274, 509), (842, 954, 274, 509)], 213.0),
+    # bottom row: victory 1-3 (contract signing), hatOff 5-7 (hat on, tipping, hat in hand), tagIn 8-10 (walking in)
+    ("victory", "697661ff", [(11, 190, 522, 752), (187, 331, 522, 752), (332, 451, 522, 752)], 213.0),
+    ("hatOff", "697661ff", [(590, 707, 522, 752), (710, 827, 522, 752), (833, 944, 522, 752)], 213.0),
+    ("tagIn", "697661ff", [(946, 1102, 522, 752), (1102, 1243, 522, 752), (1243, 1394, 522, 752)], 213.0),
 ]
 
 
 def load(uid):
-    im = Image.open(SRC_DIR + uid + "-image.png").convert("RGB")
+    path = SRC_DIR + uid + "-image.png"
+    if not os.path.exists(path):
+        path = SRC_DIR + uid + "-image.jpg"      # some uploads arrive as jpg
+    im = Image.open(path).convert("RGB")
     a = np.array(im).astype(np.float32)
     r, g, b = a[..., 0], a[..., 1], a[..., 2]
     fg = ~((g > r + 50) & (g > b + 50))          # chroma key: green dominates
@@ -74,12 +91,18 @@ def resize_premult(sub, nw, nh):
 
 
 os.makedirs(OUT_DIR, exist_ok=True)
-for name, uid, boxes in SHEETS:
+for entry in SHEETS:
+    name, uid, boxes = entry[:3]
     a, fg = load(uid)
     n = len(boxes)
     masks = [frame_mask(fg, bx) for bx in boxes]
+    # optional erase rectangles per frame: drop a neighbour's piece that crosses into this frame's box
+    erase = entry[4] if len(entry) > 4 else []
+    for fi, (ex0, ex1, ey0, ey1) in erase:
+        masks[fi][ey0:ey1, ex0:ex1] = False
     bxs = [bbox(m) for m in masks]
-    ref = float(np.median([b[3] - b[1] for b in bxs]))
+    # a sheet may pin its reference figure height (4th item); otherwise its own median is used
+    ref = entry[3] if len(entry) > 3 else float(np.median([b[3] - b[1] for b in bxs]))
     s = STAND_H / ref
     ground = max(b[3] for b in bxs)              # the lowest feet in the sheet stand on the ground line
     lifts = [round((ground - b[3]) * s, 1) for b in bxs]

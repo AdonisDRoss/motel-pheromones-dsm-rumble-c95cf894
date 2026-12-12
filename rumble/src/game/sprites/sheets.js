@@ -159,6 +159,13 @@ import spritesHalvorsenLightAttackImg from "../../assets/sprites/halvorsen/light
 import spritesHalvorsenHeavyAttackImg from "../../assets/sprites/halvorsen/heavyAttack.webp";
 import spritesHalvorsenTagOutImg from "../../assets/sprites/halvorsen/tagOut.webp";
 import spritesHalvorsenVictoryImg from "../../assets/sprites/halvorsen/victory.webp";
+import spritesHalvorsenHitHeavyImg from "../../assets/sprites/halvorsen/hitHeavy.webp";
+import spritesHalvorsenKnockdownImg from "../../assets/sprites/halvorsen/knockdown.webp";
+import spritesHalvorsenDownImg from "../../assets/sprites/halvorsen/down.webp";
+import spritesHalvorsenGetUpImg from "../../assets/sprites/halvorsen/getUp.webp";
+import spritesHalvorsenTauntImg from "../../assets/sprites/halvorsen/taunt.webp";
+import spritesHalvorsenHatOffImg from "../../assets/sprites/halvorsen/hatOff.webp";
+import spritesHalvorsenTagInImg from "../../assets/sprites/halvorsen/tagIn.webp";
 import spritesDummyThrowImg from "../../assets/sprites/dummy/throw.webp";
 import spritesDummySpecial2Img from "../../assets/sprites/dummy/special2.webp";
 import spritesDummyTauntBImg from "../../assets/sprites/dummy/tauntB.webp";
@@ -926,7 +933,14 @@ const HALVORSEN_SHEETS = {
   lightAttack: { url: spritesHalvorsenLightAttackImg, frames: 3, dur: 4, loop: false, w: 113, h: 128 },
   heavyAttack: { url: spritesHalvorsenHeavyAttackImg, frames: 4, dur: 5, loop: false, w: 183, h: 128 },
   tagOut: { url: spritesHalvorsenTagOutImg, frames: 4, dur: 6, loop: false, w: 62, h: 128 },
-  victory: { url: spritesHalvorsenVictoryImg, frames: 3, dur: 14, loop: true, w: 106, h: 128 },
+  victory: { url: spritesHalvorsenVictoryImg, frames: 3, dur: 14, loop: true, w: 94, h: 128 },
+  hitHeavy: { url: spritesHalvorsenHitHeavyImg, frames: 2, dur: 8, loop: false, w: 91, h: 128 },
+  knockdown: { url: spritesHalvorsenKnockdownImg, frames: 3, dur: 8, loop: false, w: 114, h: 128 },
+  down: { url: spritesHalvorsenDownImg, frames: 2, dur: 10, loop: true, w: 102, h: 128 },
+  getUp: { url: spritesHalvorsenGetUpImg, frames: 5, dur: 7, loop: false, w: 82, h: 128 },
+  taunt: { url: spritesHalvorsenTauntImg, frames: 2, dur: 10, loop: true, w: 64, h: 128 },
+  hatOff: { url: spritesHalvorsenHatOffImg, frames: 3, dur: 8, loop: false, w: 63, h: 128 },
+  tagIn: { url: spritesHalvorsenTagInImg, frames: 3, dur: 6, loop: false, w: 84, h: 128 },
 };
 
 let spritesInstalled = false;
