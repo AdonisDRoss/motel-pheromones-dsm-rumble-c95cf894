@@ -1,0 +1,84 @@
+// What each fighter says after they hit the floor and taunt, before the round starts.
+// One line is picked at random, never the same line twice in a row for the same fighter.
+export const INTRO_LINES = {
+  // smooth-talking front man: charming, clever, always performing
+  Donny: [
+    "Ladies and gentlemen, the headliner has arrived. Try to keep up.",
+    "Sit back, sweetheart. The show's about to start and I'm the star.",
+    "Let's make tonight unforgettable. For me, anyway.",
+  ],
+  // biker bassist: laid back, deep in the groove
+  Hew: [
+    "Let the low end hit first, then the fists. Let's ride.",
+    "Slow and steady, brother. Find the pocket with me.",
+    "Feel that rumble? That's the road coming to meet you.",
+  ],
+  // drummer: faithful, serious, few words
+  JT: [
+    "Faith over fear. Let's go.",
+    "Clean and steady. Let's do this.",
+    "One, two, three, four. Let's go.",
+  ],
+  // rhythm guitarist: technical, organized, career-driven, sure of himself
+  Jackson: [
+    "Clean hands, clean strokes. Let's see if you can keep up.",
+    "This one was on my calendar. Right on time.",
+    "Warm-up's over. Time to work.",
+  ],
+  // LMNOP bassist and screen printer: shy, quiet, tough
+  Greg: [
+    "...Hey. Don't worry, I'll be quick.",
+    "I'm just here to get the job done. Sorry in advance.",
+    "Heh... yeah. Okay, let's go.",
+  ],
+  // LMNOP lead guitar: quick-witted, crude, cocky shredder
+  Johnny: [
+    "Turn it up. Tonight I'm playing the loudest solo you've ever heard.",
+    "Let's shred, you're the warm-up act.",
+    "Hope you brought your A game. Mine's already tuned.",
+  ],
+  // LMNOP strategist, mom and craft queen: sharp, funny, prepared
+  Amber: [
+    "I packed snacks, a first aid kit, and a backup plan. Let's go.",
+    "Stand up straight. I didn't raise you to lose to a stranger.",
+    "I already measured you. Twice.",
+  ],
+  // Lone Wolf drummer: smart, witty, loyal, built like a kick drum
+  "Stan Lee": [
+    "Drummer's ready. Let's make some noise.",
+    "Mass times velocity. Let's test the math.",
+    "Stand back, I'm about to hit the floor.",
+  ],
+  // Joint Pain frontman: loud, crude, metal to the bone
+  Bird: [
+    "Horns up! Show me what you got.",
+    "I'm gonna make you scream louder than my amp.",
+    "Ready to get slammed? Yeah, me too.",
+  ],
+  // the crash test dummy: says almost nothing
+  Dummy: [
+    "...",
+    "*creak*",
+    "Test subject ready. Impact in three.",
+  ],
+  // grunge kid from Des Moines: happy just to be here, corny quips
+  Zach: [
+    "Hi, I'm Zach! Be gentle... kidding, let's rock!",
+    "Come as you are! Honestly, I'm not sure what I'm doing either.",
+    "I'm just happy to be here, you know? Let's go!",
+  ],
+};
+
+const FALLBACK = ["Let's go.", "Round one, let's get it."];
+
+const lastPick = {};
+
+export function pickIntroLine(id) {
+  const lines = INTRO_LINES[id] ?? FALLBACK;
+  let i = Math.floor(Math.random() * lines.length);
+  if (lines.length > 1 && i === lastPick[id]) {
+    i = (i + 1) % lines.length;
+  }
+  lastPick[id] = i;
+  return lines[i];
+}

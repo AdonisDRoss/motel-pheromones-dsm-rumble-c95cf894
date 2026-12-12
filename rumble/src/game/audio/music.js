@@ -12,6 +12,8 @@ import chinatown from "../../assets/audio/chinatown.mp3";
 
 const TRACKS = {
   title: { url: titleTheme, volume: 0.55 },
+  // versus intro (stage preview, VS, taunts). Placeholder: the title theme until the intro track is added
+  intro: { url: titleTheme, volume: 0.5 },
   // Lefty's stage
   leftys: { url: lastCoinStanding, volume: 0.42 },
   // LMNOP warehouse ("One Final Hit", count-in trimmed off)

@@ -9,6 +9,7 @@ import { GameCanvas } from "./GameCanvas";
 import { HostLobby, JoinScreen, WaitForGuest } from "./Multiplayer";
 import { OptionsScreen } from "./OptionsScreen";
 import { StageSelect } from "./StageSelect";
+import { VersusIntro } from "./VersusIntro";
 import { TitleScreen } from "./TitleScreen";
 
 export function SceneController() {
@@ -24,6 +25,12 @@ export function SceneController() {
   const [stageId, setStageId] = useState("leftys");
   // single-player arcade run: the player's fighter, the position on the ladder, and how the last fight ended
   const [arcade, setArcade] = useState(null);
+  // the versus intro (stage preview, VS, taunts) plays between picking and the round
+  const [introOn, setIntroOn] = useState(false);
+  const startFight = () => {
+    setIntroOn(true);
+    setScene("fight");
+  };
   const arcadeLadder = arcade ? buildLadder(arcade.player) : [];
   const arcadeVenue = arcade && arcadeLadder[arcade.index] ? arcadeLadder[arcade.index].venue : null;
   // title theme everywhere outside a fight; the stage starts its own track
@@ -44,7 +51,7 @@ export function SceneController() {
     }
     // the online player keeps their own fighter select open until they lock in
     hostScene(scene === "select" || scene === "wait" ? "select" : scene === "stage" ? "wait" : "lobby", { mode, fresh: scene === "select" });
-  }, [scene, mode, stageId]);
+  }, [scene, mode, stageId, introOn]);
   const toTitle = () => {
     stopHost();
     setVersus(false);
@@ -89,7 +96,7 @@ export function SceneController() {
   if (scene === "arcadeMap" && arcade) {
     return <ArcadeMap player={arcade.player} ladder={arcadeLadder} index={arcade.index} status={arcade.status} onFight={() => {
         setArcade((a) => ({ ...a, status: "map" }));
-        setScene("fight");
+        startFight();
       }} onQuit={() => {
         setArcade(null);
         setScene("title");
@@ -122,7 +129,7 @@ export function SceneController() {
           if (mode === "training") {
             // training has no stage picker: it always runs in the dojo
             setStageId("dojo");
-            setScene("fight");
+            startFight();
           } else {
             setScene("stage");
           }
@@ -138,8 +145,13 @@ export function SceneController() {
   if (scene === "stage") {
     return <StageSelect initial={stageId} onBack={() => setScene("select")} onConfirm={(id) => {
         setStageId(id);
-        setScene("fight");
+        startFight();
       }} />;
+  }
+  if (scene === "fight" && introOn) {
+    // every mode goes through the intro: arcade fights the next opponent at the next venue
+    const inArcade = !!(arcade && arcadeVenue);
+    return <VersusIntro p1={inArcade ? arcade.player : p1[0]} p2={inArcade ? arcadeLadder[arcade.index].opponent : p2[0]} stageId={inArcade ? arcadeVenue.stage : stageId} onDone={() => setIntroOn(false)} />;
   }
   if (arcade && arcadeVenue) {
     // each arcade fight: the player's fighter against the next opponent, at the next venue
