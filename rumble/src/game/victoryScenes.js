@@ -63,10 +63,14 @@ const SCENES = {
   Hew: {
     title: "OUT OF TOWN",
     room: { src: roomHewRoad, w: 1200, h: 675 },
-    figures: [{ kind: "sign", x: 78, bottom: 70, height: personPct(70) * 0.9 }],
-    // the leave-town clip (docs/clips/hew-leave.mp4, silent, 10 s): Hew rides off past the NOW LEAVING DES MOINES sign.
-    // It plays over the room after the still. (The code bike ride, `ride: { sprite: "Hew", anim: "hewBike", ... }`, is no
-    // longer on this scene; the Ride component is still there if the scene needs it again.)
+    // Hew stands on the road in his victory pose, with the highway sign, and that still holds first. Then the leave-town
+    // clip (docs/clips/hew-leave.mp4, silent, 10 s) plays over the room: Hew rides off past the NOW LEAVING DES MOINES sign.
+    // (The code bike ride, `ride: { sprite: "Hew", anim: "hewBike", ... }`, is no longer on this scene; the Ride component
+    // is still there if the scene needs it again.)
+    figures: [
+      { kind: "winner", x: 36 },
+      { kind: "sign", x: 78, bottom: 70, height: personPct(70) * 0.9 },
+    ],
     clip: { src: "clips/hew-leave.mp4" },
   },
   Donny: {
@@ -117,6 +121,9 @@ const SCENES = {
     title: "LMNOP",
     room: { src: roomLmnop, w: 1600, h: 600 },
     figures: [], // filled in by lmnopFigures(), since the crew is always there
+    // the leave-home clip (docs/clips/johnny-leave.mp4, silent, 10 s): Johnny drives off down 104th Street. The crew's still
+    // holds first, then the clip plays for every winner in this room.
+    clip: { src: "clips/johnny-leave.mp4" },
   },
   Dummy: {
     // Dummy finishes training alone in the dojo and says so (his victory line is "Training complete.")
@@ -146,10 +153,7 @@ const ROOM_FOR = { JT: "JT", Hew: "Hew", Donny: "Donny", Jackson: "Jackson", Bir
 export function sceneFor(player) {
   const key = ROOM_FOR[player] ?? "LMNOP";
   if (key === "LMNOP") {
-    // the leave-home clip (docs/clips/johnny-leave.mp4, silent, 10 s): Johnny drives off down 104th Street after the still.
-    // The crew shares the room, so the clip only plays when Johnny is the winner.
-    const clip = player === "Johnny" ? { src: "clips/johnny-leave.mp4" } : undefined;
-    return { ...SCENES.LMNOP, figures: lmnopFigures(player), clip };
+    return { ...SCENES.LMNOP, figures: lmnopFigures(player) };
   }
   return SCENES[key];
 }

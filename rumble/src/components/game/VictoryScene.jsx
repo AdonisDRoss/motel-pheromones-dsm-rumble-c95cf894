@@ -193,9 +193,11 @@ export function VictoryScene({ player, onDone, doneLabel = "BACK TO TITLE" }) {
   const { room, clip, ride } = scene;
   const [line] = useState(() => pickVictoryLine(player));
   const [ready, setReady] = useState(false);
-  // a scene can have a short silent clip (clips/<name>.mp4, see victoryScenes.js). It plays over the room after the still,
-  // then freezes on its last frame and the scene can be left. A missing or broken file is skipped.
-  const [clipOn, setClipOn] = useState(false);
+  // a scene can have a short silent clip (clips/<name>.mp4, see victoryScenes.js). The still holds first: the clip loads from
+  // the start but stays hidden until CLIP_DELAY_MS, then starts, and covers the room only once its first frame is playing.
+  // Then it freezes on its last frame and the scene can be left. A missing or broken file is skipped.
+  const [clipOn, setClipOn] = useState(false); // the clip's time has come, so it is started
+  const [clipShowing, setClipShowing] = useState(false); // its first frame is playing, so it covers the still
   const [clipDone, setClipDone] = useState(!clip);
   const videoRef = useRef(null);
   const roomWidth = `min(100%, calc(${ROOM_VH}vh * ${room.w / room.h}))`;
@@ -213,17 +215,30 @@ export function VictoryScene({ player, onDone, doneLabel = "BACK TO TITLE" }) {
     return () => clearTimeout(t);
   }, [clip]);
 
+  // the clip is not shown: it is dropped, and the scene can be left
+  const dropClip = () => {
+    setClipOn(false);
+    setClipShowing(false);
+    setClipDone(true);
+  };
+  useEffect(() => {
+    const v = videoRef.current;
+    if (!clipOn || !v) {
+      return;
+    }
+    v.play()?.catch(dropClip);
+  }, [clipOn]);
+
   // a key during the clip jumps it to the end. That needs the browser to be able to seek (HTTP range support); when it
-  // cannot, the clip is dropped instead so the scene is never stuck with a disabled button.
+  // cannot, or the clip has not started yet, the clip is dropped instead so the scene is never stuck with a disabled button.
   const skipClip = () => {
     const v = videoRef.current;
-    const canSeek = v && Number.isFinite(v.duration) && v.seekable.length > 0 && v.seekable.end(0) >= v.duration - 0.1;
+    const canSeek = clipShowing && v && Number.isFinite(v.duration) && v.seekable.length > 0 && v.seekable.end(0) >= v.duration - 0.1;
     if (canSeek) {
       v.currentTime = v.duration - 0.05;
     } else {
       v?.pause();
-      setClipOn(false);
-      setClipDone(true);
+      dropClip();
     }
   };
   useEffect(() => {
@@ -243,7 +258,7 @@ export function VictoryScene({ player, onDone, doneLabel = "BACK TO TITLE" }) {
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [ready, clipDone, onDone]);
+  }, [ready, clipDone, clipShowing, onDone]);
 
   return (
     <div className="fixed inset-0 flex flex-col items-center justify-center gap-3 bg-ink p-3 text-paper">
@@ -253,19 +268,17 @@ export function VictoryScene({ player, onDone, doneLabel = "BACK TO TITLE" }) {
           <Figure key={i} player={player} f={f} />
         ))}
         {ride && <Ride ride={ride} room={room} go={ready} onEnd={onDone} />}
-        {clipOn && (
+        {clip && (
           <video
             ref={videoRef}
             src={clip.src}
-            autoPlay
             muted
             playsInline
             preload="auto"
+            onPlaying={() => setClipShowing(true)}
             onEnded={() => setClipDone(true)}
-            onError={() => {
-              setClipOn(false);
-              setClipDone(true);
-            }}
+            onError={dropClip}
+            style={{ opacity: clipShowing ? 1 : 0 }}
             className="absolute inset-0 w-full h-full object-cover"
           />
         )}
