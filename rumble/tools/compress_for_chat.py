@@ -12,6 +12,7 @@ src, cache = sys.argv[1], sys.argv[2]
 JPG_Q = int(sys.argv[3]) if len(sys.argv) > 3 else 74
 WEBP_Q = int(sys.argv[4]) if len(sys.argv) > 4 else 80
 MAX_H = int(sys.argv[5]) if len(sys.argv) > 5 else 0  # 0 = keep sprite resolution
+MAX_W = int(sys.argv[6]) if len(sys.argv) > 6 else 0  # 0 = keep JPEG size; else cap the longest side (chat copy only)
 done = 0
 for dirpath, _, files in os.walk(src):
     for f in files:
@@ -21,7 +22,7 @@ for dirpath, _, files in os.walk(src):
         sp = os.path.join(dirpath, f)
         dp = os.path.join(cache, os.path.relpath(sp, src))
         st = os.stat(sp)
-        stamp = f"{st.st_mtime_ns}:{st.st_size}:{JPG_Q}:{WEBP_Q}:{MAX_H}"
+        stamp = f"{st.st_mtime_ns}:{st.st_size}:{JPG_Q}:{WEBP_Q}:{MAX_H}:{MAX_W}"
         if os.path.exists(dp) and os.path.exists(dp + '.stamp') and open(dp + '.stamp').read() == stamp:
             continue
         os.makedirs(os.path.dirname(dp), exist_ok=True)
@@ -38,7 +39,12 @@ for dirpath, _, files in os.walk(src):
         im = Image.open(sp)
         resized = False
         if ext in ('jpg', 'jpeg'):
-            im.convert('RGB').save(dp, 'JPEG', quality=JPG_Q, optimize=True, progressive=True)
+            im = im.convert('RGB')
+            if MAX_W and max(im.size) > MAX_W:
+                k = MAX_W / max(im.size)
+                im = im.resize((round(im.width * k), round(im.height * k)), Image.LANCZOS)
+                resized = True
+            im.save(dp, 'JPEG', quality=JPG_Q, optimize=True, progressive=True)
         elif ext == 'webp':
             im = im.convert('RGBA')
             if MAX_H and im.height > MAX_H:
