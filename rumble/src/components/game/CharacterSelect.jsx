@@ -311,7 +311,7 @@ function CompactTeam({ side, picks, slots, active, onClick }) {
           const id = picks[i];
           return <div key={i} className="flex-1 min-h-0 rounded border border-ink/40 bg-night/40 overflow-hidden relative">
             {id ? <>
-            <img src={cardArtFor(id)} alt={labelFor(id)} className="absolute inset-0 w-full h-full object-contain" />
+            <img src={cardArtFor(id)} alt={labelFor(id)} className="absolute inset-0 w-full h-full object-cover" />
             <div className="absolute inset-x-0 bottom-0 bg-ink/80 text-paper font-display text-[8px] text-center">
               {labelFor(id).toUpperCase()}
             </div>
