@@ -12,7 +12,7 @@ import { AIR_FRICTION, DEFAULT_HP, FRICTION, MAX_FALL, METER_KIND_BY_FIGHTER, ST
 // Per-fighter body scale so everyone stands the same height on screen.
 // The Dummy is the reference (1.0); the others were measured head-to-toe
 // in their idle pose and matched to it (Dummy ~103px tall at 1x).
-export const BODY_SCALE = { Dummy: 1, Hew: 0.595, Donny: 0.585, JT: 0.83, Jackson: 0.5, Greg: 0.5, Johnny: 0.5, Amber: 0.5, "Stan Lee": 0.5, Bird: 0.5 }; // Jackson's art is cut at 2x for sharpness
+export const BODY_SCALE = { Dummy: 1, Zach: 1, Hew: 0.595, Donny: 0.585, JT: 0.83, Jackson: 0.5, Greg: 0.5, Johnny: 0.5, Amber: 0.5, "Stan Lee": 0.5, Bird: 0.5 }; // Jackson's art is cut at 2x for sharpness
 
 export const FIGHTER_COLORS = { Johnny: "hsl(110, 90%, 50%)", Greg: "hsl(210, 90%, 60%)", Dummy: "hsl(48, 100%, 55%)", JT: "hsl(330, 95%, 58%)", Bird: "hsl(200, 90%, 60%)", Hew: "hsl(90, 80%, 55%)", Amber: "hsl(35, 100%, 58%)", Donny: "hsl(280, 70%, 60%)", Jackson: "hsl(4, 85%, 58%)", "Stan Lee": "hsl(0, 85%, 58%)" };
 
