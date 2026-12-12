@@ -3,7 +3,7 @@ import { carryPoseFor, slamSeqFor } from "./grabPoses";
 import { spawnBeam } from "./beams";
 import { emitHit, emitJump, emitLand } from "./events";
 import { BACK_SPECIALS, GRAB_CARRY, GRAB_THROW, JT_BEAM, JUGGLE_HIT, JUMPINS, SPECIALS, ULTIMATE, ULTIMATE_BY_FIGHTER, getMove, profileFor } from "./moves";
-import { drawThread, smokePoof, spawnProjectile } from "./projectiles";
+import { drawThread, smokePoof, spawnBike, spawnProjectile } from "./projectiles";
 import { getSpriteFrame, tickAnimator } from "./sprites/animator";
 import { PLATFORMS, WORLD } from "./stages/current";
 import { TRAINING } from "./training";
@@ -14,6 +14,9 @@ import { AIR_FRICTION, DEFAULT_HP, FRICTION, MAX_FALL, METER_KIND_BY_FIGHTER, ST
 const JUGGLE_WINDOW = 10;
 // ...and the highest a juggle lifts them (their top edge, px): a long juggle hangs there instead of flying off the top
 const JUGGLE_CEILING = 220;
+// Hew's finale (moves.js): how far a px he runs per tick off the edge, and back on
+const FINALE_RUN = 13;
+const FINALE_BACK_RUN = 9;
 
 // Per-fighter body scale so everyone stands the same height on screen.
 // The Dummy is the reference (1.0); the others were measured head-to-toe
@@ -228,6 +231,10 @@ export function updateFighter(f, input) {
     f.attackCooldown = step.startup + step.active + step.recovery;
     f.moveTotal = f.attackCooldown;
     placeRampage(f, step);
+    placeFinale(f, step);
+  }
+  if (f.move?.finale && f.attackCooldown > 0) {
+    tickFinale(f);
   }
   // Amber's leap rises off the floor and drifts over the opponent; her needle drop hovers there
   if ((f.move?.rise || f.move?.hover) && f.attackCooldown > 0 && f.foe) {
@@ -547,7 +554,8 @@ export function updateFighter(f, input) {
   }
   f.x += f.vx;
   // walking stops at the world edges; a fighter knocked back on a stage with edgeDrop can go over the edge and fall
-  const edgeOpen = WORLD.edgeDrop && f.hitstun > 0;
+  const finaleFree = !!f.move?.finale && f.attackCooldown > 0;
+  const edgeOpen = (WORLD.edgeDrop && f.hitstun > 0) || finaleFree;
   if (f.x < 0 && !edgeOpen) {
     f.x = 0;
     f.vx = 0;
@@ -615,6 +623,91 @@ function placeRampage(f, m) {
   f.vx = 0;
   f.vy = 0;
   smokePoof(f.x + f.w / 2, f.y + f.h / 2, 8, 1.1);
+}
+
+// Hew's finale after the toss (moves.js): he runs off the nearer edge and leaves the opponent flat on the floor; the bike
+// (projectiles.js) comes in from the far side and runs them over, riding off the same edge he left by; then he runs back
+// on from that edge with the tag-in run. While the finale plays he is off the stage (camera ignores him) and his y is pinned.
+function placeFinale(f, step) {
+  const kind = step.finale;
+  if (!kind) {
+    return;
+  }
+  const foe = f.foe;
+  if (kind === "exit") {
+    if (!foe || foe.ko) {
+      // nothing to finish: the finale ends here
+      f.chain = null;
+      f.finaleDir = 0;
+      return;
+    }
+    f.finaleDir = f.x + f.w / 2 < STAGE_W / 2 ? -1 : 1;
+    f.facing = f.finaleDir;
+    f.moveTotal = 0;
+    f.attackCooldown = 999;
+    foe.floorTimer = Math.max(foe.floorTimer || 0, 400);
+  } else if (kind === "bike") {
+    spawnBike(f, step.bike, f.finaleDir);
+    f.offstage = true;
+    f.moveTotal = 0;
+    f.attackCooldown = step.bike.life + 4;
+  } else if (kind === "back") {
+    f.x = f.finaleDir < 0 ? -f.w - 40 : STAGE_W + 40;
+    f.y = STAGE_H - 80 - f.h;
+    f.facing = -f.finaleDir;
+    f.vx = 0;
+    f.vy = 0;
+    f.tagRush = 999;
+    f.trail = [];
+    f.offstage = true;
+    f.moveTotal = 0;
+    f.attackCooldown = 999;
+  }
+}
+
+function tickFinale(f) {
+  if (!f.finaleDir) {
+    return;
+  }
+  const floorY = STAGE_H - 80 - f.h;
+  const kind = f.move.finale;
+  f.vx = 0;
+  f.vy = 0;
+  if (kind === "exit") {
+    // runs off the edge he's on, dropping to the floor on the way
+    f.x += f.finaleDir * FINALE_RUN;
+    f.y = Math.abs(floorY - f.y) < 1 ? floorY : f.y + (floorY - f.y) * 0.3;
+    f.facing = f.finaleDir;
+    if (f.finaleDir < 0 ? f.x + f.w < 0 : f.x > STAGE_W) {
+      f.offstage = true;
+      f.attackCooldown = 1;
+    }
+  } else if (kind === "bike") {
+    // he's riding the bike off-screen: keep him parked at floor level so the fall reset can't drop him back in view
+    f.y = floorY;
+    f.offstage = true;
+  } else if (kind === "back") {
+    // on foot from the edge he left by, into the stage
+    const target = f.finaleDir < 0 ? 70 : STAGE_W - f.w - 70;
+    const d = target - f.x;
+    f.x += Math.sign(d) * Math.min(Math.abs(d), FINALE_BACK_RUN);
+    f.y = floorY;
+    if (f.offstage && (f.finaleDir < 0 ? f.x >= 0 : f.x + f.w <= STAGE_W)) {
+      // back in view: the camera frames him again
+      f.offstage = false;
+    }
+    if (Math.abs(d) <= FINALE_BACK_RUN) {
+      f.x = target;
+      f.offstage = false;
+      f.tagRush = 0;
+      f.trail = [];
+      f.attackCooldown = 1;
+      if (f.foe && !f.foe.ko) {
+        // the opponent gets up a moment after he's back
+        f.foe.floorTimer = Math.min(f.foe.floorTimer || 0, 50);
+      }
+    }
+  }
 }
 
 export function getActiveHitbox(f) {
@@ -746,6 +839,14 @@ export function applyHit(target, hb) {
   target.hitstun = Math.min(40, 10 + Math.floor(target.damage / 6));
   target.onGround = false;
   target.invuln = Math.max(target.invuln, 8);
+  if (hb.spec?.bike) {
+    // the bike runs them over: they stay flat on the floor under it
+    target.y = STAGE_H - 80 - target.h;
+    target.vx = 0;
+    target.vy = 0;
+    target.onGround = true;
+    target.floorTimer = Math.max(target.floorTimer || 0, 400);
+  }
   const wear = hb.owner.attackKind === "heavy" ? 0.14 : hb.owner.attackKind === "kick" ? 0.1 : hb.owner.attackKind === "grab" ? 0.05 : 0.07;
   target.damageOverlay = Math.min(1, target.damageOverlay + wear);
   target.flashTimer = 6;

@@ -149,6 +149,10 @@ export function resetTeam(team, side) {
     f.landTimer = 0;
     f.tagOutTimer = 0;
     f.tagRush = 0;
+    // a reset mid-finale (Hew) puts him back on the stage with nothing left to play
+    f.offstage = false;
+    f.finaleDir = 0;
+    f.chain = null;
     resetMeters(f);
   });
   team.activeIndex = 0;

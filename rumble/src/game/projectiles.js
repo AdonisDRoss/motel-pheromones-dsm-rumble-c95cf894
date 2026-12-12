@@ -19,7 +19,7 @@ import trophyBurstArt from "../assets/sprites/amber/trophyBurst.webp";
 import hoopArt from "../assets/sprites/amber/hoopFx.webp";
 import tomRingArt from "../assets/sprites/stan/stanRing.webp";
 import stanCrashArt from "../assets/sprites/stan/stanCrash.webp";
-import { STAGE_W } from "./types";
+import { STAGE_H, STAGE_W } from "./types";
 
 // Projectiles drawn in code (never looked up in the fighter's sprite sheet, so they can't pick up a character frame).
 // Greg's projectile art: a spinning flaming shirt and a wobbling ink glob
@@ -106,6 +106,95 @@ export function spawnProjectile(owner, spec) {
   const dir = owner.facing;
   const floorY = owner.y + owner.h;
   projectiles.push({ x: dir === 1 ? owner.x + owner.w : owner.x - spec.w, y: spec.floor ? floorY - spec.h : owner.y + spec.yOff, w: spec.w, h: spec.h, vx: dir * spec.speed, vy: spec.vy ?? 0, grav: spec.grav ?? 0, floorY, damage: spec.dmg, knockback: spec.kb, life: spec.life, age: 0, owner, spec, anim: spec.anim, ink: spec.ink, stitch: spec.stitch, snare: spec.snare, hue: spec.hue, fx: spec.fx });
+}
+
+// Hew's finale bike (moves.js FINALE_BIKE): it rides in from the far side at floor level, toward the edge `dir` points at.
+// It runs each opponent over once and keeps going; it's gone once it has ridden off the far side.
+export function spawnBike(owner, spec, dir) {
+  projectiles.push({
+    x: dir < 0 ? STAGE_W + 30 : -spec.w - 30,
+    y: STAGE_H - 80 - spec.h,
+    w: spec.w,
+    h: spec.h,
+    vx: dir * spec.speed,
+    vy: 0,
+    grav: 0,
+    floorY: 1e9,
+    damage: spec.dmg,
+    knockback: spec.kb,
+    life: spec.life,
+    age: 0,
+    owner,
+    spec: { ...spec, bike: true },
+    anim: "hewBike",
+    bike: true,
+    hitFoes: new Set(),
+  });
+}
+
+// Hew's bike is a placeholder drawn in code until the bike art lands: a black highway bike, side view, with Hew on it.
+function drawBike(ctx, p) {
+  const w = p.w;
+  const h = p.h;
+  const dir = p.vx < 0 ? -1 : 1;
+  const wr = h * 0.25;
+  const wy = h - wr;
+  const rx = w * 0.24;
+  const fx = w * 0.76;
+  ctx.save();
+  ctx.translate(p.x + w / 2, p.y);
+  ctx.scale(dir, 1);
+  ctx.translate(-w / 2, 0);
+  // tyres with a chrome hub
+  for (const cx of [rx, fx]) {
+    ctx.beginPath();
+    ctx.arc(cx, wy, wr, 0, Math.PI * 2);
+    ctx.fillStyle = "#060606";
+    ctx.fill();
+    ctx.lineWidth = 2;
+    ctx.strokeStyle = "#9aa0a6";
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.arc(cx, wy, wr * 0.38, 0, Math.PI * 2);
+    ctx.fillStyle = "#c4cad0";
+    ctx.fill();
+  }
+  // frame, seat and tank in one black shape from the rear wheel to the front fork
+  ctx.beginPath();
+  ctx.moveTo(rx + 4, wy - 2);
+  ctx.lineTo(w * 0.36, h * 0.42);
+  ctx.lineTo(w * 0.6, h * 0.34);
+  ctx.lineTo(fx - 5, wy - wr * 0.7);
+  ctx.lineTo(fx + 3, wy - 1);
+  ctx.lineTo(w * 0.58, wy + 4);
+  ctx.lineTo(rx + 8, wy + 3);
+  ctx.closePath();
+  ctx.fillStyle = "#101010";
+  ctx.fill();
+  // chrome pipes under the seat
+  ctx.fillStyle = "#c4cad0";
+  ctx.fillRect(w * 0.3, wy - 3, w * 0.3, 3);
+  // rider: a dark jacket and a helmet, leaning over the tank
+  ctx.beginPath();
+  ctx.moveTo(w * 0.32, h * 0.44);
+  ctx.lineTo(w * 0.5, h * 0.12);
+  ctx.lineTo(w * 0.6, h * 0.16);
+  ctx.lineTo(w * 0.48, h * 0.5);
+  ctx.closePath();
+  ctx.fillStyle = "#1c1c1c";
+  ctx.fill();
+  ctx.beginPath();
+  ctx.arc(w * 0.56, h * 0.1, 7, 0, Math.PI * 2);
+  ctx.fillStyle = "#101010";
+  ctx.fill();
+  // headlight
+  ctx.beginPath();
+  ctx.arc(fx + 2, wy - wr * 0.9, 3.5, 0, Math.PI * 2);
+  ctx.fillStyle = "#fff4b8";
+  ctx.shadowColor = "#fff4b8";
+  ctx.shadowBlur = 10;
+  ctx.fill();
+  ctx.restore();
 }
 
 // Jackson's Echo Pedal and Hew's merch toss.
@@ -320,7 +409,7 @@ function clashProjectiles() {
     const a = projectiles[i];
     for (let j = i - 1; j >= 0; j--) {
       const b = projectiles[j];
-      if (a.owner === b.owner || a.owner.team && a.owner.team === b.owner.team) {
+      if (a.owner === b.owner || a.owner.team && a.owner.team === b.owner.team || a.bike || b.bike) {
         continue;
       }
       if (a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y) {
@@ -397,6 +486,14 @@ export function updateProjectiles(fighters, onHit, hurtboxOf) {
         }
         const hb = hurtboxOf(f);
         if (hb && p.x < hb.x + hb.w && p.x + p.w > hb.x && p.y < hb.y + hb.h && p.y + p.h > hb.y) {
+          if (p.bike) {
+            if (!p.hitFoes.has(f)) {
+              p.hitFoes.add(f);
+              const angle = p.vx > 0 ? -0.35 : Math.PI + 0.35;
+              onHit(p.owner, f, { x: p.x, y: p.y, w: p.w, h: p.h, damage: p.damage, knockback: p.knockback, angle, owner: p.owner, spec: p.spec });
+            }
+            continue;
+          }
           if (p.ball && p.hitCd > 0) {
             break;
           }
@@ -759,6 +856,10 @@ export function drawProjectiles(ctx, list = projectiles) {
     }
     if (p.ball) {
       drawRollingBall(ctx, p);
+      continue;
+    }
+    if (p.bike) {
+      drawBike(ctx, p);
       continue;
     }
     if (p.echo) {

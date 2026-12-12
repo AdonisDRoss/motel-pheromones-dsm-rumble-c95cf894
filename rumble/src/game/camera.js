@@ -13,7 +13,8 @@ const PAD_Y = 130;
 const SMOOTH = 0.12;
 
 export function tickCamera(cam, fighters) {
-  const visible = fighters.filter((f) => !f.ko);
+  // a fighter off the stage (Hew's finale) isn't framed until he's back in view
+  const visible = fighters.filter((f) => !f.ko && !f.offstage);
   if (visible.length === 0) {
     return;
   }
