@@ -1,5 +1,6 @@
 import { useEffect } from "react";
 import { VENUES } from "../../game/arcade";
+import mapArt from "../../assets/stages/arcade-map.jpg";
 
 // The arcade map: the player's trail across Des Moines, one venue per fight.
 // status: "map" (next fight ahead), "win" (just won, moving on), "lose" (retry the same fight), "clear" (ladder finished).
@@ -38,8 +39,7 @@ export function ArcadeMap({ player, ladder, index, status, onFight, onQuit }) {
       {banner && <div className="font-display text-lg text-center bg-ink/80 border-2 border-electric-yellow py-1">{banner}</div>}
 
       <div className="relative w-full aspect-video rounded border-4 border-ink overflow-hidden" style={{ background: "linear-gradient(160deg, #1a1030, #0b0814 60%, #1f0f1a)" }}>
-        {/* map art goes here once it is ready; until then this is a placeholder */}
-        <div className="absolute inset-0 flex items-center justify-center font-display text-paper/20 text-xl">[ Des Moines map art ]</div>
+        <img src={mapArt} alt="" className="absolute inset-0 w-full h-full object-cover" draggable={false} />
 
         {VENUES.map((v) => {
           const here = v.id === venueNow.id;
