@@ -800,8 +800,11 @@ export function GameCanvas({ p1Roster = ["JT", "Hew", "Donny"], p2Roster = ["Jac
           attacker.attackKind = "none";
           cine = null;
         }
-        // projectiles keep flying through the ultimate, so Zach's sound ring is seen (no fighter collisions here)
-        updateProjectiles([], () => {});
+        // projectiles keep flying through the ultimate: Zach's sound ring can still hit the victim during the cinematic
+        updateProjectiles([victim], (owner, target, hb) => {
+          applyHit(target, hb);
+          emitHit({ x: hb.x, y: hb.y, weight: "special" });
+        }, getHurtbox);
         input.endFrame();
         tickParticles();
         tickSplashes();

@@ -553,8 +553,11 @@ export function applyHit(target, hb) {
   }
   if (hb.owner.move?.ultimate) {
     target.cineBy = hb.owner;
-    hb.owner.attackActive = 0;
-    return;
+    // an ultimate's melee box just starts the cinematic; Zach's ring (a projectile) also hits for damage
+    if (!hb.spec) {
+      hb.owner.attackActive = 0;
+      return;
+    }
   }
   if (TRAINING.on && target.isDummy) {
     TRAINING.combo = target.hitstun > 0 ? TRAINING.combo + 1 : 1;

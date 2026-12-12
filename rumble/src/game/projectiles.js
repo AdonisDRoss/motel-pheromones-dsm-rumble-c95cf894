@@ -140,7 +140,7 @@ export function updateProjectiles(fighters, onHit, hurtboxOf) {
         bursts.push({ x: p.x + p.w / 2, y: p.floorY - 20, age: 0, art: ART[p.anim].burst, flip: p.vx < 0 });
       }
     }
-    // fx projectiles (Zach's ultimate ring) are seen, not felt: the cinematic already does the damage
+    // fx projectiles are seen, not felt (no hits); the ring itself is a normal damaging projectile
     if (!dead && !p.fx) {
       for (const f of fighters) {
         if (f === p.owner || f.ko) {
