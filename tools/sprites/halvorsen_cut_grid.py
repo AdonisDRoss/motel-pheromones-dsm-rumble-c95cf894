@@ -45,6 +45,13 @@ SHEETS = [
     # 894fc6dc: middle row, first three frames, used as a stand-in carry until the real carry sheet arrives.
     # These frames show him with the tablet raised, not holding an opponent.
     ("carry", "894fc6dc", [(38, 234, 270, 518), (292, 488, 270, 518), (564, 767, 270, 518)]),
+    # 8587ea41: two airborne frames (fist cocked back, then arm straight forward)
+    ("jumpPunch", "8587ea41", [(90, 586, 50, 712), (648, 1272, 50, 712)]),
+    # 74ba5155: three airborne frames (tablet overhead, tablet swinging, tablet down); the jumping slam
+    # pinned to 557px so the tallest (tablet overhead) frame fits the 128px cell
+    ("slam", "74ba5155", [(66, 434, 22, 616), (483, 946, 22, 616), (970, 1430, 22, 616)], 557.0),
+    # ea6e5003 frame 2, used as the light attack 3 stand-in. Gold FX burst off the tablet (see fx_light3).
+    ("lightAttack3", "ea6e5003", [(798, 1292, 46, 612)]),
 ]
 
 
@@ -93,10 +100,42 @@ def resize_premult(sub, nw, nh):
     return np.clip(np.concatenate([rgb, alpha_o], axis=-1), 0, 255).astype(np.uint8)
 
 
+def fx_light3(a, fg):
+    # a gold burst off the tablet's right edge: a core with a light centre and five tapered rays, all kept
+    # clear of his body (the core starts about 28px past the tablet and his hand)
+    import math
+    from PIL import ImageDraw
+    h, w = a.shape[0], a.shape[1]
+    layer = Image.new("L", (w, h), 0)
+    inner = Image.new("L", (w, h), 0)
+    d = ImageDraw.Draw(layer)
+    cx, cy = 1112, 258
+    d.ellipse([cx - 26, cy - 26, cx + 26, cy + 26], fill=255)
+    for ang in (-80, -45, -5, 30, 70):
+        t = math.radians(ang)
+        ux, uy = math.cos(t), math.sin(t)
+        px, py = -uy, ux
+        bx, by = cx + ux * 30, cy + uy * 30
+        tx, ty = cx + ux * 170, cy + uy * 170
+        d.polygon([(bx + px * 9, by + py * 9), (bx - px * 9, by - py * 9), (tx, ty)], fill=255)
+    ImageDraw.Draw(inner).ellipse([cx - 12, cy - 12, cx + 12, cy + 12], fill=255)
+    L = np.array(layer) > 0
+    I = np.array(inner) > 0
+    a = a.copy()
+    a[L] = (255, 210, 74)     # gold
+    a[I] = (255, 246, 208)    # light centre
+    return a, fg | L
+
+
+FX = {"lightAttack3": fx_light3}
+
+
 os.makedirs(OUT_DIR, exist_ok=True)
 for entry in SHEETS:
     name, uid, boxes = entry[:3]
     a, fg = load(uid)
+    if name in FX:
+        a, fg = FX[name](a, fg)
     n = len(boxes)
     masks = [frame_mask(fg, bx) for bx in boxes]
     # optional erase rectangles per frame: drop a neighbour's piece that crosses into this frame's box

@@ -86,6 +86,14 @@ export const SLAM_SEQ = {
       { rot: -90, x: 0, y: -94 },
     ],
   },
+  // Halvorsen, jumping slam: held flat over the tablet at head height as he jumps up, then driven down in front
+  Halvorsen: {
+    impact: 3, land: 26, keys: [
+      { rot: -90, x: 0, y: -90 },
+      { rot: -90, x: 4, y: -88 },
+      { rot: -90, x: 6, y: -70 },
+    ],
+  },
 };
 
 export const carryPoseFor = (id) => CARRY_POSE[id] ?? SHOULDER;
