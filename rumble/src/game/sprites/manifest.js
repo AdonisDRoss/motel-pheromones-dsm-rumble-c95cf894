@@ -19,6 +19,7 @@ import hewFace from "../../assets/portraits/hew.jpg";
 import jacksonFace from "../../assets/portraits/jackson.jpg";
 import gregFace from "../../assets/portraits/greg.jpg";
 import johnnyFace from "../../assets/portraits/johnny.jpg";
+import zachFace from "../../assets/portraits/zach.jpg";
 import amberFace from "../../assets/portraits/amber.jpg";
 import stanFace from "../../assets/portraits/stan.jpg";
 import birdFace from "../../assets/portraits/bird.jpg";
@@ -29,9 +30,9 @@ import factionLM from "../../assets/factions/lmnop.jpg";
 export const CARD_ART = { JT: jtCard, Donny: donnyCard, Hew: hewCard, Jackson: jacksonCard, Greg: gregCard, Johnny: johnnyCard, Dummy: dummyCard, Zach: zachCard, Phil: philCard, "J.E.D.": jedCard, Trent: trentCard, Sam: samCard, Bird: birdCard, Amber: amberCard, "Stan Lee": stanCard };
 
 // square face crops from the cards, drawn next to the health bars
-export const PORTRAIT_ART = { JT: jtFace, Donny: donnyFace, Hew: hewFace, Jackson: jacksonFace, Greg: gregFace, Johnny: johnnyFace, Amber: amberFace, "Stan Lee": stanFace, Bird: birdFace, Dummy: dummyFace };
+export const PORTRAIT_ART = { JT: jtFace, Donny: donnyFace, Hew: hewFace, Jackson: jacksonFace, Greg: gregFace, Johnny: johnnyFace, Amber: amberFace, "Stan Lee": stanFace, Bird: birdFace, Dummy: dummyFace, Zach: zachFace };
 
-export const FIGHTER_ANIMS = { JT: {}, Donny: {}, Hew: {}, Jackson: {}, Greg: {}, Johnny: {}, Bird: {}, Amber: {}, "Stan Lee": {} };
+export const FIGHTER_ANIMS = { JT: {}, Donny: {}, Hew: {}, Jackson: {}, Greg: {}, Johnny: {}, Bird: {}, Amber: {}, "Stan Lee": {}, Zach: {} };
 
 export const TEAM_FACTIONS = { P1: { name: "MOTEL PHEROMONES", art: factionMP }, P2: { name: "LMNOP", art: factionLM } };
 

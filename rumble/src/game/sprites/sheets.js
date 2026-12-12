@@ -784,7 +784,8 @@ function installSprites() {
     FIGHTER_ANIMS.Amber = SPRITE_SHEETS.Amber;
     FIGHTER_ANIMS["Stan Lee"] = SPRITE_SHEETS["Stan Lee"];
     FIGHTER_ANIMS.Bird = SPRITE_SHEETS.Bird;
-    ["JT", "Hew", "Donny", "Dummy", "Jackson", "Greg", "Johnny", "Amber", "Stan Lee", "Bird"].forEach((id) => preloadFighter(id));
+    FIGHTER_ANIMS.Zach = SPRITE_SHEETS.Zach;
+    ["JT", "Hew", "Donny", "Dummy", "Jackson", "Greg", "Johnny", "Amber", "Stan Lee", "Bird", "Zach"].forEach((id) => preloadFighter(id));
   }
 }
 
