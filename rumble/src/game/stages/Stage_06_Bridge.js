@@ -68,5 +68,5 @@ export const BRIDGE_STAGE = {
   drawFront: drawRail,
   // off the deck (or fallen below it) a fighter draws over the railing, same as the arena ropes
   overFront: (f) => f.x < DECK_L || f.x > DECK_R || f.y > FLOOR_TOP + 1,
-  music: "coop",
+  music: "bridge",
 };

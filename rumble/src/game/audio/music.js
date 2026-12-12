@@ -6,6 +6,7 @@ import lastCoinStanding from "../../assets/audio/last-coin-standing.mp3";
 import oneFinalHit from "../../assets/audio/one-final-hit.mp3";
 import skateShedSlam from "../../assets/audio/skate-shed-slam.mp3";
 import victoryAtDaybreak from "../../assets/audio/victory-at-daybreak.mp3";
+import bridgeTheme from "../../assets/audio/bridge-theme.mp3";
 
 const TRACKS = {
   title: { url: titleTheme, volume: 0.55 },
@@ -16,6 +17,8 @@ const TRACKS = {
   coop: { url: skateShedSlam, volume: 0.42 },
   // The Gym Ring
   arena: { url: victoryAtDaybreak, volume: 0.42 },
+  // Rider Way Bridge
+  bridge: { url: bridgeTheme, volume: 0.42 },
 };
 
 let el = null;

@@ -30,7 +30,7 @@ for dirpath, _, files in os.walk(src):
             # long music tracks: re-encode at a lower bitrate for the chat copy only
             if st.st_size > 300_000:
                 import subprocess
-                subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-i', sp, '-b:a', '44k', '-ac', '2', dp], check=True)
+                subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-i', sp, '-b:a', '32k', '-ac', '2', dp], check=True)
             else:
                 open(dp, 'wb').write(open(sp, 'rb').read())
             open(dp + '.stamp', 'w').write(stamp)
