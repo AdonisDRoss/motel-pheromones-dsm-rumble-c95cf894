@@ -9,9 +9,9 @@ export const CLASS_BY_FIGHTER = {
 };
 
 export const CLASS_STATS = {
-  light: { label: "LIGHT", dmgOut: 0.95, dmgIn: 1.15, lightKickIn: 1.15, kbIn: 1.12, meterGain: 1.35, perk: "fast · quicker attacks · builds groove 35% faster · takes 15% more damage" },
+  light: { label: "LIGHT", dmgOut: 0.95, dmgIn: 1.05, lightKickIn: 1.05, kbIn: 1.05, meterGain: 1.35, perk: "fast · quicker attacks · builds groove 35% faster · takes 5% more damage" },
   mid: { label: "MID", dmgOut: 1, dmgIn: 1, lightKickIn: 1, kbIn: 1, meterGain: 1, perk: "all-rounder · normal speed, power and toughness" },
-  heavy: { label: "HEAVY", dmgOut: 1.1, dmgIn: 1, lightKickIn: 0.75, kbIn: 0.85, meterGain: 1, perk: "slower · hits 10% harder · takes 25% less from light attacks and kicks · hard to knock back" },
+  heavy: { label: "HEAVY", dmgOut: 1, dmgIn: 1, lightKickIn: 0.75, kbIn: 0.85, meterGain: 1, perk: "slower · takes 25% less from light attacks and kicks · hard to knock back" },
 };
 
 export const classOf = (id) => CLASS_BY_FIGHTER[id] ?? "mid";
