@@ -16,6 +16,8 @@ export const CARRY_POSE = {
   JT: { anim: "hitLight", frame: 0, rot: 6, x: 16, y: -40 }, // front bear hug, feet off the floor
   // Zach: bent forward in his arms, like a crouch
   Zach: { anim: "crouch", frame: 0, rot: -25, x: 16, y: -40 },
+  // Stan Lee: bear hug, held upright in his arms (the shoulder pose left them upside down)
+  "Stan Lee": { anim: "hurt", frame: 0, rot: 0, x: 16, y: -40 },
 };
 
 // keys: one pose per slam-sheet frame until `impact`; then the victim is dropped at `land`
