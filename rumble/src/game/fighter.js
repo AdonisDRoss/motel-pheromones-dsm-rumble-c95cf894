@@ -694,7 +694,7 @@ export function drawFighter(ctx, f) {
     const drawH = (f.h + 28) * 1.22 * Math.max(1, frame.sh / 128) * (BODY_SCALE[f.id] ?? 1) * frame.scale;
     const drawW = drawH * (frame.sw / frame.sh);
     const drawX = f.x + f.w / 2 - drawW / 2;
-    dy = f.y + f.h - drawH;
+    dy = f.y + f.h - drawH + WORLD.spriteDrop;
     let sx = frame.sx;
     let spinScale = 1;
     let bob = 0;

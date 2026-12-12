@@ -68,6 +68,8 @@ export const BASEMENT_STAGE = {
   // fighters start on the basement floor, either side of the stage
   spawn: [Math.round(700 * BASEMENT_S), Math.round(1000 * BASEMENT_S)],
   spawnFeet: FLOOR_TOP,
+  // the fighter art has a few empty pixels under its feet; push it down so the feet sit on the painted floor
+  spriteDrop: 6,
   platforms: PLATFORMS,
   platformIndex: { floor: 0, stairs: 1, deck: 2 },
   draw,
