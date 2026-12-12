@@ -52,7 +52,11 @@ function draw(ctx) {
   ctx.drawImage(bgImg, 0, 0, iw, 1, 0, 0, ARENA_W, ARENA_BG_Y + 1);
   ctx.drawImage(bgImg, 0, 0, iw, ih, 0, ARENA_BG_Y, PAINT_W, PAINT_H);
   ctx.drawImage(bgImg, 0, ih - 1, iw, 1, 0, ARENA_BG_Y + PAINT_H - 1, ARENA_W, STAGE_H - (ARENA_BG_Y + PAINT_H) + 2);
-  // ropes: three per side, drawn between the front posts, with a thin highlight
+}
+
+// ropes sit in front of the fighters, so drawing them over the canvas hides nothing important
+function drawRopes(ctx) {
+  // three per side, drawn between the front posts, with a thin shadow under each
   ctx.lineCap = "round";
   for (const r of ROPES) {
     ctx.strokeStyle = "rgba(0,0,0,0.45)";
@@ -81,5 +85,6 @@ export const ARENA_STAGE = {
   platforms: PLATFORMS,
   platformIndex: { floor: 0, ring: 1 },
   draw,
+  drawFront: drawRopes,
   music: "arena",
 };

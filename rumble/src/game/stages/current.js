@@ -12,6 +12,7 @@ export const PLATFORM_INDEX = {};
 export const CAMERA_BOUNDS = { minX: 0, minY: 0, maxX: STAGE_W, maxY: STAGE_H };
 
 let drawFn = null;
+let drawFrontFn = null;
 
 export function setStage(def) {
   WORLD.id = def.id;
@@ -30,8 +31,14 @@ export function setStage(def) {
   // cameraTop/minZoom let a stage keep the camera inside a painting smaller than the screen
   Object.assign(CAMERA_BOUNDS, { minX: 0, minY: def.cameraTop ?? 0, maxX: def.worldW, maxY: def.cameraBottom ?? STAGE_H, minZoom: def.minZoom ?? 1, maxZoom: def.maxZoom ?? 1.6, padX: def.padX, padY: def.padY });
   drawFn = def.draw;
+  // optional layer drawn over the fighters (ring ropes, for example)
+  drawFrontFn = def.drawFront ?? null;
 }
 
 export function drawStage(ctx, camera) {
   drawFn?.(ctx, camera);
+}
+
+export function drawStageFront(ctx, camera) {
+  drawFrontFn?.(ctx, camera);
 }

@@ -45,6 +45,10 @@ const GIRDER_WARN = 40;
 const GIRDER_ON = 90;
 
 export function makeHazards() {
+  // the gym ring has no hazards: falling off the ropes is the only way to drop
+  if (WORLD.id === "arena") {
+    return [];
+  }
   if (WORLD.id === "lmnop") {
     return makeLmnopHazards();
   }
@@ -84,6 +88,9 @@ function rectsOverlap(ax, ay, aw, ah, bx, by, bw, bh) {
 }
 
 export function tickHazards(list, fighters) {
+  if (WORLD.id === "arena") {
+    return [];
+  }
   if (WORLD.id === "lmnop") {
     return tickLmnopHazards(list, fighters);
   }
@@ -264,6 +271,9 @@ function tickGirder(hz, fighters, out) {
 }
 
 export function drawHazards(ctx, list) {
+  if (WORLD.id === "arena") {
+    return;
+  }
   if (WORLD.id === "lmnop") {
     drawLmnopHazards(ctx, list);
     return;
