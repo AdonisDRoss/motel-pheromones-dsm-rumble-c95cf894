@@ -464,6 +464,9 @@ import stanJumpAttackImg from "../../assets/sprites/stan/jumpAttack.webp";
 import stanJumpKickImg from "../../assets/sprites/stan/jumpKick.webp";
 import stanBlastBeatImg from "../../assets/sprites/stan/blastBeat.webp";
 import stanRollingRuinImg from "../../assets/sprites/stan/rollingRuin.webp";
+import stanRollingRuinWindupImg from "../../assets/sprites/stan/rollingRuinWindup.webp";
+import stanRollingRuinBallImg from "../../assets/sprites/stan/rollingRuinBall.webp";
+import stanRollingRuinUpImg from "../../assets/sprites/stan/rollingRuinUp.webp";
 import stanFloorTomImg from "../../assets/sprites/stan/floorTom.webp";
 import stanSpecial2Img from "../../assets/sprites/stan/special2.webp";
 import stanGrabImg from "../../assets/sprites/stan/grab.webp";
@@ -759,6 +762,10 @@ const STAN_SHEETS = {
   jumpKick: { url: stanJumpKickImg, frames: 3, dur: 5, loop: false, w: 290, h: 251 },
   blastBeat: { url: stanBlastBeatImg, frames: 6, dur: 3, loop: false, w: 143, h: 226 },
   rollingRuin: { url: stanRollingRuinImg, frames: 9, dur: 4, loop: false, w: 181, h: 238 },
+  // Rolling Ruin split into its parts: the crouch windup (0-2), the tucked ball that bounces (3-6), and the stand-up (7-8)
+  rollingRuinWindup: { url: stanRollingRuinWindupImg, frames: 3, dur: 6, loop: false, w: 181, h: 238 },
+  rollingRuinBall: { url: stanRollingRuinBallImg, frames: 4, dur: 2, loop: true, w: 181, h: 238 },
+  rollingRuinUp: { url: stanRollingRuinUpImg, frames: 2, dur: 7, loop: false, w: 181, h: 238 },
   floorTom: { url: stanFloorTomImg, frames: 5, dur: 5, loop: false, w: 268, h: 276 },
   special2: { url: stanSpecial2Img, frames: 8, dur: 6, loop: false, w: 188, h: 246 },
   grab: { url: stanGrabImg, frames: 3, dur: 4, loop: false, w: 174, h: 208 },

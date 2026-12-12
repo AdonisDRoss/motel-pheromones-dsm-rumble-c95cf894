@@ -67,7 +67,36 @@ function landToss(f, carrier, toss, behind) {
   emitHit({ x: f.x + f.w / 2, y: f.y + f.h / 2, weight: f.ko ? "ko" : toss.heavy ? "heavy" : "jab" });
 }
 
+// Stan's Rolling Ruin: while he's the ball he's frozen, untouchable and not drawn (the bouncing sprite is him);
+// when the roll ends he stands up where the ball stopped.
+function standUpFromBall(f) {
+  f.x = Math.max(0, Math.min(STAGE_W - f.w, (f.ballX ?? f.x + f.w / 2) - f.w / 2));
+  f.y = (f.ballGround ?? f.y + f.h) - f.h;
+  f.vx = 0;
+  f.vy = 0;
+  f.onGround = true;
+  f.invuln = 12;
+  const up = f.ballStand;
+  if (up) {
+    f.move = up;
+    f.moveAnim = up.anim;
+    f.attackKind = "special";
+    f.attackStartup = 0;
+    f.attackActive = 0;
+    f.attackCooldown = up.startup;
+    f.moveTotal = up.startup;
+  }
+  f.ballStand = null;
+}
+
 export function updateFighter(f, input) {
+  if (f.ballT > 0) {
+    f.ballT--;
+    if (f.ballT === 0) {
+      standUpFromBall(f);
+    }
+    return;
+  }
   if (f.slamBy) {
     // mid-slam: ride the carrier's slam frames, then hit the floor on the impact frame
     const carrier = f.slamBy;
@@ -718,6 +747,10 @@ function drawWireframe(ctx, f) {
 export function drawFighter(ctx, f) {
   // KO'd fighters vanish, except while the KO slow-mo / replay is showing them fall
   if (f.ko && !f.koShow) {
+    return;
+  }
+  if (f.ballT > 0) {
+    // Rolling Ruin: the bouncing ball is drawn in projectiles.js, not Stan
     return;
   }
   if (f.isDummy && TRAINING.on && TRAINING.wire) {

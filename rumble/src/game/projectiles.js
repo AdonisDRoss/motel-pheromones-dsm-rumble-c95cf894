@@ -19,6 +19,7 @@ import trophyBurstArt from "../assets/sprites/amber/trophyBurst.webp";
 import hoopArt from "../assets/sprites/amber/hoopFx.webp";
 import tomRingArt from "../assets/sprites/stan/stanRing.webp";
 import stanCrashArt from "../assets/sprites/stan/stanCrash.webp";
+import { STAGE_W } from "./types";
 
 // Projectiles drawn in code (never looked up in the fighter's sprite sheet, so they can't pick up a character frame).
 // Greg's projectile art: a spinning flaming shirt and a wobbling ink glob
@@ -82,6 +83,10 @@ export function hasProjectile(owner, anim) {
 export function spawnProjectile(owner, spec) {
   if (spec.echo) {
     spawnEchoVolley(owner, spec);
+    return;
+  }
+  if (spec.ball) {
+    spawnBall(owner, spec);
     return;
   }
   if (spec.drop) {
@@ -254,6 +259,76 @@ function drawMerchTee(ctx, p) {
   ctx.restore();
 }
 
+// Stan's Rolling Ruin: Stan is the ball. He bounces around the stage, steering loosely toward the opponent,
+// and each hit is followed by a short cooldown so one bounce doesn't hit twice. The ball's life is Stan's roll.
+const BALL_GRAV = 0.7;
+
+function spawnBall(owner, spec) {
+  const dir = owner.facing;
+  const groundY = owner.y + owner.h;
+  owner.ballT = spec.life + 2;     // Stan is the ball for this long (fighter.js)
+  owner.ballStand = spec.standUp;
+  owner.ballGround = groundY;
+  owner.ballX = owner.x + owner.w / 2;
+  owner.ballY = groundY - owner.h / 2;
+  owner.invuln = spec.life + 2;
+  projectiles.push({ x: owner.ballX - spec.w / 2, y: groundY - spec.h - 10, w: spec.w, h: spec.h, vx: dir * spec.speed, vy: -10, grav: 0, floorY: 1e9, damage: spec.dmg, knockback: spec.kb, life: spec.life, age: 0, owner, spec, anim: "rollingBall", ball: true, hits: 0, hitCd: 0, animT: 0, groundY, dirSign: dir });
+}
+
+function updateBall(p) {
+  const foe = p.owner.foe;
+  p.animT++;
+  p.hitCd = Math.max(0, p.hitCd - 1);
+  if (foe && !foe.ko) {
+    // steers gently toward the opponent, so the bounces keep coming back to them
+    const dir = foe.x + foe.w / 2 >= p.x + p.w / 2 ? 1 : -1;
+    p.vx += (dir * p.spec.speed - p.vx) * 0.04;
+  }
+  // bounce off the sides of the stage
+  if (p.x + p.vx < 0) {
+    p.vx = Math.abs(p.vx);
+  }
+  if (p.x + p.w + p.vx > STAGE_W) {
+    p.vx = -Math.abs(p.vx);
+  }
+  // bounce off the floor
+  p.vy += BALL_GRAV;
+  p.y += p.vy;
+  if (p.y + p.h >= p.groundY) {
+    p.y = p.groundY - p.h;
+    p.vy = -p.spec.hop;
+  }
+  p.owner.ballX = p.x + p.w / 2;
+  p.owner.ballY = p.y + p.h / 2;
+}
+
+// the ball is gone (life, a clash): Stan's roll ends next tick and he stands up where it was
+function endBallFor(p) {
+  if (p.ball && p.owner.ballT > 1) {
+    p.owner.ballT = 1;
+  }
+}
+
+function drawRollingBall(ctx, p) {
+  const anim = FIGHTER_ANIMS[p.owner.id]?.rollingRuinBall;
+  const img = anim && getKeyedSprite(anim.url);
+  if (!img) {
+    if (anim) {
+      loadKeyedSprite(anim.url).catch(() => {});
+    }
+    return;
+  }
+  const fw = Math.floor(img.width / anim.frames);
+  const fh = img.height;
+  const frame = Math.floor(p.animT / 2) % anim.frames;
+  const dh = ECHO_WORLD * fh;
+  const dw = dh * (fw / fh);
+  ctx.save();
+  ctx.translate(p.x + p.w / 2, p.y + p.h / 2);
+  ctx.drawImage(img, fw * frame, 0, fw, fh, -dw / 2, -dh / 2, dw, dh);
+  ctx.restore();
+}
+
 // two projectiles from opposing fighters that touch cancel each other out
 function clashProjectiles() {
   for (let i = projectiles.length - 1; i >= 0; i--) {
@@ -266,6 +341,8 @@ function clashProjectiles() {
       if (a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y) {
         burstAt((a.x + a.w / 2 + b.x + b.w / 2) / 2, (a.y + a.h / 2 + b.y + b.h / 2) / 2, 1.2);
         addTrauma(0.15);
+        endBallFor(a);
+        endBallFor(b);
         projectiles.splice(i, 1);
         projectiles.splice(j, 1);
         i--;
@@ -293,6 +370,9 @@ export function updateProjectiles(fighters, onHit, hurtboxOf) {
     }
     if (p.echo) {
       updateEcho(p);
+    }
+    if (p.ball) {
+      updateBall(p);
     }
     p.x += p.vx;
     p.age++;
@@ -332,8 +412,22 @@ export function updateProjectiles(fighters, onHit, hurtboxOf) {
         }
         const hb = hurtboxOf(f);
         if (hb && p.x < hb.x + hb.w && p.x + p.w > hb.x && p.y < hb.y + hb.h && p.y + p.h > hb.y) {
-          const angle = p.vx > 0 ? -0.35 : Math.PI + 0.35;
-          onHit(p.owner, f, { x: p.x, y: p.y, w: p.w, h: p.h, damage: p.damage, knockback: p.knockback, angle, owner: p.owner, spec: p.spec });
+          if (p.ball && p.hitCd > 0) {
+            break;
+          }
+          // Stan's ball: every 4th hit is a stick hit that launches them upward
+          const stick = !!p.ball && (p.hits + 1) % 4 === 0;
+          const angle = stick ? (p.vx > 0 ? -0.9 : Math.PI + 0.9) : (p.vx > 0 ? -0.35 : Math.PI + 0.35);
+          onHit(p.owner, f, { x: p.x, y: p.y, w: p.w, h: p.h, damage: stick ? p.spec.stickDmg : p.damage, knockback: stick ? p.spec.stickKb : p.knockback, angle, owner: p.owner, spec: p.spec });
+          if (p.ball) {
+            p.hits++;
+            p.hitCd = p.spec.hitCd;
+            if (stick) {
+              burstAt(p.x + p.w / 2, p.y + p.h / 2, 1.6);
+              addTrauma(0.35);
+            }
+            break;
+          }
           if (p.snare && !f.ko && !(f.blockstun > 0)) {
             // Amber's Thread the Needle: knocked flat and reeled in by the feet
             f.snaredBy = p.owner;
@@ -359,6 +453,7 @@ export function updateProjectiles(fighters, onHit, hurtboxOf) {
       }
     }
     if (dead) {
+      endBallFor(p);
       projectiles.splice(idx, 1);
     }
   }
@@ -676,6 +771,10 @@ export function drawProjectiles(ctx, list = projectiles) {
       // the thread trailing back to Amber's hand
       const o = p.owner;
       drawThread(ctx, o.x + o.w / 2 + o.facing * o.w * 0.55, o.y + o.h * 0.62, p.vx > 0 ? p.x + 4 : p.x + p.w - 4, p.y + p.h / 2);
+    }
+    if (p.ball) {
+      drawRollingBall(ctx, p);
+      continue;
     }
     if (p.echo) {
       drawEchoGhost(ctx, p);
