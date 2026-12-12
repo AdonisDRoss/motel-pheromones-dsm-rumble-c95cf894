@@ -80,6 +80,10 @@ export function hasProjectile(owner, anim) {
 }
 
 export function spawnProjectile(owner, spec) {
+  if (spec.echo) {
+    spawnEchoVolley(owner, spec);
+    return;
+  }
   if (spec.drop) {
     // Amber's needle volley: needles start above her and fall straight down through the opponent, fanned across their body
     const foe = owner.foe ?? owner;
@@ -89,7 +93,7 @@ export function spawnProjectile(owner, spec) {
     for (let i = 0; i < n; i++) {
       const off = n === 1 ? 0 : (i / (n - 1) - 0.5) * (spec.spread ?? 0) * 2;
       // released one after another, so each needle lands on its own (a hit makes the target briefly invulnerable)
-      projectiles.push({ x: cx + off - spec.w / 2, y: owner.y - 24, w: spec.w, h: spec.h, vx: 0, vy: spec.vy ?? 10, grav: 0.001, floorY, damage: spec.dmg, knockback: spec.kb, life: spec.life, age: 0, owner, spec, anim: spec.anim ?? "needleRain", delay: i * (spec.gap ?? 10), foe, offX: off });
+      projectiles.push({ color: spec.colors?.[i % spec.colors.length], x: cx + off - spec.w / 2, y: owner.y - 24, w: spec.w, h: spec.h, vx: 0, vy: spec.vy ?? 10, grav: 0.001, floorY, damage: spec.dmg, knockback: spec.kb, life: spec.life, age: 0, owner, spec, anim: spec.anim ?? "needleRain", delay: i * (spec.gap ?? 10), foe, offX: off });
     }
     projectiles.push({ x: cx - 75, y: foe.y + foe.h / 2 - 75, w: 150, h: 150, vx: 0, vy: 0, grav: 0, floorY: 1e9, damage: 0, knockback: 0, life: 26, age: 0, owner, spec: {}, anim: "needleFlash", fx: true });
     return;
@@ -97,6 +101,157 @@ export function spawnProjectile(owner, spec) {
   const dir = owner.facing;
   const floorY = owner.y + owner.h;
   projectiles.push({ x: dir === 1 ? owner.x + owner.w : owner.x - spec.w, y: spec.floor ? floorY - spec.h : owner.y + spec.yOff, w: spec.w, h: spec.h, vx: dir * spec.speed, vy: spec.vy ?? 0, grav: spec.grav ?? 0, floorY, damage: spec.dmg, knockback: spec.kb, life: spec.life, age: 0, owner, spec, anim: spec.anim, ink: spec.ink, stitch: spec.stitch, snare: spec.snare, hue: spec.hue, fx: spec.fx });
+}
+
+// Jackson's Echo Pedal and Hew's merch toss.
+// Sheet pixels to world pixels: the fighter sprite draws at 0.4766 world px per sheet px (drawH = (f.h+28)*1.22*sh/128*0.5).
+const ECHO_WORLD = 0.4766;
+const ECHO_BOARD_DX = 24;   // the pedalboard sits just in front of Jackson, where the case is in the windup sheet
+const ECHO_GRAV = 0.6;      // ghost hop gravity
+const ECHO_SLOW = 0.3;      // speed while the ghosts pop out in slow time
+
+function spawnEchoVolley(owner, spec) {
+  const dir = owner.facing;
+  const groundY = owner.y + owner.h;
+  const bx = owner.x + owner.w / 2 + dir * ECHO_BOARD_DX;
+  // the pedalboard in the case lights up as the ghosts pop out
+  projectiles.push({ x: bx - 30, y: groundY - 18, w: 60, h: 18, vx: 0, vy: 0, grav: 0, floorY: 1e9, damage: 0, knockback: 0, life: 40, age: 0, owner, spec: {}, anim: "echoBoard", fx: true, dirSign: dir });
+  for (let i = 0; i < spec.count; i++) {
+    // released one after another; the first ones start slow, so the pop reads before they burst off
+    projectiles.push({ x: bx - spec.w / 2, y: groundY - spec.h, w: spec.w, h: spec.h, vx: 0, vy: 0, grav: 0, floorY: 1e9, damage: spec.dmg, knockback: spec.kb, life: spec.life, age: 0, owner, spec, anim: "echoGhost", echo: true, delay: i * spec.gap + 1, speed: spec.speed * (0.9 + Math.random() * 0.2), hopV: spec.hop, slow: spec.slow, groundY, animT: 0, kickAge: 0, attacking: false, dirSign: dir });
+  }
+}
+
+// a ghost runs and hops at the opponent (in slow time at first), and kicks once it's in range; the first hit removes it
+function updateEcho(p) {
+  const foe = p.owner.foe;
+  const k = p.slow > 0 ? ECHO_SLOW : 1;
+  if (p.slow > 0) {
+    p.slow--;
+  }
+  p.animT += k;
+  let dir = p.dirSign;
+  if (foe && !foe.ko) {
+    const dx = foe.x + foe.w / 2 - (p.x + p.w / 2);
+    dir = dx >= 0 ? 1 : -1;
+    p.attacking = Math.abs(dx) < 170;
+  }
+  p.dirSign = dir;
+  if (p.attacking) {
+    p.kickAge++;
+  }
+  p.vx = dir * p.speed * k * (p.attacking ? 1.35 : 1);
+  p.vy += ECHO_GRAV * k;
+  p.y += p.vy * k;
+  if (p.y + p.h >= p.groundY) {
+    p.y = p.groundY - p.h;
+    p.vy = -p.hopV;
+  }
+}
+
+function drawEchoGhost(ctx, p) {
+  const airborne = p.y + p.h < p.groundY - 3;
+  const sheet = p.attacking ? "echoKick" : airborne ? "echoHop" : "echoRun";
+  const anim = FIGHTER_ANIMS[p.owner.id]?.[sheet];
+  const img = anim && getKeyedSprite(anim.url);
+  if (!img) {
+    if (anim) {
+      loadKeyedSprite(anim.url).catch(() => {});
+    }
+    return;
+  }
+  const fw = Math.floor(img.width / anim.frames);
+  const fh = img.height;
+  let frame;
+  if (sheet === "echoRun") {
+    frame = Math.floor(p.animT / 3) % anim.frames;
+  } else if (sheet === "echoKick") {
+    frame = Math.min(anim.frames - 1, Math.floor(p.kickAge / 4));
+  } else {
+    frame = p.vy < -3 ? 0 : p.vy > 3 ? 2 : 1; // takeoff, apex, landing
+  }
+  const dh = ECHO_WORLD * fh;
+  const dw = dh * (fw / fh);
+  ctx.save();
+  ctx.translate(p.x + p.w / 2, p.y + p.h);
+  if (p.dirSign < 0) {
+    ctx.scale(-1, 1);
+  }
+  ctx.drawImage(img, fw * frame, 0, fw, fh, -dw / 2, -dh, dw, dh);
+  ctx.restore();
+}
+
+// the pedalboard, lit (frame 1 of its sheet), on the floor where the case was; it fades after the pop
+function drawEchoBoard(ctx, p) {
+  const anim = FIGHTER_ANIMS[p.owner.id]?.echoPedal;
+  const img = anim && getKeyedSprite(anim.url);
+  if (!img) {
+    if (anim) {
+      loadKeyedSprite(anim.url).catch(() => {});
+    }
+    return;
+  }
+  const fw = Math.floor(img.width / anim.frames);
+  const fh = img.height;
+  const dh = ECHO_WORLD * fh;
+  const dw = dh * (fw / fh);
+  ctx.save();
+  ctx.globalAlpha = p.age < 28 ? 1 : Math.max(0, 1 - (p.age - 28) / 12);
+  ctx.translate(p.x + p.w / 2, p.y + p.h);
+  if (p.dirSign < 0) {
+    ctx.scale(-1, 1);
+  }
+  ctx.drawImage(img, fw, 0, fw, fh, -dw / 2, -dh, dw, dh);
+  ctx.restore();
+}
+
+function drawEchoPop(ctx, p) {
+  const t = p.age / p.life;
+  ctx.save();
+  ctx.globalAlpha = 1 - t;
+  ctx.strokeStyle = "hsl(190, 100%, 72%)";
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+  ctx.arc(p.x + p.w / 2, p.y + p.h / 2, 10 + 22 * t, 0, Math.PI * 2);
+  ctx.stroke();
+  ctx.restore();
+}
+
+// a band tee tossed down: a tee shape in the band's colors with a bolt logo, tumbling as it falls
+function drawMerchTee(ctx, p) {
+  ctx.save();
+  ctx.translate(p.x + p.w / 2, p.y + p.h / 2);
+  ctx.rotate(Math.sin(p.age * 0.3) * 0.7);
+  ctx.fillStyle = p.color ?? "#c8102e";
+  ctx.strokeStyle = "rgba(0,0,0,0.85)";
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(-8, -12);
+  ctx.lineTo(-15, -6);
+  ctx.lineTo(-13, 2);
+  ctx.lineTo(-8, 0);
+  ctx.lineTo(-8, 12);
+  ctx.lineTo(8, 12);
+  ctx.lineTo(8, 0);
+  ctx.lineTo(13, 2);
+  ctx.lineTo(15, -6);
+  ctx.lineTo(8, -12);
+  ctx.quadraticCurveTo(0, -6, -8, -12);
+  ctx.closePath();
+  ctx.fill();
+  ctx.stroke();
+  ctx.fillStyle = "#ffd23f";
+  ctx.beginPath();
+  ctx.moveTo(-1, -4);
+  ctx.lineTo(3, -4);
+  ctx.lineTo(0, 1);
+  ctx.lineTo(3, 1);
+  ctx.lineTo(-3, 7);
+  ctx.lineTo(-1, 1);
+  ctx.lineTo(-4, 1);
+  ctx.closePath();
+  ctx.fill();
+  ctx.restore();
 }
 
 // two projectiles from opposing fighters that touch cancel each other out
@@ -126,11 +281,18 @@ export function updateProjectiles(fighters, onHit, hurtboxOf) {
     const p = projectiles[idx];
     if (p.delay > 0) {
       p.delay--;
+      if (p.delay === 0 && p.echo) {
+        // a ghost pops out of the case: a quick ring where it appears
+        projectiles.push({ x: p.x + p.w / 2 - 28, y: p.y + p.h / 2 - 28, w: 56, h: 56, vx: 0, vy: 0, grav: 0, floorY: 1e9, damage: 0, knockback: 0, life: 14, age: 0, owner: p.owner, spec: {}, anim: "echoPop", fx: true });
+      }
       if (p.delay === 0 && p.foe) {
         // released: this needle drops on wherever the opponent is now
         p.x = p.foe.x + p.foe.w / 2 + p.offX - p.w / 2;
       }
       continue;
+    }
+    if (p.echo) {
+      updateEcho(p);
     }
     p.x += p.vx;
     p.age++;
@@ -514,6 +676,22 @@ export function drawProjectiles(ctx, list = projectiles) {
       // the thread trailing back to Amber's hand
       const o = p.owner;
       drawThread(ctx, o.x + o.w / 2 + o.facing * o.w * 0.55, o.y + o.h * 0.62, p.vx > 0 ? p.x + 4 : p.x + p.w - 4, p.y + p.h / 2);
+    }
+    if (p.echo) {
+      drawEchoGhost(ctx, p);
+      continue;
+    }
+    if (p.anim === "echoBoard") {
+      drawEchoBoard(ctx, p);
+      continue;
+    }
+    if (p.anim === "echoPop") {
+      drawEchoPop(ctx, p);
+      continue;
+    }
+    if (p.anim === "merchTee") {
+      drawMerchTee(ctx, p);
+      continue;
     }
     const anim = DRAWN.has(p.anim) ? null : FIGHTER_ANIMS[p.owner.id]?.[p.anim];
     if (!anim && ART[p.anim]) {

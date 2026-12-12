@@ -228,6 +228,11 @@ import jacksonRunImg from "../../assets/sprites/jackson/run.webp";
 import jacksonDashImg from "../../assets/sprites/jackson/dash.webp";
 import jacksonB2DownImg from "../../assets/sprites/jackson/down.webp";
 import jacksonB2PickShotImg from "../../assets/sprites/jackson/pickShot.webp";
+import jacksonEchoWindupImg from "../../assets/sprites/jackson/echoWindup.webp";
+import jacksonEchoRunImg from "../../assets/sprites/jackson/echoRun.webp";
+import jacksonEchoHopImg from "../../assets/sprites/jackson/echoHop.webp";
+import jacksonEchoKickImg from "../../assets/sprites/jackson/echoKick.webp";
+import jacksonEchoPedalImg from "../../assets/sprites/jackson/echoPedal.webp";
 import jacksonB2SlapbackEchoImg from "../../assets/sprites/jackson/slapbackEcho.webp";
 import jacksonB2DuckWalkImg from "../../assets/sprites/jackson/duckWalk.webp";
 import jacksonB2GrabImg from "../../assets/sprites/jackson/grab.webp";
@@ -665,6 +670,12 @@ const JACKSON_SHEETS = {
   slam: { url: b3JacksonSlamImg, frames: 6, dur: 5, loop: false, w: 160, h: 237 },
   carry: { url: b3JacksonCarryImg, frames: 4, dur: 8, loop: true, w: 166, h: 226 },
   scissorKick: { url: jacksonAtkScissorKickImg, frames: 2, dur: 5, loop: false, w: 202, h: 222 },
+  // Echo Pedal ultimate: the windup with the suitcase, the pedalboard, and the ghost run / hop / kick
+  echoWindup: { url: jacksonEchoWindupImg, frames: 4, dur: 10, loop: false, w: 219, h: 263 },
+  echoRun: { url: jacksonEchoRunImg, frames: 6, dur: 4, loop: true, w: 158, h: 223 },
+  echoHop: { url: jacksonEchoHopImg, frames: 3, dur: 6, loop: false, w: 184, h: 282 },
+  echoKick: { url: jacksonEchoKickImg, frames: 3, dur: 4, loop: false, w: 239, h: 255 },
+  echoPedal: { url: jacksonEchoPedalImg, frames: 2, dur: 4, loop: false, w: 64, h: 36 },
 };
 
 // Amber (LMNOP, the Strategist): sewing needles, trophies she makes, a measuring tape
