@@ -7,6 +7,7 @@
 //    stomps out, shoves whoever is in front of him, dusts off and goes back inside
 import { applyHit, getActiveHitbox, rectsOverlap } from "./fighter";
 import { burstAt } from "./fx/particles";
+import { pace } from "./hazardPace";
 import { addTrauma } from "./fx/shake";
 import { PLATFORMS, PLATFORM_INDEX } from "./stages/current";
 import { LEFTYS_FLOOR, leftysAt } from "./stages/Stage_02_LeftysRooftop";
@@ -155,7 +156,7 @@ function tickSign(hz, fighters, out) {
       hz.phase = "hang";
       hz.fresh = true;
       hz.t = 0;
-      hz.wait = rnd(520, 820);
+      hz.wait = pace(rnd(520, 820));
     }
   }
 }
@@ -197,7 +198,7 @@ function tickVent(hz, fighters, out) {
   } else if (hz.phase === "fade" && hz.t > 30) {
     hz.phase = "idle";
     hz.t = 0;
-    hz.wait = rnd(260, 420);
+    hz.wait = pace(rnd(260, 420));
   }
 }
 function drawVent(ctx, hz) {
@@ -229,7 +230,7 @@ function tickWire(hz, fighters, out) {
     if (hz.t > 80) {
       hz.phase = "off";
       hz.t = 0;
-      hz.wait = rnd(300, 460);
+      hz.wait = pace(rnd(300, 460));
     }
   }
 }
@@ -263,7 +264,7 @@ function tickGirder(hz, fighters, out) {
     if (hz.t > 90) {
       hz.phase = "off";
       hz.t = 0;
-      hz.wait = rnd(300, 480);
+      hz.wait = pace(rnd(300, 480));
     }
   }
 }
@@ -339,7 +340,7 @@ function tickEarl(hz, fighters, out) {
       hz.phase = next[0];
     } else {
       hz.phase = "closed";
-      hz.wait = rnd(620, 950);
+      hz.wait = pace(rnd(620, 950));
     }
   }
 }
@@ -431,11 +432,11 @@ function drawPatron(ctx, pz) {
 
 export function makeLeftysHazards() {
   return [
-    { kind: "sign", phase: "hang", t: 0, wait: 420, y: LEFTYS_FLOOR - SIGN_LIFT, vy: 0, hit: [] },
-    { kind: "vent", phase: "idle", t: 0, wait: 200, hit: [] },
-    { kind: "wire", phase: "off", t: 0, wait: 300, hit: [] },
-    { kind: "girder", phase: "off", t: 0, wait: 360, hit: [] },
-    { kind: "earl", phase: "closed", t: 0, wait: 300, x: DOOR_CX, dir: 1, hit: [], patron: null, lastPick: -1 },
+    { kind: "sign", phase: "hang", t: 0, wait: pace(420), y: LEFTYS_FLOOR - SIGN_LIFT, vy: 0, hit: [] },
+    { kind: "vent", phase: "idle", t: 0, wait: pace(200), hit: [] },
+    { kind: "wire", phase: "off", t: 0, wait: pace(300), hit: [] },
+    { kind: "girder", phase: "off", t: 0, wait: pace(360), hit: [] },
+    { kind: "earl", phase: "closed", t: 0, wait: pace(300), x: DOOR_CX, dir: 1, hit: [], patron: null, lastPick: -1 },
   ];
 }
 

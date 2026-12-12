@@ -4,6 +4,7 @@ import { applyHit } from "./fighter";
 import pressArt from "../assets/stages/lmnop-press.webp";
 import inkArt from "../assets/stages/lmnop-ink.webp";
 import { LMNOP_DRYER, LMNOP_PRESS } from "./stages/Stage_03_Lmnop";
+import { pace } from "./hazardPace";
 
 const load = (src) => {
   if (typeof Image === "undefined") {
@@ -19,7 +20,7 @@ const PRESS_CELL = { w: 213, h: 175 };
 const INK_CELL = { w: 214, h: 108 };
 
 // press cycle, in frames (60 = 1 s)
-const PRESS = { idle: 170, index: 36, lock: 54, stroke: 24, lift: 24 };
+const PRESS = { idle: pace(170), index: 36, lock: 54, stroke: 24, lift: 24 };
 const PS = LMNOP_PRESS.scale; // press art scale vs the cut sprite
 const PRESS_REACH = Math.round(98 * PS); // half-width of the danger zone around the press centre
 const DRYER = { off: 380, warn: 60, on: 90 };

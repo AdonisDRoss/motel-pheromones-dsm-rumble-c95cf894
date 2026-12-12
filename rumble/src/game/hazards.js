@@ -7,6 +7,8 @@ import { drawLmnopHazards, makeLmnopHazards, tickLmnopHazards } from "./lmnopHaz
 import { drawCoopHazards, makeCoopHazards, tickCoopHazards } from "./coopHazards";
 import { drawBridgeHazards, makeBridgeHazards, tickBridgeHazards } from "./bridgeHazards";
 import { drawLeftysHazards, makeLeftysHazards, tickLeftysHazards } from "./leftysHazards";
+import { drawBasementHazards, makeBasementHazards, tickBasementHazards } from "./basementHazards";
+import { pace } from "./hazardPace";
 import { STAGE_H, STAGE_W } from "./types";
 
 const FLOOR_TOP = STAGE_H - 80;
@@ -15,7 +17,7 @@ const DMG = 4;
 
 const KB = 2.6;
 
-const SIGN_CYCLE = 600;
+const SIGN_CYCLE = pace(600);
 
 const SIGN_WARN = 45;
 
@@ -23,7 +25,7 @@ const SIGN_FALL_SPEED = 9;
 
 const SIGN_DMG = 10;
 
-const VENT_CYCLE = 300;
+const VENT_CYCLE = pace(300);
 
 const VENT_WARN = 35;
 
@@ -31,7 +33,7 @@ const VENT_ACTIVE = 30;
 
 const VENT_MAX_H = 110;
 
-const WIRE_OFF = 360;
+const WIRE_OFF = pace(360);
 
 const WIRE_WARN = 40;
 
@@ -39,13 +41,16 @@ const WIRE_ON = 75;
 
 const WIRE_DMG = 6;
 
-const GIRDER_OFF = 300;
+const GIRDER_OFF = pace(300);
 
 const GIRDER_WARN = 40;
 
 const GIRDER_ON = 90;
 
 export function makeHazards() {
+  if (WORLD.id === "basement") {
+    return makeBasementHazards();
+  }
   // the gym ring has no hazards: falling off the ropes is the only way to drop
   if (WORLD.id === "arena") {
     return [];
@@ -92,6 +97,9 @@ function rectsOverlap(ax, ay, aw, ah, bx, by, bw, bh) {
 }
 
 export function tickHazards(list, fighters) {
+  if (WORLD.id === "basement") {
+    return tickBasementHazards(list, fighters);
+  }
   if (WORLD.id === "arena") {
     return [];
   }
@@ -278,6 +286,10 @@ function tickGirder(hz, fighters, out) {
 }
 
 export function drawHazards(ctx, list) {
+  if (WORLD.id === "basement") {
+    drawBasementHazards(ctx, list);
+    return;
+  }
   if (WORLD.id === "arena") {
     return;
   }

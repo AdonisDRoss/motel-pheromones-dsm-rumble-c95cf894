@@ -5,6 +5,7 @@ import { applyHit, getActiveHitbox, rectsOverlap } from "./fighter";
 import rideArt from "../assets/stages/bridge-skater.webp";
 import wipeArt from "../assets/stages/bridge-wipeout.webp";
 import { BRIDGE_FLOOR, DECK_L, DECK_R } from "./stages/Stage_06_Bridge";
+import { pace } from "./hazardPace";
 
 const load = (src) => {
   if (typeof Image === "undefined") {
@@ -72,7 +73,7 @@ export function tickBridgeHazards(list, fighters) {
       hz.frame = Math.floor(hz.t / 7) % 4;
       if (hz.x < DECK_L - 10) {
         hz.phase = "idle";
-        hz.t = -(480 + Math.floor(Math.random() * 300));
+        hz.t = -pace(480 + Math.floor(Math.random() * 300));
       }
       break;
     case "wipe": {
@@ -90,7 +91,7 @@ export function tickBridgeHazards(list, fighters) {
       }
       if (hz.t > 200) {
         hz.phase = "idle";
-        hz.t = -(480 + Math.floor(Math.random() * 300));
+        hz.t = -pace(480 + Math.floor(Math.random() * 300));
       }
       break;
     }

@@ -1,0 +1,206 @@
+// Basement Party hazards. Both are slow on purpose (see hazardPace.js):
+//  - the bonfire on the backyard deck sits as logs, then flares up into a tall fire for a moment and dies down
+//  - the live PA cable on the basement floor sparks, then arcs across the floor for a moment
+import { applyHit, rectsOverlap } from "./fighter";
+import { burstAt } from "./fx/particles";
+import { pace } from "./hazardPace";
+import { BASEMENT_FIRE_X, BASEMENT_FIRE_Y, BASEMENT_ZAP } from "./stages/Stage_07_Basement";
+
+const FIRE_MAX = 118;
+const FIRE_WARN = 40;
+const FIRE_RISE = 16;
+const FIRE_BURST = 72;
+const FIRE_FALL = 18;
+const FIRE_DMG = 8;
+const FIRE_KB = 4;
+
+const ZAP_WARN = 40;
+const ZAP_ACTIVE = 34;
+const ZAP_H = 62;
+const ZAP_DMG = 6;
+const ZAP_KB = 3;
+
+const restFor = (base) => pace(base + Math.floor(Math.random() * base * 0.4));
+
+export function makeBasementHazards() {
+  return [
+    { kind: "bonfire", phase: "rest", t: 0, wait: restFor(360), h: 0, hit: [] },
+    { kind: "zap", phase: "rest", t: 0, wait: restFor(300), arcs: [], hit: [] },
+  ];
+}
+
+function hitFighters(hb, fighters, out, kind, angle) {
+  for (const f of fighters) {
+    if (f.ko || f.invuln > 0 || f.hitstun > 0) {
+      continue;
+    }
+    if (rectsOverlap(hb.x, hb.y, hb.w, hb.h, f.x + 4, f.y + 6, f.w - 8, f.h - 8)) {
+      const owner = { facing: 1, x: hb.x, y: hb.y, w: hb.w, h: hb.h, damage: 0 };
+      applyHit(f, { x: hb.x, y: hb.y, w: hb.w, h: hb.h, damage: hb.damage, knockback: hb.knockback, angle, owner });
+      out.push({ x: f.x + f.w / 2, y: f.y + f.h / 2, fighter: f, kind });
+    }
+  }
+}
+
+function tickBonfire(hz, fighters, out) {
+  hz.t++;
+  if (hz.phase === "rest") {
+    if (hz.t > hz.wait) {
+      hz.phase = "warn";
+      hz.t = 0;
+    }
+    return;
+  }
+  if (hz.phase === "warn") {
+    if (hz.t > FIRE_WARN) {
+      hz.phase = "burst";
+      hz.t = 0;
+    }
+    return;
+  }
+  // burst: rise fast, hold, then die down
+  const rise = Math.min(1, hz.t / FIRE_RISE);
+  const fall = Math.min(1, Math.max(0, FIRE_BURST - hz.t) / FIRE_FALL);
+  hz.h = FIRE_MAX * Math.min(rise, fall);
+  if (hz.h > 30) {
+    hitFighters({ x: BASEMENT_FIRE_X - 30, y: BASEMENT_FIRE_Y - hz.h, w: 60, h: hz.h, damage: FIRE_DMG, knockback: FIRE_KB }, fighters, out, "bonfire", -Math.PI / 2);
+    if (hz.t % 5 === 0) {
+      burstAt(BASEMENT_FIRE_X + (Math.random() - 0.5) * 40, BASEMENT_FIRE_Y - hz.h * 0.8, 1);
+    }
+  }
+  if (hz.t > FIRE_BURST) {
+    hz.phase = "rest";
+    hz.t = 0;
+    hz.h = 0;
+    hz.wait = restFor(360);
+  }
+}
+
+function tickZap(hz, fighters, out) {
+  hz.t++;
+  if (hz.phase === "rest") {
+    if (hz.t > hz.wait) {
+      hz.phase = "warn";
+      hz.t = 0;
+    }
+    return;
+  }
+  if (hz.phase === "warn") {
+    if (hz.t > ZAP_WARN) {
+      hz.phase = "active";
+      hz.t = 0;
+    }
+    return;
+  }
+  // active: a fresh jagged arc each frame between the two ends of the cable
+  hz.arcs = [];
+  for (let i = 0; i <= 8; i++) {
+    hz.arcs.push({ x: BASEMENT_ZAP.x1 + ((BASEMENT_ZAP.x2 - BASEMENT_ZAP.x1) * i) / 8, y: (i === 0 || i === 8) ? 0 : -Math.random() * ZAP_H });
+  }
+  hitFighters({ x: BASEMENT_ZAP.x1, y: BASEMENT_ZAP.floorY - ZAP_H, w: BASEMENT_ZAP.x2 - BASEMENT_ZAP.x1, h: ZAP_H, damage: ZAP_DMG, knockback: ZAP_KB }, fighters, out, "zap", -Math.PI / 2);
+  if (hz.t > ZAP_ACTIVE) {
+    hz.phase = "rest";
+    hz.t = 0;
+    hz.arcs = [];
+    hz.wait = restFor(300);
+  }
+}
+
+export function tickBasementHazards(list, fighters) {
+  const out = [];
+  for (const hz of list) {
+    if (hz.kind === "bonfire") {
+      tickBonfire(hz, fighters, out);
+    } else if (hz.kind === "zap") {
+      tickZap(hz, fighters, out);
+    }
+  }
+  return out;
+}
+
+// three nested tongues of flame: red outside, orange, yellow core, all flickering
+function drawFlame(ctx, x, baseY, h, t) {
+  const layers = [["hsl(8,90%,46%)", 1], ["hsl(28,100%,56%)", 0.7], ["hsl(50,100%,78%)", 0.42]];
+  for (const [col, k] of layers) {
+    const w = 34 * k;
+    ctx.fillStyle = col;
+    ctx.beginPath();
+    ctx.moveTo(x - w, baseY);
+    for (let i = 0; i <= 6; i++) {
+      const px = x - w + (2 * w * i) / 6;
+      const py = baseY - h * k * (0.6 + 0.4 * Math.abs(Math.sin(t * 0.3 + i * 1.3)));
+      ctx.lineTo(px, py);
+    }
+    ctx.lineTo(x + w, baseY);
+    ctx.closePath();
+    ctx.fill();
+  }
+}
+
+function drawLogs(ctx, x, y) {
+  ctx.save();
+  ctx.fillStyle = "#4a2a16";
+  ctx.fillRect(x - 26, y - 8, 52, 7);
+  ctx.fillStyle = "#6b3f20";
+  ctx.fillRect(x - 20, y - 14, 40, 7);
+  ctx.fillStyle = "#2b180c";
+  ctx.fillRect(x - 30, y - 2, 60, 4);
+  ctx.restore();
+}
+
+function drawBonfire(ctx, hz, t) {
+  drawLogs(ctx, BASEMENT_FIRE_X, BASEMENT_FIRE_Y);
+  if (hz.phase === "warn") {
+    // a few embers and a small flicker before it goes up
+    ctx.save();
+    for (let i = 0; i < 4; i++) {
+      ctx.fillStyle = `hsla(${30 + i * 6},100%,60%,${0.5 + 0.5 * Math.sin(t * 0.4 + i)})`;
+      ctx.fillRect(BASEMENT_FIRE_X - 18 + i * 12, BASEMENT_FIRE_Y - 10 - (t % 14) - i * 2, 2, 2);
+    }
+    ctx.restore();
+  } else if (hz.phase === "burst" && hz.h > 2) {
+    drawFlame(ctx, BASEMENT_FIRE_X, BASEMENT_FIRE_Y - 4, hz.h, t);
+  }
+}
+
+function drawZap(ctx, hz, t) {
+  const { x1, x2, floorY } = BASEMENT_ZAP;
+  ctx.save();
+  if (hz.phase === "warn") {
+    // a live cable sparking on the floor, flashing a little brighter as it gets closer
+    ctx.strokeStyle = `rgba(120,220,255,${0.3 + 0.3 * Math.sin(t * 0.8)})`;
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(x1, floorY - 2);
+    ctx.lineTo(x2, floorY - 2);
+    ctx.stroke();
+    for (let i = 0; i < 3; i++) {
+      ctx.fillStyle = "#bff3ff";
+      ctx.fillRect(x1 + ((x2 - x1) * ((t * 7 + i * 61) % 100)) / 100, floorY - 4 - (t % 3), 2, 2);
+    }
+  } else if (hz.phase === "active" && hz.arcs.length) {
+    ctx.lineJoin = "round";
+    ctx.shadowColor = "#7fe6ff";
+    ctx.shadowBlur = 10;
+    ctx.strokeStyle = "#7fe6ff";
+    ctx.lineWidth = 4;
+    ctx.beginPath();
+    hz.arcs.forEach((p, i) => (i ? ctx.lineTo(p.x, floorY - 2 + p.y) : ctx.moveTo(p.x, floorY - 2 + p.y)));
+    ctx.stroke();
+    ctx.shadowBlur = 0;
+    ctx.strokeStyle = "#ffffff";
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+  }
+  ctx.restore();
+}
+
+export function drawBasementHazards(ctx, list, t = Date.now() / 16) {
+  for (const hz of list) {
+    if (hz.kind === "bonfire") {
+      drawBonfire(ctx, hz, t);
+    } else if (hz.kind === "zap") {
+      drawZap(ctx, hz, t);
+    }
+  }
+}

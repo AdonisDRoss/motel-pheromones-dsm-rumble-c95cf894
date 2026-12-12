@@ -5,6 +5,7 @@ import { applyHit, getActiveHitbox, rectsOverlap } from "./fighter";
 import skaterArt from "../assets/stages/coop-skater.webp";
 import wipeArt from "../assets/stages/coop-wipeout.webp";
 import { COOP_FLOOR, coopAt } from "./stages/Stage_04_ChickenCoop";
+import { pace } from "./hazardPace";
 
 const load = (src) => {
   if (typeof Image === "undefined") {
@@ -134,7 +135,7 @@ export function tickCoopHazards(list, fighters) {
       }
       if (hz.x < -80) {
         hz.phase = "idle";
-        hz.t = -(560 + Math.floor(Math.random() * 300));
+        hz.t = -pace(560 + Math.floor(Math.random() * 300));
       }
       break;
     }
@@ -153,7 +154,7 @@ export function tickCoopHazards(list, fighters) {
       }
       if (hz.t > 200) {
         hz.phase = "idle";
-        hz.t = -(560 + Math.floor(Math.random() * 300));
+        hz.t = -pace(560 + Math.floor(Math.random() * 300));
       }
       break;
     }
