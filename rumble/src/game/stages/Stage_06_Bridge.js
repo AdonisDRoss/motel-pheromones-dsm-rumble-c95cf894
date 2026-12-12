@@ -18,9 +18,12 @@ export const BRIDGE_FLOOR = FLOOR_TOP;
 // the deck runs between the piers (painting x 115 and 2057); its edges drop into the river
 export const DECK_L = Math.round(115 * BRIDGE_S);
 export const DECK_R = Math.round(2057 * BRIDGE_S);
+// the walkable deck runs over the whole painting, pier caps included; only a knockback past either end drops into the river
+export const WALK_L = 0;
+export const WALK_R = Math.round(PAINT_W);
 const RAIL_H = 40;
 
-const PLATFORMS = [{ x: DECK_L, y: FLOOR_TOP, w: DECK_R - DECK_L, h: STAGE_H - FLOOR_TOP, passThrough: false }];
+const PLATFORMS = [{ x: WALK_L, y: FLOOR_TOP, w: WALK_R - WALK_L, h: STAGE_H - FLOOR_TOP, passThrough: false }];
 
 const bgImg = typeof Image !== "undefined" ? new Image() : null;
 let bgReady = false;
@@ -46,13 +49,13 @@ function draw(ctx) {
 // the near railing: drawn after the fighters, so it sits in front of them on the deck
 function drawRail(ctx) {
   const top = FLOOR_TOP - RAIL_H;
-  const len = DECK_R - DECK_L;
+  const len = WALK_R - WALK_L;
   ctx.fillStyle = "rgba(0,0,0,0.35)";
-  ctx.fillRect(DECK_L, top + 3, len, 5);
+  ctx.fillRect(WALK_L, top + 3, len, 5);
   ctx.fillStyle = "#e9edf3";
-  ctx.fillRect(DECK_L, top, len, 5);
+  ctx.fillRect(WALK_L, top, len, 5);
   ctx.fillStyle = "#8d96a3";
-  for (let x = DECK_L; x <= DECK_R; x += 40) {
+  for (let x = WALK_L; x <= WALK_R; x += 40) {
     ctx.fillRect(x, top, 4, RAIL_H);
   }
 }
@@ -64,9 +67,10 @@ export const BRIDGE_STAGE = {
   spawn: [Math.round(420 * BRIDGE_S), Math.round(1750 * BRIDGE_S)],
   platforms: PLATFORMS,
   platformIndex: { deck: 0 },
+  edgeDrop: true,
   draw,
   drawFront: drawRail,
   // off the deck (or fallen below it) a fighter draws over the railing, same as the arena ropes
-  overFront: (f) => f.x < DECK_L || f.x > DECK_R || f.y > FLOOR_TOP + 1,
+  overFront: (f) => f.x < WALK_L || f.x > WALK_R || f.y + f.h > FLOOR_TOP + 1,
   music: "bridge",
 };

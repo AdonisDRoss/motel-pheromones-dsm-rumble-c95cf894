@@ -423,11 +423,13 @@ export function updateFighter(f, input) {
     f.vy = MAX_FALL;
   }
   f.x += f.vx;
-  if (f.x < 0) {
+  // walking stops at the world edges; a fighter knocked back on a stage with edgeDrop can go over the edge and fall
+  const edgeOpen = WORLD.edgeDrop && f.hitstun > 0;
+  if (f.x < 0 && !edgeOpen) {
     f.x = 0;
     f.vx = 0;
   }
-  if (f.x + f.w > WORLD.w) {
+  if (f.x + f.w > WORLD.w && !edgeOpen) {
     f.x = WORLD.w - f.w;
     f.vx = 0;
   }

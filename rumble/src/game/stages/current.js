@@ -3,7 +3,7 @@
 // (same array/object), so existing imports keep working.
 import { STAGE_H, STAGE_W } from "../types";
 
-export const WORLD = { id: "leftys", w: STAGE_W, h: STAGE_H, spawnP1: 220, spawnP2: STAGE_W - 264, spawnFeet: STAGE_H - 80, music: "leftys" };
+export const WORLD = { id: "leftys", w: STAGE_W, h: STAGE_H, spawnP1: 220, spawnP2: STAGE_W - 264, spawnFeet: STAGE_H - 80, music: "leftys", edgeDrop: false };
 
 export const PLATFORMS = [];
 
@@ -23,6 +23,8 @@ export function setStage(def) {
   // where fighters stand at the start of a round (the floor unless the stage has a raised start, like a ring)
   WORLD.spawnFeet = def.spawnFeet ?? STAGE_H - 80;
   WORLD.music = def.music;
+  // a stage can let knocked-back fighters leave the world edge and fall (the bridge's river)
+  WORLD.edgeDrop = !!def.edgeDrop;
   PLATFORMS.length = 0;
   PLATFORMS.push(...def.platforms);
   for (const k of Object.keys(PLATFORM_INDEX)) {
