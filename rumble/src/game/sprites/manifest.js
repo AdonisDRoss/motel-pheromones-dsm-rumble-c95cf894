@@ -2,6 +2,7 @@ import jtCard from "../../assets/cards/jt-card.jpg";
 import donnyCard from "../../assets/cards/donny-card.jpg";
 import hewCard from "../../assets/cards/hew-card.jpg";
 import dummyCard from "../../assets/cards/dummy-card.jpg";
+import zachCard from "../../assets/cards/zach-card.jpg";
 import birdCard from "../../assets/cards/bird-card.jpg";
 import amberCard from "../../assets/cards/amber-card.jpg";
 import stanCard from "../../assets/cards/stanlee-card.jpg";
@@ -21,7 +22,7 @@ import dummyFace from "../../assets/portraits/dummy.jpg";
 import factionMP from "../../assets/factions/motel-pheromones.jpg";
 import factionLM from "../../assets/factions/lmnop.jpg";
 
-export const CARD_ART = { JT: jtCard, Donny: donnyCard, Hew: hewCard, Jackson: jacksonCard, Greg: gregCard, Johnny: johnnyCard, Dummy: dummyCard, Bird: birdCard, Amber: amberCard, "Stan Lee": stanCard };
+export const CARD_ART = { JT: jtCard, Donny: donnyCard, Hew: hewCard, Jackson: jacksonCard, Greg: gregCard, Johnny: johnnyCard, Dummy: dummyCard, Zach: zachCard, Bird: birdCard, Amber: amberCard, "Stan Lee": stanCard };
 
 // square face crops from the cards, drawn next to the health bars
 export const PORTRAIT_ART = { JT: jtFace, Donny: donnyFace, Hew: hewFace, Jackson: jacksonFace, Greg: gregFace, Johnny: johnnyFace, Amber: amberFace, "Stan Lee": stanFace, Bird: birdFace, Dummy: dummyFace };
