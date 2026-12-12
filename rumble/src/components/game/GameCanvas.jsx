@@ -4,7 +4,7 @@ import { MobileGamepad } from "./MobileGamepad";
 import { isGamepadConnected, onGamepadChange } from "../../game/gamepad";
 import { makeAiBrain, tickAi } from "../../game/ai";
 import { DifficultyPicker } from "./OptionsScreen";
-import { isMuted, setMuted, sfxJab, sfxJump, sfxAnnounce, sfxKO, sfxLand, sfxRoundCall, sfxMeterFull, sfxSpecial, sfxSuper, sfxTag, unlockAudio } from "../../game/audio/sfx";
+import { isMuted, setMuted, sfxGrunt, sfxJab, sfxJump, sfxAnnounce, sfxKO, sfxLand, sfxRoundCall, sfxMeterFull, sfxSpecial, sfxSuper, sfxTag, unlockAudio } from "../../game/audio/sfx";
 import { drawBeams, resetBeams, snapshotBeams, updateBeams } from "../../game/beams";
 import { playMusic, setMusicDuck, setMusicRate } from "../../game/audio/music";
 import { applyCamera, focusCamera, makeCamera, minZoomFor, tickCamera } from "../../game/camera";
@@ -221,6 +221,8 @@ export function GameCanvas({ p1Roster = ["JT", "Hew", "Donny"], p2Roster = ["Jac
         addTrauma(1);
         freeze(160);
       }
+      // the fighter who took the hit grunts over the impact (ko keeps the knockout sound alone)
+      sfxGrunt(e.victim, e.weight);
     });
     onJump(() => sfxJump());
     onLand(() => sfxLand());
@@ -804,7 +806,7 @@ export function GameCanvas({ p1Roster = ["JT", "Hew", "Donny"], p2Roster = ["Jac
             victim.flashTimer = 6;
             victim.flashStage = "white";
             victim.damageOverlay = Math.min(1, victim.damageOverlay + 0.1);
-            emitHit({ x: victim.x + victim.w / 2, y: victim.y + victim.h / 2, weight: "special" });
+            emitHit({ x: victim.x + victim.w / 2, y: victim.y + victim.h / 2, weight: "special", victim: victim.id });
           }
           if (cine.n >= 96) {
             victim.vx = attacker.facing * 13;
@@ -823,7 +825,7 @@ export function GameCanvas({ p1Roster = ["JT", "Hew", "Donny"], p2Roster = ["Jac
         // projectiles keep flying through the ultimate: Zach's sound ring can still hit the victim during the cinematic
         updateProjectiles([victim], (owner, target, hb) => {
           applyHit(target, hb);
-          emitHit({ x: hb.x, y: hb.y, weight: "special" });
+          emitHit({ x: hb.x, y: hb.y, weight: "special", victim: target.id });
         }, getHurtbox);
         input.endFrame();
         tickParticles();
@@ -862,7 +864,8 @@ export function GameCanvas({ p1Roster = ["JT", "Hew", "Donny"], p2Roster = ["Jac
       if (isSuperSceneActive()) {
         const result = tickSuperScene();
         if (result?.justHit) {
-          emitHit({ x: result.hitX, y: result.hitY, weight: getSuperScene()?.kind === "triple_super" ? "super" : "special" });
+          const superHurt = activeFighter(getSuperScene()?.attackerSide === "P1" ? teamP2 : teamP1);
+          emitHit({ x: result.hitX, y: result.hitY, weight: getSuperScene()?.kind === "triple_super" ? "super" : "special", victim: superHurt.id });
         }
         const superEnemy = getSuperScene()?.attackerSide === "P1" ? teamP2 : teamP1;
         const superVictim = activeFighter(superEnemy);
@@ -972,11 +975,11 @@ export function GameCanvas({ p1Roster = ["JT", "Hew", "Donny"], p2Roster = ["Jac
       updateProjectiles([p1Active, p2Active], (owner, target, hb) => {
         applyHit(target, hb);
         // Rolling Ruin's bounces are light hits (no hit freeze); only its stick hit freezes like a special
-        emitHit({ x: hb.x, y: hb.y, weight: hb.ball && !hb.stick ? "jab" : "special" });
+        emitHit({ x: hb.x, y: hb.y, weight: hb.ball && !hb.stick ? "jab" : "special", victim: target.id });
       }, getHurtbox);
       updateBeams([p1Active, p2Active], (owner, target, hb) => {
         applyHit(target, hb);
-        emitHit({ x: hb.x, y: hb.y, weight: "special" });
+        emitHit({ x: hb.x, y: hb.y, weight: "special", victim: target.id });
       }, getHurtbox);
       const actives = [p1Active, p2Active];
       for (const attacker of actives) {
@@ -997,7 +1000,7 @@ export function GameCanvas({ p1Roster = ["JT", "Hew", "Donny"], p2Roster = ["Jac
               onHitLanded(attacker, target, hb.damage);
               const becameKO = hpBefore > 0 && target.hp <= 0;
               const isHeavy = hb.owner.attackKind === "heavy" || hb.owner.attackKind === "kick";
-              emitHit({ x: hitX, y: hitY, weight: becameKO ? "ko" : isHeavy ? "heavy" : "jab" });
+              emitHit({ x: hitX, y: hitY, weight: becameKO ? "ko" : isHeavy ? "heavy" : "jab", victim: target.id });
               if (!attackerFullBefore && attacker.meterFull) {
                 splashAt(attacker.x + attacker.w / 2, attacker.y - 50, "super", attacker.meterKind === "rage" ? "FULL RAGE!" : "FULL GROOVE!");
               }
@@ -1013,7 +1016,7 @@ export function GameCanvas({ p1Roster = ["JT", "Hew", "Donny"], p2Roster = ["Jac
       tickMeters([...teamP1.fighters, ...teamP2.fighters]);
       const hazardHits = hazardsOnRef.current ? tickHazards(hazards, [p1Active, p2Active]) : [];
       for (const h of hazardHits) {
-        emitHit({ x: h.x, y: h.y, weight: h.fighter.hp <= 0 ? "ko" : h.weight ?? "jab" });
+        emitHit({ x: h.x, y: h.y, weight: h.fighter.hp <= 0 ? "ko" : h.weight ?? "jab", victim: h.fighter.id });
       }
       // a fighter just went down: slow-mo KO cam first, tag the partner in after it
       const downed = [p1Active, p2Active].find((f) => f.ko && !f.koSeen);

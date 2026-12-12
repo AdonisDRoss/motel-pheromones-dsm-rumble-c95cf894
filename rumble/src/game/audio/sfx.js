@@ -13,6 +13,37 @@ import ann6 from "../../assets/audio/announcer/two.mp3";
 import ann7 from "../../assets/audio/announcer/one.mp3";
 import ann8 from "../../assets/audio/announcer/winner.mp3";
 import ann9 from "../../assets/audio/announcer/the-winner.mp3";
+import grunt01 from "../../assets/audio/grunts/grunt_01.mp3";
+import grunt02 from "../../assets/audio/grunts/grunt_02.mp3";
+import grunt03 from "../../assets/audio/grunts/grunt_03.mp3";
+import grunt04 from "../../assets/audio/grunts/grunt_04.mp3";
+import grunt05 from "../../assets/audio/grunts/grunt_05.mp3";
+import grunt06 from "../../assets/audio/grunts/grunt_06.mp3";
+import grunt07 from "../../assets/audio/grunts/grunt_07.mp3";
+import grunt08 from "../../assets/audio/grunts/grunt_08.mp3";
+import grunt09 from "../../assets/audio/grunts/grunt_09.mp3";
+import grunt10 from "../../assets/audio/grunts/grunt_10.mp3";
+import grunt11 from "../../assets/audio/grunts/grunt_11.mp3";
+import grunt12 from "../../assets/audio/grunts/grunt_12.mp3";
+import grunt13 from "../../assets/audio/grunts/grunt_13.mp3";
+import grunt14 from "../../assets/audio/grunts/grunt_14.mp3";
+import grunt15 from "../../assets/audio/grunts/grunt_15.mp3";
+import grunt16 from "../../assets/audio/grunts/grunt_16.mp3";
+import grunt17 from "../../assets/audio/grunts/grunt_17.mp3";
+import grunt18 from "../../assets/audio/grunts/grunt_18.mp3";
+import grunt19 from "../../assets/audio/grunts/grunt_19.mp3";
+import grunt20 from "../../assets/audio/grunts/grunt_20.mp3";
+import grunt21 from "../../assets/audio/grunts/grunt_21.mp3";
+import grunt22 from "../../assets/audio/grunts/grunt_22.mp3";
+import grunt23 from "../../assets/audio/grunts/grunt_23.mp3";
+import grunt24 from "../../assets/audio/grunts/grunt_24.mp3";
+import gruntF01 from "../../assets/audio/grunts/grunt_f01.mp3";
+import gruntF02 from "../../assets/audio/grunts/grunt_f02.mp3";
+import gruntF03 from "../../assets/audio/grunts/grunt_f03.mp3";
+import gruntF04 from "../../assets/audio/grunts/grunt_f04.mp3";
+import gruntF05 from "../../assets/audio/grunts/grunt_f05.mp3";
+import gruntF06 from "../../assets/audio/grunts/grunt_f06.mp3";
+import gruntF07 from "../../assets/audio/grunts/grunt_f07.mp3";
 
 // Sound effects and announcer, played by a Web Audio engine running at 44.1 kHz (the rate
 // every clip and song is at) next to the music's own <audio> element.
@@ -20,8 +51,27 @@ import ann9 from "../../assets/audio/announcer/the-winner.mp3";
 // announcer clips in use (the rest of the pack sits in assets/audio/announcer/, unused)
 const ANNOUNCER = { "player-one": ann0, "player-two": ann1, "prepare-yourself": ann2, "final-round": ann3, "fight": ann4, "three": ann5, "two": ann6, "one": ann7, "winner": ann8, "the-winner": ann9 };
 const ROUND = { 1: round1Call, 2: round2Call, 3: round3Call };
+// fighter grunt clips; their loudness is already leveled in the files. "01"-"24" are the male voices,
+// "f01"-"f07" the female ones
+const GRUNTS = { "01": grunt01, "02": grunt02, "03": grunt03, "04": grunt04, "05": grunt05, "06": grunt06, "07": grunt07, "08": grunt08, "09": grunt09, "10": grunt10, "11": grunt11, "12": grunt12, "13": grunt13, "14": grunt14, "15": grunt15, "16": grunt16, "17": grunt17, "18": grunt18, "19": grunt19, "20": grunt20, "21": grunt21, "22": grunt22, "23": grunt23, "24": grunt24, f01: gruntF01, f02: gruntF02, f03: gruntF03, f04: gruntF04, f05: gruntF05, f06: gruntF06, f07: gruntF07 };
+// who grunts when hit: fighter id -> grunt clips (one is picked at random per hit). The first clip for each
+// male is the original best guess (deepest clip to the biggest fighter); the second batch is spread across
+// the males round-robin. Change the names here to reassign. The Dummy has no entry, so it stays silent.
+const VOICES = {
+  Halvorsen: ["09", "11", "21"],
+  "Stan Lee": ["10", "12", "22"],
+  Hew: ["06", "13", "23"],
+  Donny: ["04", "14", "24"],
+  JT: ["03", "15"],
+  Jackson: ["05", "16"],
+  Greg: ["02", "17"],
+  Johnny: ["08", "18"],
+  Bird: ["01", "19"],
+  Zach: ["07", "20"],
+  Amber: ["f01", "f02", "f03", "f04", "f05", "f06", "f07"],
+};
 // recorded clips: name -> [url, gain]
-const CLIPS = { ko: [koSample, 1.4], ...Object.fromEntries(Object.entries(ROUND).map(([n, u]) => ["round" + n, [u, 1.3]])), ...Object.fromEntries(Object.entries(ANNOUNCER).map(([n, u]) => ["ann:" + n, [u, 1.6]])) };
+const CLIPS = { ko: [koSample, 1.4], ...Object.fromEntries(Object.entries(ROUND).map(([n, u]) => ["round" + n, [u, 1.3]])), ...Object.fromEntries(Object.entries(ANNOUNCER).map(([n, u]) => ["ann:" + n, [u, 1.6]])), ...Object.fromEntries(Object.entries(GRUNTS).map(([n, u]) => ["grunt:" + n, [u, 1]])) };
 
 let ctx = null;
 let master = null;
@@ -295,6 +345,38 @@ export const sfxKO = () => playClip("ko", "koSynth");
 export const sfxAnnounce = (name) => playClip("ann:" + name);
 // round number 1..3; round 3 doubles as the final round until a "final round" clip exists
 export const sfxRoundCall = (n) => playClip("round" + Math.min(3, n));
+
+// the grunt of the fighter who took a hit; ko hits keep the knockout sound alone
+const gruntNow = {};
+export function sfxGrunt(fighterId, weight) {
+  const pool = VOICES[fighterId];
+  if (!pool || weight === "ko") {
+    return;
+  }
+  const c = ensure();
+  const name = "grunt:" + pool[Math.floor(Math.random() * pool.length)];
+  const buf = buffers[name];
+  const now = performance.now();
+  const prev = gruntNow[fighterId];
+  // one grunt per fighter at a time: the newest hit cuts the last grunt short, and two hits in the same instant play once
+  if (!c || !master || !buf || (prev && now - prev.t < 60)) {
+    return;
+  }
+  if (prev) {
+    try {
+      prev.src.stop();
+    } catch {
+    }
+  }
+  const src = c.createBufferSource();
+  src.buffer = buf;
+  const g = c.createGain();
+  g.gain.value = CLIPS[name][1] * (weight === "jab" ? 0.7 : 1);
+  src.connect(g);
+  g.connect(master);
+  src.start();
+  gruntNow[fighterId] = { src, t: now };
+}
 
 // player's sound-effect volume from the options menu, 0..1
 export function setSfxVolume(v) {

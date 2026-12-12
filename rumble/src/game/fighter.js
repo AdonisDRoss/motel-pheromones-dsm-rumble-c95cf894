@@ -133,7 +133,7 @@ function landToss(f, carrier, toss, behind) {
   if (toss.heavy) {
     f.floorTimer = 34;
   }
-  emitHit({ x: f.x + f.w / 2, y: f.y + f.h / 2, weight: f.ko ? "ko" : toss.heavy ? "heavy" : "jab" });
+  emitHit({ x: f.x + f.w / 2, y: f.y + f.h / 2, weight: f.ko ? "ko" : toss.heavy ? "heavy" : "jab", victim: f.id });
 }
 
 // Stan's Rolling Ruin: while he's the ball he's frozen, untouchable and not drawn (the bouncing sprite is him);
