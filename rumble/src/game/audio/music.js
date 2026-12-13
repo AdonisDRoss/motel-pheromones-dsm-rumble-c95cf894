@@ -15,6 +15,7 @@ import streetLogic from "../../assets/audio/street-logic.mp3";
 import chinatown from "../../assets/audio/chinatown.mp3";
 import crestwoodDowntown from "../../assets/audio/crestwood-downtown.mp3";
 import pawnChase from "../../assets/audio/pawn-chase.mp3";
+import trainBravado from "../../assets/audio/train-bravado.mp3";
 
 const TRACKS = {
   title: { url: titleTheme, volume: 0.55 },
@@ -43,6 +44,8 @@ const TRACKS = {
   crestwood: { url: crestwoodDowntown, volume: 0.42 },
   // the pawn shop and the apartment above it (the floor breaks between them): "Chase"
   pawnApartment: { url: pawnChase, volume: 0.42 },
+  // the downtown train (Stage_16), the fight game loop "Bravado". Its master measures about 1 dB quieter than Downtown Pulse, so the volume is set a touch higher to match
+  trainDowntown: { url: trainBravado, volume: 0.48 },
 };
 
 let el = null;

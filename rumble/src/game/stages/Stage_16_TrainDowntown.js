@@ -193,7 +193,7 @@ export const TRAIN_DUSK_STAGE = {
   platforms: [{ x: 0, y: FLOOR_TOP, w: TRAIN_W, h: STAGE_H - FLOOR_TOP, passThrough: false }],
   platformIndex: { floor: 0 },
   draw: makeDraw(DUSK_CITY, ["#0b1030", "#283a7d"]),
-  music: "crestwood",
+  music: "trainDowntown",
 };
 
 export const TRAIN_NIGHT_STAGE = {
@@ -205,5 +205,5 @@ export const TRAIN_NIGHT_STAGE = {
   platforms: [{ x: 0, y: FLOOR_TOP, w: TRAIN_W, h: STAGE_H - FLOOR_TOP, passThrough: false }],
   platformIndex: { floor: 0 },
   draw: makeDraw(NIGHT_CITY, ["#030511", "#040d44"]),
-  music: "crestwood",
+  music: "trainDowntown",
 };
