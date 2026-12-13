@@ -7,6 +7,7 @@ import { DifficultyPicker } from "./OptionsScreen";
 import { isMuted, setMuted, sfxBell, sfxDoorBreak, sfxGrunt, sfxImpact, sfxJump, sfxAnnounce, sfxKO, sfxLand, sfxRoundCall, sfxMeterFull, sfxSpecial, sfxSuper, sfxSwing, sfxTag, sfxUltimate, unlockAudio } from "../../game/audio/sfx";
 import { drawBeams, resetBeams, snapshotBeams, updateBeams } from "../../game/beams";
 import { playMusic, setMusicDuck, setMusicRate } from "../../game/audio/music";
+import { BOSS_FIGHTERS } from "../../game/bosses";
 import { applyCamera, focusCamera, makeCamera, minZoomFor, tickCamera } from "../../game/camera";
 import { attachDebugHotkey, isDebug, onDebugChange, toggleDebug } from "../../game/debug";
 import { clearAllHandlers, emitHit, onBounce, onHit, onJump, onLand, onMeterFull, onSwing, onTag, onUltimate } from "../../game/events";
@@ -253,7 +254,9 @@ export function GameCanvas({ p1Roster = ["JT", "Hew", "Donny"], p2Roster = ["Jac
     }, skip: () => {
       skipTap = true;
     } };
-    playMusic(WORLD.music);
+    // a boss fight (Halvorsen) plays the boss track over the stage's own music
+    const bossFight = [...teamP1.fighters, ...teamP2.fighters].some((f) => BOSS_FIGHTERS.includes(f.id));
+    playMusic(bossFight ? "boss" : WORLD.music);
     TRAINING.on = training;
     TRAINING.dummyOn = true;
     resetProjectiles();

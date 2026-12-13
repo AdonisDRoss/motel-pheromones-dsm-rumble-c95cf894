@@ -29,6 +29,8 @@ const TRACKS = {
   donny: { url: donnySwagger, volume: 0.37 },
   // Jackson's stage (the Skywalk): "Bossfight". Its master runs about 4.5 dB hotter than the others, so the volume is set much lower to match
   jackson: { url: jacksonBossfight, volume: 0.22 },
+  // boss fights (Halvorsen, the final boss, on the Rider Way Bridge): the same "Bossfight" track, at the same level
+  boss: { url: jacksonBossfight, volume: 0.22 },
   // LMNOP warehouse ("One Final Hit", count-in trimmed off)
   lmnop: { url: oneFinalHit, volume: 0.42 },
   coop: { url: skateShedSlam, volume: 0.42 },
