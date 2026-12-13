@@ -2,7 +2,8 @@ import { activeFighter } from "./team";
 import { difficultyProfile } from "./settings";
 import { profileFor } from "./moves";
 import { PLATFORMS, WORLD } from "./stages/current";
-import { GET_UP_FRAMES, HEAL_HOLD, WALK_MAX } from "./types";
+import { GET_UP_FRAMES, HEAL_HOLD, MAX_FALL, STAGE_W, WALK_MAX } from "./types";
+import { currentZones } from "./hazardZones";
 
 // CPU opponent. Instead of walking in and jabbing forever, it reads the
 // distance and what the player is doing, then picks a short "plan" (a few
@@ -421,7 +422,183 @@ function navigate(brain, me, foe, into, diff, style) {
   return true;
 }
 
+// ---------- gaps between solid platforms (the train's car roofs) ----------
+// Two solid platforms at the same level with a gap between: a CPU that is across the gap from its foe walks to the lip and jumps.
+// A jump keeps its takeoff speed (fighter.js: friction only in hitstun), so the takeoff spot is picked so the arc lands the body
+// GAP_LAND px onto the far platform. The sideways speed is set at takeoff from the held way, so it holds that way until it leaves.
+const GAP_MAX = 140; // the widest gap it will try to cross
+const GAP_LAND = 24; // the body lands this far onto the far platform
+const GAP_HOLD = 12; // frames it holds its jump input waiting to leave the ground, then it looks again
+const PRESS_TOL = 2.6; // within this many px of the press spot it presses jump (it walks about 5 px a frame)
+
+// how far a jump from the ground carries the fighter sideways: the arc fighter.js flies (gravity, then landing back at the takeoff
+// height), at the takeoff speed, which it keeps all the way up
+function airDistance(f) {
+  const pr = profileFor(f.id);
+  const vx = WALK_MAX * pr.walk * pr.drift * 1.1;
+  let vy = pr.jumpVy;
+  let y = 0;
+  let frames = 0;
+  do {
+    vy = Math.min(MAX_FALL, vy + pr.gravity);
+    y += vy;
+    frames++;
+  } while (!(y >= 0 && vy > 0) && frames < 400);
+  return vx * frames;
+}
+
+// the nearest solid platform on the same level in direction s, if the gap to it is one this CPU will cross
+function farSide(p, s) {
+  let best = null;
+  for (const q of PLATFORMS) {
+    if (q === p || q.passThrough || Math.abs(q.y - p.y) > 1) {
+      continue;
+    }
+    const gap = s > 0 ? q.x - (p.x + p.w) : p.x - (q.x + q.w);
+    if (gap >= 0 && gap <= GAP_MAX && (!best || gap < best.gap)) {
+      best = { q, gap };
+    }
+  }
+  return best;
+}
+
+// across a gap from its foe: walk to the takeoff spot, press jump, and hold the way across until it has left the ground
+function navigateGap(brain, me, foe, into, meBusy) {
+  const g = brain.gapJump;
+  if (!me.onGround) {
+    // airborne on a gap jump: the takeoff is set, so keep the way held and let the arc carry it
+    if (g) {
+      into[g.key] = true;
+      brain.gapThisFrame = true;
+      return true;
+    }
+    return false;
+  }
+  if (g) {
+    if (brain.frame - g.at <= GAP_HOLD) {
+      // the jump is buffered: keep walking the way until it takes off
+      into[g.key] = true;
+      brain.gapThisFrame = true;
+      return true;
+    }
+    brain.gapJump = null; // it did not leave the ground: look again below
+  }
+  if (meBusy) {
+    return false;
+  }
+  const p = ledgeUnder(me);
+  if (!p || p.passThrough || Math.abs(feetOf(foe) - feetOf(me)) > LEVEL_GAP) {
+    return false;
+  }
+  const meCx = me.x + me.w / 2;
+  const foeCx = foe.x + foe.w / 2;
+  const s = foeCx > meCx ? 1 : -1;
+  // the foe has to be across the gap: past this platform's edge in that direction
+  if (s > 0 ? foeCx <= p.x + p.w : foeCx >= p.x) {
+    return false;
+  }
+  const far = farSide(p, s);
+  if (!far) {
+    return false;
+  }
+  const q = far.q;
+  const pr = profileFor(me.id);
+  const D = airDistance(me);
+  // the takeoff: the body's near edge, so the arc lands its far edge GAP_LAND px onto the far platform
+  const want = s > 0 ? q.x + GAP_LAND - me.w - D : q.x + q.w - GAP_LAND + D;
+  const takeoffX = Math.max(p.x, Math.min(p.x + p.w - me.w, want));
+  // the jump is buffered for a few frames while it keeps walking, so the press comes that far before the takeoff
+  const pressX = takeoffX - s * WALK_MAX * pr.walk * 3;
+  const dist = s * (pressX - me.x);
+  const key = s > 0 ? "right" : "left";
+  brain.gapThisFrame = true;
+  if (dist > PRESS_TOL) {
+    into[key] = true;
+    return true;
+  }
+  if (dist < -PRESS_TOL) {
+    into[s > 0 ? "left" : "right"] = true;
+    return true;
+  }
+  into[key] = true;
+  into.up = true;
+  into.upPressed = true;
+  brain.gapJump = { key, at: brain.frame };
+  return true;
+}
+
+// ---------- hazards: the CPU minds them on every stage ----------
+// A zone is the rectangle a hazard hits (hazardZones.js), marked every frame by each stage's hazards. And the edge of a solid platform
+// is a hazard too: walking off it drops the fighter onto whatever is below, a gap between cars or the track. So the CPU:
+//   - does not jump up into an overhead zone its jump would reach
+//   - does not walk into a ground zone, and steps out of one it is standing in
+//   - does not walk off the edge of a solid platform. The one exception is a gap jump it makes on purpose (navigateGap).
+const ZONE_LOOK = 36; // a ground zone is avoided this far ahead (a walk slides about 18 px after the key is let go)
+const LIP_LOOK = 30; // the lip is held this far from the edge
+const bodyOf = (f) => ({ x: f.x + 4, y: f.y + 6, w: f.w - 8, h: f.h - 8 }); // the body the hazards hit (hazards.js tryHit)
+const overlaps = (a, z) => a.x < z.x + z.w && a.x + a.w > z.x && a.y < z.y + z.h && a.y + a.h > z.y;
+
+function mindHazards(brain, me, into) {
+  const zones = currentZones();
+  const b = bodyOf(me);
+  if (zones.overhead.length > 0) {
+    const reach = airDistance(me);
+    const under = zones.overhead.some((z) => {
+      const gap = b.x + b.w < z.x ? z.x - (b.x + b.w) : b.x > z.x + z.w ? b.x - (z.x + z.w) : 0;
+      return gap <= reach;
+    });
+    if (under) {
+      into.up = false;
+      into.upPressed = false;
+    }
+  }
+  if (!me.onGround) {
+    return;
+  }
+  let escaping = false;
+  const inside = zones.ground.find((z) => overlaps(b, z));
+  if (inside) {
+    // standing in a hazard: out by the nearer edge
+    escaping = true;
+    const outLeft = b.x + b.w - inside.x;
+    const outRight = inside.x + inside.w - b.x;
+    const dir = outLeft <= outRight ? "left" : "right";
+    into.left = dir === "left";
+    into.right = dir === "right";
+  } else {
+    for (const z of zones.ground) {
+      if (b.y >= z.y + z.h || b.y + b.h <= z.y) {
+        continue;
+      }
+      const toRight = z.x - (b.x + b.w);
+      if (toRight >= 0 && toRight <= ZONE_LOOK) {
+        into.right = false;
+      }
+      const toLeft = b.x - (z.x + z.w);
+      if (toLeft >= 0 && toLeft <= ZONE_LOOK) {
+        into.left = false;
+      }
+    }
+  }
+  // the lip of a solid platform, unless it is getting out of a hazard or crossing a gap on purpose
+  const p = ledgeUnder(me);
+  if (!escaping && !brain.gapThisFrame && p && !p.passThrough) {
+    if (p.x + p.w < STAGE_W - 2 && p.x + p.w - (me.x + me.w) <= LIP_LOOK) {
+      into.right = false;
+    }
+    if (p.x > 2 && me.x - p.x <= LIP_LOOK) {
+      into.left = false;
+    }
+  }
+}
+
 export function tickAi(brain, selfTeam, enemyTeam, into) {
+  brain.gapThisFrame = false;
+  tickAiPlan(brain, selfTeam, enemyTeam, into);
+  mindHazards(brain, activeFighter(selfTeam), into);
+}
+
+function tickAiPlan(brain, selfTeam, enemyTeam, into) {
   brain.frame++;
   if (typeof window !== "undefined") {
     (window.__aiBrains ||= {})[selfTeam.side] = brain; // test hook
@@ -469,6 +646,10 @@ export function tickAi(brain, selfTeam, enemyTeam, into) {
 
   // reactions interrupt whatever it was doing (only if it isn't mid-attack itself)
   const meBusy = me.attackCooldown > 0;
+  // across a gap from the foe: walk to the lip and jump it (in the air it just holds its way)
+  if (me.blockstun === 0 && navigateGap(brain, me, foe, into, meBusy)) {
+    return;
+  }
   // on different levels: climb / drop / wait first, attacks only once we're level
   if (!meBusy && me.blockstun === 0 && navigate(brain, me, foe, into, diff, style)) {
     return;

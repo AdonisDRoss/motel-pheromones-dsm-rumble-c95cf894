@@ -7,6 +7,7 @@ import { applyHit, rectsOverlap } from "./fighter";
 import { burstAt } from "./fx/particles";
 import { addTrauma } from "./fx/shake";
 import { CARS, ROOF_Y, SIGN_XS, STORM_AT, stormClock } from "./stages/Stage_16_TrainDowntown";
+import { markGround, markOverhead } from "./hazardZones";
 import { STAGE_H } from "./types";
 import signArt from "../assets/stages/train-sign.webp";
 
@@ -148,6 +149,8 @@ function tickLightning(hz, fighters, out) {
       hz.elec = null;
     } else {
       shockFighters(hz, fighters, out);
+      // the electric car is a hazard to stand on for its half second (hazardZones.js): the same band shockFighters checks
+      markGround(hz.elec.x0, FLOOR_TOP - SHOCK_REACH, hz.elec.x1 - hz.elec.x0, SHOCK_REACH + 1);
     }
   }
   if (stamp === null || sec < STORM_AT) {
@@ -255,8 +258,17 @@ function hitSign(hz, fighters, out) {
   }
 }
 
+// the panel is a hazard from the moment it starts to rise: a fighter in the air whose body reaches it is hit, so the CPU keeps out from
+// under it (hazardZones.js)
+function markPanel(hz) {
+  if (hz.phase === "rise" || hz.phase === "up") {
+    markOverhead(hz.x + PANEL.x0, PIVOT_Y + liftOf(hz) * HIDDEN_DY + PANEL.y0, PANEL.x1 - PANEL.x0, PANEL.y1 - PANEL.y0);
+  }
+}
+
 function tickSign(hz, fighters, out) {
   hz.t++;
+  markPanel(hz);
   if (hz.phase === "hidden") {
     // the nearest fighter still standing, measured to the middle of the panel
     let dist = Infinity;

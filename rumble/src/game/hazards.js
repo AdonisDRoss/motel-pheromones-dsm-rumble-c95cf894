@@ -14,6 +14,7 @@ import { drawSkywalkHazards, makeSkywalkHazards, tickSkywalkHazards } from "./sk
 import { drawTrainHazards, makeTrainHazards, tickTrainHazards } from "./trainHazards";
 import { drawPawnCounterFront } from "./stages/Stage_12_PawnShop";
 import { pace } from "./hazardPace";
+import { beginZones, markGround, markOverhead } from "./hazardZones";
 import { STAGE_H, STAGE_W } from "./types";
 
 // stages with no hazards at all (the arena ring and the dojo); every other stage has its own set.
@@ -135,6 +136,8 @@ function syncHazardsToStage(list) {
 }
 
 export function tickHazards(list, fighters) {
+  // the CPU's danger zones are rebuilt from scratch each frame (hazardZones.js)
+  beginZones();
   syncHazardsToStage(list);
   if (WORLD.id === "basement") {
     return tickBasementHazards(list, fighters);
@@ -182,8 +185,32 @@ export function tickHazards(list, fighters) {
         tickGirder(hz, fighters, out);
         break;
     }
+    markBaseZones(hz);
   }
   return out;
+}
+
+// the danger zones of the base stage's hazards, for the CPU: the same rectangles their hits use (see hazardZones.js). Sign, vent
+// and girder hit anyone standing in them; the wire only hits a fighter in the air.
+function markBaseZones(hz) {
+  if (hz.kind === "sign") {
+    if (hz.state === "warn" || hz.state === "fall") {
+      markGround(hz.x - hz.w / 2, 0, hz.w, FLOOR_TOP);
+    }
+  } else if (hz.kind === "vent") {
+    if (hz.state === "warn" || hz.state === "active") {
+      markGround(hz.x - hz.w / 2, hz.groundY - hz.h, hz.w, hz.h);
+    }
+  } else if (hz.kind === "wire") {
+    if (hz.state === "warn" || hz.state === "on") {
+      markOverhead(Math.min(hz.x1, hz.x2), wireMidY(hz) - 8, Math.abs(hz.x2 - hz.x1), 16);
+    }
+  } else if (hz.kind === "girder") {
+    const p = PLATFORMS[hz.platformIndex];
+    if (p && (hz.state === "warn" || hz.state === "on")) {
+      markGround(p.x, p.y - 10, p.w, 14);
+    }
+  }
 }
 
 function tryHit(hb, fighters, kind, out) {
