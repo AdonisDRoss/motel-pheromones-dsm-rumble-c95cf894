@@ -8,7 +8,7 @@ import crowdSmokers from "../../assets/stages/crowd-smokers.webp";
 import barDoorCracked from "../../assets/stages/bar-door-cracked.webp";
 import barDoorOpen from "../../assets/stages/bar-door-open.webp";
 import { drawDoorFx } from "../doorFx";
-import { ROOM_FLOOR_TOP, ROOM_S, ROOM_W, ROOM_X0, drawRoom, drawRoomPart, roomPt } from "./roomPaint";
+import { ROOM, ROOM_FLOOR_TOP, ROOM_S, artWalls, drawRoom, drawRoomPart, roomPt } from "./roomPaint";
 
 const loadImage = (src) => {
   const img = typeof Image !== "undefined" ? new Image() : null;
@@ -26,8 +26,8 @@ const girl = loadImage(barGirlArt);
 const cups = loadImage(crowdCups);
 const smokers = loadImage(crowdSmokers);
 
-// the room's walls: the painting's left and right edges, inset a little (fighters can't walk out past them)
-const WALLS = { l: ROOM_X0 + 6, r: ROOM_X0 + ROOM_W - 6 };
+// the room's walls: where the visible art ends, past the dark fade at each side (fighters can't walk out past them)
+const WALLS = artWalls(ROOM);
 
 // the bar girl: her sprite is 354 x 543, drawn 53 px tall (a fighter's head is about a seventh of its height)
 const GIRL_H = 53;

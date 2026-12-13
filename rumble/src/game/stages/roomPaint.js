@@ -22,9 +22,14 @@ export const ROOM = makeRoom(ROOM_S);
 // the pawn level (the shop and the apartment above it) is drawn at 0.36: its counter, fridge and TVs read smaller beside the fighters
 export const PAWN_ROOM_S = 0.36;
 export const PAWN_ROOM = makeRoom(PAWN_ROOM_S);
-// the apartment's walls are the painted room's walls (painting x 36 and 1242), inset a little. The pawn shop's walls are wider (its
-// painting's edges), so the apartment floor, and the breaks in it, stop at these.
-export const APARTMENT_WALLS = { l: roomPt(36, 0, PAWN_ROOM).x + 4, r: roomPt(1242, 0, PAWN_ROOM).x - 4 };
+// the painting's left and right edges fade into the dark ground over this many world px (see drawRoom)
+export const ROOM_FADE = 36;
+// the walls of a room: where the visible art starts and ends, past the fade, so no fighter can stand in the black
+export function artWalls(room) {
+  return { l: room.X0 + ROOM_FADE, r: room.X0 + room.W - ROOM_FADE };
+}
+// the apartment's walls are the art's edges (the apartment floor, and the breaks in it, stop at these too)
+export const APARTMENT_WALLS = artWalls(PAWN_ROOM);
 // the pawn level's floor: the painting's front floor (painting y 624) sits on the fighters' feet
 export const PAWN_FLOOR_Y = roomPt(0, 624, PAWN_ROOM).y;
 export const ROOM_X0 = ROOM.X0;
@@ -50,8 +55,8 @@ export function drawRoom(ctx, img, ground, room = ROOM) {
     ctx.fillStyle = g;
     ctx.fillRect(rx, ry, rw, rh);
   };
-  fade(X0, Y0, 36, H, X0, 0, X0 + 36, 0);
-  fade(X0 + W - 36, Y0, 36, H, X0 + W, 0, X0 + W - 36, 0);
+  fade(X0, Y0, ROOM_FADE, H, X0, 0, X0 + ROOM_FADE, 0);
+  fade(X0 + W - ROOM_FADE, Y0, ROOM_FADE, H, X0 + W, 0, X0 + W - ROOM_FADE, 0);
   fade(X0, Y0, W, 30, 0, Y0, 0, Y0 + 30);
 }
 

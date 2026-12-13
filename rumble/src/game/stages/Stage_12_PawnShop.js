@@ -2,7 +2,7 @@
 import { STAGE_H, STAGE_W } from "../types";
 import pawnBg from "../../assets/stages/pawn-shop-bg.webp";
 import ownerArt from "../../assets/stages/owner-stan.webp";
-import { PAWN_FLOOR_Y, PAWN_ROOM, drawRoom, drawRoomPart, roomPt } from "./roomPaint";
+import { PAWN_FLOOR_Y, PAWN_ROOM, artWalls, drawRoom, drawRoomPart, roomPt } from "./roomPaint";
 
 const loadImage = (src) => {
   const img = typeof Image !== "undefined" ? new Image() : null;
@@ -47,8 +47,8 @@ export function drawPawnCounterFront(ctx) {
   }
 }
 
-// the shop's walls are the painting's edges (inset a little); the fighters stay between them
-const PAWN_WALLS = { l: PAWN_ROOM.X0 + 6, r: PAWN_ROOM.X0 + PAWN_ROOM.W - 6 };
+// the shop's walls are where the visible art ends (past the dark fade at each side), so no fighter stands in the black
+const PAWN_WALLS = artWalls(PAWN_ROOM);
 
 export const PAWN_SHOP_STAGE = {
   id: "pawn-shop",
