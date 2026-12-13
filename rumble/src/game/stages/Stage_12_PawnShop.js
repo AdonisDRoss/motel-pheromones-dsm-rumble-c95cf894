@@ -18,8 +18,8 @@ const loadImage = (src) => {
 const bg = loadImage(pawnBg);
 const owner = loadImage(ownerArt);
 
-// the owner: his sprite is 358 x 399, drawn 57 px tall (his head is about a third of the sprite)
-const OWNER_H = 57;
+// the owner: his sprite is 358 x 399, drawn 46 px tall (his head is about a third of the sprite)
+const OWNER_H = 46;
 const OWNER_W = (358 / 399) * OWNER_H;
 // the sales counter in painting px (the glass display counter in the middle of the room): its glass top is at y 375, its base at y 525.
 // Stan stands behind the seam between the two cases, so his head and shoulders show above the glass.
