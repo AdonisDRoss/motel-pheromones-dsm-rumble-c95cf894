@@ -1,6 +1,6 @@
 import { classStats, ultimateScale } from "./classes";
 import { emitHit } from "./events";
-import { STAGE_W } from "./types";
+import { WORLD } from "./stages/current";
 import { floorLineY } from "./stages/floorLine";
 
 // Zach's Ego Drain: the cinematic that starts when his sound ring hits (GameCanvas runs it as `cine`).
@@ -46,7 +46,7 @@ export function tickEgoDrain(cine) {
     victim.shrink = 1;
     victim.facing = -attacker.facing;
     const front = attacker.facing > 0 ? attacker.x + attacker.w + 6 : attacker.x - victim.w - 6;
-    victim.x = Math.max(0, Math.min(STAGE_W - victim.w, front));
+    victim.x = Math.max(WORLD.wallL, Math.min(WORLD.wallR - victim.w, front));
     victim.y = EGO.DROP_Y;
     victim.vx = 0;
     victim.vy = 0;

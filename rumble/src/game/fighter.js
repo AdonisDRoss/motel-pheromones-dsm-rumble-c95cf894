@@ -142,7 +142,7 @@ function landToss(f, carrier, toss, behind) {
 // Stan's Rolling Ruin: while he's the ball he's frozen, untouchable and not drawn (the bouncing sprite is him);
 // when the roll ends he stands up where the ball stopped.
 function standUpFromBall(f) {
-  f.x = Math.max(0, Math.min(STAGE_W - f.w, (f.ballX ?? f.x + f.w / 2) - f.w / 2));
+  f.x = Math.max(WORLD.wallL, Math.min(WORLD.wallR - f.w, (f.ballX ?? f.x + f.w / 2) - f.w / 2));
   f.y = (f.ballGround ?? f.y + f.h) - f.h;
   f.vx = 0;
   f.vy = 0;
@@ -346,7 +346,7 @@ export function updateFighter(f, input) {
     const tx = foe.x + foe.w / 2 - f.w / 2;
     const ty = foe.y - 70;
     const k = f.move.rise ? 0.2 : 1;
-    f.x = Math.max(0, Math.min(STAGE_W - f.w, f.x + (tx - f.x) * k));
+    f.x = Math.max(WORLD.wallL, Math.min(WORLD.wallR - f.w, f.x + (tx - f.x) * k));
     f.y += (ty - f.y) * (f.move.rise ? 0.25 : 1);
     f.vx = 0;
     f.vy = 0;
@@ -734,7 +734,7 @@ function placeRampage(f, m) {
     f.facing = onLeft ? 1 : -1;
     f.y = foe.y + foe.h - f.h;
   }
-  f.x = Math.max(0, Math.min(STAGE_W - f.w, f.x));
+  f.x = Math.max(WORLD.wallL, Math.min(WORLD.wallR - f.w, f.x));
   f.vx = 0;
   f.vy = 0;
   smokePoof(f.x + f.w / 2, f.y + f.h / 2, 8, 1.1);

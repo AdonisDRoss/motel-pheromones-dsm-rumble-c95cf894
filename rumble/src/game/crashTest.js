@@ -1,6 +1,7 @@
 import { classStats, ultimateScale } from "./classes";
 import { emitHit } from "./events";
-import { STAGE_H, STAGE_W } from "./types";
+import { STAGE_H } from "./types";
+import { WORLD } from "./stages/current";
 
 // The Dummy's Crash Test (Q): the cinematic that starts when his airbag roll connects (GameCanvas runs it as `cine`).
 // He rolls in on the airbag, snaps a knee into the foe, then a shockwave flings them up, spinning, until they land flat
@@ -89,7 +90,7 @@ export function tickCrashTest(cine) {
     pinFoe(victim, floorY);
     if (t === 0) {
       // snaps in beside the foe, knee first
-      dummy.x = Math.max(0, Math.min(STAGE_W - dummy.w, ct.dir > 0 ? victim.x - dummy.w + 8 : victim.x + victim.w - 8));
+      dummy.x = Math.max(WORLD.wallL, Math.min(WORLD.wallR - dummy.w, ct.dir > 0 ? victim.x - dummy.w + 8 : victim.x + victim.w - 8));
       dummy.moveAnim = "slam";
       dummy.attackKind = "heavy";
       dummy.moveTotal = 0;
