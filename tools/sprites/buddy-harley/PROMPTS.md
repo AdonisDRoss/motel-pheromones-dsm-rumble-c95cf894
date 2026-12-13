@@ -152,7 +152,7 @@ The blue result of the Rubik's cube. It traps the opponent inside until Buddy hi
 
 The shatter (ice breaking when Buddy hits them) is a separate 4-frame sheet, `iceBreak`, if you want one.
 
-### Light jab combo (`jabCombo`, 6 frames, A button): requested
+### Light jab combo (`jabCombo`, 6 frames, A button): delivered
 
 A fast two-punch combo: a quick left jab, then a right cross. It replaces the single jab he uses on the A button now. The guitar hangs on its strap for the whole move, so both hands are free to punch. Engine sheet: `jabCombo`, 6 frames, about 280 px per frame.
 
@@ -161,7 +161,7 @@ A fast two-punch combo: a quick left jab, then a right cross. It replaces the si
 Wiring later: 6 frames at 3 ticks each. The left jab reads on frames 2 to 3 and the cross on frames 5 to 6, so the hitbox can go on frame 3 and frame 5, one hit per punch.
 
 
-### Kick combo (`kickCombo`, 6 frames, X button): requested
+### Kick combo (`kickCombo`, 6 frames, X button): delivered
 
 A fast two-kick combo: a left high kick, then a right high kick, both aimed at head height. It is the X-button version of the jab combo, so it reads with the same intent and timing. The guitar hangs on its strap across his body the whole time, so both legs are free.
 

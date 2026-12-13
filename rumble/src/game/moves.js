@@ -23,6 +23,13 @@ function scaleMoves(table, adj) {
 const HEW_MOVES = scaleMoves(DONNY_MOVES, { s: 3, r: 5, dmg: 1.3, kb: 1.2 });
 
 HEW_MOVES.stand.heavy = makeMove("heavyAttack", 14, 5, 26, 20, 10.5, 72, 50, 8, 0.55);
+// Hew's jab combo (A, stand), with the same juggle rules as Buddy's kick combo: a left jab, then a right cross that always follows.
+// The jabCombo sheet runs through both: the left jab's hitbox is on frame 3 (ticks 6-8), the cross on frames 5-6 (ticks 12-14).
+// The left jab is airOnly: it launches an airborne foe and starts a juggle, with three quick follow-up punches on their own
+// (juggleAuto 3, juggleFixed). A grounded foe takes both punches. A juggle replaces the cross with the juggle punch.
+const HEW_JUGGLE_PUNCH = { ...makeMove("jabCombo", 2, 3, 2, 4, 4.5, 50, 40, 14, 0), launch: 10, juggle: true, rampage: true };
+const HEW_JAB_CROSS = makeMove("jabCombo", 1, 3, 6, 6, 6, 50, 40, 14, 0.15);
+HEW_MOVES.stand.light = { ...makeMove("jabCombo", 6, 3, 3, 4, 5, 48, 40, 14, 0.15), launch: 9, airOnly: true, juggleStart: true, juggleAuto: 3, juggleFixed: true, juggleStep: HEW_JUGGLE_PUNCH, chain: [HEW_JAB_CROSS] };
 
 HEW_MOVES.crouch.heavy = makeMove("crouchHeavy", 12, 5, 24, 17, 9.5, 64, 32, 36, 0.9);
 
@@ -83,11 +90,15 @@ const BUDDY_MOVES = scaleMoves(DONNY_MOVES, { s: -1, r: 0, dmg: 1, kb: 1 });
 const BUDDY_JAB = makeMove("jabCombo", 6, 3, 3, 4, 2, 46, 34, 18, 0.3);
 const BUDDY_CROSS = makeMove("jabCombo", 1, 3, 6, 6, 4, 50, 34, 18, 0.45);
 BUDDY_MOVES.stand.light = { ...BUDDY_JAB, chain: [BUDDY_CROSS] };
-// Buddy's high kick (X, stand): a head-high kick, so it can reach a foe in the air. If it lands on someone already airborne it
-// launches them and starts a juggle (airOnly: a grounded foe takes an ordinary kick). Three follow-up kicks come on their own
-// (juggleAuto 3, juggleFixed: pressing buttons adds no more), each one rising level with them (fighter.js, juggleOn).
-const BUDDY_JUGGLE_KICK = { ...makeMove("jumpKick", 4, 5, 6, 4, 4.5, 56, 48, 14, 0), launch: 10, juggle: true, rampage: true };
-BUDDY_MOVES.stand.kick = { ...makeMove("kick", 5, 4, 14, 9, 5.4, 56, 44, 14, 0.15), launch: 9, airOnly: true, juggleStart: true, juggleAuto: 3, juggleFixed: true, juggleStep: BUDDY_JUGGLE_KICK };
+// Buddy's kick combo (X, stand): a left high kick, then a right high kick that always follows it, both aimed at head height.
+// The kickCombo sheet runs through both kicks: the left kick's hitbox is on frame 3 (ticks 6-8), the right kick on frames 5-6 (ticks 12-14).
+// The left kick is airOnly: if it lands on someone already airborne it launches them and starts a juggle, and three follow-up kicks come
+// on their own (juggleAuto 3, juggleFixed: pressing buttons adds no more), each one rising level with them (fighter.js, juggleOn).
+// The follow-up kicks are quick: 7 ticks (about 117 ms) each, about as fast as a button tap.
+// A grounded foe just takes the two kicks. A juggle replaces the right kick with the juggle kick.
+const BUDDY_JUGGLE_KICK = { ...makeMove("jumpKick", 2, 3, 2, 4, 4.5, 56, 48, 14, 0), launch: 10, juggle: true, rampage: true };
+const BUDDY_KICK_RIGHT = makeMove("kickCombo", 1, 3, 6, 6, 6, 56, 44, 14, 0.15);
+BUDDY_MOVES.stand.kick = { ...makeMove("kickCombo", 6, 3, 3, 4, 5, 56, 44, 14, 0.15), launch: 9, airOnly: true, juggleStart: true, juggleAuto: 3, juggleFixed: true, juggleStep: BUDDY_JUGGLE_KICK, chain: [BUDDY_KICK_RIGHT] };
 
 const MOVES = { Halvorsen: HALVORSEN_MOVES, Zach: ZACH_MOVES, Bird: BIRD_MOVES, "Stan Lee": STAN_MOVES, Amber: AMBER_MOVES, Donny: DONNY_MOVES, Dummy: DUMMY_MOVES, Hew: HEW_MOVES, JT: JT_MOVES, Jackson: JACKSON_MOVES, Greg: GREG_MOVES, Johnny: JOHNNY_MOVES, "Buddy Harley": BUDDY_MOVES };
 
@@ -195,7 +206,7 @@ export const GRAB_CARRY = { ...makeMove("grab", 6, 6, 12, 3, 0, 72, 60, 6, 0), t
 export const GRAB_THROW = { ...makeMove("throw", 6, 6, 16, 14, 9, 72, 60, 6, 0), throwKind: "throw" };
 
 // every move's name, for the controls screen, the pause list and the training lessons
-export const MOVE_NAMES = { jabCombo: "Jab Combo", punkRock101: "Punk Rock 101",binaryTime: "Binary Time", crescentSlash: "Crescent Slash", tabletSlam: "Tablet Slam", special1: "Pink Slip", micStandSlam: "Mic Stand Slam", backflipKick: "Backflip Kick", axeKick: "Axe Kick", backstrumHop: "Backstrum Hop", fireSpit: "Rock It Fuel", airSwing: "Stick Swing", rimshotDrop: "Rimshot Drop", backbeatHop: "Backbeat Hop", bassDrop: "Bass Drop", feedbackHop: "Feedback Hop", headstockDrop: "Headstock Drop", shredKick: "Shred Kick", cableDrop: "Cable Drop", crowdSurf: "Crowd Surf", bassOverhead: "Overhead Bass Drop", rollerLunge: "Roller Lunge", airStrum: "Air Strum", fretboardReach: "Fretboard Reach", stickJump: "Stick Jump", drumDive: "Drum Dive", threadPull: "Thread the Needle",micWhip: "Mic Whip", cordSnag: "Cord Snag", stageDive: "Stage Dive", blastBeat: "Blast Beat", rollingRuin: "Rolling Ruin", floorTom: "Floor Tom", needleToss: "Needle Toss", trophyWife: "Trophy Wife", hemmedIn: "Hemmed In", thimbleUppercut: "Thimble Uppercut", lightAttack: "Jab", heavyAttack: "Instrument Swing", kick: "Kick", grab: "Grab", crouchLight: "Low Jab", crouchHeavy: "Low Swing", sweep: "Sweep", jumpPunch: "Air Punch", jumpAttack: "Air Swing", jumpKick: "Air Kick", spinKick: "Spin Kick", scream: "Scream Wave", groundSlam: "Ground Slam", hatThrow: "Hat Throw", bassSpin: "Bass Spin", uppercut: "Spinning Uppercut", karateKick: "Karate Kick", supermanPunch: "Superman Punch", risingKnee: "Rising Knee", stickThrow: "Stick Throw", crashSlam: "Crash Slam", kickRush: "Kick Drum Rush", cymbalLeap: "Cymbal Leap", bassToss: "Guitar Toss", holyLight: "Holy Light", pickShot: "Pick Shot", slapbackEcho: "Slapback Echo", duckWalk: "Duck Walk Rush", upstroke: "Upstroke Uppercut", riffWave: "Riff Wave", cigFlick: "Cigarette Flick", whammySlide: "Whammy Slide", scissorKick: "Scissor Kick", bicycleKick: "Bicycle Kick", pinDrop: "Pin Drop", backKick: "Back Kick", special: "Flame of '94", digitalWindup: "Format C:", peggySue: "Peggy Sue" };
+export const MOVE_NAMES = { jabCombo: "Jab Combo", kickCombo: "Kick Combo",punkRock101: "Punk Rock 101",binaryTime: "Binary Time", crescentSlash: "Crescent Slash", tabletSlam: "Tablet Slam", special1: "Pink Slip", micStandSlam: "Mic Stand Slam", backflipKick: "Backflip Kick", axeKick: "Axe Kick", backstrumHop: "Backstrum Hop", fireSpit: "Rock It Fuel", airSwing: "Stick Swing", rimshotDrop: "Rimshot Drop", backbeatHop: "Backbeat Hop", bassDrop: "Bass Drop", feedbackHop: "Feedback Hop", headstockDrop: "Headstock Drop", shredKick: "Shred Kick", cableDrop: "Cable Drop", crowdSurf: "Crowd Surf", bassOverhead: "Overhead Bass Drop", rollerLunge: "Roller Lunge", airStrum: "Air Strum", fretboardReach: "Fretboard Reach", stickJump: "Stick Jump", drumDive: "Drum Dive", threadPull: "Thread the Needle",micWhip: "Mic Whip", cordSnag: "Cord Snag", stageDive: "Stage Dive", blastBeat: "Blast Beat", rollingRuin: "Rolling Ruin", floorTom: "Floor Tom", needleToss: "Needle Toss", trophyWife: "Trophy Wife", hemmedIn: "Hemmed In", thimbleUppercut: "Thimble Uppercut", lightAttack: "Jab", heavyAttack: "Instrument Swing", kick: "Kick", grab: "Grab", crouchLight: "Low Jab", crouchHeavy: "Low Swing", sweep: "Sweep", jumpPunch: "Air Punch", jumpAttack: "Air Swing", jumpKick: "Air Kick", spinKick: "Spin Kick", scream: "Scream Wave", groundSlam: "Ground Slam", hatThrow: "Hat Throw", bassSpin: "Bass Spin", uppercut: "Spinning Uppercut", karateKick: "Karate Kick", supermanPunch: "Superman Punch", risingKnee: "Rising Knee", stickThrow: "Stick Throw", crashSlam: "Crash Slam", kickRush: "Kick Drum Rush", cymbalLeap: "Cymbal Leap", bassToss: "Guitar Toss", holyLight: "Holy Light", pickShot: "Pick Shot", slapbackEcho: "Slapback Echo", duckWalk: "Duck Walk Rush", upstroke: "Upstroke Uppercut", riffWave: "Riff Wave", cigFlick: "Cigarette Flick", whammySlide: "Whammy Slide", scissorKick: "Scissor Kick", bicycleKick: "Bicycle Kick", pinDrop: "Pin Drop", backKick: "Back Kick", special: "Flame of '94", digitalWindup: "Format C:", peggySue: "Peggy Sue" };
 
 // the moves a training lesson teaches: every normal (stand, crouch, air), special, back special and jump-in,
 // but never the ultimate or the shared grab. Each entry keeps the move object itself, so a landed hit can be matched to it.

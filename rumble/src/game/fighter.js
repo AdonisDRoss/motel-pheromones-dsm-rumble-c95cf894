@@ -1290,7 +1290,11 @@ export function applyHit(target, hb) {
   // a special (or an ultimate) that lands can break the studio door (breakout.js)
   target.breakHit = hb.owner.hitFx === "special" || hb.owner.hitFx === "ult";
   target.onGround = false;
-  target.invuln = Math.max(target.invuln, 8);
+  // A fixed juggle (Buddy's kick, Hew's punch) keeps the victim open while its follow-ups are still coming, so they can
+  // come as fast as a button press. The post-hit invulnerability starts after the third follow-up (juggleAuto is 0 by then),
+  // or as soon as the juggle breaks. The juggle's hitbox stops after one hit (attackActive), so nothing hits twice.
+  const juggleOpen = hb.owner.juggleOn && hb.owner.juggleFixed && hb.owner.juggleAuto > 0;
+  target.invuln = Math.max(target.invuln, juggleOpen ? 0 : 8);
   if (hb.spec?.bike) {
     // the bike runs them over: they stay flat on the floor under it
     target.y = floorLineY() - target.h;
