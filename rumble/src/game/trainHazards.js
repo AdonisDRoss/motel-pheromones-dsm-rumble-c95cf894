@@ -1,6 +1,6 @@
 // The downtown train's hazard: a neon warning sign hung high on a pole that rises from behind the train, every couple of screens.
 // The pole's base is hidden behind the roof edge, so the sign reads as held up well above the train. When a fighter gets close it
-// sparks, then the sign rises up its pole and stands above the roof: a standing fighter is hit, and a crouching fighter goes under it.
+// sparks, then the sign rises up its pole and stands above the roof: a fighter in the air is hit, and one on the ground walks under it.
 // After it has stood a while it sinks straight back down behind the train. It stays down until the fighters have moved well away.
 // The art is train-sign.webp (the WESTCATE sign with its text removed and a neon warning triangle in the panel).
 import { applyHit, rectsOverlap } from "./fighter";
@@ -30,12 +30,10 @@ const PANEL = {
   y1: (265 - SIGN.ay) * SIGN.k,
 };
 const PANEL_CX = (PANEL.x0 + PANEL.x1) / 2;
-// the panel's underside, this far above the roof: a crouching fighter fits under it, a standing one does not
+// the panel's underside, this far above the roof. A fighter on the ground walks under it; one in the air whose body reaches it is hit
 const PANEL_BOTTOM = 98;
-// how far a fighter's body reaches above the roof, from the feet: the standing head and the crouched one (the drawn art is 101-130
-// standing and 73-94 crouched, so these sit between them)
+// how far a fighter's body reaches above its feet: about the standing head (the drawn art is 101-130 tall)
 const STAND_TOP = 106;
-const CROUCH_TOP = 86;
 // the pole's base, with the panel up. It sits just under the roof, so the bottom of the pole is hidden behind the train
 const PIVOT_Y = FLOOR_TOP - PANEL_BOTTOM - PANEL.y1;
 // how far the whole sign is pushed down while it is hidden: far enough that the top of the panel clears the roof
@@ -57,7 +55,7 @@ export function makeTrainHazards() {
   return SIGN_XS.map((x) => ({ kind: "train-sign", x, phase: "hidden", t: 0, armed: true, hit: [] }));
 }
 
-// the panel while it stands: a standing fighter's body reaches into it, a crouching fighter's does not
+// the panel while it stands: a fighter in the air whose body reaches into it is hit. One on the ground walks under it safely
 function hitSign(hz, fighters, out) {
   const panel = { x: hz.x + PANEL.x0, y: PIVOT_Y + PANEL.y0, w: PANEL.x1 - PANEL.x0, h: PANEL.y1 - PANEL.y0 };
   for (const f of fighters) {
@@ -65,8 +63,11 @@ function hitSign(hz, fighters, out) {
     if (f.ko || f.invuln > 0 || hz.hit.includes(f)) {
       continue;
     }
+    if (f.onGround) {
+      continue;
+    }
     const feet = f.y + f.h;
-    const top = feet - (f.crouching ? CROUCH_TOP : STAND_TOP);
+    const top = feet - STAND_TOP;
     if (!rectsOverlap(panel.x, panel.y, panel.w, panel.h, f.x + 4, top, f.w - 8, feet - top)) {
       continue;
     }
