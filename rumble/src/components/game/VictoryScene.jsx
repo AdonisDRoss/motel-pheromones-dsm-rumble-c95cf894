@@ -77,6 +77,21 @@ function HighwaySign({ x, bottom, height }) {
   );
 }
 
+// a car still with a SOLD card in the windshield: the card is an SVG laid over the sprite, so it scales with the car
+function SoldCar({ src, x, bottom, height }) {
+  return (
+    <div style={place(x, bottom, height)}>
+      <img src={src} alt="" draggable={false} style={{ display: "block", height: "100%", width: "auto" }} />
+      <svg viewBox="0 0 120 56" role="img" aria-label="Sold" style={{ position: "absolute", left: "28%", top: "19%", width: "21%" }}>
+        <rect x="3" y="3" width="114" height="50" rx="4" fill="#ffffff" stroke="#111111" strokeWidth="4" transform="rotate(-6 60 28)" />
+        <text x="60" y="41" textAnchor="middle" fontFamily="Arial Black, Arial, Helvetica, sans-serif" fontWeight="900" fontSize="34" fill="#c8102e" transform="rotate(-6 60 28)">
+          SOLD
+        </text>
+      </svg>
+    </div>
+  );
+}
+
 function Figure({ player, f }) {
   switch (f.kind) {
     case "winner":
@@ -84,6 +99,9 @@ function Figure({ player, f }) {
     case "member":
       return <Winner player={f.name} x={f.x} bottom={f.bottom} height={f.height} />;
     case "still":
+      if (f.sold) {
+        return <SoldCar src={f.src} x={f.x} bottom={f.bottom} height={f.height} />;
+      }
       return (
         <img
           src={f.src}

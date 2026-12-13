@@ -38,7 +38,10 @@ const HEAD_TO_WAIST = 0.44; // share of a standing person's height from the top 
 // Figures behind a counter are scaled up by this. Set it to 1 for strict perspective.
 const BEHIND_SCALE = 2;
 const BAR_SCALE = 1.6; // the bartender sits a little smaller than the pawnbroker's BEHIND_SCALE gives her
-const ZACH_SCALE = 0.75; // Zach stands at 75% of a standing winner; the car is scaled with him (see below)
+// Zach and Dummy draw at full body scale from 128 px art, so in the arena they come out about 14% bigger than the rest of the
+// roster (the others work out to 0.84 to 0.90 of them). Their scenes bring them down to that fighter size.
+const FIGHTER_SIZE = 0.88;
+const ZACH_SCALE = 0.75 * FIGHTER_SIZE; // Zach stands at 75% of a standing winner, at his fighter size; the car is scaled with him (see below)
 const CAR_HEIGHT = 0.9; // an SUV is about 0.9 of a person's height (1.6 m against 1.8 m)
 const FLOOR_LINE = 95; // the LMNOP crew stand on the warehouse floor in front of the stage, not on the stage
 const DOJO_FEET = 74; // Dummy stands alone on the tatami, a little in front of the far edge of the floor
@@ -120,7 +123,8 @@ const SCENES = {
     room: { src: roomZachRain, w: 1200, h: 514 },
     figures: [
       // the car keeps its size against Zach (CAR_HEIGHT of a person), so it shrinks with him
-      { kind: "still", src: carZach, x: 72, bottom: STANDING_LINE, height: STANDING_HEIGHT * ZACH_SCALE * CAR_HEIGHT },
+      // the car has a SOLD sign on the windshield (drawn in code over the sprite, see SoldCar in VictoryScene.jsx)
+      { kind: "still", src: carZach, x: 72, bottom: STANDING_LINE, height: STANDING_HEIGHT * ZACH_SCALE * CAR_HEIGHT, sold: true },
       { kind: "winner", x: 18, scale: ZACH_SCALE },
     ],
     // the plane clip (docs/clips/zach-plane.mp4, silent, 3 s), after the still: Zach in the window seat looks out at Seattle,
@@ -137,7 +141,7 @@ const SCENES = {
     // Dummy finishes training alone in the dojo and says so (his victory line is "Training complete.")
     title: "THE DOJO",
     room: { src: roomDojo, w: 1672, h: 941 },
-    figures: [{ kind: "winner", x: 50, bottom: DOJO_FEET, height: personPct(DOJO_FEET) }],
+    figures: [{ kind: "winner", x: 50, bottom: DOJO_FEET, height: personPct(DOJO_FEET) * FIGHTER_SIZE }],
     // the tube man clip (docs/clips/dummy-tubeman.mp4, silent, 3 s), after the dojo sprite: a red inflatable from the car lot
     // across the road waves at Dummy through the garden window, and Dummy bows back. The clip is 1280x720 and covers the room.
     clip: { src: "clips/dummy-tubeman.mp4" },
