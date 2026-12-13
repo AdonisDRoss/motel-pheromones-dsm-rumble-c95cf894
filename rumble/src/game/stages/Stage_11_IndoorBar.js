@@ -101,6 +101,8 @@ const CROWD_FEET_ROW = 124;
 const CROWD_FRAME_MS = { smokers: 220, cups: 140 };
 // both groups stand a little bigger than their sheets, and their feet sit a little up the floor, toward the bar
 const CROWD_K = 1.12;
+// the smokers are drawn smaller, about the size of the party goers at the other end (their figure is 104 px tall in the sheet: 71 px here)
+const SMOKER_K = 0.68;
 const CROWD_LIFT = 10;
 
 // the smoker sheet, with the fence post behind the smoker girl cut out. It is made once, from the loaded sheet, on an offscreen
@@ -140,14 +142,14 @@ function cutRailing(img) {
 }
 
 // one party-goer group: its current frame, feet on the floor line, at world x
-function drawCrowd(ctx, src, ms, x, now) {
+function drawCrowd(ctx, src, ms, x, now, k = CROWD_K) {
   const w = src.naturalWidth || src.width;
   const h = src.naturalHeight || src.height;
   const cw = w / CROWD_FRAMES;
   const frame = Math.floor(now / ms) % CROWD_FRAMES;
-  const dw = cw * CROWD_K;
-  const dh = h * CROWD_K;
-  ctx.drawImage(src, frame * cw, 0, cw, h, x, ROOM_FLOOR_TOP - CROWD_LIFT - CROWD_FEET_ROW * CROWD_K, dw, dh);
+  const dw = cw * k;
+  const dh = h * k;
+  ctx.drawImage(src, frame * cw, 0, cw, h, x, ROOM_FLOOR_TOP - CROWD_LIFT - CROWD_FEET_ROW * k, dw, dh);
 }
 
 function draw(ctx) {
@@ -169,7 +171,7 @@ function draw(ctx) {
   // the party goers stand at the room's two ends, in front of the bar: drawn after the counter, so it never cuts across them
   if (smokers.ready.ok) {
     smokersCut = smokersCut || cutRailing(smokers.img);
-    drawCrowd(ctx, smokersCut, CROWD_FRAME_MS.smokers, WALLS.l + 6, now);
+    drawCrowd(ctx, smokersCut, CROWD_FRAME_MS.smokers, WALLS.l + 6, now, SMOKER_K);
   }
   if (cups.ready.ok) {
     const cw = (cups.img.naturalWidth / CROWD_FRAMES) * CROWD_K;
