@@ -5,14 +5,14 @@ Buddy Harley, "The Coded Rebel" (Binary Brothers, Lefty's Block). Control / Tric
 ## Read first: where the sources disagree
 
 - **Frame size.** The sprite template says 128×128 per frame. The working pipeline (HANDOFF.md) uses one green-screen row per animation, cut by `scut.py`, with a standing fighter about 222 px tall in the strip. These prompts follow the pipeline. Tell me if you want 128 px frames instead.
-- **Shirt.** The template shows a white shirt with a red X. The full-body pixel art shows a white "ANCESTORS" graphic tee. These prompts use the template. Say which one is Buddy.
-- **Guitar.** Ibanez Artcore hollow-body in seafoam green (template and card agree on the model; green is from the template).
+- **Look source.** The single full-body pixel sprite is the character template: outfit, hair, glasses, beard, shoes and palette all come from it. The sheet is only move examples (poses, effects), so it is not used for the look. The single sprite is front-facing, so the side-view rows come from the sheet's move poses.
+- **Guitar.** The single sprite has no guitar. The guitar comes from the sheet's move examples and the card: Ibanez Artcore hollow-body in seafoam green.
 - **Frame counts.** A few template rows show more thumbnails than their labels. These prompts use the labels.
 - **Names.** The template's `buddy_idle_01` naming is per frame. The engine loads one strip per animation (`idle.webp`, `walk.webp`, …), so the names below are the engine's sheet names.
 
 ## Base look (goes at the top of every prompt)
 
-> Pixel-art fighting-game character, full body, side view facing right. Buddy Harley: a rogue coder and underground guitarist. Messy brown hair, black rectangular glasses, short brown beard. Long brown trench coat open over a white shirt with a small red X logo. Dark distressed jeans. Checkered black-and-white slip-on sneakers. Holds a seafoam-green Ibanez Artcore hollow-body guitar. Palette: brown hair, tan skin, trench-brown coat, white shirt, charcoal pants, checkered shoes, seafoam-green guitar. Effects in purple (sound), cyan (tech/binary) and pink (glitch).
+> Pixel-art fighting-game character, full body, side view facing right, matching the single full-body Buddy Harley sprite. Buddy Harley: a rogue coder and underground guitarist. Short messy brown hair, black rectangular glasses, short brown beard. Long brown trench coat, open. White t-shirt with black "ANCESTORS" lettering and a small cartoon figure printed under it. Dark ripped jeans with torn knees. Black-and-white checkered slip-on sneakers. Black watch on the right wrist. Holds a seafoam-green Ibanez Artcore hollow-body guitar. Palette: brown hair, tan skin, trench-brown coat, white shirt, charcoal jeans, checkered shoes, seafoam-green guitar. Effects in purple (sound), cyan (tech/binary) and pink (glitch).
 
 ## Row rules (goes after the base look in every prompt)
 
