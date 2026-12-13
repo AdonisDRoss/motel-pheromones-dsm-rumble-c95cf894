@@ -44,9 +44,10 @@ const SHEETS = {
 // the man's mouth in the smoker sheet, in sheet pixels (cell local, before scaling)
 const SMOKE_MOUTH = { x: 25, y: 36 };
 
-// back-row party-goers: dimmed, standing further back along the back wall
+// back-row party-goers: dimmed, standing further back along the back wall. The red-cup guy behind the stage has an
+// extra shrink on top of the level's scale, so he reads as further back.
 const BACK_ROW = [
-  { sheet: "cups", x: 300, lift: 34, phase: 500 },
+  { sheet: "cups", x: 300, lift: 34, phase: 500, extra: 0.85 },
   { sheet: "head", x: 700, lift: 34, phase: 900 },
   { sheet: "cups", x: 60, lift: 40, phase: 1300 },
   { sheet: "dancers", x: 560, lift: 34, phase: 700 },
@@ -93,15 +94,20 @@ function drawSmoke(ctx, ox, oy, now) {
   ctx.restore();
 }
 
-// layout: { floorY, deckY } from Stage_07_Basement (world coordinates)
+// layout from Stage_07_Basement: { floorY, deckY, k, px0 }. The positions below are laid out at full scale with the
+// painting starting at x 0; k is the level's scale and px0 is where the painting starts, so the crowd shrinks with
+// the level and stays put on the painted floor and deck.
 export function drawBasementCrowd(ctx, now, layout) {
+  const k = layout.k ?? 1;
+  const X = (x) => (layout.px0 ?? 0) + x * k;
+  const up = (n) => layout.floorY - n * k;
   ctx.save();
   if ("filter" in ctx) {
     ctx.filter = "brightness(0.5)";
   }
   ctx.globalAlpha = 0.85;
   for (const b of BACK_ROW) {
-    drawSheet(ctx, b.sheet, frameAt(now, b.sheet, b.phase), b.x, layout.floorY - b.lift);
+    drawSheet(ctx, b.sheet, frameAt(now, b.sheet, b.phase), X(b.x), up(b.lift), k * (b.extra ?? 1));
   }
   ctx.restore();
 
@@ -110,13 +116,13 @@ export function drawBasementCrowd(ctx, now, layout) {
     ctx.filter = "brightness(0.72)";
   }
   ctx.globalAlpha = 0.92;
-  drawSheet(ctx, "vomit", frameAt(now, "vomit"), 40, layout.floorY - 16);
-  drawSheet(ctx, "cups", frameAt(now, "cups"), 470, layout.floorY - 14);
-  drawSheet(ctx, "head", frameAt(now, "head"), 215, layout.floorY - 14);
-  drawSheet(ctx, "selfie", frameAt(now, "selfie"), SELFIE_LEFT, layout.floorY - SELFIE_FEET_UP, SELFIE_SHRINK);
-  drawSheet(ctx, "smokers", frameAt(now, "smokers"), 700, layout.deckY + 2);
+  drawSheet(ctx, "vomit", frameAt(now, "vomit"), X(40), up(16), k);
+  drawSheet(ctx, "cups", frameAt(now, "cups"), X(470), up(14), k);
+  drawSheet(ctx, "head", frameAt(now, "head"), X(215), up(14), k);
+  drawSheet(ctx, "selfie", frameAt(now, "selfie"), X(SELFIE_LEFT), up(SELFIE_FEET_UP), k * SELFIE_SHRINK);
+  drawSheet(ctx, "smokers", frameAt(now, "smokers"), X(700), layout.deckY + 2, k);
   ctx.restore();
   // the smoke is drawn at full strength in code, so the man's puffs stay visible
-  const sm = SIZE.smokers;
-  drawSmoke(ctx, 700 + SMOKE_MOUTH.x * sm, layout.deckY + 2 - FEET_ROW * sm + SMOKE_MOUTH.y * sm, now);
+  const sm = SIZE.smokers * k;
+  drawSmoke(ctx, X(700) + SMOKE_MOUTH.x * sm, layout.deckY + 2 - FEET_ROW * sm + SMOKE_MOUTH.y * sm, now);
 }

@@ -1,15 +1,20 @@
 // The Basement Party: a house-party basement with a stage, PA speakers and amps. Stairs at the far right
 // climb to a backyard deck with a bonfire. The deck is a second walkable level.
-import { STAGE_H } from "../types";
+import { STAGE_H, STAGE_W } from "../types";
 import basementBg from "../../assets/stages/basement-bg.webp";
 import { drawBasementCrowd } from "./basementCrowd";
 
-// painting 2172 x 724, drawn 1024 wide so it fills the screen width (about 0.47 scale, so the props sit
-// slightly smaller next to the fighters)
-export const BASEMENT_S = 1024 / 2172;
+// painting 2172 x 724. It is drawn at BASEMENT_K of the size that fills the screen width, so the whole level
+// (painting and crowd) sits a little smaller next to the fighters. The painting is centred, and the gap at each side
+// is the dark backdrop.
+export const BASEMENT_K = 0.9;
+export const BASEMENT_S = (STAGE_W / 2172) * BASEMENT_K;
 const PAINT_W = 2172 * BASEMENT_S;
 const PAINT_H = 724 * BASEMENT_S;
-export const BASEMENT_W = Math.round(PAINT_W);
+const PX0 = Math.round((STAGE_W - PAINT_W) / 2);
+export const BASEMENT_W = STAGE_W;
+// painting x to world x
+const wx = (px) => Math.round(PX0 + px * BASEMENT_S);
 const FLOOR_TOP = STAGE_H - 80;
 export const BASEMENT_FLOOR_Y = FLOOR_TOP;
 // the fighters stand on the painted floor at painting y 640 (the middle of the floor plane, not the back wall),
@@ -17,17 +22,17 @@ export const BASEMENT_FLOOR_Y = FLOOR_TOP;
 export const BASEMENT_BG_Y = FLOOR_TOP - 640 * BASEMENT_S;
 // the yard deck's surface is at painting y 262, starting at painting x 1330
 const DECK_TOP = Math.round(BASEMENT_BG_Y + 262 * BASEMENT_S);
-const DECK_LEFT = Math.round(1330 * BASEMENT_S);
+const DECK_LEFT = wx(1330);
 // a landing on the stairs (painting y 430) so the deck can be reached by a jump from the floor
 const STAIR_Y = Math.round(BASEMENT_BG_Y + 430 * BASEMENT_S);
-const STAIR_LEFT = Math.round(1420 * BASEMENT_S);
+const STAIR_LEFT = wx(1420);
 const STAIR_W = Math.round(110 * BASEMENT_S);
 
 // the bonfire in the yard (painting x 1800), flaring up from the deck surface
-export const BASEMENT_FIRE_X = Math.round(1800 * BASEMENT_S);
+export const BASEMENT_FIRE_X = wx(1800);
 export const BASEMENT_FIRE_Y = DECK_TOP;
 // the live PA cable on the floor in front of the stage (painting x 560 to 1040)
-export const BASEMENT_ZAP = { x1: Math.round(560 * BASEMENT_S), x2: Math.round(1040 * BASEMENT_S), floorY: FLOOR_TOP };
+export const BASEMENT_ZAP = { x1: wx(560), x2: wx(1040), floorY: FLOOR_TOP };
 
 const bgImg = typeof Image !== "undefined" ? new Image() : null;
 let bgReady = false;
@@ -56,9 +61,9 @@ function draw(ctx) {
   const iw = bgImg.naturalWidth;
   const ih = bgImg.naturalHeight;
   ctx.drawImage(bgImg, 0, 0, iw, 1, 0, 0, BASEMENT_W, BASEMENT_BG_Y + 1);
-  ctx.drawImage(bgImg, 0, 0, iw, ih, 0, BASEMENT_BG_Y, PAINT_W, PAINT_H);
+  ctx.drawImage(bgImg, 0, 0, iw, ih, PX0, BASEMENT_BG_Y, PAINT_W, PAINT_H);
   ctx.drawImage(bgImg, 0, ih - 1, iw, 1, 0, BASEMENT_BG_Y + PAINT_H - 1, BASEMENT_W, STAGE_H - (BASEMENT_BG_Y + PAINT_H) + 2);
-  drawBasementCrowd(ctx, Date.now(), { floorY: FLOOR_TOP, deckY: DECK_TOP });
+  drawBasementCrowd(ctx, Date.now(), { floorY: FLOOR_TOP, deckY: DECK_TOP, k: BASEMENT_K, px0: PX0 });
 }
 
 export const BASEMENT_STAGE = {
@@ -66,7 +71,7 @@ export const BASEMENT_STAGE = {
   name: "BASEMENT PARTY",
   worldW: BASEMENT_W,
   // fighters start on the basement floor, either side of the stage
-  spawn: [Math.round(700 * BASEMENT_S), Math.round(1000 * BASEMENT_S)],
+  spawn: [wx(700), wx(1000)],
   spawnFeet: FLOOR_TOP,
   // the fighter art has a few empty pixels under its feet; push it down so the feet sit on the painted floor
   spriteDrop: 6,
