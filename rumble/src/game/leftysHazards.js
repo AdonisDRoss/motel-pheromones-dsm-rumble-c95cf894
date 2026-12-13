@@ -525,13 +525,12 @@ export function makeLeftysHazards() {
   ];
 }
 
-// the alley's hazards: the vent over the grate, the live wire on the road, Earl at the storefront door and the sedan. No hanging sign
-// and no fire escape (the alley has neither).
+// the alley's hazards: the vent over the grate, the live wire on the road and the sedan. No hanging sign, no fire escape (the alley has
+// neither) and no Earl (the bouncer stays on Lefty's street only).
 export function makeAlleyHazards() {
   return [
     { kind: "vent", g: ALLEY, phase: "idle", t: 0, wait: pace(200), hit: [] },
     { kind: "wire", g: ALLEY, phase: "off", t: 0, wait: pace(300), hit: [] },
-    { kind: "earl", g: ALLEY, phase: "closed", t: 0, wait: pace(300), x: ALLEY.doorCx, dir: 1, hit: [], patron: null, lastPick: -1 },
     { kind: "sedan", g: ALLEY, t: 300, dir: -1, lane: "far", nextLane: "far", nextDir: 1, drive: false, warn: false, x: 0, hit: [] },
   ];
 }
