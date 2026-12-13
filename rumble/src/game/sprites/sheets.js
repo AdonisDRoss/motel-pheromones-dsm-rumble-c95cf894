@@ -1015,10 +1015,12 @@ const BUDDY_SHEETS = {
   walk: { url: buddyWalkImg, frames: 6, dur: 6, loop: true, w: 183, h: 227 },
   run: { url: buddyRunImg, frames: 6, dur: 5, loop: true, w: 194, h: 224 },
   dash: { url: buddyDashImg, frames: 4, dur: 4, loop: false, w: 234, h: 224 },
-  jumpStart: { url: buddyJumpStartImg, frames: 1, dur: 5, loop: false, w: 178, h: 220 },
-  jumpAir: { url: buddyJumpAirImg, frames: 3, dur: 7, loop: true, w: 182, h: 245 },
-  jump: { url: buddyJumpAirImg, frames: 3, dur: 7, loop: true, w: 182, h: 245 },
-  jumpLand: { url: buddyJumpLandImg, frames: 1, dur: 5, loop: false, w: 180, h: 220 },
+  // Air and landing sizes are matched to the 222 px standing figure (idle): the figure is 215 px in jumpStart, 216 in jumpLand and 240 in the
+  // air strip, so each gets a scale. Without it he grew back to full size when he landed.
+  jumpStart: { url: buddyJumpStartImg, frames: 1, dur: 5, loop: false, w: 178, h: 220, scale: 1.033 },
+  jumpAir: { url: buddyJumpAirImg, frames: 3, dur: 7, loop: true, w: 182, h: 245, scale: 0.925 },
+  jump: { url: buddyJumpAirImg, frames: 3, dur: 7, loop: true, w: 182, h: 245, scale: 0.925 },
+  jumpLand: { url: buddyJumpLandImg, frames: 1, dur: 5, loop: false, w: 180, h: 220, scale: 1.028 },
   block: { url: buddyBlockImg, frames: 2, dur: 8, loop: true, w: 195, h: 253 },
   crouch: { url: buddyCrouchImg, frames: 6, dur: 4, loop: false, w: 187, h: 234 },
   crouchEnter: { url: buddyCrouchEnterImg, frames: 2, dur: 4, loop: false, w: 180, h: 228 },
