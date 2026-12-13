@@ -668,7 +668,9 @@ const JOHNNY_SHEETS = {
   hitLight: { url: johnnyNewHitLightImg, frames: 2, dur: 6, loop: false, w: 160, h: 230 },
   hurt: { url: johnnyNewHitLightImg, frames: 2, dur: 6, loop: false, w: 160, h: 230 },
   hitHeavy: { url: johnnyNewHitHeavyImg, frames: 3, dur: 6, loop: false, w: 180, h: 233 },
-  knockdown: { url: johnnyNewKnockdownImg, frames: 4, dur: 7, loop: false, w: 154, h: 158 },
+  // the knockdown sheet was cut at about 0.68 of the art scale of his other strips (158 px tall against idle's 231; its first
+  // frame's figure is 148 px against idle's ~221). scale brings it back to that size, so he does not shrink as he falls.
+  knockdown: { url: johnnyNewKnockdownImg, frames: 4, dur: 7, loop: false, w: 154, h: 158, scale: 1.47 },
   down: { url: johnnyNewDownImg, frames: 2, dur: 24, loop: true, w: 287, h: 147 },
   getUp: { url: johnnyNewGetUpImg, frames: 3, dur: 7, loop: false, w: 257, h: 229 },
   tagIn: { url: johnnyNewTagInImg, frames: 3, dur: 6, loop: false, w: 205, h: 228 },
