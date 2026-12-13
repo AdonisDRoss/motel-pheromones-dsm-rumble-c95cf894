@@ -19,9 +19,11 @@ const BLEND_END = DUSK_END + BLEND_W;
 
 // the roof of the car we ride on: the fighters stand here. The car body runs from the roof to CAR_BOTTOM, and the ballast and
 // rails are below that.
-export const ROOF_Y = 375;
+export const ROOF_Y = 392;
 const FLOOR_TOP = ROOF_Y;
-const CAR_BOTTOM = 504;
+// the visible body of a car, from its roof to the bottom of its wheels, and the ballast and rails below it
+const CAR_BODY = 152;
+const CAR_BOTTOM = ROOF_Y + CAR_BODY;
 const TRACK_TOP = CAR_BOTTOM;
 
 // each city painting is 2172 wide. Its top 300 rows are the city (the painted track strip is cut off), drawn one screen-tile
@@ -31,9 +33,11 @@ const CITY_S = TILE_W / 2172;
 const CITY_H = 300 * CITY_S;
 const CITY_Y = FLOOR_TOP - CITY_H;
 
-// the cars are 800 x 198 files, drawn 520 x 129. Our car is at that size, its roof at ROOF_Y and its body down to CAR_BOTTOM.
-const CAR_W = 520;
-const CAR_H = 129;
+// the cars are 800 x 198 files. Each one is scaled so its visible body (roof to the bottom of its wheels, CAR_BODY) is the same
+// height: that puts every car's roof on ROOF_Y and its wheels on the rails, and a standing fighter (about 110 px) reads small against
+// them. CAR_LAYOUT gives, from the art, the file row where each car's roof starts (top) and how many rows its body runs (rows).
+const CAR_LAYOUT = { passenger: { top: 22, rows: 169 }, freight: { top: 8, rows: 187 } };
+const carScale = (name) => CAR_BODY / CAR_LAYOUT[name].rows;
 const COUPLER = 8;
 // our train: one car after another along the roof, repeating
 const OUR_CARS = ["passenger", "passenger", "freight", "passenger"];
@@ -73,8 +77,9 @@ const cars = {
   freight: loadImage(freightUrl),
 };
 
-const DUSK = { city: loadImage(duskBgUrl), sky: ["#0b1030", "#283a7d"] };
-const NIGHT = { city: loadImage(nightBgUrl), sky: ["#030511", "#040d44"] };
+// sky: the top colour, the colour at the city's base, and the colour down at the track
+const DUSK = { city: loadImage(duskBgUrl), sky: ["#0b1030", "#283a7d", "#141b40"] };
+const NIGHT = { city: loadImage(nightBgUrl), sky: ["#030511", "#040d44", "#02040d"] };
 
 // the city tiles are drawn mirrored every other tile, so the painting's two edges meet and the scroll never shows a seam
 function drawCity(ctx, city, off, x0, x1) {
@@ -99,17 +104,19 @@ function drawCity(ctx, city, off, x0, x1) {
   }
 }
 
-// our own cars, along the roof, static: the car body under the fighters
+// our own cars, along the roof, static: the car body under the fighters. The consist repeats, each car at its own width
 function drawOurCars(ctx, x0, x1) {
-  const step = CAR_W + COUPLER;
-  for (let i = Math.floor(x0 / step) - 1; i * step < x1; i++) {
-    if (i * step + CAR_W < x0) {
-      continue;
-    }
-    const name = OUR_CARS[((i % OUR_CARS.length) + OUR_CARS.length) % OUR_CARS.length];
-    const car = cars[name];
-    if (car.ready) {
-      ctx.drawImage(car.img, i * step, ROOF_Y, CAR_W, CAR_H);
+  const consistW = OUR_CARS.reduce((sum, name) => sum + 800 * carScale(name) + COUPLER, 0);
+  for (let n = Math.floor(x0 / consistW) - 1; n * consistW < x1; n++) {
+    let x = n * consistW;
+    for (const name of OUR_CARS) {
+      const s = carScale(name);
+      const w = 800 * s;
+      const car = cars[name];
+      if (car.ready && x + w > x0 && x < x1) {
+        ctx.drawImage(car.img, x, ROOF_Y - CAR_LAYOUT[name].top * s, w, 198 * s);
+      }
+      x += w + COUPLER;
     }
   }
 }
@@ -131,27 +138,29 @@ function drawTrack(ctx, t, x0, x1) {
     ctx.fillRect(x, p.y, p.s + 1, p.s);
   }
 
+  // the ties and rails sit at fixed offsets below the car bottom
+  const tieY = TRACK_TOP + 4;
   const tieOff = travel % TIE_GAP;
   ctx.fillStyle = "#4a3a2c";
   for (let x = -tieOff; x < TRAIN_W; x += TIE_GAP) {
     if (x + TIE_W >= x0 && x <= x1) {
-      ctx.fillRect(x, 508, TIE_W, 18);
+      ctx.fillRect(x, tieY, TIE_W, 18);
     }
   }
   ctx.fillStyle = "#6a5440";
   for (let x = -tieOff; x < TRAIN_W; x += TIE_GAP) {
     if (x + TIE_W >= x0 && x <= x1) {
-      ctx.fillRect(x, 508, TIE_W, 2);
+      ctx.fillRect(x, tieY, TIE_W, 2);
     }
   }
 
   // the far rail, then the near one a little lower and brighter
   ctx.fillStyle = "#6c747d";
-  ctx.fillRect(x0, 512, x1 - x0, 2);
+  ctx.fillRect(x0, TRACK_TOP + 8, x1 - x0, 2);
   ctx.fillStyle = "#c9d1d9";
-  ctx.fillRect(x0, 522, x1 - x0, 3);
+  ctx.fillRect(x0, TRACK_TOP + 18, x1 - x0, 3);
   ctx.fillStyle = "#15181d";
-  ctx.fillRect(x0, 525, x1 - x0, 1);
+  ctx.fillRect(x0, TRACK_TOP + 21, x1 - x0, 1);
 }
 
 function drawRoofEdge(ctx, x0, x1) {
@@ -172,14 +181,14 @@ function withAlpha(hex, a) {
 // one sky-and-city layer (dusk or night) over the visible x range
 function paintLayer(ctx, layer, t, x0, x1) {
   const sky = layer.sky;
-  ctx.fillStyle = sky[1];
-  ctx.fillRect(x0, -400, x1 - x0, STAGE_H + 800);
-
-  const skyGrad = ctx.createLinearGradient(0, 0, 0, CITY_Y + 1);
+  // the backdrop fills the screen from the top down to the track, with no separate panel behind the cars: the sky colour at the
+  // city's base, darkening down toward the track. The cars sit in front of it.
+  const skyGrad = ctx.createLinearGradient(0, 0, 0, TRACK_TOP);
   skyGrad.addColorStop(0, sky[0]);
-  skyGrad.addColorStop(1, sky[1]);
+  skyGrad.addColorStop(CITY_Y / TRACK_TOP, sky[1]);
+  skyGrad.addColorStop(1, sky[2]);
   ctx.fillStyle = skyGrad;
-  ctx.fillRect(x0, 0, x1 - x0, CITY_Y + 1);
+  ctx.fillRect(x0, -400, x1 - x0, TRACK_TOP + 400);
 
   if (layer.city.ready) {
     drawCity(ctx, layer.city, t * SPEED.city, x0, x1);
