@@ -1,10 +1,11 @@
 // The indoor bar (Lefty's inside): the bartender throws from behind the counter, two bottles at a time, one each way.
 // A throw is beer most of the time and water a quarter of the time. Beer hurts a fighter it hits, water heals one, and each
 // bottle smashes on the floor. The shelf above the bar drops a piece of junk when a fighter is knocked around the furniture.
-// The pawn shop: sludge drips from the ceiling beams and pools on the floor (a fighter who steps in is stuck for five seconds),
-// and a sword falls off the back wall onto the floor in front of the counter.
+// The pawn shop: the fridge door swings out of the cooler on the back wall, and drinks and food spill out.
 // A spilled item touches fighters only while it is falling: water, beans and bread heal, soda and the green bottle hurt,
-// and the crushed can, bag and box are junk. The fridge spill code is kept but is no longer placed in the pawn shop room.
+// and the crushed can, bag and box are junk.
+// The apartment above the pawn shop (no stage yet): sludge drips from the ceiling beams and pools on the floor (a fighter who steps
+// in is stuck for five seconds), and a sword falls off the back wall onto the floor in front of the counter.
 // Sprites: bar-bottle-a (beer bottle), bar-fridge-closed and bar-fridge-open (cut from the bottle and fridge sheets),
 // fridge-* (the drinks and food, cut from the drinks and food sheet; fridge-water is also the bartender's water bottle),
 // sludge-* (the puddles, drip and splash, cut from the sludge sheet), pawn-sword (cut from the sword sheet).
@@ -224,6 +225,10 @@ function warnMark(ctx, x, y, t) {
 // the hazards for one room: the bartender's throws in the bar, the fridge door in the pawn shop
 export function makeBarHazards(stageId) {
   if (stageId === "pawn-shop") {
+    return [{ kind: "bar-fridge", state: "idle", timer: Math.round(FRIDGE_CYCLE / 2), hit: [], items: [] }];
+  }
+  // the apartment room above the pawn shop: no stage uses this id yet, so nothing places these hazards
+  if (stageId === "apartment") {
     return [
       { kind: "pawn-sludge", timer: Math.round(SLUDGE_CYCLE / 2), drops: [], puddles: [], splashes: [] },
       { kind: "pawn-sword", state: "hang", timer: Math.round(SWORD_CYCLE / 2), x: SWORD_HANG.x, y: SWORD_HANG.y, angle: SWORD_TILT, hit: [] },

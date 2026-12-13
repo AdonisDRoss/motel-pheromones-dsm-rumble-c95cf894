@@ -17,7 +17,7 @@ import { STAGE_H, STAGE_W } from "./types";
 // stages with no hazards at all (the arena ring and the dojo); every other stage has its own set.
 const NO_HAZARD_STAGES = ["arena", "dojo"];
 const CRESTWOOD_IDS = ["crestwood", "crestwood-outside"];
-const ROOM_IDS = ["indoor-bar", "pawn-shop"];
+const ROOM_IDS = ["indoor-bar", "pawn-shop", "apartment"]; // "apartment" is the room above the pawn shop, once it has a stage
 export const stageHasHazards = (id) => !NO_HAZARD_STAGES.includes(id);
 
 const FLOOR_TOP = STAGE_H - 80;
@@ -339,7 +339,7 @@ export function drawHazards(ctx, list) {
   }
   if (ROOM_IDS.includes(WORLD.id)) {
     drawBarHazards(ctx, list);
-    // the pawn counter's front goes over the room, and the sludge and the sword are drawn after it so they fall in front of the counter
+    // the pawn counter's front is drawn again over the cooler, so the fridge's lower half stays behind the glass
     if (WORLD.id === "pawn-shop") {
       drawPawnCounterFront(ctx);
     }
