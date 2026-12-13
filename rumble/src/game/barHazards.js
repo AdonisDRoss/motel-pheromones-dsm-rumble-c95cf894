@@ -19,6 +19,7 @@ import { WORLD } from "./stages/current";
 import { holeAt } from "./floorBreak";
 import { floorLineY } from "./stages/floorLine";
 import { ROOM_S, ROOM_W, ROOM_X0, roomPt } from "./stages/roomPaint";
+import { APARTMENT_FLOOR_SPAN } from "./stages/Stage_13_Apartment";
 import { STAGE_H } from "./types";
 import bottleUpArt from "../assets/stages/bar-bottle-a.webp";
 import fridgeClosedArt from "../assets/stages/bar-fridge-closed.webp";
@@ -138,8 +139,9 @@ const JUNK_RESPAWN = 480; // frames before a dropped piece goes back on the shel
 
 // the pawn shop's sludge: the drips fall from the ceiling beams, and the pools are where they land
 const SLUDGE_TOP = 262; // the ceiling beams, world px
-const SLUDGE_X0 = ROOM_X0 + 90; // the drips fall between the side walls
-const SLUDGE_X1 = ROOM_X0 + ROOM_W - 90;
+// the drips fall over the apartment's open floor, between the TVs (so none lands on a TV's stand), 20 px in from each end
+const DRIP_X0 = APARTMENT_FLOOR_SPAN.lo + 20;
+const DRIP_X1 = APARTMENT_FLOOR_SPAN.hi - 20;
 const SLUDGE_CYCLE = pace(60); // a drip about every three seconds (the shared hazard pace)
 const SLUDGE_EVERY = 10; // every tenth drip leaves a puddle, so ten drips take about thirty seconds
 const SLUDGE_GRAV = 0.45;
@@ -157,6 +159,8 @@ const POOL_SIZES = [
   { w: 120, h: 38 },
   { w: 70, h: 22 },
 ];
+// the apartment's puddles are 0.6 of those sizes: the biggest is 36 px tall, so its back edge stays below the TVs' stands
+const APT_POOL_SIZES = POOL_SIZES.map((s) => ({ w: Math.round(s.w * 0.6), h: Math.round(s.h * 0.6) }));
 const POOL_STEPS = 32; // points around each pool's edge
 
 // the sword: its sprite is 1280 x 669, cut from a blade about 1400 px long, scaled so the blade is 110 world px
@@ -366,7 +370,7 @@ function tickItem(it, fighters, out) {
 function spawnDrop(hz) {
   hz.count = (hz.count || 0) + 1;
   hz.drops.push({
-    x: SLUDGE_X0 + Math.random() * (SLUDGE_X1 - SLUDGE_X0),
+    x: DRIP_X0 + Math.random() * (DRIP_X1 - DRIP_X0),
     y: SLUDGE_TOP,
     vy: 0,
     puddle: hz.count % SLUDGE_EVERY === 0,
@@ -374,10 +378,12 @@ function spawnDrop(hz) {
   });
 }
 
-function makePool(x) {
+// a new pool centred at x, from the sizes given. lo and hi bound its footprint: a pool that would reach past them slides in
+function makePool(x, sizes = POOL_SIZES, lo = -Infinity, hi = Infinity) {
   const r = Math.random();
-  const s = r < 0.4 ? POOL_SIZES[0] : r < 0.75 ? POOL_SIZES[1] : POOL_SIZES[2];
-  return { x, w: s.w, h: s.h, ph: [Math.random() * Math.PI * 2, Math.random() * Math.PI * 2], life: SLUDGE_PUDDLE_LIFE, hit: [] };
+  const s = r < 0.4 ? sizes[0] : r < 0.75 ? sizes[1] : sizes[2];
+  const cx = Math.max(lo + s.w / 2, Math.min(hi - s.w / 2, x));
+  return { x: cx, w: s.w, h: s.h, ph: [Math.random() * Math.PI * 2, Math.random() * Math.PI * 2], life: SLUDGE_PUDDLE_LIFE, hit: [] };
 }
 
 // the pools age. A fighter standing on the floor who steps into a pool in the half they are in is stuck; the pools in the other half wait.
@@ -436,7 +442,7 @@ function tickSludge(hz, fighters) {
         if (shop) {
           hz.shopPuddles.push(makePool(d.x));
         } else {
-          hz.puddles.push(makePool(d.x));
+          hz.puddles.push(makePool(d.x, APT_POOL_SIZES, APARTMENT_FLOOR_SPAN.lo, APARTMENT_FLOOR_SPAN.hi));
         }
       }
       if (shop) {
