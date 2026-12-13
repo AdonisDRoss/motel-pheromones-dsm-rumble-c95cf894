@@ -2,7 +2,8 @@
 //  studio:  - a crash cymbal comes down from the rig over the room, lands on the floor and lies there a moment
 //           - the mic stand by the drum kit tips over and sweeps across the floor toward the couch
 //           - a live cable on the floor by the amps sparks, then stays live
-//  lot:     - a car comes down the street from the right edge at road level, one pass at a time, knocking whoever is in its way
+//  lot:     - a car crosses the lot at road level, one pass every 15 seconds, knocking whoever is in its way. The passes alternate:
+//             right to left, then left to right, and so on
 //             (a placeholder drawn in code until the car sprite is wired: see drawCar)
 // Sizes are set in world px: props are a third to six tenths of a fighter (a standing fighter is about 122 px).
 import { applyHit, rectsOverlap } from "./fighter";
@@ -72,11 +73,15 @@ const CABLE_X1 = Math.round(STUDIO_ROOM_W * 0.181);
 // where the studio's props stand (world x), for the checks in the scratchpad test
 export const STUDIO_PROP_X = { cymbal: CYMBAL_X, mic: MIC_BASE_X, cable: CABLE_X1 };
 
-// the car: a pass across the lot from the right edge to the left, then a gap before the next one
-const CAR_CYCLE = pace(540);
+// the car: one pass every 15 seconds (900 frames at 60 a second), and the passes alternate direction. A pass is a warning
+// (CAR_WARN), then the drive (CAR_DRIVE frames across the lot), then the rest; the rest is what is left of the 15 seconds.
+const CAR_EVERY = 900;
 const CAR_WARN = 50;
 const CAR_SPEED = 9;
 const CAR_DMG = 10;
+const CAR_TRAVEL = STAGE_W + 40 + CAR_W; // from just off one edge of the lot to just off the other
+const CAR_DRIVE = Math.ceil(CAR_TRAVEL / CAR_SPEED);
+const CAR_REST = CAR_EVERY - CAR_WARN - CAR_DRIVE;
 
 // one hit per swing, the way the other stages' hazards hit
 function hitOnce(hz, box, fighters, out, spec) {
@@ -132,7 +137,7 @@ export function makeCrestwoodHazards(id) {
     ];
   }
   if (id === "crestwood-outside") {
-    return [{ kind: "crest-car", state: "off", timer: Math.round(CAR_CYCLE / 2), x: STAGE_W + 40, hit: [] }];
+    return [{ kind: "crest-car", state: "off", dir: -1, timer: CAR_REST, x: STAGE_W + 40, hit: [] }];
   }
   return [];
 }
@@ -248,11 +253,13 @@ function tickCable(hz, fighters, out) {
   }
 }
 
-// the car comes in from the right edge at road level and drives left across the lot, hitting whoever is in its way
+// the car drives across the lot at road level, hitting whoever is in its way. It comes from the right edge when dir is -1 (leftward)
+// and from the left edge when dir is 1 (rightward); each pass flips dir, so the passes alternate.
 function tickCar(hz, fighters, out) {
   hz.timer--;
+  const leftward = hz.dir < 0;
   if (hz.state === "off") {
-    hz.x = STAGE_W + 40;
+    hz.x = leftward ? STAGE_W + 40 : -CAR_W - 40;
     if (hz.timer <= 0) {
       hz.state = "warn";
       hz.timer = CAR_WARN;
@@ -263,17 +270,20 @@ function tickCar(hz, fighters, out) {
       hz.hit = [];
     }
   } else if (hz.state === "drive") {
-    hz.x -= CAR_SPEED;
+    hz.x += hz.dir * CAR_SPEED;
     hitOnce(hz, { x: hz.x, y: FLOOR_TOP - CAR_H, w: CAR_W, h: CAR_H }, fighters, out, {
       dmg: CAR_DMG,
       kb: 3,
-      angle: Math.PI + 0.35,
+      // knocked away from the way it drives: a leftward car sends them left (up), a rightward car sends them right
+      angle: leftward ? Math.PI + 0.35 : -0.35,
       fromX: hz.x + CAR_W / 2,
-      facing: -1,
+      facing: hz.dir,
     });
-    if (hz.x < -CAR_W) {
+    const gone = leftward ? hz.x < -CAR_W : hz.x > STAGE_W;
+    if (gone) {
+      hz.dir = -hz.dir;
       hz.state = "off";
-      hz.timer = CAR_CYCLE;
+      hz.timer = CAR_REST;
     }
   }
 }
@@ -388,7 +398,7 @@ function drawCar(ctx, hz) {
     return;
   }
   if (hz.state === "warn") {
-    warnMark(ctx, STAGE_W - 24, FLOOR_TOP - CAR_H - 8, hz.timer);
+    warnMark(ctx, hz.dir < 0 ? STAGE_W - 24 : 24, FLOOR_TOP - CAR_H - 8, hz.timer);
     return;
   }
   const x = hz.x;
@@ -396,6 +406,12 @@ function drawCar(ctx, hz) {
   const w = CAR_W;
   const h = CAR_H;
   ctx.save();
+  if (hz.dir > 0) {
+    // driving the other way: the same side view turned round, so the headlight still leads
+    ctx.translate(x + w / 2, 0);
+    ctx.scale(-1, 1);
+    ctx.translate(-(x + w / 2), 0);
+  }
   // body
   ctx.fillStyle = "#5b1d27";
   ctx.fillRect(x, y + h * 0.38, w, h * 0.4);

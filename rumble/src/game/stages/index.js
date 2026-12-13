@@ -21,7 +21,7 @@ import leftysThumb from "../../assets/stages/leftys-thumb.jpg";
 import lmnopThumb from "../../assets/stages/lmnop-thumb.jpg";
 
 export const STAGES = [
-  { ...LEFTYS_STAGE, thumb: leftysThumb, blurb: "Out front of Lefty's Live Music. Falling sign, steam vent, live wire, and Big Earl tossing drunks out the door." },
+  { ...LEFTYS_STAGE, thumb: leftysThumb, blurb: "Out front of Lefty's Live Music. Falling sign, steam vent, live wire." },
   { ...LMNOP_STAGE, thumb: lmnopThumb, blurb: "DIY warehouse venue + print shop. Watch the carousel press and the flash dryer." },
   { ...COOP_STAGE, thumb: coopThumb, blurb: "Skate shed punk venue. Look out for the skater dropping in off the half pipe." },
   { ...ARENA_STAGE, thumb: arenaThumb, blurb: "Boxing gym ring. Start in the ring; get knocked off the ropes and you drop to the gym floor." },

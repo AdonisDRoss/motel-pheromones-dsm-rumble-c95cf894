@@ -521,7 +521,6 @@ export function makeLeftysHazards() {
     { kind: "vent", g: OUTDOOR, phase: "idle", t: 0, wait: pace(200), hit: [] },
     { kind: "wire", g: OUTDOOR, phase: "off", t: 0, wait: pace(300), hit: [] },
     { kind: "girder", phase: "off", t: 0, wait: pace(360), hit: [] },
-    { kind: "earl", g: OUTDOOR, phase: "closed", t: 0, wait: pace(300), x: DOOR_CX, dir: 1, hit: [], patron: null, lastPick: -1 },
   ];
 }
 
