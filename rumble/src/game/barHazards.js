@@ -4,15 +4,19 @@
 // The pawn shop: the fridge door swings out of the cooler on the back wall, and drinks and food spill out.
 // A spilled item touches fighters only while it is falling: water, beans and bread heal, soda and the green bottle hurt,
 // and the crushed can, bag and box are junk.
-// The apartment above the pawn shop (Stage_13_Apartment): sludge drips from the ceiling beams and pools on the floor (a fighter who steps
-// in is stuck for five seconds). The sword code is kept in this file, but no stage places it now.
+// The pawn shop and the apartment above it are one level. The shop has the fridge. Sludge drips from the ceiling beams, and every
+// tenth drip leaves a puddle (a fighter who steps in is stuck for five seconds). A knock up into the shop's ceiling breaks the apartment
+// floor (floorBreak.js), and the drips that come down through that break pool on the shop floor instead. The sword code is kept in this
+// file, but no stage places it now.
 // Sprites: bar-bottle-a (beer bottle), bar-fridge-closed and bar-fridge-open (cut from the bottle and fridge sheets),
 // fridge-* (the drinks and food, cut from the drinks and food sheet; fridge-water is also the bartender's water bottle),
-// sludge-* (the puddles, drip and splash, cut from the sludge sheet), pawn-sword (cut from the sword sheet).
+// sludge-drip and sludge-splash (cut from the sludge sheet; the puddles are drawn in code, flat on the floor), pawn-sword (cut from the sword sheet).
 import { applyHit, rectsOverlap } from "./fighter";
 import { burstAt } from "./fx/particles";
 import { addTrauma } from "./fx/shake";
 import { pace } from "./hazardPace";
+import { WORLD } from "./stages/current";
+import { holeAt } from "./floorBreak";
 import { ROOM_S, ROOM_W, ROOM_X0, roomPt } from "./stages/roomPaint";
 import { STAGE_H } from "./types";
 import bottleUpArt from "../assets/stages/bar-bottle-a.webp";
@@ -26,9 +30,6 @@ import beansArt from "../assets/stages/fridge-can-beans.webp";
 import waterArt from "../assets/stages/fridge-water.webp";
 import sodaArt from "../assets/stages/fridge-soda.webp";
 import breadArt from "../assets/stages/fridge-bread.webp";
-import sludgeWideArt from "../assets/stages/sludge-puddle-wide.webp";
-import sludgeOvalArt from "../assets/stages/sludge-puddle-oval.webp";
-import sludgeRoundArt from "../assets/stages/sludge-puddle-round.webp";
 import sludgeDripArt from "../assets/stages/sludge-drip.webp";
 import sludgeSplashArt from "../assets/stages/sludge-splash.webp";
 import swordArt from "../assets/stages/pawn-sword.webp";
@@ -52,9 +53,6 @@ const ART = {
 const ready = (im) => im && im.complete && im.naturalWidth;
 
 const PAWN_ART = {
-  wide: load(sludgeWideArt),
-  oval: load(sludgeOvalArt),
-  round: load(sludgeRoundArt),
   drip: load(sludgeDripArt),
   splash: load(sludgeSplashArt),
   sword: load(swordArt),
@@ -137,12 +135,12 @@ const JUNK_FURN_X1 = 700;
 const JUNK_COOL = 60; // frames between drops
 const JUNK_RESPAWN = 480; // frames before a dropped piece goes back on the shelf
 
-// the pawn shop. Sludge drips from the ceiling beams and pools on the floor; a fighter who steps into a puddle is stuck for five seconds.
-// A sword hangs on the back wall and every so often falls off it onto the floor in front of the counter.
+// the pawn shop's sludge: the drips fall from the ceiling beams, and the pools are where they land
 const SLUDGE_TOP = 262; // the ceiling beams, world px
 const SLUDGE_X0 = ROOM_X0 + 90; // the drips fall between the side walls
 const SLUDGE_X1 = ROOM_X0 + ROOM_W - 90;
-const SLUDGE_CYCLE = pace(300); // a drip about every fifteen seconds (the shared hazard pace), give or take
+const SLUDGE_CYCLE = pace(60); // a drip about every three seconds (the shared hazard pace)
+const SLUDGE_EVERY = 10; // every tenth drip leaves a puddle, so ten drips take about thirty seconds
 const SLUDGE_GRAV = 0.45;
 const SLUDGE_PUDDLE_LIFE = pace(600); // a puddle lasts about thirty seconds
 const SLUDGE_PUDDLE_FADE = 60;
@@ -152,12 +150,13 @@ const DRIP_H = 22; // the drip sprite (84 x 142) at fighter scale
 const DRIP_W = DRIP_H * (84 / 142);
 const SPLASH_W = 26; // the splash sprite (95 x 107)
 const SPLASH_H = SPLASH_W * (107 / 95);
-// the puddle sprites, by share of drops: the wide pool, the oval one, and the small round one
-const PUDDLES = [
-  { im: PAWN_ART.wide, w: 200, h: 200 * (289 / 964) },
-  { im: PAWN_ART.oval, w: 120, h: 120 * (177 / 295) },
-  { im: PAWN_ART.round, w: 70, h: 70 * (125 / 143) },
+// the pools are drawn in code so they lie flat: each one's width and height on the floor (about a third as tall as wide)
+const POOL_SIZES = [
+  { w: 200, h: 60 },
+  { w: 120, h: 38 },
+  { w: 70, h: 22 },
 ];
+const POOL_STEPS = 32; // points around each pool's edge
 
 // the sword: its sprite is 1280 x 669, cut from a blade about 1400 px long, scaled so the blade is 110 world px
 const SWORD_K = 110 / 1400;
@@ -224,13 +223,11 @@ function warnMark(ctx, x, y, t) {
 
 // the hazards for one room: the bartender's throws in the bar, the fridge door in the pawn shop
 export function makeBarHazards(stageId) {
-  if (stageId === "pawn-shop") {
-    return [{ kind: "bar-fridge", state: "idle", timer: Math.round(FRIDGE_CYCLE / 2), hit: [], items: [] }];
-  }
-  // the apartment above the pawn shop (Stage_13_Apartment)
-  if (stageId === "apartment") {
+  // the pawn shop and the apartment above it are one level: the same fridge and drips are placed for either half
+  if (stageId === "pawn-shop" || stageId === "apartment") {
     return [
-      { kind: "pawn-sludge", timer: Math.round(SLUDGE_CYCLE / 2), drops: [], puddles: [], splashes: [] },
+      { kind: "bar-fridge", state: "idle", timer: Math.round(FRIDGE_CYCLE / 2), hit: [], items: [] },
+      { kind: "pawn-sludge", timer: Math.round(SLUDGE_CYCLE / 2), count: 0, drops: [], puddles: [], splashes: [], shopPuddles: [], shopSplashes: [] },
     ];
   }
   return [
@@ -363,36 +360,33 @@ function tickItem(it, fighters, out) {
   }
 }
 
-// the sludge: a drip falls from the beams and pools where it lands. Stepping into a puddle sticks the fighter for SLUDGE_STUCK frames.
+// the sludge: a drip falls from the beams every few seconds. Every tenth drip leaves a puddle where it lands; the others only splash.
+// A drip that comes down through a break in the apartment floor lands on the shop floor, and its puddle is there.
 function spawnDrop(hz) {
-  hz.drops.push({ x: SLUDGE_X0 + Math.random() * (SLUDGE_X1 - SLUDGE_X0), y: SLUDGE_TOP, vy: 0, done: false });
+  hz.count = (hz.count || 0) + 1;
+  hz.drops.push({
+    x: SLUDGE_X0 + Math.random() * (SLUDGE_X1 - SLUDGE_X0),
+    y: SLUDGE_TOP,
+    vy: 0,
+    puddle: hz.count % SLUDGE_EVERY === 0,
+    done: false,
+  });
 }
 
-function makePuddle(x) {
+function makePool(x) {
   const r = Math.random();
-  const p = r < 0.4 ? PUDDLES[0] : r < 0.75 ? PUDDLES[1] : PUDDLES[2];
-  return { x, im: p.im, w: p.w, h: p.h, life: SLUDGE_PUDDLE_LIFE, hit: [] };
+  const s = r < 0.4 ? POOL_SIZES[0] : r < 0.75 ? POOL_SIZES[1] : POOL_SIZES[2];
+  return { x, w: s.w, h: s.h, ph: [Math.random() * Math.PI * 2, Math.random() * Math.PI * 2], life: SLUDGE_PUDDLE_LIFE, hit: [] };
 }
 
-function tickSludge(hz, fighters) {
-  hz.timer--;
-  if (hz.timer <= 0) {
-    spawnDrop(hz);
-    hz.timer = Math.round(SLUDGE_CYCLE * (0.7 + Math.random() * 0.6));
-  }
-  for (const d of hz.drops) {
-    d.vy += SLUDGE_GRAV;
-    d.y += d.vy;
-    if (d.y >= FLOOR_TOP) {
-      d.done = true;
-      hz.puddles.push(makePuddle(d.x));
-      hz.splashes.push({ x: d.x, life: SLUDGE_SPLASH_LIFE });
-      burstAt(d.x, FLOOR_TOP, 2);
-    }
-  }
-  hz.drops = hz.drops.filter((d) => !d.done);
-  for (const p of hz.puddles) {
+// the pools age. A fighter standing on the floor who steps into a pool in the half they are in is stuck; the pools in the other half wait.
+function tickPools(pools, fighters, active) {
+  for (const p of pools) {
     p.life--;
+    if (!active) {
+      p.hit = [];
+      continue;
+    }
     // the pool's footprint on the floor, against the fighter's feet
     const box = { x: p.x - p.w * 0.42, y: FLOOR_TOP - p.h * 0.5, w: p.w * 0.84, h: p.h * 0.5 };
     for (const f of fighters) {
@@ -412,36 +406,121 @@ function tickSludge(hz, fighters) {
       f.stuckT = Math.max(f.stuckT || 0, SLUDGE_STUCK);
     }
   }
-  hz.puddles = hz.puddles.filter((p) => p.life > 0);
-  for (const s of hz.splashes) {
+  return pools.filter((p) => p.life > 0);
+}
+
+function tickSplashes(splashes) {
+  for (const s of splashes) {
     s.life--;
   }
-  hz.splashes = hz.splashes.filter((s) => s.life > 0);
+  return splashes.filter((s) => s.life > 0);
+}
+
+function tickSludge(hz, fighters) {
+  hz.timer--;
+  if (hz.timer <= 0) {
+    spawnDrop(hz);
+    hz.timer = Math.round(SLUDGE_CYCLE * (0.8 + Math.random() * 0.4));
+  }
+  const inApartment = WORLD.id === "apartment";
+  const inShop = WORLD.id === "pawn-shop";
+  for (const d of hz.drops) {
+    d.vy += SLUDGE_GRAV;
+    d.y += d.vy;
+    if (d.y >= FLOOR_TOP) {
+      d.done = true;
+      // a drip through a break in the apartment floor lands on the shop floor
+      const shop = !!holeAt(d.x);
+      if (d.puddle) {
+        if (shop) {
+          hz.shopPuddles.push(makePool(d.x));
+        } else {
+          hz.puddles.push(makePool(d.x));
+        }
+      }
+      if (shop) {
+        hz.shopSplashes.push({ x: d.x, life: SLUDGE_SPLASH_LIFE });
+      } else {
+        hz.splashes.push({ x: d.x, life: SLUDGE_SPLASH_LIFE });
+      }
+      if (shop ? inShop : inApartment) {
+        burstAt(d.x, FLOOR_TOP, 2);
+      }
+    }
+  }
+  hz.drops = hz.drops.filter((d) => !d.done);
+  hz.puddles = tickPools(hz.puddles, fighters, inApartment);
+  hz.shopPuddles = tickPools(hz.shopPuddles, fighters, inShop);
+  hz.splashes = tickSplashes(hz.splashes);
+  hz.shopSplashes = tickSplashes(hz.shopSplashes);
+}
+
+// a pool drawn in code, flat on the floor: a dark ellipse with a wobbly edge, a lighter lip and two glints on the surface
+function drawPool(ctx, p) {
+  const cx = p.x;
+  const cy = FLOOR_TOP + 4 - p.h / 2;
+  const rx = p.w / 2;
+  const ry = p.h / 2;
+  ctx.save();
+  ctx.globalAlpha = p.life < SLUDGE_PUDDLE_FADE ? p.life / SLUDGE_PUDDLE_FADE : 1;
+  ctx.beginPath();
+  for (let i = 0; i <= POOL_STEPS; i++) {
+    const a = (i / POOL_STEPS) * Math.PI * 2;
+    const k = 1 + 0.06 * Math.sin(3 * a + p.ph[0]) + 0.03 * Math.sin(5 * a + p.ph[1]);
+    const x = cx + Math.cos(a) * rx * k;
+    const y = cy + Math.sin(a) * ry * k;
+    if (i === 0) {
+      ctx.moveTo(x, y);
+    } else {
+      ctx.lineTo(x, y);
+    }
+  }
+  ctx.closePath();
+  const g = ctx.createLinearGradient(0, cy - ry, 0, cy + ry);
+  g.addColorStop(0, "#3a2c1a");
+  g.addColorStop(1, "#0c0a08");
+  ctx.fillStyle = g;
+  ctx.fill();
+  ctx.lineWidth = 1.5;
+  ctx.strokeStyle = "rgba(150,118,62,0.8)";
+  ctx.stroke();
+  ctx.fillStyle = "rgba(200,190,160,0.3)";
+  ctx.beginPath();
+  ctx.ellipse(cx - rx * 0.3, cy - ry * 0.25, rx * 0.22, ry * 0.2, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.beginPath();
+  ctx.ellipse(cx + rx * 0.35, cy - ry * 0.2, rx * 0.1, ry * 0.15, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.restore();
+}
+
+function drawSplashes(ctx, splashes) {
+  if (!ready(PAWN_ART.splash)) {
+    return;
+  }
+  for (const s of splashes) {
+    ctx.save();
+    ctx.globalAlpha = s.life / SLUDGE_SPLASH_LIFE;
+    ctx.drawImage(PAWN_ART.splash, s.x - SPLASH_W / 2, FLOOR_TOP - SPLASH_H + 2, SPLASH_W, SPLASH_H);
+    ctx.restore();
+  }
 }
 
 function drawSludge(ctx, hz) {
+  const shop = WORLD.id === "pawn-shop";
   if (ready(PAWN_ART.drip)) {
     for (const d of hz.drops) {
+      // in the apartment every drip is seen falling; in the shop only those coming down through a break
+      if (shop && !holeAt(d.x)) {
+        continue;
+      }
       ctx.drawImage(PAWN_ART.drip, d.x - DRIP_W / 2, d.y - DRIP_H, DRIP_W, DRIP_H);
     }
   }
-  for (const p of hz.puddles) {
-    if (!ready(p.im)) {
-      continue;
-    }
-    ctx.save();
-    ctx.globalAlpha = p.life < SLUDGE_PUDDLE_FADE ? p.life / SLUDGE_PUDDLE_FADE : 1;
-    ctx.drawImage(p.im, p.x - p.w / 2, FLOOR_TOP - p.h + 4, p.w, p.h);
-    ctx.restore();
+  for (const p of shop ? hz.shopPuddles : hz.puddles) {
+    drawPool(ctx, p);
   }
-  if (ready(PAWN_ART.splash)) {
-    for (const s of hz.splashes) {
-      ctx.save();
-      ctx.globalAlpha = s.life / SLUDGE_SPLASH_LIFE;
-      ctx.drawImage(PAWN_ART.splash, s.x - SPLASH_W / 2, FLOOR_TOP - SPLASH_H + 2, SPLASH_W, SPLASH_H);
-      ctx.restore();
-    }
-  }
+  drawSplashes(ctx, shop ? hz.shopSplashes : hz.splashes);
 }
 
 // the sword: it sways as it is about to go, falls off the wall (its centre drops and turns) and hits whoever is under it, then lies there for a while
@@ -603,7 +682,10 @@ export function tickBarHazards(list, fighters) {
     if (hz.kind === "bar-throw") {
       tickThrow(hz, fighters, out);
     } else if (hz.kind === "bar-fridge") {
-      tickFridge(hz, fighters, out);
+      // the fridge is in the pawn shop; out of sight in the apartment, its door waits
+      if (WORLD.id === "pawn-shop") {
+        tickFridge(hz, fighters, out);
+      }
     } else if (hz.kind === "bar-junk") {
       tickJunk(hz, fighters, out);
     } else if (hz.kind === "pawn-sludge") {
@@ -620,7 +702,9 @@ export function drawBarHazards(ctx, list) {
     if (hz.kind === "bar-throw") {
       drawThrow(ctx, hz);
     } else if (hz.kind === "bar-fridge") {
-      drawFridge(ctx, hz);
+      if (WORLD.id === "pawn-shop") {
+        drawFridge(ctx, hz);
+      }
     } else if (hz.kind === "bar-junk") {
       drawJunkShelf(ctx, hz);
     }
@@ -630,7 +714,7 @@ export function drawBarHazards(ctx, list) {
 // the spilled items, drawn after the pawn counter's front so they fly and land over the glass
 export function drawBarHazardsFront(ctx, list) {
   for (const hz of list) {
-    if (hz.kind === "bar-fridge" || hz.kind === "bar-junk") {
+    if (hz.kind === "bar-junk" || (hz.kind === "bar-fridge" && WORLD.id === "pawn-shop")) {
       drawSpill(ctx, hz);
     } else if (hz.kind === "pawn-sludge") {
       drawSludge(ctx, hz);

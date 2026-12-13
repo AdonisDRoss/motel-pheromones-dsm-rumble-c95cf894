@@ -8,10 +8,8 @@ import { DOJO_STAGE } from "./Stage_08_Dojo";
 import { CRESTWOOD_STAGE } from "./Stage_09_Crestwood";
 import { INDOOR_BAR_STAGE } from "./Stage_11_IndoorBar";
 import { PAWN_SHOP_STAGE } from "./Stage_12_PawnShop";
-import { APARTMENT_STAGE } from "./Stage_13_Apartment";
 import indoorBarThumb from "../../assets/stages/indoor-bar-thumb.jpg";
 import pawnShopThumb from "../../assets/stages/pawn-shop-thumb.jpg";
-import apartmentThumb from "../../assets/stages/apartment-thumb.jpg";
 import crestwoodThumb from "../../assets/stages/crestwood-thumb.jpg";
 import dojoThumb from "../../assets/stages/dojo-thumb.jpg";
 import basementThumb from "../../assets/stages/basement-thumb.jpg";
@@ -32,8 +30,7 @@ export const STAGES = [
   { ...DOJO_STAGE, thumb: dojoThumb, blurb: "Quiet training hall: tatami floor, shoji screens and a garden view. No hazards." },
   { ...CRESTWOOD_STAGE, thumb: crestwoodThumb, blurb: "Crestwood Studios recording room: drum kit, mixing desk and the EXIT door on the left wall." },
   { ...INDOOR_BAR_STAGE, thumb: indoorBarThumb, blurb: "Lefty's inside: the bar with its stools and jukebox. The bartender throws bottles from behind the counter, two at a time. Junk comes down off the shelf when someone gets knocked around the stools." },
-  { ...PAWN_SHOP_STAGE, thumb: pawnShopThumb, blurb: "The pawn shop: Stan behind the sales counter, guitars and TVs on the walls. The fridge door swings out." },
-  { ...APARTMENT_STAGE, thumb: apartmentThumb, blurb: "The apartment above the pawn shop: a wood-panelled living room with a couch, two TVs and a kitchen counter. Sludge drips from the ceiling and pools on the floor." },
+  { ...PAWN_SHOP_STAGE, thumb: pawnShopThumb, blurb: "The pawn shop: Stan behind the sales counter, guitars and TVs on the walls. The fridge door swings out. Knock someone up into the ceiling and they break through the floor into the apartment above, where sludge drips from the beams." },
 ];
 
 export function selectStage(id) {

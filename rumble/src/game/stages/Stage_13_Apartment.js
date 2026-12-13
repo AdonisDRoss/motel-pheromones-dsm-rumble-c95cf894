@@ -1,8 +1,10 @@
 // The apartment above the pawn shop: a wood-panelled living room with a couch, two TVs, a kitchen counter and a window at night.
-// The sludge drips are placed here (see barHazards.js, the "apartment" room). The two TVs show static.
+// It is the upper half of the pawn shop level, not a stage of its own: a knock up into the shop's ceiling breaks this floor
+// (floorBreak.js), and the sludge drips from the beams fall here. The two TVs show static.
 import { STAGE_H, STAGE_W } from "../types";
 import apartmentBg from "../../assets/stages/apartment-bg.webp";
 import { ROOM_FLOOR_TOP, ROOM_S, drawRoom, roomPt } from "./roomPaint";
+import { drawHoles } from "../floorBreak";
 
 const loadImage = (src) => {
   const img = typeof Image !== "undefined" ? new Image() : null;
@@ -52,6 +54,7 @@ function draw(ctx) {
   }
   drawRoom(ctx, bg.img, "#1a0f0a");
   drawStatic(ctx);
+  drawHoles(ctx);
 }
 
 export const APARTMENT_STAGE = {

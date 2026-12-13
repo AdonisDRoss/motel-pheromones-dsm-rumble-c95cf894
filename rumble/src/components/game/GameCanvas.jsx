@@ -12,7 +12,8 @@ import { attachDebugHotkey, isDebug, onDebugChange, toggleDebug } from "../../ga
 import { clearAllHandlers, emitHit, onBounce, onHit, onJump, onLand, onMeterFull, onSwing, onTag, onUltimate } from "../../game/events";
 import { FIGHTER_COLORS, ULT_BANNER_FRAMES, applyHit, drawFighter, getActiveHitbox, getHurtbox, rectsOverlap, updateFighter } from "../../game/fighter";
 import { tickEgoDrain } from "../../game/egoDrain";
-import { FIRST_BREAK, resetBreakout, tickBreakout } from "../../game/breakout";
+import { FIRST_BREAK, followBubble, resetBreakout, tickBreakout } from "../../game/breakout";
+import { drawSpeechBubble } from "../../game/speechBubble";
 import { tickOpenMic } from "../../game/openMic";
 import { tickCrashTest } from "../../game/crashTest";
 import { consumeHitstop, freeze, resetHitstop } from "../../game/fx/hitstop";
@@ -1166,6 +1167,11 @@ export function GameCanvas({ p1Roster = ["JT", "Hew", "Donny"], p2Roster = ["Jac
       drawStageFront(ctx, w.cam);
       for (const f of onstage) {
         if (drawsOverFront(f) && !dummyHidden(f)) drawFighter(ctx, f);
+      }
+      // the other fighter's line after a break: they say it above their head, then jump after the fighter who went through
+      const followed = w.live && !w.cine ? followBubble() : null;
+      if (followed) {
+        drawSpeechBubble(ctx, followed.fighter.x + followed.fighter.w / 2, followed.fighter.y - 8, followed.text, Math.min(1, followed.t / 8));
       }
       if (training && TRAINING.lesson && !w.cine) {
         const teacher = w.fighters.find((f) => f.isDummy);
