@@ -1084,7 +1084,7 @@ export function GameCanvas({ p1Roster = ["JT", "Hew", "Donny"], p2Roster = ["Jac
               const attackerFullBefore = attacker.meterFull;
               const targetFullBefore = target.meterFull;
               const blocked = applyHit(target, hb) === "blocked";
-              onHitLanded(attacker, target, hb.damage);
+              onHitLanded(attacker, target, hb.damage, blocked);
               const becameKO = hpBefore > 0 && target.hp <= 0;
               const isHeavy = hb.owner.attackKind === "heavy" || hb.owner.attackKind === "kick";
               emitHit({ x: hitX, y: hitY, weight: becameKO ? "ko" : isHeavy ? "heavy" : "jab", victim: target.id, kind: hb.owner.hitFx, blocked });

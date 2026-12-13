@@ -14,12 +14,15 @@ function addMeter(f, amount) {
   }
 }
 
-export function onHitLanded(attacker, target, damage) {
+export function onHitLanded(attacker, target, damage, blocked = false) {
   attacker.comboCount += 1;
   attacker.comboTimer = COMBO_WINDOW_FRAMES;
   const comboBonus = Math.min(8, (attacker.comboCount - 1) * 1.5);
   if (attacker.meterKind === "groove") {
-    addMeter(attacker, (damage * 1.4 + comboBonus) * meterGainOf(attacker.id));
+    // a blocked move builds no groove: only a move that lands fills the meter
+    if (!blocked) {
+      addMeter(attacker, (damage * 1.4 + comboBonus) * meterGainOf(attacker.id));
+    }
   } else {
     addMeter(attacker, damage * 1.6 * meterGainOf(attacker.id));
     attacker.idleFrames = 0;
