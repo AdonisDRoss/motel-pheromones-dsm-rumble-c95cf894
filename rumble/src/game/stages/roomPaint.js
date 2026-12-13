@@ -32,6 +32,10 @@ export function artWalls(room) {
 export const APARTMENT_WALLS = artWalls(PAWN_ROOM);
 // the pawn level's floor: the painting's front floor (painting y 624) sits on the fighters' feet
 export const PAWN_FLOOR_Y = roomPt(0, 624, PAWN_ROOM).y;
+// the apartment's floor is lower (painting y 680), so the fighters stand in front of the TV stands rather than on them. The sprite has
+// about 5 px of empty space under its feet, so the shoes are drawn about 15 painting px above this line: at about y 665, on the room's
+// front edge (the dark frame starts at about y 664) and in front of the left stand's base (y 648)
+export const APARTMENT_FLOOR_Y = roomPt(0, 680, PAWN_ROOM).y;
 export const ROOM_X0 = ROOM.X0;
 export const ROOM_Y0 = ROOM.Y0;
 export const ROOM_W = ROOM.W;

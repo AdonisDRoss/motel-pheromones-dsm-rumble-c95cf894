@@ -3,7 +3,7 @@
 // (floorBreak.js), and the sludge drips from the beams fall here. The two TVs blink white.
 import { STAGE_H, STAGE_W } from "../types";
 import apartmentBg from "../../assets/stages/apartment-bg.webp";
-import { APARTMENT_WALLS, PAWN_FLOOR_Y, PAWN_ROOM, drawRoom, roomPt } from "./roomPaint";
+import { APARTMENT_FLOOR_Y, APARTMENT_WALLS, PAWN_ROOM, drawRoom, roomPt } from "./roomPaint";
 import { drawHoles } from "../floorBreak";
 
 const loadImage = (src) => {
@@ -80,8 +80,8 @@ export const APARTMENT_STAGE = {
   walls: APARTMENT_WALLS,
   // the right fighter starts just past the kitchen TV's stand (painting x 1030)
   spawn: [APARTMENT_FLOOR_SPAN.lo + 12, roomPt(1030, 0, PAWN_ROOM).x + 6],
-  platforms: [{ x: 0, y: PAWN_FLOOR_Y, w: STAGE_W, h: STAGE_H - PAWN_FLOOR_Y, passThrough: false }],
-  spawnFeet: PAWN_FLOOR_Y,
+  platforms: [{ x: 0, y: APARTMENT_FLOOR_Y, w: STAGE_W, h: STAGE_H - APARTMENT_FLOOR_Y, passThrough: false }],
+  spawnFeet: APARTMENT_FLOOR_Y,
   platformIndex: { floor: 0 },
   draw,
   music: "pawnApartment",

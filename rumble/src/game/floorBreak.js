@@ -1,7 +1,7 @@
 // The pawn shop's floor break. A fighter knocked up into the shop's ceiling goes up through the apartment floor above it, and
 // the floor stays broken for the rest of the round: a hole in the apartment floor. Sludge that drips through a hole pools on the
 // shop floor instead of the apartment's (barHazards.js).
-import { APARTMENT_WALLS, PAWN_FLOOR_Y, PAWN_ROOM_S, ROOM_S } from "./stages/roomPaint";
+import { APARTMENT_FLOOR_Y, APARTMENT_WALLS, PAWN_ROOM_S, ROOM_S } from "./stages/roomPaint";
 import floorBreak0 from "../assets/stages/floor-break-0.webp";
 import floorBreak1 from "../assets/stages/floor-break-1.webp";
 import floorBreak2 from "../assets/stages/floor-break-2.webp";
@@ -65,6 +65,6 @@ export function drawHoles(ctx) {
     if (!ready(im)) {
       continue;
     }
-    ctx.drawImage(im, h.x - HOLE_W / 2, PAWN_FLOOR_Y + 4 - HOLE_H, HOLE_W, HOLE_H);
+    ctx.drawImage(im, h.x - HOLE_W / 2, APARTMENT_FLOOR_Y + 4 - HOLE_H, HOLE_W, HOLE_H);
   }
 }
