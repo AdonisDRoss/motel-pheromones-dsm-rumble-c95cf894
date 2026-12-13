@@ -8,12 +8,13 @@ import { drawCoopHazards, makeCoopHazards, tickCoopHazards } from "./coopHazards
 import { drawBridgeHazards, makeBridgeHazards, tickBridgeHazards } from "./bridgeHazards";
 import { drawLeftysHazards, makeLeftysHazards, tickLeftysHazards } from "./leftysHazards";
 import { drawBasementHazards, makeBasementHazards, tickBasementHazards } from "./basementHazards";
+import { drawCrestwoodHazards, makeCrestwoodHazards, tickCrestwoodHazards } from "./crestwoodHazards";
 import { pace } from "./hazardPace";
 import { STAGE_H, STAGE_W } from "./types";
 
 // stages with no hazards at all (the arena ring and the dojo); every other stage has its own set.
-// Crestwood has no hazard set yet (its hazards are still being designed), so it runs with none.
-const NO_HAZARD_STAGES = ["arena", "dojo", "crestwood", "crestwood-outside"];
+const NO_HAZARD_STAGES = ["arena", "dojo"];
+const CRESTWOOD_IDS = ["crestwood", "crestwood-outside"];
 export const stageHasHazards = (id) => !NO_HAZARD_STAGES.includes(id);
 
 const FLOOR_TOP = STAGE_H - 80;
@@ -72,6 +73,9 @@ export function makeHazards() {
   if (WORLD.id === "leftys") {
     return makeLeftysHazards();
   }
+  if (CRESTWOOD_IDS.includes(WORLD.id)) {
+    return makeCrestwoodHazards(WORLD.id);
+  }
   const suv = PLATFORMS[PLATFORM_INDEX.suv];
   const signX = Math.round(STAGE_W * 0.48);
   const ventX = Math.round(STAGE_W * 0.28);
@@ -119,6 +123,9 @@ export function tickHazards(list, fighters) {
   }
   if (WORLD.id === "leftys") {
     return tickLeftysHazards(list, fighters);
+  }
+  if (CRESTWOOD_IDS.includes(WORLD.id)) {
+    return tickCrestwoodHazards(list, fighters);
   }
   const out = [];
   for (const hz of list) {
@@ -315,6 +322,10 @@ export function drawHazards(ctx, list) {
     if (isDebug()) {
       drawHazardDebug(ctx, list);
     }
+    return;
+  }
+  if (CRESTWOOD_IDS.includes(WORLD.id)) {
+    drawCrestwoodHazards(ctx, list);
     return;
   }
   for (const hz of list) {

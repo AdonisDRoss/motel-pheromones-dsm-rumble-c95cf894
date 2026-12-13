@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { STAGES } from "../../game/stages";
 
 const DISPLAY = "Bangers, Impact, sans-serif";
@@ -8,6 +8,25 @@ const YELLOW = "hsl(52,100%,55%)";
 // Level select, shown after the fighters are picked.
 export function StageSelect({ onBack, onConfirm, initial = "leftys" }) {
   const [sel, setSel] = useState(Math.max(0, STAGES.findIndex((s) => s.id === initial)));
+  // the level cards scroll sideways; the selected one is kept in view
+  const rowRef = useRef(null);
+  const cardRefs = useRef([]);
+  useEffect(() => {
+    const row = rowRef.current;
+    const card = cardRefs.current[sel];
+    if (!row || !card) {
+      return;
+    }
+    const left = card.offsetLeft - (row.clientWidth - card.offsetWidth) / 2;
+    row.scrollTo({ left: Math.max(0, left), behavior: "smooth" });
+  }, [sel]);
+  // a mouse wheel moves along the row
+  const onWheel = (e) => {
+    const row = rowRef.current;
+    if (row && Math.abs(e.deltaY) > Math.abs(e.deltaX)) {
+      row.scrollLeft += e.deltaY;
+    }
+  };
   useEffect(() => {
     const onKey = (e) => {
       if (["ArrowLeft", "KeyA"].includes(e.code)) {
@@ -36,8 +55,8 @@ export function StageSelect({ onBack, onConfirm, initial = "leftys" }) {
       <div style={{ fontFamily: DISPLAY, fontSize: "clamp(18px, 4.6vh, 26px)", letterSpacing: 1 }}>PICK YOUR STAGE</div>
       <div style={{ width: 80 }} />
     </div>
-    <div style={{ flex: 1, minHeight: 0, display: "flex", gap: "3%", alignItems: "center", justifyContent: "center", padding: "2% 4%" }}>
-      {STAGES.map((s, i) => <button key={s.id} type="button" onClick={() => sel === i ? onConfirm(s.id) : setSel(i)} onDoubleClick={() => onConfirm(s.id)} style={{ flex: 1, maxWidth: 440, minWidth: 0, background: "rgba(10,8,20,0.9)", border: `4px solid ${sel === i ? YELLOW : "rgba(245,240,225,0.25)"}`, borderRadius: 8, padding: 0, overflow: "hidden", cursor: "pointer", transform: sel === i ? "scale(1.04)" : "none", boxShadow: sel === i ? `0 0 0 3px ${PINK}` : "none", transition: "transform 0.12s", textAlign: "left" }}>
+    <div ref={rowRef} onWheel={onWheel} style={{ position: "relative", flex: 1, minHeight: 0, display: "flex", gap: "3%", alignItems: "center", justifyContent: "safe center", padding: "2% 4%", overflowX: "auto", overflowY: "hidden", scrollbarWidth: "thin", scrollbarColor: `${YELLOW} transparent` }}>
+      {STAGES.map((s, i) => <button key={s.id} ref={(el) => { cardRefs.current[i] = el; }} type="button" onClick={() => sel === i ? onConfirm(s.id) : setSel(i)} onDoubleClick={() => onConfirm(s.id)} style={{ flex: "0 0 auto", width: "clamp(220px, 40vw, 400px)", background: "rgba(10,8,20,0.9)", border: `4px solid ${sel === i ? YELLOW : "rgba(245,240,225,0.25)"}`, borderRadius: 8, padding: 0, overflow: "hidden", cursor: "pointer", transform: sel === i ? "scale(1.04)" : "none", boxShadow: sel === i ? `0 0 0 3px ${PINK}` : "none", transition: "transform 0.12s", textAlign: "left" }}>
           <div style={{ position: "relative", width: "100%", height: "clamp(70px, 36vh, 248px)", overflow: "hidden" }}>
             <img src={s.thumb} alt={s.name} style={{ width: "100%", height: "100%", objectFit: "cover", display: "block", filter: sel === i ? "none" : "saturate(0.5) brightness(0.7)" }} />
           </div>

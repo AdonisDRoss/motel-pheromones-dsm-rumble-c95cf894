@@ -1,5 +1,5 @@
 // Crestwood Studios: a recording room with a green wall, a drum kit, a mixing desk and a couch.
-// The studio painting fills the 1024-wide world and the wood floor is the fighting floor.
+// The studio painting is drawn at the fighters' scale (crestwoodPaint.js), with the wood floor as the fighting floor.
 // The studio's EXIT door on the left wall is drawn over with the door sprite: shut, cracked, then open
 // (crestwood-door-0/1/2). breakout.js changes the door's frame when a fighter is knocked through it.
 import { STAGE_H, STAGE_W } from "../types";
@@ -7,12 +7,7 @@ import crestwoodBg from "../../assets/stages/crestwood-bg.webp";
 import doorClosed from "../../assets/stages/crestwood-door-0.webp";
 import doorCracked from "../../assets/stages/crestwood-door-1.webp";
 import doorOpen from "../../assets/stages/crestwood-door-2.webp";
-
-const PAINT_W = 1672;
-const PAINT_H = 941;
-// world px per painting px (the painting is 1024 wide, so it is 576 tall, the full world height)
-const S = STAGE_W / PAINT_W;
-const FLOOR_TOP = STAGE_H - 80;
+import { FLOOR_TOP, PAINT_S, PAINT_X, PAINT_Y, drawCrestPainting } from "./crestwoodPaint";
 
 // the studio door in the painting (outer frame, the base sits on the back wall at y 577)
 const DOOR = { x: 75, y: 207, w: 153, h: 370 };
@@ -24,12 +19,12 @@ const FRAME_CX = 147.5;
 const FRAME_BOTTOM = 566;
 const FRAME_H = 520;
 const DOOR_K = DOOR.h / FRAME_H;
-const DOOR_LEFT = (DOOR.x + DOOR.w / 2 - FRAME_CX * DOOR_K) * S;
-const DOOR_TOP = (DOOR.y + DOOR.h - FRAME_BOTTOM * DOOR_K) * S;
-const DOOR_W = SPRITE_W * DOOR_K * S;
-const DOOR_H = SPRITE_H * DOOR_K * S;
+const DOOR_LEFT = PAINT_X + (DOOR.x + DOOR.w / 2 - FRAME_CX * DOOR_K) * PAINT_S;
+const DOOR_TOP = PAINT_Y + (DOOR.y + DOOR.h - FRAME_BOTTOM * DOOR_K) * PAINT_S;
+const DOOR_W = SPRITE_W * DOOR_K * PAINT_S;
+const DOOR_H = SPRITE_H * DOOR_K * PAINT_S;
 // world x of the door's right edge: a fighter knocked past it is at the door
-export const DOOR_EDGE_X = (DOOR.x + DOOR.w) * S;
+export const DOOR_EDGE_X = PAINT_X + (DOOR.x + DOOR.w) * PAINT_S;
 // the door's state, read by the draw below and changed by breakout.js: 0 closed, 1 cracked, 2 open (open stays open for the round)
 export const crestwoodDoor = { frame: 0 };
 
@@ -52,7 +47,7 @@ function draw(ctx) {
   ctx.fillStyle = "#0a0806";
   ctx.fillRect(-200, -200, STAGE_W + 400, STAGE_H + 400);
   if (bg.ready.ok) {
-    ctx.drawImage(bg.img, 0, 0, STAGE_W, STAGE_H);
+    drawCrestPainting(ctx, bg.img, { top: ["#050403", "#17120e"], bottom: "#0d0806" });
   }
   const door = doorImgs[crestwoodDoor.frame];
   if (door.ready.ok) {
