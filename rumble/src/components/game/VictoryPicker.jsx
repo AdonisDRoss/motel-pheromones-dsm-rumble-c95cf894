@@ -6,13 +6,14 @@ import titleArt from "../../assets/title.jpg";
 const SCENE_LIST = [
   { id: "JT", label: "JT", room: "Crestwood Studios" },
   { id: "Hew", label: "Hew", room: "Out of town, NOW LEAVING DES MOINES" },
-  { id: "Donny", label: "Donny", room: "The bar" },
+  { id: "Donny", label: "Donny", room: "Boxcar at sunset" },
   { id: "Stan Lee", label: "Stan", room: "The pawn shop" },
   { id: "Jackson", label: "Jackson", room: "Indy hallway" },
   { id: "Bird", label: "Bird", room: "Chicken coop" },
   { id: "Zach", label: "Zach", room: "Road trip" },
   { id: "Greg", label: "LMNOP", room: "Greg, Amber and Johnny" },
   { id: "Dummy", label: "Dummy", room: "The dojo" },
+  { id: "Halvorsen", label: "Halvorsen", room: "Office over Des Moines" },
 ];
 
 const PINK = "hsl(var(--hot-pink))";

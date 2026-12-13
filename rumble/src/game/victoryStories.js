@@ -10,8 +10,8 @@ const STORIES = {
     "He rode out of Des Moines with the skyline in his mirror and the low E still ringing in his chest. Somewhere past the city limits he stopped looking back. The road was the only groove he needed.",
   ],
   Donny: [
-    "Donny closed out the night at the bar like it was his own show. He told the story of the final round to anyone who would listen, and he told it better every time.",
-    "The bartender kept the drinks coming and slid him one on the house, with a wink. By last call he had a free round, a phone number on a napkin, and a tab he never meant to pay.",
+    "Donny didn't stay for the last call. He grabbed the Les Paul, hopped a freight at the edge of town, and pulled the boxcar door half shut behind him.",
+    "Somewhere past the grain elevators he sat in the open door and watched the sun go down over the fields. The train rolled on, and he played one slow song for nobody but the tracks.",
   ],
   "Stan Lee": [
     "Stan walked the trophy into the pawn shop. He didn't want the money for himself. He wanted a better kit and a van big enough to tour alone.",
@@ -40,6 +40,10 @@ const STORIES = {
   Johnny: [
     "Johnny won and went straight to the stage at LMNOP. He played a solo that ran six minutes, and the crew stood on the floor below him and roared.",
     "After the last note he signed a dozen T-shirts and tossed his pick into the crowd. Make noise. Break faces. Victory lap.",
+  ],
+  Halvorsen: [
+    "Halvorsen had the closure notices printed the morning after the tournament. A sign went up on every door that had ever put on a show: the bar, the skate shed, the studio, the pawn shop, the marquee.",
+    "From his office window he watched the street go quiet, the people on the benches with their heads down. He straightened his coat, turned away from the glass, and went back to the map on his wall.",
   ],
   Dummy: [
     "Everyone else went out to celebrate. Dummy went back to the dojo, turned on the lights over the tatami, and ran the drills once more.",
