@@ -35,6 +35,7 @@ Branch: `standalone-jsx-build`. Game source: `rumble/`. Pages serves `docs/`.
 - Spinning Uppercut (↓ → + B, `uppercut`): Donny's rising spin uppercut mechanics (startup 4, active 10, dmg 12, lifts him) with Buddy's own 4-frame sheet (`buddy/uppercut.webp`). The spinning guitar is frame 3.
 - Format C wind-up: `digitalWindup` (`buddy/digitalWindup.webp`, 4 frames, solid to ghost).
 - All three are cut to the 222 px standing height, so they need no per-sheet `scale`. Measured drawn heights: idle 107.7, spin kick 127.72, uppercut 150.59, wind-up 108.18. They follow the sheet heights (268, 316, 227 against idle's 226), so Buddy doesn't grow or shrink.
+- Sound (`game/audio/sfx.js`): grunts are `VOICES["Buddy Harley"]` = clips 12 and 13 (short, bright male clips, shared with Stan and Hew). The ultimate sound is Jackson's echo-pedal clip (`ULT_BY_FIGHTER`, shared with Jackson). Format C's wind-up plays the electric `special` clip (`emitSwing("special")` in `fighter.js`, mapped in `sfxSwing`). His other moves use the generic swing and impact sounds.
 - Peggy Sue (↑ + B jump-in, `peggySue`): cut from the 5-frame sheet, 363 px tall strip, standing body at the 222 px idle size.
 - Art prompts for the three new moves and the wind-up are in `tools/sprites/buddy-harley/PROMPTS.md` (Round 2).
 

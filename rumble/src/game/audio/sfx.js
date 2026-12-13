@@ -96,11 +96,14 @@ const VOICES = {
   Bird: ["01", "19"],
   Zach: ["07", "20"],
   Amber: ["f01", "f02", "f03", "f04", "f05", "f06", "f07"],
+  // Buddy Harley: the two short, bright male clips (0.33 to 0.35 s, 260 to 300 Hz) for a quick, light fighter. They are shared with Stan and Hew.
+  "Buddy Harley": ["12", "13"],
 };
 // ultimate sounds, one per fighter, played when they unleash their ultimate. "bell" is Stan's: it rings on
 // every bounce and every hit of Rolling Ruin (sfxBell), so he has no sound on unleashing.
 const ULTS = { dummy: ultDummy, zach: ultZach, hew: ultHew, donny: ultDonny, jt: ultJt, jackson: ultJackson, greg: ultGreg, johnny: ultJohnny, amber: ultAmber, bird: ultBird, halvorsen: ultHalvorsen, bell: ultBell };
-const ULT_BY_FIGHTER = { Dummy: "dummy", Zach: "zach", Hew: "hew", Donny: "donny", JT: "jt", Jackson: "jackson", Greg: "greg", Johnny: "johnny", Amber: "amber", Bird: "bird", Halvorsen: "halvorsen" };
+// Buddy Harley's ultimate uses Jackson's echo-pedal clip, the most digital sound in the pack (shared with Jackson)
+const ULT_BY_FIGHTER = { Dummy: "dummy", Zach: "zach", Hew: "hew", Donny: "donny", JT: "jt", Jackson: "jackson", Greg: "greg", Johnny: "johnny", Amber: "amber", Bird: "bird", Halvorsen: "halvorsen", "Buddy Harley": "jackson" };
 // fighting sound effects (synthesised, see scratchpad/sfx/make_sfx.py): swings as an attack starts, impacts when it lands,
 // plus jumps, landings, grabs, throws, specials, supers and blocks. Each keeps its synth as the fallback
 const FX = { "swing-light": fxSwingLight, "swing-heavy": fxSwingHeavy, "swing-kick": fxSwingKick, "punch-light": fxPunchLight, "punch-heavy": fxPunchHeavy, kick: fxKick, grab: fxGrab, throw: fxThrow, special: fxSpecial, super: fxSuper, jump: fxJump, land: fxLand, block: fxBlock, "door-break": fxDoorBreak };
@@ -375,7 +378,8 @@ export const sfxMeterFull = () => play("meterFull");
 export const sfxJump = () => playClip("fx:jump", "jump");
 export const sfxLand = () => playClip("fx:land", "land");
 // an attack starting: the swing for its kind (light, heavy or kick)
-export const sfxSwing = (kind) => playClip("fx:swing-" + kind);
+// "special" is the electric charge (Format C's wind-up), the same clip as a special
+export const sfxSwing = (kind) => (kind === "special" ? playClip("fx:special") : playClip("fx:swing-" + kind));
 // an attack landing: by what it was (kind: kick, grab, throw, special, ult, or a plain punch) and how hard (weight);
 // a blocked hit clacks instead
 export function sfxImpact(e) {

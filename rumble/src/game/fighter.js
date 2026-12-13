@@ -615,7 +615,9 @@ export function updateFighter(f, input) {
           f.attackKind = btn;
           // what this attack sounds like: a swing as it starts, then the impact when it lands (sfx.js)
           f.hitFx = rank === 4 ? "special" : rank === 5 ? "ult" : btn;
-          if (f.hitFx === "light" || f.hitFx === "heavy" || f.hitFx === "kick") {
+          if (m.digital) {
+            emitSwing("special"); // Format C: the electric charge, not a punch swing
+          } else if (f.hitFx === "light" || f.hitFx === "heavy" || f.hitFx === "kick") {
             emitSwing(f.hitFx);
           }
           f.move = m;
