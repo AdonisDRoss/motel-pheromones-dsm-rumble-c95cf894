@@ -1,8 +1,7 @@
 // Downtown Des Moines from the roof of a train: one run six screens long, over a river. It starts at dusk, the city goes dark across
 // a short blend, and the rest of the run is night. The fighters stand on the roof of the car they ride in, high on the screen. Behind
-// the cars is the river, calm water down to the track bed, which is gravel with the ties and rails across it. Each car is its own roof,
-// with a gap between cars where there is no roof: a fighter who walks off or jumps short falls through and comes back on the nearest
-// car. About a minute into the fight the water turns to storm water and it starts to rain. The hazard is the WESTCATE sign that rises
+// the cars is the river, calm water down to the track bed, which is gravel with the ties and rails across it. The cars touch, one roof
+// running along the train. About a minute into the fight the water turns to storm water and it starts to rain. The hazard is the WESTCATE sign that rises
 // above the roof every couple of screens (trainHazards.js).
 import { STAGE_H, STAGE_W } from "../types";
 import duskBgUrl from "../../assets/stages/train-bg-dusk.webp";
@@ -32,7 +31,7 @@ const TRACK_TOP = CAR_BOTTOM;
 // the ties and rails sit in the top RAIL_BAND rows of the track; the gravel texture starts under them so they cover its top edge
 const RAIL_BAND = 14;
 const GRAVEL_TOP = TRACK_TOP + RAIL_BAND;
-// the river's surface is level with the tops of the train's wheels: it shows below the wheels and through the gaps between cars
+// the river's surface is level with the tops of the train's wheels: it shows below the wheels
 const WHEEL_TOP = CAR_BOTTOM - 34;
 const WATER_H = TRACK_TOP - WHEEL_TOP;
 
@@ -47,20 +46,25 @@ const CITY_Y = FLOOR_TOP - CITY_H;
 // height: that puts every car's roof on ROOF_Y and its wheels on the rails, and a standing fighter (about 110 px) reads small against
 // them. CAR_LAYOUT gives, from the art, the file row where each car's roof starts (top) and how many rows its body runs (rows).
 const CAR_LAYOUT = { passenger: { top: 22, rows: 169 }, freight: { top: 8, rows: 187 } };
+// the margins either side of each car's upper body (its side walls, above the wheels) in its 800-px file, from the art. The cars are
+// placed by these edges so the side walls meet; the couplers under them overlap.
+const CAR_EDGE = { passenger: { l: 27, r: 22 }, freight: { l: 46, r: 32 } };
 const carScale = (name) => CAR_BODY / CAR_LAYOUT[name].rows;
 // our train: one car after another along the roof, repeating
 const OUR_CARS = ["passenger", "passenger", "freight", "passenger"];
-// a gap between cars has no roof: a fighter who walks off a car or jumps short falls through to the track, and comes back on
-// the nearest car (respawn below). A running jump clears it.
-const CAR_GAP = 80;
-// every car along the run, left to right, each one a roof of its own from x0 to x1
+// the cars touch: one car's side wall meets the next car's, so the roof runs on without a break. A gap set above 0 would put
+// a gap back between cars, where a fighter who walks off or jumps short falls through and comes back on the nearest car (respawn below).
+const CAR_GAP = 0;
+// every car along the run, left to right: x0 to x1 is its visible roof; dx and dw are where its image is drawn
 export const CARS = [];
-const CONSIST_W = OUR_CARS.reduce((sum, name) => sum + 800 * carScale(name) + CAR_GAP, 0);
+const bodyW = (name) => (800 - CAR_EDGE[name].l - CAR_EDGE[name].r) * carScale(name);
+const CONSIST_W = OUR_CARS.reduce((sum, name) => sum + bodyW(name) + CAR_GAP, 0);
 for (let n = 0; n * CONSIST_W < TRAIN_W; n++) {
   let x = n * CONSIST_W;
   for (const name of OUR_CARS) {
-    const w = 800 * carScale(name);
-    CARS.push({ name, x0: x, x1: x + w });
+    const s = carScale(name);
+    const w = bodyW(name);
+    CARS.push({ name, x0: x, x1: x + w, dx: x - CAR_EDGE[name].l * s, dw: 800 * s });
     x += w + CAR_GAP;
   }
 }
@@ -170,7 +174,7 @@ function drawOurCars(ctx, x0, x1) {
     const s = carScale(c.name);
     const car = cars[c.name];
     if (car.ready) {
-      ctx.drawImage(car.img, c.x0, ROOF_Y - CAR_LAYOUT[c.name].top * s, c.x1 - c.x0, 198 * s);
+      ctx.drawImage(car.img, c.dx, ROOF_Y - CAR_LAYOUT[c.name].top * s, c.dw, 198 * s);
     }
   }
 }
