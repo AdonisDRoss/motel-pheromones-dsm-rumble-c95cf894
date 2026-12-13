@@ -21,9 +21,10 @@ const owner = loadImage(ownerArt);
 // the owner: his sprite is 358 x 399, drawn 57 px tall (his head is about a third of the sprite)
 const OWNER_H = 57;
 const OWNER_W = (358 / 399) * OWNER_H;
-// the sales counter in painting px: its top edge and the front
-const COUNTER = { x: 510, y: 300, w: 280, h: 120 };
-const OWNER_PT = { x: 650, y: 300 };
+// the sales counter in painting px (the glass display counter in the middle of the room): its glass top is at y 375, its base at y 525.
+// Stan stands behind the seam between the two cases, so his head and shoulders show above the glass.
+const COUNTER = { x: 318, y: 375, w: 645, h: 150 };
+const OWNER_PT = { x: 640, y: 375 };
 
 function draw(ctx) {
   if (!bg.ready.ok) {
