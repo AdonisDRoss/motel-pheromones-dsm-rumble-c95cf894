@@ -132,7 +132,7 @@ This plays before every beam shot of Satellite Hijack, so he presses the watch o
 
 Status: Round 3 art delivered (hackVanish, hackReappear, skyLaser, laserTarget, laserImpact, cut to engine strips). watchPress prompt delivered, sheet not yet. The Satellite Hijack code (vanish, reappear, the two laser shots, each after a watch press) is not wired yet.
 
-### Projectile: Rubik's cube (`rubiksThrow` 4 frames, `rubiksCube` 4 frames): requested
+### Projectile: Rubik's cube (`rubiksThrow` 4 frames, `rubiksCube` 4 frames): delivered (cut, wired as ↓← + X)
 
 The projectile attack. Proposed slot: ↓ ← + X (the back-kick slot, not used by Buddy yet). The cube is a plain gray or white sprite, because the game paints its colours in code as it flies. Keep every sticker neutral.
 
@@ -144,7 +144,7 @@ The projectile attack. Proposed slot: ↓ ← + X (the back-kick slot, not used 
 
 > Pixel art of a 3x3 Rubik's-style puzzle cube, three-quarter view, tumbling in flight. Solid flat #00FF00 green background. One horizontal row of 4 frames, side by side, with a clear green gap between frames. Each frame is the same cube turned a further 30 degrees on its vertical axis, so it spins across the four frames. Every sticker is plain light gray or white (shading from #E8E8E8 to #B8B8B8), with dark gray (#4A4A4A) plastic gaps between the cubies. No colour anywhere. Thin dark outline, a soft white highlight on the top-left edge. The cube is about 70 px across at this scale (a third of his standing height at 222 px), centred in each frame. No shadow, no text, no border. 4 frames.
 
-### Ice block (`iceCube`, 3 frames): requested
+### Ice block (`iceCube`, 3 frames): delivered (cut, wired: drawn over a frozen fighter)
 
 The blue result of the Rubik's cube. It traps the opponent inside until Buddy hits them. The window in the middle is green so the figure shows through after the cut. The ice is opaque, so it does not need translucency.
 
