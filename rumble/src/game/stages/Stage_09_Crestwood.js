@@ -83,12 +83,21 @@ function draw(ctx) {
   drawDoorFx(ctx);
 }
 
+// the cropped room: the painting's left edge to the couch's wall (its right edge). The fight stays inside it, and the
+// camera frames just this part, so the dark strip past the couch never shows.
+const ROOM_L = STUDIO.X;
+const ROOM_R = Math.round(STUDIO.X + STUDIO.W);
+
 export const CRESTWOOD_STAGE = {
   id: "crestwood",
   name: "CRESTWOOD STUDIOS",
-  worldW: STAGE_W,
-  // fighters start on the wood floor, well apart from each other
-  spawn: [220, STAGE_W - 264],
+  worldW: ROOM_R,
+  // the room's walls: the painting's edges, inset a little (fighters can't walk out past them)
+  walls: { l: ROOM_L + 6, r: ROOM_R - 6 },
+  cameraTop: Math.round(STUDIO.Y),
+  cameraBottom: Math.round(STUDIO.Y + STUDIO.H) - 2,
+  // fighters start on the wood floor, well apart from each other, inside the room
+  spawn: [170, 430],
   // the wood floor is a platform, so fighters land on it instead of falling through
   platforms: [{ x: 0, y: FLOOR_TOP, w: STAGE_W, h: STAGE_H - FLOOR_TOP, passThrough: false }],
   platformIndex: { floor: 0 },
