@@ -188,5 +188,5 @@ export const INDOOR_BAR_STAGE = {
   platforms: [{ x: 0, y: ROOM_FLOOR_TOP, w: STAGE_W, h: STAGE_H - ROOM_FLOOR_TOP, passThrough: false }],
   platformIndex: { floor: 0 },
   draw,
-  music: "leftys",
+  music: "leftysInside",
 };

@@ -3,6 +3,7 @@
 // was blocked starts on the first input anywhere on the page.
 import titleTheme from "../../assets/audio/title-theme.mp3";
 import versusIntro from "../../assets/audio/versus-intro.mp3";
+import lastCoinStanding from "../../assets/audio/last-coin-standing.mp3";
 import leftysCecil from "../../assets/audio/leftys-cecil.mp3";
 import oneFinalHit from "../../assets/audio/one-final-hit.mp3";
 import skateShedSlam from "../../assets/audio/skate-shed-slam.mp3";
@@ -16,8 +17,10 @@ const TRACKS = {
   title: { url: titleTheme, volume: 0.55 },
   // versus intro (stage preview, VS, slams, taunts)
   intro: { url: versusIntro, volume: 0.5 },
-  // Lefty's: the rooftop, the bar and the alley (the Cecil master, with its spoken intro cut)
-  leftys: { url: leftysCecil, volume: 0.42 },
+  // Lefty's out front (the rooftop)
+  leftys: { url: lastCoinStanding, volume: 0.42 },
+  // Lefty's inside (the bar) and the alley: the Cecil master, with its spoken intro cut
+  leftysInside: { url: leftysCecil, volume: 0.42 },
   // LMNOP warehouse ("One Final Hit", count-in trimmed off)
   lmnop: { url: oneFinalHit, volume: 0.42 },
   coop: { url: skateShedSlam, volume: 0.42 },

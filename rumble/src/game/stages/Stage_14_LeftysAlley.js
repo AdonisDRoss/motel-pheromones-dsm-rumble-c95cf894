@@ -61,5 +61,5 @@ export const LEFTYS_ALLEY_STAGE = {
   platforms: [{ x: 0, y: FLOOR_TOP, w: STAGE_W, h: STAGE_H - FLOOR_TOP, passThrough: false }],
   platformIndex: { floor: 0 },
   draw,
-  music: "leftys",
+  music: "leftysInside",
 };
