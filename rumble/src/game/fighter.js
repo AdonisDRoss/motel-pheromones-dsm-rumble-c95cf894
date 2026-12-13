@@ -667,6 +667,10 @@ export function updateFighter(f, input) {
   if (f.vy > MAX_FALL) {
     f.vy = MAX_FALL;
   }
+  // a fall through a gap between cars is steered by its bounces (see bounceOffGround), not by friction
+  if (f.fallBounce) {
+    f.vx = f.fallBounce.vx;
+  }
   f.x += f.vx;
   // walking stops at the world edges; a fighter knocked back on a stage with edgeDrop can go over the edge and fall
   const finaleFree = !!f.move?.finale && f.attackCooldown > 0;
@@ -682,6 +686,7 @@ export function updateFighter(f, input) {
   const prevY = f.y;
   f.y += f.vy;
   let landed = false;
+  let groundHit = null;
   for (const p of PLATFORMS) {
     if (p.passThrough && (f.dropThrough > 0 || f.vy < 0) || !(f.x + f.w > p.x + 2 && f.x < p.x + p.w - 2)) {
       continue;
@@ -692,6 +697,9 @@ export function updateFighter(f, input) {
       f.y = p.y - f.h;
       f.vy = 0;
       landed = true;
+      if (p.ground) {
+        groundHit = p;
+      }
     }
   }
   if (landed) {
@@ -703,6 +711,11 @@ export function updateFighter(f, input) {
     f.onGround = true;
   } else {
     f.onGround = false;
+  }
+  if (groundHit) {
+    bounceOffGround(f, groundHit);
+  } else if (landed && f.fallBounce) {
+    endFallBounce(f);
   }
   if (f.y > STAGE_H + 200) {
     if (WORLD.respawn) {
@@ -720,6 +733,79 @@ export function updateFighter(f, input) {
     f.onGround = true;
     f.jumpsLeft = 1;
   }
+}
+
+// A fall through a gap between cars (the train): the track bed is a ground platform under the gap. The first landing hurts the
+// fighter and bounces them straight up. The next landing bounces them toward the nearest car roof; when they land on it they
+// lie a moment (the knockdown timer) and get up.
+const FALL_DAMAGE = 10;
+// how high the first bounce goes, and how far above a roof the second bounce's apex reaches (px)
+const FALL_UP = 60;
+const FALL_CLEAR = 60;
+const FALL_MAX_BOUNCES = 5;
+
+function bounceOffGround(f, ground) {
+  const g = profileFor(f.id).gravity;
+  if (!f.fallBounce) {
+    // first landing: the hurt, and straight back up
+    f.hp = Math.max(1, f.hp - FALL_DAMAGE);
+    f.damage += FALL_DAMAGE;
+    f.flashTimer = 6;
+    f.flashStage = "white";
+    f.damageOverlay = Math.min(1, f.damageOverlay + 0.1);
+    f.fallBounce = { bounces: 1, vx: 0 };
+    f.vy = -Math.sqrt(2 * g * FALL_UP);
+  } else {
+    f.fallBounce.bounces++;
+    const roof = nearestRoof(f);
+    if (f.fallBounce.bounces > FALL_MAX_BOUNCES || !roof) {
+      // they have not made it back: put them on the nearest car roof
+      const spot = WORLD.respawn ? WORLD.respawn(f) : null;
+      if (spot) {
+        f.x = spot.x;
+        f.y = spot.feet - f.h;
+      }
+      endFallBounce(f);
+      return;
+    }
+    // the bounce carries them over to the roof: far enough to overlap it when they come down through its level
+    const centre = f.x + f.w / 2;
+    const dir = roof.x + roof.w / 2 > centre ? 1 : -1;
+    const dist = dir > 0 ? roof.x + 2 - (f.x + f.w) : f.x - (roof.x + roof.w - 2);
+    const h = ground.y - roof.y + FALL_CLEAR;
+    const up = Math.sqrt(2 * g * h);
+    const flight = up / g + Math.sqrt((2 * FALL_CLEAR) / g);
+    f.fallBounce.vx = dir * Math.max(1.2, (Math.max(0, dist) + 8) / flight);
+    f.vy = -up;
+  }
+  f.onGround = false;
+  f.hitstun = Math.max(f.hitstun, 60);
+  f.invuln = Math.max(f.invuln, 8);
+}
+
+// the car roof nearest to the fighter (any platform that is not the ground)
+function nearestRoof(f) {
+  const centre = f.x + f.w / 2;
+  let best = null;
+  let bestDist = Infinity;
+  for (const p of PLATFORMS) {
+    if (p.ground) {
+      continue;
+    }
+    const d = centre < p.x ? p.x - centre : centre > p.x + p.w ? centre - (p.x + p.w) : 0;
+    if (d < bestDist) {
+      best = p;
+      bestDist = d;
+    }
+  }
+  return best;
+}
+
+// the fighter is back on a roof: they lie for a moment and then get up (the knockdown timer, which ends by itself)
+function endFallBounce(f) {
+  f.fallBounce = null;
+  f.floorTimer = GET_UP_FRAMES;
+  f.hitstun = Math.min(f.hitstun, 2);
 }
 
 // Johnny's Rampage: a step puts him around the opponent, on the side he started (rampSide) or the other side, facing them

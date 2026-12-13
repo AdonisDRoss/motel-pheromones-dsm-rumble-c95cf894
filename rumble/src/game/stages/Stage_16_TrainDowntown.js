@@ -72,7 +72,11 @@ for (let n = 0; n * CONSIST_W < TRAIN_W; n++) {
 const carCentre = (c) => (c.x0 + c.x1) / 2;
 // the WESTCATE sign's poles: the middle of three cars, so each pole stands on a roof and not in a gap
 export const SIGN_XS = [1, 4, 7].map((i) => carCentre(CARS[i]));
-const PLATFORMS_LIST = CARS.map((c) => ({ x: c.x0, y: FLOOR_TOP, w: c.x1 - c.x0, h: STAGE_H - FLOOR_TOP, passThrough: false }));
+// the roofs, then the track bed as ground under the whole run: a fighter who falls through a gap lands on it and bounces (fighter.js)
+const PLATFORMS_LIST = [
+  ...CARS.map((c) => ({ x: c.x0, y: FLOOR_TOP, w: c.x1 - c.x0, h: STAGE_H - FLOOR_TOP, passThrough: false })),
+  { x: 0, y: TRACK_TOP, w: TRAIN_W, h: STAGE_H - TRACK_TOP, passThrough: false, ground: true },
+];
 // a fighter who fell through a gap comes back on the roof of the car nearest to where they fell
 function respawn(f) {
   const mid = f.x + f.w / 2;
@@ -86,7 +90,7 @@ function respawn(f) {
 }
 
 // world px per second: the city is far off, the water drifts slowly and storm water faster, and the ties are closest
-const SPEED = { city: 12, water: 18, stormWater: 60, ties: 240 };
+const SPEED = { city: 16, water: 24, stormWater: 80, ties: 320 };
 const TIE_GAP = 40;
 const TIE_W = 14;
 
@@ -131,8 +135,9 @@ const NIGHT = { city: loadImage(nightBgUrl), sky: ["#030511", "#010206"], tint: 
 function drawTiled(ctx, img, tileW, x0, x1, y, h, off) {
   const iw = img.naturalWidth;
   const ih = img.naturalHeight;
-  for (let k = Math.floor((x0 + off) / tileW) - 1; k * tileW - off < x1; k++) {
-    const x = k * tileW - off;
+  // the picture scrolls right (the train runs left), so each tile sits off px to the right of its place
+  for (let k = Math.floor((x0 - off) / tileW) - 1; k * tileW + off < x1; k++) {
+    const x = k * tileW + off;
     if (x + tileW < x0) {
       continue;
     }
@@ -181,7 +186,7 @@ function drawOurCars(ctx, x0, x1) {
 }
 
 // the track bed: gravel from the rail line down to the bottom of the screen
-function drawGravel(ctx, x0, x1) {
+function drawGravel(ctx, x0, x1, off) {
   ctx.fillStyle = "#2a2521";
   ctx.fillRect(x0, TRACK_TOP, x1 - x0, STAGE_H - TRACK_TOP);
   if (!GRAVEL.ready) {
@@ -192,8 +197,8 @@ function drawGravel(ctx, x0, x1) {
   // the middle band of the photo, 64 rows, scaled to the bed's height with the same proportions
   const sy = 160;
   const sh = 64;
-  for (let k = Math.floor(x0 / GRAVEL_TILE_W) - 1; k * GRAVEL_TILE_W < x1; k++) {
-    const x = k * GRAVEL_TILE_W;
+  for (let k = Math.floor((x0 - off) / GRAVEL_TILE_W) - 1; k * GRAVEL_TILE_W + off < x1; k++) {
+    const x = k * GRAVEL_TILE_W + off;
     if (x + GRAVEL_TILE_W < x0) {
       continue;
     }
@@ -216,13 +221,13 @@ function drawTrack(ctx, t, x0, x1) {
   const travel = t * SPEED.ties;
   const tieOff = travel % TIE_GAP;
   ctx.fillStyle = "#4a3a2c";
-  for (let x = -tieOff; x < TRAIN_W; x += TIE_GAP) {
+  for (let x = tieOff - TIE_GAP; x < TRAIN_W; x += TIE_GAP) {
     if (x + TIE_W >= x0 && x <= x1) {
       ctx.fillRect(x, tieY, TIE_W, 12);
     }
   }
   ctx.fillStyle = "#6a5440";
-  for (let x = -tieOff; x < TRAIN_W; x += TIE_GAP) {
+  for (let x = tieOff - TIE_GAP; x < TRAIN_W; x += TIE_GAP) {
     if (x + TIE_W >= x0 && x <= x1) {
       ctx.fillRect(x, tieY, TIE_W, 2);
     }
@@ -237,13 +242,45 @@ function drawTrack(ctx, t, x0, x1) {
   ctx.fillRect(x0, TRACK_TOP + 13, x1 - x0, 1);
 }
 
+// the roof edge runs along each car's roof only, so the gap between two cars stays open
 function drawRoofEdge(ctx, x0, x1) {
-  ctx.fillStyle = "#3b414c";
-  ctx.fillRect(x0, FLOOR_TOP, x1 - x0, 3);
-  ctx.fillStyle = "#596170";
-  ctx.fillRect(x0, FLOOR_TOP, x1 - x0, 1);
-  ctx.fillStyle = "#1b1e25";
-  ctx.fillRect(x0, FLOOR_TOP + 3, x1 - x0, 5);
+  for (const c of CARS) {
+    const a = Math.max(c.x0, x0);
+    const b = Math.min(c.x1, x1);
+    if (b <= a) {
+      continue;
+    }
+    ctx.fillStyle = "#3b414c";
+    ctx.fillRect(a, FLOOR_TOP, b - a, 3);
+    ctx.fillStyle = "#596170";
+    ctx.fillRect(a, FLOOR_TOP, b - a, 1);
+    ctx.fillStyle = "#1b1e25";
+    ctx.fillRect(a, FLOOR_TOP + 3, b - a, 5);
+  }
+}
+
+// the connection between cars: a bellows under each open roof gap and a coupler at the wheels. The roof gap itself stays open,
+// so a fighter can still fall through it.
+function drawCouplers(ctx, x0, x1) {
+  const top = ROOF_Y + 14;
+  const bottom = CAR_BOTTOM - 22;
+  for (let i = 0; i + 1 < CARS.length; i++) {
+    const gx0 = CARS[i].x1;
+    const gx1 = CARS[i + 1].x0;
+    if (gx1 <= x0 || gx0 >= x1) {
+      continue;
+    }
+    ctx.fillStyle = "#2a2e38";
+    ctx.fillRect(gx0, top, gx1 - gx0, bottom - top);
+    ctx.fillStyle = "#1b1e25";
+    for (let x = gx0 + 5; x < gx1 - 4; x += 10) {
+      ctx.fillRect(x, top, 3, bottom - top);
+    }
+    ctx.fillStyle = "#3c424d";
+    ctx.fillRect(gx0 - 4, CAR_BOTTOM - 22, gx1 - gx0 + 8, 8);
+    ctx.fillStyle = "#585f6c";
+    ctx.fillRect((gx0 + gx1) / 2 - 6, CAR_BOTTOM - 18, 12, 6);
+  }
 }
 
 // "#rrggbb" to "rgba(r,g,b,a)"
@@ -361,8 +398,9 @@ function makeDraw() {
       blendNight(ctx, t, x0, x1, storm);
     }
     drawOurCars(ctx, x0, x1);
+    drawCouplers(ctx, x0, x1);
     drawRoofEdge(ctx, x0, x1);
-    drawGravel(ctx, x0, x1);
+    drawGravel(ctx, x0, x1, t * SPEED.ties);
     drawTrack(ctx, t, x0, x1);
   };
 }
