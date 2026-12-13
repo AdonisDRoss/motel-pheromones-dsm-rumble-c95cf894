@@ -53,8 +53,12 @@ const BACK_ROW = [
   { sheet: "passed", x: 930, lift: 34, phase: 200 },
 ];
 
-// the selfie girl stands behind the DJ booth: the booth covers her hips and legs, which her sprite cuts off
+// the selfie girl stands behind the DJ booth: her sprite is cut off at the shins, so her feet go at the booth's base
+// (the crates' bottom edge, 47 px above the floor line) and she is shrunk a little, further back. Her cut edge then
+// sits behind the booth instead of out on the floor.
 const SELFIE_LEFT = 836;
+const SELFIE_FEET_UP = 47;
+const SELFIE_SHRINK = 0.86;
 
 function frameAt(now, sheet, phase = 0) {
   return Math.floor((now + phase) / FRAME_MS[sheet]) % FRAMES;
@@ -109,7 +113,7 @@ export function drawBasementCrowd(ctx, now, layout) {
   drawSheet(ctx, "vomit", frameAt(now, "vomit"), 40, layout.floorY - 16);
   drawSheet(ctx, "cups", frameAt(now, "cups"), 470, layout.floorY - 14);
   drawSheet(ctx, "head", frameAt(now, "head"), 215, layout.floorY - 14);
-  drawSheet(ctx, "selfie", frameAt(now, "selfie"), SELFIE_LEFT, layout.floorY - 14);
+  drawSheet(ctx, "selfie", frameAt(now, "selfie"), SELFIE_LEFT, layout.floorY - SELFIE_FEET_UP, SELFIE_SHRINK);
   drawSheet(ctx, "smokers", frameAt(now, "smokers"), 700, layout.deckY + 2);
   ctx.restore();
   // the smoke is drawn at full strength in code, so the man's puffs stay visible
