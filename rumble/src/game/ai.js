@@ -89,7 +89,7 @@ const STYLES = {
   },
   // the final boss: never lets up. Closes the distance, presses forward, punishes every gap and throws in grabs
   Halvorsen: {
-    range: 80, patience: 6, block: 0.3, antiAir: 0.5, punish: 1, aggro: 0.95,
+    range: 80, patience: 6, block: 0.6, antiAir: 0.5, punish: 1, aggro: 0.95,
     close: [["jab3", 4], ["heavy", 3], ["kick", 2], ["grab", 2]],
     mid: [["walkIn", 4], ["jumpIn:kick", 3], ["special:heavy", 2], ["special:light", 2], ["kick", 2]],
     far: [["walkIn", 6], ["special:light", 2], ["jumpIn:light", 1]],
@@ -99,8 +99,8 @@ const STYLES = {
 
 // the final boss plays at this level whatever the player's CPU setting is: he reacts at once, makes his decisions fastest,
 // always presses forward, and fires his ultimate whenever he can. In the red third of his health he turns defensive and heals,
-// like any CPU (see tickAi)
-export const BOSS_DIFFICULTY = { id: "boss", label: "BOSS", react: 1.6, delay: 0, patience: 0.4, aggro: 1.5, ult: 1, slip: 0, chase: 1 };
+// like any CPU (see tickAi). smart: he also reads the fight (see the notes above habitShare)
+export const BOSS_DIFFICULTY = { id: "boss", label: "BOSS", react: 2.5, delay: 0, patience: 0.4, aggro: 1.5, ult: 1, slip: 0, chase: 1, smart: true };
 const BOSS_IDS = ["Halvorsen"];
 
 // the health bar's red third (under a third of max health): a CPU this hurt turns defensive. It guards about twice as often,
@@ -162,6 +162,27 @@ function defensivePick(adx, style) {
   return pickWeighted([["wait", 3], ...style.far.filter(([name]) => name !== "walkIn" && !name.startsWith("jumpIn:"))]);
 }
 
+// ---------- the final boss reads the fight ----------
+// Only the boss does these (BOSS_DIFFICULTY.smart). He keeps count of the attacks you throw, so he guards the one you lean on
+// (habitShare). He punishes nearly every recovery, follows a hit up at once with a jab, grabs you while you guard, techs a grab
+// aimed at him, and stays out of your ultimate's reach unless he is close enough to punish. The other CPUs keep their tables.
+const READ_MIN = 3; // attacks seen before he trusts the count
+const READ_KEEP = 8; // attacks he remembers
+const FOE_ULT_RANGE = ULT_RANGE + 30; // a melee ultimate reaches about 145 px centre to centre; a little margin on top
+const GUARD_GRAB_RANGE = 80; // a grab (a short walk, then the grab) reaches about this far centre to centre
+const PUNISH_RANGE = 130; // he punishes a recovery from this far; up close it's a heavy or a kick, further out a walk in
+const ZONE_PATIENCE = 30; // decisions he holds back from your ultimate's reach before he goes in anyway
+// the share of your recent attacks that are the same kind as the one you are throwing (0 until he has seen a few)
+function habitShare(brain, kind) {
+  const kinds = brain.foeKinds ?? [];
+  if (kinds.length < READ_MIN || !kind || kind === "none") {
+    return 0;
+  }
+  return kinds.filter((k) => k === kind).length / kinds.length;
+}
+// plans that don't carry him toward you
+const HOLDING = ["ultimate", "heal", "backOff", "block", "wait"];
+
 const rep = (n, frame) => Array.from({ length: n }, () => ({ ...frame }));
 
 // Builds a list of per-frame inputs. "fwd"/"back" are resolved against facing when played.
@@ -190,6 +211,9 @@ function buildPlan(name, style) {
       return [{ down: true }, press("lightPressed", { down: true }), ...rep(8, { down: true }), press("lightPressed", { down: true }), ...rep(10, {})];
     case "grab":
       return [...rep(4, { fwd: true }), press("grabPressed", { fwd: true }), ...rep(14, {})];
+    case "tech":
+      // a press of grab within 10 frames of a grab landing breaks it (fighter.js, techAge)
+      return [press("grabPressed"), ...rep(3, {})];
     case "ultimate":
       // fighter.js reads a tap of the ultimate button from specialTap (the CPU's specialHeld is always set now)
       return [press("specialPressed", { specialTap: true }), ...rep(30, {})];
@@ -410,6 +434,8 @@ export function tickAi(brain, selfTeam, enemyTeam, into) {
   const away = dx >= 0 ? "left" : "right";
   // the red third of its health bar
   const hurt = me.hp <= me.maxHp * HURT_FRAC;
+  // the boss reads the fight (see the notes above habitShare)
+  const smart = !!diff.smart;
 
   // holding someone: walk a beat, then finish with this fighter's favourite toss
   if (me.carrying) {
@@ -438,21 +464,47 @@ export function tickAi(brain, selfTeam, enemyTeam, into) {
   if (foeAttacking && brain.seenKey !== atkKey) {
     brain.seenKey = atkKey;
     brain.seenAt = brain.frame;
+    brain.foeKinds = [...(brain.foeKinds ?? []), foe.attackKind].slice(-READ_KEEP);
   }
   const noticed = brain.frame - (brain.seenAt ?? 0) >= diff.delay;
+  if (smart) {
+    // a hit lands: he follows it up at once with a jab, while the foe is still reeling
+    if (foe.hitstun === 0) {
+      brain.followedHit = false;
+    } else if (!brain.followedHit && !meBusy && me.blockstun === 0 && adx < 90) {
+      brain.followedHit = true;
+      brain.plan = buildPlan("jab3", style);
+    }
+    // you guard: a grab goes through a guard, so he grabs you (once for each guard)
+    if (!foe.blocking) {
+      brain.guardSeen = false;
+    } else if (!brain.guardSeen) {
+      brain.guardSeen = true;
+      if (!meBusy && !foeAttacking && adx < GUARD_GRAB_RANGE && Math.random() < 0.75) {
+        brain.plan = buildPlan("grab", style);
+      }
+    }
+  }
   if (!meBusy && brain.reactAt !== atkKey) {
+    // a block does nothing against a grab, so when he reads one coming he techs it instead
+    const foeGrab = smart && foeAttacking && foe.attackKind === "grab" && adx < 110;
     // one block roll per attack (rolling every frame made it block nearly always)
-    const blockRoll = foeAttacking && noticed && adx < 110 && foe.onGround && brain.blockRolled !== atkKey;
+    const blockRoll = foeAttacking && noticed && adx < 110 && foe.onGround && brain.blockRolled !== atkKey && !foeGrab;
     if (blockRoll) {
       brain.blockRolled = atkKey;
     }
-    if (blockRoll && Math.random() < chance(style.block * (hurt ? HURT_BLOCK : 1))) {
+    // he has seen you throw this kind of attack a lot: he guards it more
+    const habit = smart ? habitShare(brain, foe.attackKind) : 0;
+    if (foeGrab && Math.random() < 0.9) {
+      brain.plan = buildPlan("tech", style);
+      brain.reactAt = atkKey;
+    } else if (blockRoll && Math.random() < chance(style.block * (hurt ? HURT_BLOCK : 1) * (1 + habit))) {
       brain.plan = buildPlan("block", style);
       brain.reactAt = atkKey;
-    } else if (foeDiving && Math.random() < chance(style.antiAir) * 0.08) {
+    } else if (foeDiving && Math.random() < (smart ? 0.35 : chance(style.antiAir) * 0.08)) {
       brain.plan = buildPlan("jumpIn:light", style);
-    } else if (foeRecovering && !hurt && adx < 90 && Math.random() < chance(style.punish) * 0.25) {
-      brain.plan = buildPlan(adx < 60 ? "heavy" : "kick", style);
+    } else if (smart ? foeRecovering && adx < PUNISH_RANGE && Math.random() < 0.9 : foeRecovering && !hurt && adx < 90 && Math.random() < chance(style.punish) * 0.25) {
+      brain.plan = buildPlan(adx < 60 ? "heavy" : adx < 90 ? "kick" : "walkIn", style);
       brain.reactAt = foe.moveTotal + ":" + foe.attackKind;
     }
   }
@@ -503,6 +555,16 @@ export function tickAi(brain, selfTeam, enemyTeam, into) {
       choice = Math.random() < Math.min(0.95, style.aggro * diff.aggro) ? pickWeighted(style.mid) : pickWeighted([["wait", 2], ...style.mid]);
     } else {
       choice = pickWeighted(style.far);
+    }
+    // he keeps out of your ultimate's reach while you hold a full groove: no walking in (or a move that carries him in) unless
+    // he is cornered, and then he waits for you to come to him. After a while of that he goes in anyway.
+    const foeUltRange = foe.id === "JT" ? JT_ULT_RANGE : FOE_ULT_RANGE;
+    if (smart && adx >= foeUltRange) {
+      brain.zoneWait = 0;
+    }
+    if (smart && foe.meterFull && !foeAttacking && adx < foeUltRange && !HOLDING.includes(choice) && (brain.zoneWait ?? 0) < ZONE_PATIENCE) {
+      brain.zoneWait = (brain.zoneWait ?? 0) + 1;
+      choice = cornered ? "wait" : "backOff";
     }
     // don't spam the exact same plan back to back
     if (choice === brain.lastPlan && choice !== "walkIn" && choice !== "heal" && !(hurt && choice === "backOff") && Math.random() < 0.6) {
