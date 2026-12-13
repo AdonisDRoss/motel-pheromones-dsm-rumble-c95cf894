@@ -12,6 +12,7 @@ import bridgeTheme from "../../assets/audio/bridge-theme.mp3";
 import streetLogic from "../../assets/audio/street-logic.mp3";
 import chinatown from "../../assets/audio/chinatown.mp3";
 import crestwoodDowntown from "../../assets/audio/crestwood-downtown.mp3";
+import pawnChase from "../../assets/audio/pawn-chase.mp3";
 
 const TRACKS = {
   title: { url: titleTheme, volume: 0.55 },
@@ -34,6 +35,8 @@ const TRACKS = {
   dojo: { url: chinatown, volume: 0.42 },
   // Crestwood Studios and the lot: "Downtown Pulse"
   crestwood: { url: crestwoodDowntown, volume: 0.42 },
+  // the pawn shop and the apartment above it (the floor breaks between them): "Chase"
+  pawnApartment: { url: pawnChase, volume: 0.42 },
 };
 
 let el = null;

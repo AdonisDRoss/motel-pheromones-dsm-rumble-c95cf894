@@ -84,5 +84,5 @@ export const APARTMENT_STAGE = {
   spawnFeet: PAWN_FLOOR_Y,
   platformIndex: { floor: 0 },
   draw,
-  music: "basement",
+  music: "pawnApartment",
 };
