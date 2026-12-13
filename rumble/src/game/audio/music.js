@@ -3,20 +3,21 @@
 // was blocked starts on the first input anywhere on the page.
 import titleTheme from "../../assets/audio/title-theme.mp3";
 import versusIntro from "../../assets/audio/versus-intro.mp3";
-import lastCoinStanding from "../../assets/audio/last-coin-standing.mp3";
+import leftysCecil from "../../assets/audio/leftys-cecil.mp3";
 import oneFinalHit from "../../assets/audio/one-final-hit.mp3";
 import skateShedSlam from "../../assets/audio/skate-shed-slam.mp3";
 import victoryAtDaybreak from "../../assets/audio/victory-at-daybreak.mp3";
 import bridgeTheme from "../../assets/audio/bridge-theme.mp3";
 import streetLogic from "../../assets/audio/street-logic.mp3";
 import chinatown from "../../assets/audio/chinatown.mp3";
+import crestwoodDowntown from "../../assets/audio/crestwood-downtown.mp3";
 
 const TRACKS = {
   title: { url: titleTheme, volume: 0.55 },
   // versus intro (stage preview, VS, slams, taunts)
   intro: { url: versusIntro, volume: 0.5 },
-  // Lefty's stage
-  leftys: { url: lastCoinStanding, volume: 0.42 },
+  // Lefty's: the rooftop, the bar and the alley (the Cecil master, with its spoken intro cut)
+  leftys: { url: leftysCecil, volume: 0.42 },
   // LMNOP warehouse ("One Final Hit", count-in trimmed off)
   lmnop: { url: oneFinalHit, volume: 0.42 },
   coop: { url: skateShedSlam, volume: 0.42 },
@@ -28,8 +29,8 @@ const TRACKS = {
   basement: { url: streetLogic, volume: 0.42 },
   // The Dojo (training and every mode that picks it)
   dojo: { url: chinatown, volume: 0.42 },
-  // Crestwood Studios (placeholder: shares the LMNOP track until a studio cue is picked)
-  crestwood: { url: oneFinalHit, volume: 0.42 },
+  // Crestwood Studios and the lot: "Downtown Pulse"
+  crestwood: { url: crestwoodDowntown, volume: 0.42 },
 };
 
 let el = null;
