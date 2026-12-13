@@ -10,9 +10,11 @@ export const ROOM_FLOOR_TOP = STAGE_H - 80;
 // the painting point that sits on the fighters' floor line (centre of the painting, at the floor)
 const ANCHOR = { x: 640, y: 560 };
 
-// a room: the painting at scale S, its anchor at the centre of the screen on the fighters' floor line
-export function makeRoom(S) {
-  return { S, X0: STAGE_W / 2 - ANCHOR.x * S, Y0: ROOM_FLOOR_TOP - ANCHOR.y * S, W: ROOM_PAINT_W * S, H: ROOM_PAINT_H * S };
+// a room: the painting at scale S, its anchor at the centre of the screen on the fighters' floor line. wide stretches the painting
+// sideways (1 is the painting as drawn). Its props are placed by the same stretched x, so they stay on their painted spots.
+export function makeRoom(S, wide = 1) {
+  const SX = S * wide;
+  return { S, SX, wide, X0: STAGE_W / 2 - ANCHOR.x * SX, Y0: ROOM_FLOOR_TOP - ANCHOR.y * S, W: ROOM_PAINT_W * SX, H: ROOM_PAINT_H * S };
 }
 
 // world px per painting px. 0.5 makes the doors about 1.1 standing fighters tall (0.68 made them 1.5), the same rule as the
@@ -21,7 +23,10 @@ export const ROOM_S = 0.5;
 export const ROOM = makeRoom(ROOM_S);
 // the pawn level (the shop and the apartment above it) is drawn at 0.36: its counter, fridge and TVs read smaller beside the fighters
 export const PAWN_ROOM_S = 0.36;
-export const PAWN_ROOM = makeRoom(PAWN_ROOM_S);
+// the pawn level is drawn 1.4 times wider than its painting (about as wide as Lefty's inside), so the shop and the apartment have
+// room for the fighters. This stands in until the wider art is made; the painting is stretched until then.
+export const PAWN_ROOM_WIDE = 1.4;
+export const PAWN_ROOM = makeRoom(PAWN_ROOM_S, PAWN_ROOM_WIDE);
 // the painting's left and right edges fade into the dark ground over this many world px (see drawRoom)
 export const ROOM_FADE = 36;
 // the walls of a room: where the visible art starts and ends, past the fade, so no fighter can stand in the black
@@ -43,7 +48,7 @@ export const ROOM_H = ROOM.H;
 
 // world position of a painting point, in the given room (Lefty's by default)
 export function roomPt(px, py, room = ROOM) {
-  return { x: room.X0 + px * room.S, y: room.Y0 + py * room.S };
+  return { x: room.X0 + px * room.SX, y: room.Y0 + py * room.S };
 }
 
 // the painting, drawn over a dark ground; its left, right and top edges fade into the ground colour
@@ -67,5 +72,5 @@ export function drawRoom(ctx, img, ground, room = ROOM) {
 // draws a piece of the painting again, over the characters that stand behind it (a counter front, say)
 export function drawRoomPart(ctx, img, px, py, pw, ph, room = ROOM) {
   const p = roomPt(px, py, room);
-  ctx.drawImage(img, px, py, pw, ph, p.x, p.y, pw * room.S, ph * room.S);
+  ctx.drawImage(img, px, py, pw, ph, p.x, p.y, pw * room.SX, ph * room.S);
 }

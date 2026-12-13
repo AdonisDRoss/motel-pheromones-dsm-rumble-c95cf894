@@ -94,8 +94,9 @@ const FRIDGE_X = roomPt(FRIDGE_PAINT.x, 0, PAWN_ROOM).x;
 const FRIDGE_BASE = roomPt(0, FRIDGE_PAINT.base, PAWN_ROOM).y;
 const FRIDGE_H = FRIDGE_PAINT.h * PAWN_ROOM.S;
 const FRIDGE_K = FRIDGE_H / FRIDGE_SPRITE_H;
-const FRIDGE_CLOSED_WORLD_W = FRIDGE_CLOSED_W * FRIDGE_K;
-const FRIDGE_OPEN_WORLD_W = FRIDGE_OPEN_W * FRIDGE_K;
+// the painting's fridge is stretched sideways with the pawn level (PAWN_ROOM_WIDE), so the fridge sprite is too
+const FRIDGE_CLOSED_WORLD_W = FRIDGE_CLOSED_W * FRIDGE_K * PAWN_ROOM.wide;
+const FRIDGE_OPEN_WORLD_W = FRIDGE_OPEN_W * FRIDGE_K * PAWN_ROOM.wide;
 const FRIDGE_CYCLE = pace(540);
 const FRIDGE_WARN = 45;
 const FRIDGE_OPEN = 70;
