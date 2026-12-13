@@ -40,6 +40,13 @@ function draw(ctx) {
   }
 }
 
+// the counter's front, drawn again over whatever stands behind the counter (the fridge hazard's lower half, say)
+export function drawPawnCounterFront(ctx) {
+  if (bg.ready.ok) {
+    drawRoomPart(ctx, bg.img, COUNTER.x, COUNTER.y, COUNTER.w, COUNTER.h);
+  }
+}
+
 export const PAWN_SHOP_STAGE = {
   id: "pawn-shop",
   name: "THE PAWN SHOP",
