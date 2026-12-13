@@ -1,7 +1,8 @@
-// Downtown Des Moines from the roof of a moving train, at dusk and at night. The roof is the floor.
-// The city scrolls slowly behind, a consist (loco, passenger, freight, passenger) passes on the next track, and the track
-// under the roof is drawn in code so the ties and rails race by. The hazard is the WESTCATE sign on the roof (trainHazards.js).
-import { STAGE_H } from "../types";
+// Downtown Des Moines from the roof of a moving train: one run six screens long. It starts at dusk, the city goes dark across a
+// short blend, and the rest of the run is night. The roof is the floor. The city scrolls slowly behind, a consist (loco, passenger,
+// freight, passenger) passes on the next track, and the track under the roof is drawn in code so the ties and rails race by.
+// The hazard is the WESTCATE sign that rises from behind the train every couple of screens (trainHazards.js).
+import { STAGE_H, STAGE_W } from "../types";
 import duskBgUrl from "../../assets/stages/train-bg-dusk.webp";
 import nightBgUrl from "../../assets/stages/train-bg-night.webp";
 import locoUrl from "../../assets/stages/train-car-loco.webp";
@@ -9,13 +10,19 @@ import passengerUrl from "../../assets/stages/train-car-passenger.webp";
 // the freight car with the "RC" spray tag on its side (the plain car is train-car-freight.webp)
 import freightUrl from "../../assets/stages/train-car-freight-graffiti.webp";
 
-export const TRAIN_W = 1024;
+// the run is six screens wide
+const TRAIN_W = 6144;
+// dusk up to DUSK_END, the city fades to night across BLEND_W, and it is night from BLEND_END on
+const DUSK_END = 2048;
+const BLEND_W = 512;
+const BLEND_END = DUSK_END + BLEND_W;
 // the roof of the train: the fighters stand here
 const FLOOR_TOP = STAGE_H - 80;
 
-// each city painting is 2172 wide. Its top 300 rows are the city (the painted track strip is cut off), drawn at the world's scale
-// and sitting on the roof line.
-const CITY_S = TRAIN_W / 2172;
+// each city painting is 2172 wide. Its top 300 rows are the city (the painted track strip is cut off), drawn one screen-tile
+// (TILE_W) wide and sitting on the roof line.
+const TILE_W = 1024;
+const CITY_S = TILE_W / 2172;
 const CITY_H = 300 * CITY_S;
 const CITY_Y = FLOOR_TOP - CITY_H;
 
@@ -35,11 +42,11 @@ const SPEED = { city: 12, cars: 150, ties: 240 };
 const TIE_GAP = 40;
 const TIE_W = 14;
 
-// fixed ballast stones, scrolling with the ties
+// fixed ballast stones, scrolling with the ties (the same density as the first one-screen version)
 const PEBBLES = [];
 let seed = 7;
 const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
-for (let i = 0; i < 90; i++) {
+for (let i = 0; i < Math.round((90 * TRAIN_W) / TILE_W); i++) {
   PEBBLES.push({
     x: rnd() * TRAIN_W,
     y: FLOOR_TOP + 12 + rnd() * (STAGE_H - FLOOR_TOP - 16),
@@ -66,37 +73,42 @@ const cars = {
   freight: loadImage(freightUrl),
 };
 
+const DUSK = { city: loadImage(duskBgUrl), sky: ["#0b1030", "#283a7d"] };
+const NIGHT = { city: loadImage(nightBgUrl), sky: ["#030511", "#040d44"] };
+
 // the city tiles are drawn mirrored every other tile, so the painting's two edges meet and the scroll never shows a seam
-function drawCity(ctx, city, off) {
+function drawCity(ctx, city, off, x0, x1) {
   const img = city.img;
   const iw = img.naturalWidth;
   const ih = img.naturalHeight;
-  const k0 = Math.floor(off / TRAIN_W);
-  for (let k = k0; k <= k0 + 1; k++) {
-    const x = k * TRAIN_W - off;
-    if (k % 2 === 0) {
-      ctx.drawImage(img, 0, 0, iw, ih, x, CITY_Y, TRAIN_W, CITY_H);
+  // tile k sits at k * TILE_W - off
+  for (let k = Math.floor((x0 + off) / TILE_W) - 1; k * TILE_W - off < x1; k++) {
+    const x = k * TILE_W - off;
+    if (x + TILE_W < x0) {
+      continue;
+    }
+    if (((k % 2) + 2) % 2 === 0) {
+      ctx.drawImage(img, 0, 0, iw, ih, x, CITY_Y, TILE_W, CITY_H);
     } else {
       ctx.save();
-      ctx.translate(x + TRAIN_W, 0);
+      ctx.translate(x + TILE_W, 0);
       ctx.scale(-1, 1);
-      ctx.drawImage(img, 0, 0, iw, ih, 0, CITY_Y, TRAIN_W, CITY_H);
+      ctx.drawImage(img, 0, 0, iw, ih, 0, CITY_Y, TILE_W, CITY_H);
       ctx.restore();
     }
   }
 }
 
-function drawCars(ctx, off) {
+function drawCars(ctx, off, x0, x1) {
   // the lead car's x: it moves left as off grows, and the consist wraps every period
-  const lead = TRAIN_W - (off % CONSIST_PERIOD);
-  for (let n = -1; n <= 0; n++) {
-    let x = lead + n * CONSIST_PERIOD;
-    if (x > TRAIN_W || x + CONSIST_LEN < 0) {
-      continue;
-    }
+  const lead0 = TRAIN_W - (off % CONSIST_PERIOD);
+  const nMin = Math.floor((x0 - lead0 - CONSIST_LEN) / CONSIST_PERIOD);
+  const nMax = Math.ceil((x1 - lead0) / CONSIST_PERIOD);
+  for (let n = nMin; n <= nMax; n++) {
+    let x = lead0 + n * CONSIST_PERIOD;
     for (const name of CONSIST) {
       const car = cars[name];
-      if (car.ready) {
+      if (car.ready && x + CAR_W > x0 && x < x1) {
         ctx.drawImage(car.img, x, CAR_BOTTOM - CAR_H, CAR_W, CAR_H);
       }
       x += CAR_W + COUPLER;
@@ -104,16 +116,19 @@ function drawCars(ctx, off) {
   }
 }
 
-function drawTrack(ctx, t) {
+function drawTrack(ctx, t, x0, x1) {
   const top = FLOOR_TOP + 8;
   ctx.fillStyle = "#2a2521";
-  ctx.fillRect(0, top, TRAIN_W, STAGE_H - top);
+  ctx.fillRect(x0, top, x1 - x0, STAGE_H - top);
 
   const travel = t * SPEED.ties;
   for (const p of PEBBLES) {
     let x = (p.x - (travel % TRAIN_W)) % TRAIN_W;
     if (x < 0) {
       x += TRAIN_W;
+    }
+    if (x < x0 - 4 || x > x1) {
+      continue;
     }
     ctx.fillStyle = p.dark ? "#1d1915" : "#3d3530";
     ctx.fillRect(x, p.y, p.s + 1, p.s);
@@ -122,29 +137,33 @@ function drawTrack(ctx, t) {
   const tieOff = travel % TIE_GAP;
   ctx.fillStyle = "#4a3a2c";
   for (let x = -tieOff; x < TRAIN_W; x += TIE_GAP) {
-    ctx.fillRect(x, 508, TIE_W, 18);
+    if (x + TIE_W >= x0 && x <= x1) {
+      ctx.fillRect(x, 508, TIE_W, 18);
+    }
   }
   ctx.fillStyle = "#6a5440";
   for (let x = -tieOff; x < TRAIN_W; x += TIE_GAP) {
-    ctx.fillRect(x, 508, TIE_W, 2);
+    if (x + TIE_W >= x0 && x <= x1) {
+      ctx.fillRect(x, 508, TIE_W, 2);
+    }
   }
 
   // the far rail, then the near one a little lower and brighter
   ctx.fillStyle = "#6c747d";
-  ctx.fillRect(0, 512, TRAIN_W, 2);
+  ctx.fillRect(x0, 512, x1 - x0, 2);
   ctx.fillStyle = "#c9d1d9";
-  ctx.fillRect(0, 522, TRAIN_W, 3);
+  ctx.fillRect(x0, 522, x1 - x0, 3);
   ctx.fillStyle = "#15181d";
-  ctx.fillRect(0, 525, TRAIN_W, 1);
+  ctx.fillRect(x0, 525, x1 - x0, 1);
 }
 
-function drawRoofEdge(ctx) {
+function drawRoofEdge(ctx, x0, x1) {
   ctx.fillStyle = "#3b414c";
-  ctx.fillRect(0, FLOOR_TOP, TRAIN_W, 3);
+  ctx.fillRect(x0, FLOOR_TOP, x1 - x0, 3);
   ctx.fillStyle = "#596170";
-  ctx.fillRect(0, FLOOR_TOP, TRAIN_W, 1);
+  ctx.fillRect(x0, FLOOR_TOP, x1 - x0, 1);
   ctx.fillStyle = "#1b1e25";
-  ctx.fillRect(0, FLOOR_TOP + 3, TRAIN_W, 5);
+  ctx.fillRect(x0, FLOOR_TOP + 3, x1 - x0, 5);
 }
 
 // "#rrggbb" to "rgba(r,g,b,a)"
@@ -153,58 +172,104 @@ function withAlpha(hex, a) {
   return `rgba(${(n >> 16) & 255},${(n >> 8) & 255},${n & 255},${a})`;
 }
 
-// sky: [top colour, colour at the painting's top edge]
-function makeDraw(city, sky) {
-  return function draw(ctx) {
-    ctx.fillStyle = sky[1];
-    ctx.fillRect(-200, -200, TRAIN_W + 400, STAGE_H + 400);
+// one sky-and-city layer (dusk or night) over the visible x range
+function paintLayer(ctx, layer, t, x0, x1) {
+  const sky = layer.sky;
+  ctx.fillStyle = sky[1];
+  ctx.fillRect(x0, -400, x1 - x0, STAGE_H + 800);
+
+  const skyGrad = ctx.createLinearGradient(0, 0, 0, CITY_Y + 1);
+  skyGrad.addColorStop(0, sky[0]);
+  skyGrad.addColorStop(1, sky[1]);
+  ctx.fillStyle = skyGrad;
+  ctx.fillRect(x0, 0, x1 - x0, CITY_Y + 1);
+
+  if (layer.city.ready) {
+    drawCity(ctx, layer.city, t * SPEED.city, x0, x1);
+    // the painting's top rows are not quite the sky colour: fade them into it so there is no seam
+    const fade = ctx.createLinearGradient(0, CITY_Y, 0, CITY_Y + 24);
+    fade.addColorStop(0, sky[1]);
+    fade.addColorStop(1, withAlpha(sky[1], 0));
+    ctx.fillStyle = fade;
+    ctx.fillRect(x0, CITY_Y, x1 - x0, 24);
+  }
+}
+
+// the night layer is painted into an offscreen canvas, faded in across the blend and composited over the dusk layer
+let blendCanvas = null;
+let blendCtx = null;
+
+function blendNight(ctx, t, x0, x1) {
+  const main = ctx.canvas;
+  if (!blendCanvas) {
+    blendCanvas = document.createElement("canvas");
+    blendCtx = blendCanvas.getContext("2d");
+  }
+  if (blendCanvas.width !== main.width || blendCanvas.height !== main.height) {
+    blendCanvas.width = main.width;
+    blendCanvas.height = main.height;
+  }
+  const b = blendCtx;
+  b.setTransform(1, 0, 0, 1, 0, 0);
+  b.clearRect(0, 0, blendCanvas.width, blendCanvas.height);
+  b.setTransform(ctx.getTransform());
+
+  const nx0 = Math.max(x0, DUSK_END);
+  b.save();
+  b.beginPath();
+  b.rect(nx0, -400, x1 - nx0, STAGE_H + 800);
+  b.clip();
+  paintLayer(b, NIGHT, t, nx0, x1);
+  b.restore();
+
+  // transparent where the blend starts, solid where it ends
+  b.globalCompositeOperation = "destination-in";
+  const fade = b.createLinearGradient(DUSK_END, 0, BLEND_END, 0);
+  fade.addColorStop(0, "rgba(0,0,0,0)");
+  fade.addColorStop(1, "rgba(0,0,0,1)");
+  b.fillStyle = fade;
+  b.fillRect(nx0, -400, x1 - nx0, STAGE_H + 800);
+  b.globalCompositeOperation = "source-over";
+
+  ctx.save();
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.drawImage(blendCanvas, 0, 0);
+  ctx.restore();
+}
+
+// the stage is drawn in world coordinates, over only the part the camera can see
+function makeDraw() {
+  return function draw(ctx, camera) {
     const t = (typeof performance !== "undefined" ? performance.now() : 0) / 1000;
+    const zoom = camera?.zoom ?? 1;
+    const cx = camera?.cx ?? TRAIN_W / 2;
+    const half = STAGE_W / (2 * zoom);
+    const x0 = Math.max(-400, cx - half - 80);
+    const x1 = Math.min(TRAIN_W + 400, cx + half + 80);
 
-    const skyGrad = ctx.createLinearGradient(0, 0, 0, CITY_Y + 1);
-    skyGrad.addColorStop(0, sky[0]);
-    skyGrad.addColorStop(1, sky[1]);
-    ctx.fillStyle = skyGrad;
-    ctx.fillRect(0, 0, TRAIN_W, CITY_Y + 1);
-
-    if (city.ready) {
-      drawCity(ctx, city, (t * SPEED.city) % (TRAIN_W * 2));
-      // the painting's top rows are not quite the sky colour: fade them into it so there is no seam
-      const fade = ctx.createLinearGradient(0, CITY_Y, 0, CITY_Y + 24);
-      fade.addColorStop(0, sky[1]);
-      fade.addColorStop(1, withAlpha(sky[1], 0));
-      ctx.fillStyle = fade;
-      ctx.fillRect(0, CITY_Y, TRAIN_W, 24);
+    if (x1 <= DUSK_END) {
+      paintLayer(ctx, DUSK, t, x0, x1);
+    } else if (x0 >= BLEND_END) {
+      paintLayer(ctx, NIGHT, t, x0, x1);
+    } else {
+      paintLayer(ctx, DUSK, t, x0, x1);
+      blendNight(ctx, t, x0, x1);
     }
-    drawCars(ctx, t * SPEED.cars);
-    drawRoofEdge(ctx);
-    drawTrack(ctx, t);
+    drawCars(ctx, t * SPEED.cars, x0, x1);
+    drawRoofEdge(ctx, x0, x1);
+    drawTrack(ctx, t, x0, x1);
   };
 }
 
-const DUSK_CITY = loadImage(duskBgUrl);
-const NIGHT_CITY = loadImage(nightBgUrl);
-
-export const TRAIN_DUSK_STAGE = {
-  id: "train_dusk",
-  name: "DOWNTOWN TRAIN: DUSK",
+export const TRAIN_STAGE = {
+  id: "train",
+  name: "DOWNTOWN TRAIN",
   worldW: TRAIN_W,
-  // fighters start on the roof, well apart
-  spawn: [220, TRAIN_W - 264],
+  // the fighters start together on the roof, and the camera follows them along the run
+  spawn: [220, 760],
   spawnFeet: FLOOR_TOP,
   platforms: [{ x: 0, y: FLOOR_TOP, w: TRAIN_W, h: STAGE_H - FLOOR_TOP, passThrough: false }],
   platformIndex: { floor: 0 },
-  draw: makeDraw(DUSK_CITY, ["#0b1030", "#283a7d"]),
-  music: "trainDowntown",
-};
-
-export const TRAIN_NIGHT_STAGE = {
-  id: "train_night",
-  name: "DOWNTOWN TRAIN: NIGHT",
-  worldW: TRAIN_W,
-  spawn: [220, TRAIN_W - 264],
-  spawnFeet: FLOOR_TOP,
-  platforms: [{ x: 0, y: FLOOR_TOP, w: TRAIN_W, h: STAGE_H - FLOOR_TOP, passThrough: false }],
-  platformIndex: { floor: 0 },
-  draw: makeDraw(NIGHT_CITY, ["#030511", "#040d44"]),
+  draw: makeDraw(),
   music: "trainDowntown",
 };

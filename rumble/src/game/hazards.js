@@ -18,7 +18,7 @@ import { STAGE_H, STAGE_W } from "./types";
 
 // stages with no hazards at all (the arena ring and the dojo); every other stage has its own set.
 const NO_HAZARD_STAGES = ["arena", "dojo"];
-const TRAIN_IDS = ["train_dusk", "train_night"]; // the downtown train (Stage_16): the WESTCATE sign on the roof
+const TRAIN_IDS = ["train"]; // the downtown train (Stage_16): the WESTCATE signs that rise from behind the roof
 const CRESTWOOD_IDS = ["crestwood", "crestwood-outside"];
 const ROOM_IDS = ["indoor-bar", "pawn-shop", "apartment"]; // "apartment" is the room above the pawn shop (Stage_13_Apartment)
 export const stageHasHazards = (id) => !NO_HAZARD_STAGES.includes(id);
