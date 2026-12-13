@@ -1,5 +1,5 @@
 // Crestwood Studios: a recording room with a green wall, a drum kit, a mixing desk and a couch.
-// The studio painting is drawn at the fighters' scale (crestwoodPaint.js), with the wood floor as the fighting floor.
+// The studio painting is drawn at its own scale (STUDIO_K, below), with the wood floor as the fighting floor.
 // The studio's EXIT door on the left wall is drawn over with the door sprite: shut, cracked, then open
 // (crestwood-door-0/1/2). breakout.js changes the door's frame when a fighter is knocked through it.
 import { STAGE_H, STAGE_W } from "../types";
@@ -7,7 +7,15 @@ import crestwoodBg from "../../assets/stages/crestwood-bg.webp";
 import doorClosed from "../../assets/stages/crestwood-door-0.webp";
 import doorCracked from "../../assets/stages/crestwood-door-1.webp";
 import doorOpen from "../../assets/stages/crestwood-door-2.webp";
-import { FLOOR_TOP, PAINT_S, PAINT_X, PAINT_Y, drawCrestPainting } from "./crestwoodPaint";
+import { FLOOR_TOP, drawCrestPainting, paintLayout } from "./crestwoodPaint";
+
+// the studio painting's scale. At the lot's 0.7 the studio door was 1.3 standing fighters tall and the props up to twice
+// a fighter; at 0.55 the door is about one standing fighter (124 px), so the room reads at the fighters' size.
+export const STUDIO_K = 0.55;
+const STUDIO = paintLayout(STUDIO_K);
+const PAINT_S = STUDIO.S;
+const PAINT_X = STUDIO.X;
+const PAINT_Y = STUDIO.Y;
 
 // the studio door in the painting (outer frame, the base sits on the back wall at y 577)
 const DOOR = { x: 75, y: 207, w: 153, h: 370 };
@@ -47,7 +55,7 @@ function draw(ctx) {
   ctx.fillStyle = "#0a0806";
   ctx.fillRect(-200, -200, STAGE_W + 400, STAGE_H + 400);
   if (bg.ready.ok) {
-    drawCrestPainting(ctx, bg.img, { top: ["#050403", "#17120e"], bottom: "#0d0806" });
+    drawCrestPainting(ctx, bg.img, { top: ["#050403", "#17120e"], bottom: "#0d0806" }, STUDIO);
   }
   const door = doorImgs[crestwoodDoor.frame];
   if (door.ready.ok) {
