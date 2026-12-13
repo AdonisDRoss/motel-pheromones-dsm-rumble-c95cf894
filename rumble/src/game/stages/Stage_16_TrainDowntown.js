@@ -1,7 +1,8 @@
-// Downtown Des Moines from the roof of a moving train: one run six screens long. It starts at dusk, the city goes dark across a
-// short blend, and the rest of the run is night. The roof is the floor. The city scrolls slowly behind, a consist (loco, passenger,
-// freight, passenger) passes on the next track, and the track under the roof is drawn in code so the ties and rails race by.
-// The hazard is the WESTCATE sign that rises from behind the train every couple of screens (trainHazards.js).
+// Downtown Des Moines from the roof of a train: one run six screens long. It starts at dusk, the city goes dark across a
+// short blend, and the rest of the run is night. The fighters stand on the roof of the car they ride in, high on the screen,
+// with the car's body running under them to the rails. A train on the next track runs behind, smaller and further off, and the
+// ties and rails race by under the car. The hazard is the WESTCATE sign that rises above the roof every couple of screens
+// (trainHazards.js).
 import { STAGE_H, STAGE_W } from "../types";
 import duskBgUrl from "../../assets/stages/train-bg-dusk.webp";
 import nightBgUrl from "../../assets/stages/train-bg-night.webp";
@@ -17,8 +18,13 @@ const TRAIN_W = 6144;
 const DUSK_END = 1024;
 const BLEND_W = 512;
 const BLEND_END = DUSK_END + BLEND_W;
-// the roof of the train: the fighters stand here
-const FLOOR_TOP = STAGE_H - 80;
+
+// the roof of the car we ride on: the fighters stand here. The car body runs from the roof to CAR_BOTTOM, and the ballast and
+// rails are below that.
+export const ROOF_Y = 375;
+const FLOOR_TOP = ROOF_Y;
+const CAR_BOTTOM = 504;
+const TRACK_TOP = CAR_BOTTOM;
 
 // each city painting is 2172 wide. Its top 300 rows are the city (the painted track strip is cut off), drawn one screen-tile
 // (TILE_W) wide and sitting on the roof line.
@@ -27,19 +33,25 @@ const CITY_S = TILE_W / 2172;
 const CITY_H = 300 * CITY_S;
 const CITY_Y = FLOOR_TOP - CITY_H;
 
-// cars on the next track: each file is 800 x 198, drawn at 520 x 129, bottoms just under the roof line
+// the cars are 800 x 198 files, drawn 520 x 129. Our car is at that size, its roof at ROOF_Y and its body down to CAR_BOTTOM.
 const CAR_W = 520;
 const CAR_H = 129;
 const COUPLER = 8;
-const CAR_BOTTOM = FLOOR_TOP + 8;
-// the loco leads and faces left, the way this train's neighbour is running
-const CONSIST = ["loco", "passenger", "freight", "passenger"];
-const CONSIST_LEN = CONSIST.length * CAR_W + (CONSIST.length - 1) * COUPLER;
+// our train: one car after another along the roof, repeating
+const OUR_CARS = ["passenger", "passenger", "freight", "passenger"];
+// the train on the next track: smaller, its base just behind our roof line, so it reads as further away
+const FAR_S = 0.5;
+const FAR_W = CAR_W * FAR_S;
+const FAR_H = CAR_H * FAR_S;
+const FAR_COUPLER = COUPLER * FAR_S;
+const FAR_BOTTOM = ROOF_Y + 3;
+const FAR_CONSIST = ["loco", "passenger", "freight", "passenger"];
+const FAR_LEN = FAR_CONSIST.length * FAR_W + (FAR_CONSIST.length - 1) * FAR_COUPLER;
 // a gap between passing trains, so one doesn't follow straight on from the last
-const CONSIST_PERIOD = CONSIST_LEN + 520;
+const FAR_PERIOD = FAR_LEN + 400;
 
-// world px per second: the city is far off, the passing cars are close, the ties are closest
-const SPEED = { city: 12, cars: 150, ties: 240 };
+// world px per second: the city is far off, the far train is far, and the ties are closest
+const SPEED = { city: 12, far: 90, ties: 240 };
 const TIE_GAP = 40;
 const TIE_W = 14;
 
@@ -50,7 +62,7 @@ const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
 for (let i = 0; i < Math.round((90 * TRAIN_W) / TILE_W); i++) {
   PEBBLES.push({
     x: rnd() * TRAIN_W,
-    y: FLOOR_TOP + 12 + rnd() * (STAGE_H - FLOOR_TOP - 16),
+    y: TRACK_TOP + 6 + rnd() * (STAGE_H - TRACK_TOP - 10),
     s: 1 + Math.floor(rnd() * 2),
     dark: rnd() < 0.5,
   });
@@ -100,27 +112,42 @@ function drawCity(ctx, city, off, x0, x1) {
   }
 }
 
-function drawCars(ctx, off, x0, x1) {
+// the train on the next track, moving left, smaller and behind us
+function drawFarCars(ctx, off, x0, x1) {
   // the lead car's x: it moves left as off grows, and the consist wraps every period
-  const lead0 = TRAIN_W - (off % CONSIST_PERIOD);
-  const nMin = Math.floor((x0 - lead0 - CONSIST_LEN) / CONSIST_PERIOD);
-  const nMax = Math.ceil((x1 - lead0) / CONSIST_PERIOD);
+  const lead0 = TRAIN_W - (off % FAR_PERIOD);
+  const nMin = Math.floor((x0 - lead0 - FAR_LEN) / FAR_PERIOD);
+  const nMax = Math.ceil((x1 - lead0) / FAR_PERIOD);
   for (let n = nMin; n <= nMax; n++) {
-    let x = lead0 + n * CONSIST_PERIOD;
-    for (const name of CONSIST) {
+    let x = lead0 + n * FAR_PERIOD;
+    for (const name of FAR_CONSIST) {
       const car = cars[name];
-      if (car.ready && x + CAR_W > x0 && x < x1) {
-        ctx.drawImage(car.img, x, CAR_BOTTOM - CAR_H, CAR_W, CAR_H);
+      if (car.ready && x + FAR_W > x0 && x < x1) {
+        ctx.drawImage(car.img, x, FAR_BOTTOM - FAR_H, FAR_W, FAR_H);
       }
-      x += CAR_W + COUPLER;
+      x += FAR_W + FAR_COUPLER;
+    }
+  }
+}
+
+// our own cars, along the roof, static: the car body under the fighters
+function drawOurCars(ctx, x0, x1) {
+  const step = CAR_W + COUPLER;
+  for (let i = Math.floor(x0 / step) - 1; i * step < x1; i++) {
+    if (i * step + CAR_W < x0) {
+      continue;
+    }
+    const name = OUR_CARS[((i % OUR_CARS.length) + OUR_CARS.length) % OUR_CARS.length];
+    const car = cars[name];
+    if (car.ready) {
+      ctx.drawImage(car.img, i * step, ROOF_Y, CAR_W, CAR_H);
     }
   }
 }
 
 function drawTrack(ctx, t, x0, x1) {
-  const top = FLOOR_TOP + 8;
   ctx.fillStyle = "#2a2521";
-  ctx.fillRect(x0, top, x1 - x0, STAGE_H - top);
+  ctx.fillRect(x0, TRACK_TOP, x1 - x0, STAGE_H - TRACK_TOP);
 
   const travel = t * SPEED.ties;
   for (const p of PEBBLES) {
@@ -256,7 +283,8 @@ function makeDraw() {
       paintLayer(ctx, DUSK, t, x0, x1);
       blendNight(ctx, t, x0, x1);
     }
-    drawCars(ctx, t * SPEED.cars, x0, x1);
+    drawFarCars(ctx, t * SPEED.far, x0, x1);
+    drawOurCars(ctx, x0, x1);
     drawRoofEdge(ctx, x0, x1);
     drawTrack(ctx, t, x0, x1);
   };

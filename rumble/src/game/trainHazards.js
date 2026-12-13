@@ -6,10 +6,10 @@
 import { applyHit, rectsOverlap } from "./fighter";
 import { burstAt } from "./fx/particles";
 import { addTrauma } from "./fx/shake";
-import { STAGE_H } from "./types";
+import { ROOF_Y } from "./stages/Stage_16_TrainDowntown";
 import signArt from "../assets/stages/train-sign.webp";
 
-const FLOOR_TOP = STAGE_H - 80; // the roof
+const FLOOR_TOP = ROOF_Y; // the roof the fighters stand on, shared with the stage
 
 const load = (src) => {
   if (typeof Image === "undefined") {
