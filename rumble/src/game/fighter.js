@@ -187,23 +187,21 @@ export function updateFighter(f, input) {
   if ((f.slowCool ?? 0) > 0) {
     f.slowCool--;
   }
-  // Binary Time's slow (moves.js): a slowed fighter acts on every other frame, so he moves and times his moves at half speed.
+  // Binary Time's slow (moves.js): a slowed fighter acts on SLOW_RATE of the frames, spread evenly by an accumulator.
   // The five seconds count every frame, so the slow lasts the same real time. The animator skips the same frames (drawFighter).
   if (f.slowT > 0) {
     f.slowT--;
-    f.slowSkip = !f.slowSkip;
-    if (f.slowT === 0) {
-      f.slowSkip = false;
-      if (f.slowBy) {
-        f.slowBy.slowCool = SLOW_COOLDOWN;
-        f.slowBy = null;
-      }
+    f.slowAcc = (f.slowAcc ?? 0) + SLOW_RATE;
+    f.slowSkip = f.slowAcc < 1;
+    if (!f.slowSkip) {
+      f.slowAcc -= 1;
     }
     if (f.slowSkip) {
       return;
     }
   } else {
     f.slowSkip = false;
+    f.slowAcc = 0;
   }
   if (f.ultBanner && ++f.ultBanner.t > ULT_BANNER_FRAMES) {
     f.ultBanner = null;
@@ -680,6 +678,10 @@ export function updateFighter(f, input) {
           if (m.digital) {
             f.digitalT = m.digital;
           }
+          if (m.slowFoe) {
+            // Binary Time locks on every use, whether it hits or not (a hit extends the lock, see applyHit)
+            f.slowCool = SLOW_COOLDOWN;
+          }
           if (m.at) {
             placeRampage(f, m);
           }
@@ -803,8 +805,11 @@ export function updateFighter(f, input) {
 // lie a moment (the knockdown timer) and get up.
 // Format C (digital invulnerability): 10 seconds at 60 fps before it can be used again, counted from when he is vulnerable again
 const DIGITAL_COOLDOWN = 600;
-// Binary Time's cooldown on the attacker, counted from when the opponent's slow wears off (same length as Format C's)
+// Binary Time's cooldown on the attacker (same length as Format C's): it starts on every use, and after a hit it runs
+// until 10 seconds after the opponent's slow wears off
 const SLOW_COOLDOWN = 600;
+// the share of frames a slowed fighter acts on: 0.5 looked choppy (every other frame), so 0.7 is the smoother try
+const SLOW_RATE = 0.7;
 const FALL_DAMAGE = 10;
 // how high the first bounce goes, and how far above a roof the second bounce's apex reaches (px)
 const FALL_UP = 60;
@@ -1183,9 +1188,9 @@ export function applyHit(target, hb) {
   }
   target.hitstun = Math.min(40, 10 + Math.floor(target.damage / 6));
   if (hb.owner.move?.slowFoe) {
-    // Binary Time: a clean hit slows them (updateFighter). The attacker's cooldown starts when the slow wears off.
+    // Binary Time: a clean hit slows them (updateFighter), and the attacker's cooldown then runs to 10 seconds after that slow
     target.slowT = Math.max(target.slowT ?? 0, hb.owner.move.slowFoe);
-    target.slowBy = hb.owner;
+    hb.owner.slowCool = Math.max(hb.owner.slowCool ?? 0, target.slowT + SLOW_COOLDOWN);
   }
   // a special (or an ultimate) that lands can break the studio door (breakout.js)
   target.breakHit = hb.owner.hitFx === "special" || hb.owner.hitFx === "ult";

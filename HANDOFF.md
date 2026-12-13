@@ -44,7 +44,7 @@ Branch: `standalone-jsx-build`. Game source: `rumble/`. Pages serves `docs/`.
 Still unwired for Buddy:
 - `JUMPINS` light and kick (only heavy is set), `COMBOS` text (Buddy has no entry yet)
 - Grab, carry, throw and slam sheets are not checked against the shared grab moves
-- Specials not yet assigned: Glitch Step (↓ ← + A, no art yet). Wired since: Punk Rock 101 (`punkRock101`, ↓ → + A, `BUDDY_SPECIALS.light`) and Binary Time (`binaryTime`, ↓ ← + A, `BACK_SPECIALS` light; a clean hit slows the opponent for 5 s at half speed: `slowFoe` in `moves.js`, every other frame skipped in `updateFighter` and the animator skips the same frames; Harley can't use Binary Time for 10 s after the slow wears off: `slowCool` in `fighter.js`)
+- Specials not yet assigned: Glitch Step (↓ ← + A, no art yet). Wired since: Punk Rock 101 (`punkRock101`, ↓ → + A, `BUDDY_SPECIALS.light`) and Binary Time (`binaryTime`, ↓ ← + A, `BACK_SPECIALS` light; a clean hit slows the opponent for 5 s: `slowFoe` in `moves.js`. A slowed fighter acts on `SLOW_RATE` (0.7) of the frames in `updateFighter`, and the animator skips the same frames. Binary Time locks Harley for 10 s after every use (`slowCool` in `fighter.js`); after a hit the lock runs to 10 s after the slow wears off
 - Crouch transition sheets `crouchEnter` and `crouchExit` (Buddy) are cut but not referenced by any move or stance
 - `ai.js` CPU style for Buddy
 - Done: HUD face for Buddy (`assets/portraits/buddy.jpg`, cropped from his card) and for the boss Halvorsen (`halvorsen.jpg`), both in `PORTRAIT_ART` (`game/sprites/manifest.js`)
