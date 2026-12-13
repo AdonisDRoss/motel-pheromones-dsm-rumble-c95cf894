@@ -3,7 +3,7 @@
 // (floorBreak.js), and the sludge drips from the beams fall here. The two TVs blink white.
 import { STAGE_H, STAGE_W } from "../types";
 import apartmentBg from "../../assets/stages/apartment-bg.webp";
-import { PAWN_FLOOR_Y, PAWN_ROOM, drawRoom, roomPt } from "./roomPaint";
+import { APARTMENT_WALLS, PAWN_FLOOR_Y, PAWN_ROOM, drawRoom, roomPt } from "./roomPaint";
 import { drawHoles } from "../floorBreak";
 
 const loadImage = (src) => {
@@ -28,9 +28,6 @@ const TV_SCREENS = [
 // the open floor between the two TVs' furniture, in world px. The sludge drips fall here and its puddles stay here, so none lands on
 // a TV's stand. The left TV's cabinet ends at painting x 222; the right TV's stand starts at painting x 898.
 export const APARTMENT_FLOOR_SPAN = { lo: roomPt(222, 0, PAWN_ROOM).x, hi: roomPt(898, 0, PAWN_ROOM).x };
-
-// the apartment's walls are the painted room's walls (painting x 36 and 1242), inset a little; the fighters stay between them
-const APARTMENT_WALLS = { l: roomPt(36, 0, PAWN_ROOM).x + 4, r: roomPt(1242, 0, PAWN_ROOM).x - 4 };
 
 // the TVs blink: their screens go white for TV_BLINK frames, then back to the painting's own colour, and so on. Fast, like a set about
 // to short out. The white comes from a copy of the painting made once with the screens filled in code; the blink only picks which copy to draw.

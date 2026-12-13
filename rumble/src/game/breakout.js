@@ -14,7 +14,7 @@ import { CRESTWOOD_OUTSIDE_STAGE } from "./stages/Stage_10_CrestwoodOutside";
 import { PAWN_SHOP_STAGE } from "./stages/Stage_12_PawnShop";
 import { APARTMENT_STAGE } from "./stages/Stage_13_Apartment";
 import { PAWN_ROOM, roomPt } from "./stages/roomPaint";
-import { breakFloorAt, holeAt, resetHoles, tickHoles } from "./floorBreak";
+import { breakFloorAt, holeAt, inFloorSpan, resetHoles, tickHoles } from "./floorBreak";
 import { pickIntroLine } from "./introLines";
 import { floorLineY } from "./stages/floorLine";
 import { INDOOR_BAR_STAGE, barDoor, BAR_DOOR_EDGE_X, BAR_DOOR_BREAK } from "./stages/Stage_11_IndoorBar";
@@ -214,7 +214,8 @@ export function tickBreakout(fighters, inputs) {
     const pressingLeft = !!inputs?.[i]?.left;
     // the pawn shop's ceiling: a knock up into it breaks the apartment floor, and the fighter flies up through the gap (the replay plays).
     // After that the hole is open: a knock up at its place flies up through it; a knock elsewhere does nothing.
-    if (WORLD.id === PAWN_SHOP_STAGE.id && f.hitstun > 0 && f.vy < 0 && f.y <= CEILING_Y) {
+    // Only a knock up over the apartment floor (between its walls) counts; the shop's ceiling past those walls is just a ceiling.
+    if (WORLD.id === PAWN_SHOP_STAGE.id && f.hitstun > 0 && f.vy < 0 && f.y <= CEILING_Y && inFloorSpan(f.x + f.w / 2)) {
       if (floorBroke) {
         if (holeAt(f.x + f.w / 2)) {
           switchFlying(APARTMENT_STAGE, f);

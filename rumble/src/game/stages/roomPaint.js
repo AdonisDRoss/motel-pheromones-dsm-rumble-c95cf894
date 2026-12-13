@@ -22,6 +22,9 @@ export const ROOM = makeRoom(ROOM_S);
 // the pawn level (the shop and the apartment above it) is drawn at 0.36: its counter, fridge and TVs read smaller beside the fighters
 export const PAWN_ROOM_S = 0.36;
 export const PAWN_ROOM = makeRoom(PAWN_ROOM_S);
+// the apartment's walls are the painted room's walls (painting x 36 and 1242), inset a little. The pawn shop's walls are wider (its
+// painting's edges), so the apartment floor, and the breaks in it, stop at these.
+export const APARTMENT_WALLS = { l: roomPt(36, 0, PAWN_ROOM).x + 4, r: roomPt(1242, 0, PAWN_ROOM).x - 4 };
 // the pawn level's floor: the painting's front floor (painting y 624) sits on the fighters' feet
 export const PAWN_FLOOR_Y = roomPt(0, 624, PAWN_ROOM).y;
 export const ROOM_X0 = ROOM.X0;
