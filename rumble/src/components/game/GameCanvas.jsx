@@ -12,7 +12,7 @@ import { attachDebugHotkey, isDebug, onDebugChange, toggleDebug } from "../../ga
 import { clearAllHandlers, emitHit, onBounce, onHit, onJump, onLand, onMeterFull, onSwing, onTag, onUltimate } from "../../game/events";
 import { FIGHTER_COLORS, ULT_BANNER_FRAMES, applyHit, drawFighter, getActiveHitbox, getHurtbox, rectsOverlap, updateFighter } from "../../game/fighter";
 import { tickEgoDrain } from "../../game/egoDrain";
-import { FIRST_BREAK, followBubble, resetBreakout, tickBreakout } from "../../game/breakout";
+import { FIRST_BREAK, FLOOR_BREAK, followBubble, resetBreakout, resetMatchBreaks, tickBreakout } from "../../game/breakout";
 import { drawSpeechBubble } from "../../game/speechBubble";
 import { tickOpenMic } from "../../game/openMic";
 import { tickCrashTest } from "../../game/crashTest";
@@ -29,6 +29,7 @@ import { BACK_SPECIALS, COMBOS, JUMPINS, MOVE_NAMES, SPECIALS, getMove } from ".
 import { drawHairLashes, drawProjectiles, resetProjectiles, snapshotProjectiles, updateProjectiles } from "../../game/projectiles";
 import { getAnimState, preloadFighter, setAnimState } from "../../game/sprites/animator";
 import { PLATFORMS, WORLD, drawStage, drawStageFront, drawsOverFront } from "../../game/stages/current";
+import { floorLineY } from "../../game/stages/floorLine";
 import { selectStage } from "../../game/stages";
 import { drawSuperScene, endSuperScene, getSuperScene, isSuperSceneActive, resetSupers, snapshotSuperScene, tickSuperScene, tryFireSuper } from "../../game/supers";
 import { activeFighter, autoTagIfDown, makeTeam, resetTeam, tickTeam, tryTag } from "../../game/team";
@@ -280,6 +281,7 @@ export function GameCanvas({ p1Roster = ["JT", "Hew", "Donny"], p2Roster = ["Jac
     camera.cy = 400;
     focusCamera(camera, camera.cx, camera.cy, camera.zoom, 1);
     const hazards = makeHazards();
+    resetMatchBreaks();
     let raf = 0;
     let last = performance.now();
     let acc = 0;
@@ -362,7 +364,7 @@ export function GameCanvas({ p1Roster = ["JT", "Hew", "Donny"], p2Roster = ["Jac
     const rec = [];
     const EMPTY_INPUT = makeInputState();
     const anyPressed = (i) => i.attackPressed || i.lightPressed || i.heavyPressed || i.kickPressed || i.grabPressed || i.superPressed || i.tagPressed;
-    const FLOOR_Y = STAGE_H - 80;
+    const FLOOR_Y = () => floorLineY();
     const cloneFighter = (f) => ({ ...f, trail: f.trail.map((t) => ({ ...t })), foe: null, carriedBy: null, carrying: null, slamBy: null, anim: getAnimState(f) });
     const recordFrame = () => {
       const fighters = [activeFighter(teamP1), activeFighter(teamP2)];
@@ -400,7 +402,7 @@ export function GameCanvas({ p1Roster = ["JT", "Hew", "Donny"], p2Roster = ["Jac
     // the surface a falling KO'd fighter lands on: the highest platform under them that they were at or above
     // last frame (a ring, a roof, a ledge), otherwise the floor
     const koSurface = (f, prevFeet) => {
-      let top = FLOOR_Y;
+      let top = FLOOR_Y();
       const cx = f.x + f.w / 2;
       for (const p of PLATFORMS) {
         if (p.y >= prevFeet - 0.5 && p.y < top && cx >= p.x && cx <= p.x + p.w) {
@@ -552,8 +554,8 @@ export function GameCanvas({ p1Roster = ["JT", "Hew", "Donny"], p2Roster = ["Jac
       if (!f.onGround) {
         f.vy += 0.55;
         f.y += f.vy;
-        if (f.y + f.h >= FLOOR_Y) {
-          f.y = FLOOR_Y - f.h;
+        if (f.y + f.h >= FLOOR_Y()) {
+          f.y = FLOOR_Y() - f.h;
           f.vy = 0;
           f.onGround = true;
         }
@@ -582,7 +584,10 @@ export function GameCanvas({ p1Roster = ["JT", "Hew", "Donny"], p2Roster = ["Jac
     };
     const newRound = () => {
       const freshMatch = matchOver;
-      // back in the studio with the door shut, before the fighters are placed on the round's floor
+      // a new match wipes the apartment's floor; a round starts in the studio with the door shut, before the fighters are placed
+      if (freshMatch) {
+        resetMatchBreaks();
+      }
       resetBreakout();
       if (matchOver) {
         // new match: wipe the round score
@@ -1070,9 +1075,14 @@ export function GameCanvas({ p1Roster = ["JT", "Hew", "Donny"], p2Roster = ["Jac
       }
       tickMeters([...teamP1.fighters, ...teamP2.fighters]);
       // a special or a throw into the studio door breaks it, and the lot's left edge sends fighters back in (breakout.js)
-      if (tickBreakout([p1Active, p2Active], [i1, i2]) === FIRST_BREAK) {
+      const breakEvent = tickBreakout([p1Active, p2Active], [i1, i2]);
+      if (breakEvent === FIRST_BREAK) {
         sfxDoorBreak();
         sfxAnnounce("holy-shit");
+        startBreakReplay();
+      } else if (breakEvent === FLOOR_BREAK) {
+        // the apartment floor's one break of the match: the same replay as the door
+        sfxDoorBreak();
         startBreakReplay();
       }
       const hazardHits = hazardsOnRef.current ? tickHazards(hazards, [p1Active, p2Active]) : [];

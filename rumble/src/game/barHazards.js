@@ -17,6 +17,7 @@ import { addTrauma } from "./fx/shake";
 import { pace } from "./hazardPace";
 import { WORLD } from "./stages/current";
 import { holeAt } from "./floorBreak";
+import { floorLineY } from "./stages/floorLine";
 import { ROOM_S, ROOM_W, ROOM_X0, roomPt } from "./stages/roomPaint";
 import { STAGE_H } from "./types";
 import bottleUpArt from "../assets/stages/bar-bottle-a.webp";
@@ -344,7 +345,7 @@ function tickItem(it, fighters, out) {
   it.y += it.vy;
   it.ang += it.spin;
   touchItem(it, fighters, out);
-  const landY = FLOOR_TOP - it.h / 2;
+  const landY = floorLineY() - it.h / 2;
   if (it.y >= landY) {
     it.y = landY;
     if (it.bounces === 0 && it.vy > 2) {
@@ -388,10 +389,10 @@ function tickPools(pools, fighters, active) {
       continue;
     }
     // the pool's footprint on the floor, against the fighter's feet
-    const box = { x: p.x - p.w * 0.42, y: FLOOR_TOP - p.h * 0.5, w: p.w * 0.84, h: p.h * 0.5 };
+    const box = { x: p.x - p.w * 0.42, y: floorLineY() - p.h * 0.5, w: p.w * 0.84, h: p.h * 0.5 };
     for (const f of fighters) {
       // only a fighter standing on the floor steps in; one who jumps over the pool does not
-      const inside = !f.ko && f.y + f.h >= FLOOR_TOP - 2 && rectsOverlap(box.x, box.y, box.w, box.h, f.x + 6, f.y + f.h - 10, f.w - 12, 10);
+      const inside = !f.ko && f.y + f.h >= floorLineY() - 2 && rectsOverlap(box.x, box.y, box.w, box.h, f.x + 6, f.y + f.h - 10, f.w - 12, 10);
       if (!inside) {
         const i = p.hit.indexOf(f);
         if (i >= 0) {
@@ -427,7 +428,7 @@ function tickSludge(hz, fighters) {
   for (const d of hz.drops) {
     d.vy += SLUDGE_GRAV;
     d.y += d.vy;
-    if (d.y >= FLOOR_TOP) {
+    if (d.y >= floorLineY()) {
       d.done = true;
       // a drip through a break in the apartment floor lands on the shop floor
       const shop = !!holeAt(d.x);
@@ -444,7 +445,7 @@ function tickSludge(hz, fighters) {
         hz.splashes.push({ x: d.x, life: SLUDGE_SPLASH_LIFE });
       }
       if (shop ? inShop : inApartment) {
-        burstAt(d.x, FLOOR_TOP, 2);
+        burstAt(d.x, floorLineY(), 2);
       }
     }
   }
@@ -458,7 +459,7 @@ function tickSludge(hz, fighters) {
 // a pool drawn in code, flat on the floor: a dark ellipse with a wobbly edge, a lighter lip and two glints on the surface
 function drawPool(ctx, p) {
   const cx = p.x;
-  const cy = FLOOR_TOP + 4 - p.h / 2;
+  const cy = floorLineY() + 4 - p.h / 2;
   const rx = p.w / 2;
   const ry = p.h / 2;
   ctx.save();
@@ -501,7 +502,7 @@ function drawSplashes(ctx, splashes) {
   for (const s of splashes) {
     ctx.save();
     ctx.globalAlpha = s.life / SLUDGE_SPLASH_LIFE;
-    ctx.drawImage(PAWN_ART.splash, s.x - SPLASH_W / 2, FLOOR_TOP - SPLASH_H + 2, SPLASH_W, SPLASH_H);
+    ctx.drawImage(PAWN_ART.splash, s.x - SPLASH_W / 2, floorLineY() - SPLASH_H + 2, SPLASH_W, SPLASH_H);
     ctx.restore();
   }
 }

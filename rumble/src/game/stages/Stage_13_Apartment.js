@@ -3,7 +3,7 @@
 // (floorBreak.js), and the sludge drips from the beams fall here. The two TVs show static.
 import { STAGE_H, STAGE_W } from "../types";
 import apartmentBg from "../../assets/stages/apartment-bg.webp";
-import { ROOM_FLOOR_TOP, ROOM_S, drawRoom, roomPt } from "./roomPaint";
+import { PAWN_FLOOR_Y, ROOM_S, drawRoom, roomPt } from "./roomPaint";
 import { drawHoles } from "../floorBreak";
 
 const loadImage = (src) => {
@@ -62,7 +62,8 @@ export const APARTMENT_STAGE = {
   name: "THE APARTMENT",
   worldW: STAGE_W,
   spawn: [220, STAGE_W - 264],
-  platforms: [{ x: 0, y: ROOM_FLOOR_TOP, w: STAGE_W, h: STAGE_H - ROOM_FLOOR_TOP, passThrough: false }],
+  platforms: [{ x: 0, y: PAWN_FLOOR_Y, w: STAGE_W, h: STAGE_H - PAWN_FLOOR_Y, passThrough: false }],
+  spawnFeet: PAWN_FLOOR_Y,
   platformIndex: { floor: 0 },
   draw,
   music: "basement",

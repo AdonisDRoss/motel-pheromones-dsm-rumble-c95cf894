@@ -7,6 +7,9 @@ import { STAGE_H, STAGE_W } from "../types";
 export const ROOM_PAINT_W = 1280;
 export const ROOM_PAINT_H = 720;
 export const ROOM_FLOOR_TOP = STAGE_H - 80;
+// the pawn level's floor line (the shop and the apartment above it): lower than the painting's anchor, so the fighters' feet and
+// the puddles sit on the floor in front of the furniture, which is painted up against the anchor line
+export const PAWN_FLOOR_Y = STAGE_H - 48;
 // world px per painting px. 0.5 makes the doors about 1.1 standing fighters tall (0.68 made them 1.5), the same rule as the
 // Crestwood studio. Props that live in the painting shrink with it; the people (the owner, the bar girl, the party goers) keep their size.
 export const ROOM_S = 0.5;

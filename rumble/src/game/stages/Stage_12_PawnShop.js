@@ -2,7 +2,7 @@
 import { STAGE_H, STAGE_W } from "../types";
 import pawnBg from "../../assets/stages/pawn-shop-bg.webp";
 import ownerArt from "../../assets/stages/owner-stan.webp";
-import { ROOM_FLOOR_TOP, drawRoom, drawRoomPart, roomPt } from "./roomPaint";
+import { PAWN_FLOOR_Y, drawRoom, drawRoomPart, roomPt } from "./roomPaint";
 
 const loadImage = (src) => {
   const img = typeof Image !== "undefined" ? new Image() : null;
@@ -52,7 +52,8 @@ export const PAWN_SHOP_STAGE = {
   name: "THE PAWN SHOP",
   worldW: STAGE_W,
   spawn: [220, STAGE_W - 264],
-  platforms: [{ x: 0, y: ROOM_FLOOR_TOP, w: STAGE_W, h: STAGE_H - ROOM_FLOOR_TOP, passThrough: false }],
+  platforms: [{ x: 0, y: PAWN_FLOOR_Y, w: STAGE_W, h: STAGE_H - PAWN_FLOOR_Y, passThrough: false }],
+  spawnFeet: PAWN_FLOOR_Y,
   platformIndex: { floor: 0 },
   draw,
   music: "basement",

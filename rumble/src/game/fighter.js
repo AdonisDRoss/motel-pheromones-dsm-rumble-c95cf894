@@ -6,6 +6,7 @@ import { BACK_SPECIALS, GRAB_CARRY, GRAB_THROW, JT_BEAM, JUGGLE_HIT, JUMPINS, SP
 import { drawThread, smokePoof, spawnBike, spawnProjectile } from "./projectiles";
 import { getSpriteFrame, tickAnimator } from "./sprites/animator";
 import { PLATFORMS, WORLD } from "./stages/current";
+import { floorLineY } from "./stages/floorLine";
 import { TRAINING } from "./training";
 import { drawOpenMicCord, drawOpenMicWrap } from "./openMic";
 import { noteLessonHit } from "./lessons";
@@ -704,7 +705,7 @@ export function updateFighter(f, input) {
     f.onGround = false;
   }
   if (f.y > STAGE_H + 200) {
-    const floorTop = STAGE_H - 80;
+    const floorTop = floorLineY();
     f.x = WORLD.w / 2 - f.w / 2;
     f.y = floorTop - f.h;
     f.vx = 0;
@@ -767,7 +768,7 @@ function placeFinale(f, step) {
     f.attackCooldown = step.bike.life + 4;
   } else if (kind === "back") {
     f.x = f.finaleDir < 0 ? -f.w - 40 : STAGE_W + 40;
-    f.y = STAGE_H - 80 - f.h;
+    f.y = floorLineY() - f.h;
     f.facing = -f.finaleDir;
     f.vx = 0;
     f.vy = 0;
@@ -783,7 +784,7 @@ function tickFinale(f) {
   if (!f.finaleDir) {
     return;
   }
-  const floorY = STAGE_H - 80 - f.h;
+  const floorY = floorLineY() - f.h;
   const kind = f.move.finale;
   f.vx = 0;
   f.vy = 0;
@@ -962,7 +963,7 @@ export function applyHit(target, hb) {
   target.invuln = Math.max(target.invuln, 8);
   if (hb.spec?.bike) {
     // the bike runs them over: they stay flat on the floor under it
-    target.y = STAGE_H - 80 - target.h;
+    target.y = floorLineY() - target.h;
     target.vx = 0;
     target.vy = 0;
     target.onGround = true;

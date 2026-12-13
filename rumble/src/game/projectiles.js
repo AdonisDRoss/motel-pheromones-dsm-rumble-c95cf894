@@ -20,7 +20,8 @@ import trophyBurstArt from "../assets/sprites/amber/trophyBurst.webp";
 import hoopArt from "../assets/sprites/amber/hoopFx.webp";
 import tomRingArt from "../assets/sprites/stan/stanRing.webp";
 import stanCrashArt from "../assets/sprites/stan/stanCrash.webp";
-import { STAGE_H, STAGE_W } from "./types";
+import { STAGE_W } from "./types";
+import { floorLineY } from "./stages/floorLine";
 
 // Projectiles drawn in code (never looked up in the fighter's sprite sheet, so they can't pick up a character frame).
 // Greg's projectile art: a spinning flaming shirt and a wobbling ink glob
@@ -114,7 +115,7 @@ export function spawnProjectile(owner, spec) {
 export function spawnBike(owner, spec, dir) {
   projectiles.push({
     x: dir < 0 ? STAGE_W + 30 : -spec.w - 30,
-    y: STAGE_H - 80 - spec.h,
+    y: floorLineY() - spec.h,
     w: spec.w,
     h: spec.h,
     vx: dir * spec.speed,

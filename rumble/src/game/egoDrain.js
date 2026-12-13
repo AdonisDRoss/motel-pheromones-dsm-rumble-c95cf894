@@ -1,6 +1,7 @@
 import { classStats, ultimateScale } from "./classes";
 import { emitHit } from "./events";
-import { STAGE_H, STAGE_W } from "./types";
+import { STAGE_W } from "./types";
+import { floorLineY } from "./stages/floorLine";
 
 // Zach's Ego Drain: the cinematic that starts when his sound ring hits (GameCanvas runs it as `cine`).
 // cine.n counts frames from the ring hit:
@@ -29,7 +30,7 @@ export function tickEgoDrain(cine) {
 
   if (n < EGO.REAPPEAR) {
     // drained where they stand, pinned to the floor (a hit may still have them in the air)
-    victim.y = STAGE_H - 80 - victim.h;
+    victim.y = floorLineY() - victim.h;
     victim.vy = 0;
     victim.onGround = true;
   }
@@ -57,7 +58,7 @@ export function tickEgoDrain(cine) {
   } else if (n > EGO.REAPPEAR && n < EGO.UPPER_HIT) {
     victim.vy += EGO.FALL_G;
     victim.y += victim.vy;
-    const floorY = STAGE_H - 80 - victim.h;
+    const floorY = floorLineY() - victim.h;
     if (victim.y >= floorY) {
       victim.y = floorY;
       victim.vy = 0;
