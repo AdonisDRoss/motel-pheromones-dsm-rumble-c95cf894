@@ -141,6 +141,30 @@ Standing figure about 222 px tall in a 232 px row. Each section gives the engine
 
 > Frames 1 to 2 in one row: knocked off his feet, body falling backward with the guitar flying up on its strap. Frame 2 landed flat on the floor with the guitar beside him.
 
+## Round 2: Psycho Crusher, head stomp, back kicks
+
+Phil faces right, so a back kick goes out behind him, to the left. Use the base look and the row rules above.
+
+### Psycho Crusher (`psychoCrusher`, 6 frames, **new**, suggested input ↓↘→ + K)
+
+> Frames 1 to 6 in one row: Phil's Psycho Crusher, a spinning leap. Frame 1 a low crouch, the guitar held back across his hip. Frame 2 he springs up, arms wide, the guitar swung back over his shoulder. Frame 3 airborne, body starting to turn into a flip, the guitar out in front. Frame 4 at full rotation, body tucked and spinning, the guitar swung round in a wide arc. Frame 5 coming down, feet reaching for the floor, the guitar still out. Frame 6 landed in a low crouch, a small white impact spark at the guitar. The guitar stays whole in every frame.
+
+*Wiring later:* the hit is on the spin, frames 3 to 5 (a moving hitbox), and it lands on frame 6.
+
+### Head stomp (`headStomp`, 4 frames, **new**, airborne, suggested input: in the air, ↓ + K)
+
+> Frames 1 to 4 in one row: Phil's head stomp, a jump that comes straight down. Frame 1 a jump start, knees pulled up, the guitar held across the chest. Frame 2 at the top of the jump, one leg straight with the heel pointing down, body upright. Frame 3 dropping fast, the stomping leg driving down, the guitar swung behind him on its strap. Frame 4 landed on the stomp, a small burst of white dust at the feet.
+
+*Wiring later:* the hit is on frames 3 and 4, straight down, so it can be made to bounce off a fallen opponent.
+
+### Back kick, ground (`kick`, 4 frames, replaces the kick row, **redraw**)
+
+> Frames 1 to 4 in one row: Phil's back kick. He faces right, so the kick goes out behind him to the left. Frame 1 turned over his front leg, weight on the front foot, the guitar held across the chest. Frame 2 the back leg starting to lift, the heel swinging back. Frame 3 full back kick, the back leg straight out behind him, body leaning forward, the guitar held out in front. Frame 4 the leg pulling back in, returning to stance. The kick leg is always behind him, never in front.
+
+### Back kick, air (`jumpKick`, 3 frames, **redraw**)
+
+> Frames 1 to 3 in one row: Phil's air back kick. He faces right, so the kick goes out behind him to the left. Frame 1 leaping, the guitar held across the chest. Frame 2 the back leg kicked straight out behind him in mid-air, the guitar swung forward. Frame 3 coming down, the back leg tucked back in, feet not yet on the floor.
+
 ## Wiring later
 
 Phil is still locked on the select screen. The engine needs sheets for every row above. The `down` and `knockdown` rows are not in the template and are suggested. New moves (`backDash`, `guitarSmash`, `turn`, `philDozer`, `unemployed`, `bonfire`, `arrows`) need entries in `moves.js` and `sheets.js` before they show in game.
