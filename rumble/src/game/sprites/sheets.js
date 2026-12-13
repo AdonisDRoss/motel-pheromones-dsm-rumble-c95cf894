@@ -603,7 +603,16 @@ import philCrouchLightImg from "../../assets/sprites/phil/crouchLight.webp";
 import philDashImg from "../../assets/sprites/phil/dash.webp";
 import philBackDashImg from "../../assets/sprites/phil/backDash.webp";
 import philLightAttackImg from "../../assets/sprites/phil/lightAttack.webp";
+import philGuitarStrikeImg from "../../assets/sprites/phil/guitarStrike.webp";
 import philLightAttack2Img from "../../assets/sprites/phil/lightAttack2.webp";
+import philJumpLandImg from "../../assets/sprites/phil/jumpLand.webp";
+import philPhildoCrusherImg from "../../assets/sprites/phil/phildoCrusher.webp";
+import philBonfireImg from "../../assets/sprites/phil/bonfire.webp";
+import philBurningLogImg from "../../assets/sprites/phil/burningLog.webp";
+import philBonfireFireImg from "../../assets/sprites/phil/bonfireFire.webp";
+import philPhildozerImg from "../../assets/sprites/phil/phildozer.webp";
+import philKickImg from "../../assets/sprites/phil/kick.webp";
+import philJumpKickImg from "../../assets/sprites/phil/jumpKick.webp";
 import buddyBlockImg from "../../assets/sprites/buddy/block.webp";
 import buddyCrouchImg from "../../assets/sprites/buddy/crouch.webp";
 import buddyCrouchEnterImg from "../../assets/sprites/buddy/crouchEnter.webp";
@@ -1106,20 +1115,33 @@ const BUDDY_SHEETS = {
 // own scale, so each one is scaled so its head is the same size as idle's head (tools/sprites/phil/cut.py). The feet sit on
 // the baseline in every frame. A cell is taller than 232 when a frame is taller than the idle figure (jump, hurt, crouch).
 // The jump's height comes from physics, not from the art.
+// Round 4 (tools/sprites/phil/cut_r4.py): crouch, jump, Psycho Crusher, bonfire, jab, Phildozer, back kick and jump kick.
+// Each is sized so its standing figure is about 223 px (matching idle). Crouch and jump kick are sized by head.
+// Sheets that are a move's frames only (not wired to a move yet): phildoCrusher, bonfire, burningLog, bonfireFire,
+// phildozer, jumpLand. Frame 4 of phildoCrusher is the spin, levelled so it flies horizontally at the opponent.
 const PHIL_SHEETS = {
   idle: { url: philIdleImg, frames: 4, dur: 10, loop: true, w: 147, h: 232 },
   walk: { url: philWalkImg, frames: 6, dur: 6, loop: true, w: 144, h: 237 },
-  jumpAir: { url: philJumpAirImg, frames: 3, dur: 7, loop: true, w: 226, h: 288 },
-  jump: { url: philJumpAirImg, frames: 3, dur: 7, loop: true, w: 226, h: 288 },
+  jumpAir: { url: philJumpAirImg, frames: 3, dur: 7, loop: true, w: 228, h: 251 },
+  jump: { url: philJumpAirImg, frames: 3, dur: 7, loop: true, w: 228, h: 251 },
+  jumpLand: { url: philJumpLandImg, frames: 1, dur: 4, loop: false, w: 194, h: 232 },
   hitLight: { url: philHitLightImg, frames: 2, dur: 6, loop: false, w: 216, h: 269 },
   crouchEnter: { url: philCrouchEnterImg, frames: 2, dur: 4, loop: false, w: 251, h: 282 },
-  crouchIdle: { url: philCrouchIdleImg, frames: 2, dur: 12, loop: true, w: 268, h: 262 },
+  crouchIdle: { url: philCrouchIdleImg, frames: 2, dur: 12, loop: true, w: 170, h: 232 },
   crouchExit: { url: philCrouchExitImg, frames: 2, dur: 4, loop: false, w: 194, h: 264 },
   crouchLight: { url: philCrouchLightImg, frames: 3, dur: 4, loop: false, w: 299, h: 272 },
   dash: { url: philDashImg, frames: 6, dur: 4, loop: false, w: 170, h: 232 },
   backDash: { url: philBackDashImg, frames: 6, dur: 4, loop: false, w: 148, h: 232 },
-  lightAttack: { url: philLightAttackImg, frames: 3, dur: 4, loop: false, w: 225, h: 307 },
+  lightAttack: { url: philLightAttackImg, frames: 7, dur: 4, loop: false, w: 211, h: 232 }, // jab (replaces the guitar strike)
+  guitarStrike: { url: philGuitarStrikeImg, frames: 3, dur: 4, loop: false, w: 225, h: 307 },
   lightAttack2: { url: philLightAttack2Img, frames: 3, dur: 5, loop: false, w: 258, h: 264 },
+  kick: { url: philKickImg, frames: 4, dur: 4, loop: false, w: 267, h: 232 }, // back kick, ground
+  jumpKick: { url: philJumpKickImg, frames: 3, dur: 4, loop: false, w: 265, h: 237 }, // back kick, air (jump kick)
+  phildoCrusher: { url: philPhildoCrusherImg, frames: 6, dur: 4, loop: false, w: 280, h: 274 },
+  bonfire: { url: philBonfireImg, frames: 4, dur: 4, loop: false, w: 241, h: 277 },
+  burningLog: { url: philBurningLogImg, frames: 1, dur: 1, loop: true, w: 374, h: 232 },
+  bonfireFire: { url: philBonfireFireImg, frames: 2, dur: 6, loop: true, w: 193, h: 232 },
+  phildozer: { url: philPhildozerImg, frames: 9, dur: 4, loop: false, w: 404, h: 241 },
 };
 
 let spritesInstalled = false;
