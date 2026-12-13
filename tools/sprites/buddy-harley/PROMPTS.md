@@ -126,4 +126,8 @@ Shared style for all five: pixel art, the same pixel size as Buddy's sprites, pa
 
 **Impact burst (`laserImpact`, 4 frames, one row).** > A small burst where the beam hits the floor: cyan and pink pixel sparks and 1 and 0 chips flying outward, the burst growing and fading over the four frames. 128 × 96 px.
 
-Status: art prompt delivered; no sheets yet. Code for the vanish, reappear and laser is not wired yet.
+**Watch press (`watchPress`, 4 frames, one row).** > Buddy Harley, the base look from the top of this file, with a round watch on his wrist (black strap, small cyan glow on the face). Frame 1 standing, guitar in both hands. Frame 2 he lifts the watch wrist to chest height, face toward the camera. Frame 3 his thumb presses the side button: a small cyan ring flashes out from the watch and a tiny 1 pops up beside it. Frame 4 the arm drops back to the guitar, the watch face still faintly glowing. The guitar stays in his other hand in every frame. Same scale as the rest: feet on one baseline, figure the same size.
+
+This plays before every beam shot of Satellite Hijack, so he presses the watch once per laser.
+
+Status: Round 3 art delivered (hackVanish, hackReappear, skyLaser, laserTarget, laserImpact, cut to engine strips). watchPress prompt delivered, sheet not yet. The Satellite Hijack code (vanish, reappear, the two laser shots, each after a watch press) is not wired yet.
