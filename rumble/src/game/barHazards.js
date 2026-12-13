@@ -109,6 +109,15 @@ const SPILL_HURT = 4;
 const SPILL_OUT_X = FRIDGE_X + FRIDGE_OPEN_WORLD_W * 0.5;
 const SPILL_OUT_Y = FRIDGE_BASE - FRIDGE_H * 0.55;
 
+// the junk on the shelf above the bar: three pieces (the crushed can, bag and box). One drops when a fighter is knocked around the bar's furniture.
+const JUNK = SPILL.filter((s) => s.effect === "none");
+const JUNK_SHELF_Y = 352; // the top of the shelf above the bar, world px
+const JUNK_SLOT_X = [430, 505, 600];
+const JUNK_FURN_X0 = 340; // the bar's furniture (the stools and the floor in front of the counter), world px
+const JUNK_FURN_X1 = 700;
+const JUNK_COOL = 60; // frames between drops
+const JUNK_RESPAWN = 480; // frames before a dropped piece goes back on the shelf
+
 // one hit per swing. Knocks the fighter away from the hazard's centre.
 function hitOnce(hz, box, fighters, out, dmg, kb) {
   const cx = box.x + box.w / 2;
@@ -163,7 +172,10 @@ export function makeBarHazards(stageId) {
   if (stageId === "pawn-shop") {
     return [{ kind: "bar-fridge", state: "idle", timer: Math.round(FRIDGE_CYCLE / 2), hit: [], items: [] }];
   }
-  return [{ kind: "bar-throw", state: "idle", timer: Math.round(THROW_CYCLE / 2), shots: [], hit: [] }];
+  return [
+    { kind: "bar-throw", state: "idle", timer: Math.round(THROW_CYCLE / 2), shots: [], hit: [] },
+    { kind: "bar-junk", slots: JUNK_SLOT_X.map((x, i) => ({ x, up: true, back: 0, sp: JUNK[i] })), items: [], was: [], cool: 0 },
+  ];
 }
 
 // the width of a thrown bottle's sprite in world px
@@ -290,6 +302,59 @@ function tickItem(it, fighters, out) {
   }
 }
 
+// the shelf junk: a piece drops from above the nearest slot to a fighter who was just knocked around the bar's furniture
+function dropJunk(hz, f) {
+  const cx = f.x + f.w / 2;
+  let best = null;
+  for (const s of hz.slots) {
+    if (s.up && (!best || Math.abs(s.x - cx) < Math.abs(best.x - cx))) {
+      best = s;
+    }
+  }
+  if (!best) {
+    return;
+  }
+  best.up = false;
+  best.back = JUNK_RESPAWN;
+  const sp = { ...best.sp, effect: "hurt" };
+  const w = sp.w * ITEM_SCALE;
+  const h = sp.h * ITEM_SCALE;
+  hz.items.push({ kind: "bar-junk", sp, w, h, x: best.x, y: JUNK_SHELF_Y - h / 2, vx: 0, vy: 0, ang: 0, spin: (Math.random() - 0.5) * 0.3, air: true, bounces: 0, life: 0, hit: [] });
+}
+
+function tickJunk(hz, fighters, out) {
+  for (const s of hz.slots) {
+    if (!s.up && --s.back <= 0) {
+      s.up = true;
+    }
+  }
+  // a fighter who has just gone into hitstun over the bar's furniture brings a piece down onto them
+  const stunned = fighters.filter((f) => !f.ko && f.hitstun > 0);
+  for (const f of stunned) {
+    const cx = f.x + f.w / 2;
+    if (!hz.was.includes(f) && hz.cool <= 0 && cx > JUNK_FURN_X0 && cx < JUNK_FURN_X1) {
+      dropJunk(hz, f);
+      hz.cool = JUNK_COOL;
+    }
+  }
+  hz.was = stunned;
+  if (hz.cool > 0) {
+    hz.cool--;
+  }
+  tickSpill(hz, fighters, out);
+}
+
+function drawJunkShelf(ctx, hz) {
+  for (const s of hz.slots) {
+    if (!s.up || !ready(s.sp.im)) {
+      continue;
+    }
+    const w = s.sp.w * ITEM_SCALE;
+    const h = s.sp.h * ITEM_SCALE;
+    ctx.drawImage(s.sp.im, s.x - w / 2, JUNK_SHELF_Y - h, w, h);
+  }
+}
+
 function tickSpill(hz, fighters, out) {
   for (const it of hz.items) {
     tickItem(it, fighters, out);
@@ -336,6 +401,8 @@ export function tickBarHazards(list, fighters) {
       tickThrow(hz, fighters, out);
     } else if (hz.kind === "bar-fridge") {
       tickFridge(hz, fighters, out);
+    } else if (hz.kind === "bar-junk") {
+      tickJunk(hz, fighters, out);
     }
   }
   return out;
@@ -347,6 +414,8 @@ export function drawBarHazards(ctx, list) {
       drawThrow(ctx, hz);
     } else if (hz.kind === "bar-fridge") {
       drawFridge(ctx, hz);
+    } else if (hz.kind === "bar-junk") {
+      drawJunkShelf(ctx, hz);
     }
   }
 }
@@ -354,7 +423,7 @@ export function drawBarHazards(ctx, list) {
 // the spilled items, drawn after the pawn counter's front so they fly and land over the glass
 export function drawBarHazardsFront(ctx, list) {
   for (const hz of list) {
-    if (hz.kind === "bar-fridge") {
+    if (hz.kind === "bar-fridge" || hz.kind === "bar-junk") {
       drawSpill(ctx, hz);
     }
   }

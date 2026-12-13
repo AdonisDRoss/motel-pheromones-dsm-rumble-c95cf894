@@ -342,9 +342,9 @@ export function drawHazards(ctx, list) {
     // the pawn counter's front is drawn again over the cooler, so the fridge's lower half stays behind the glass
     if (WORLD.id === "pawn-shop") {
       drawPawnCounterFront(ctx);
-      // the spilled drinks and food fly and land over the counter glass
-      drawBarHazardsFront(ctx, list);
     }
+    // the spilled drinks and food, and the junk falling off the bar's shelf, fly and land over the counter
+    drawBarHazardsFront(ctx, list);
     return;
   }
   for (const hz of list) {

@@ -4,6 +4,7 @@
 //           - a live cable on the floor by the amps sparks, then stays live
 //  lot:     - a traffic barricade is shoved across the lot from the right edge, knocking whoever is in its way
 //           - a loose brick drops off the church ledge onto the lot
+//           - a trash can rolls across the lot from the right edge, turning over as it goes
 // Sizes are set in world px: props are half to one fighter tall (a standing fighter is about 122 px).
 import { applyHit, rectsOverlap } from "./fighter";
 import { burstAt } from "./fx/particles";
@@ -15,6 +16,10 @@ import micArt from "../assets/stages/crestwood-haz-micstand.webp";
 import cableArt from "../assets/stages/crestwood-haz-cable.webp";
 import barricadeArt from "../assets/stages/crestwood-haz-barricade.webp";
 import brickArt from "../assets/stages/crestwood-haz-brick.webp";
+import trash0Art from "../assets/stages/crest-trash-0.webp";
+import trash1Art from "../assets/stages/crest-trash-1.webp";
+import trash2Art from "../assets/stages/crest-trash-2.webp";
+import trash3Art from "../assets/stages/crest-trash-3.webp";
 
 const FLOOR_TOP = STAGE_H - 80;
 
@@ -32,6 +37,7 @@ const ART = {
   cable: load(cableArt),
   barricade: load(barricadeArt),
   brick: load(brickArt),
+  trash: [load(trash0Art), load(trash1Art), load(trash2Art), load(trash3Art)],
 };
 const ready = (im) => im && im.complete && im.naturalWidth;
 
@@ -76,6 +82,14 @@ const BRICK_SETTLE = 30;
 const BRICK_DMG = 6;
 const BRICK_X = 520;
 const BRICK_LEDGE_Y = 120;
+
+const TRASH_H = 60; // a trash can rolling on its side: about half a fighter tall
+const TRASH_W = TRASH_H * (223 / 176); // its sprite is 223 x 176
+const TRASH_CYCLE = pace(380);
+const TRASH_WARN = 40;
+const TRASH_SPEED = 4.5;
+const TRASH_TURN = 12; // px rolled for each of the four turning frames
+const TRASH_DMG = 6;
 
 // one hit per swing, the way the other stages' hazards hit
 function hitOnce(hz, box, fighters, out, spec) {
@@ -134,6 +148,7 @@ export function makeCrestwoodHazards(id) {
     return [
       { kind: "crest-barricade", state: "off", timer: Math.round(BARRICADE_CYCLE / 2), x: STAGE_W + 40, hit: [] },
       { kind: "crest-brick", state: "idle", timer: Math.round(BRICK_CYCLE / 2), x: BRICK_X, y: BRICK_LEDGE_Y, homeY: BRICK_LEDGE_Y, hit: [] },
+      { kind: "crest-trash", state: "off", timer: Math.round(TRASH_CYCLE / 2), x: STAGE_W + 40, dist: 0, hit: [] },
     ];
   }
   return [];
@@ -315,6 +330,9 @@ export function tickCrestwoodHazards(list, fighters) {
       case "crest-barricade":
         tickBarricade(hz, fighters, out);
         break;
+      case "crest-trash":
+        tickTrash(hz, fighters, out);
+        break;
     }
   }
   return out;
@@ -337,6 +355,9 @@ export function drawCrestwoodHazards(ctx, list) {
         break;
       case "crest-barricade":
         drawBarricade(ctx, hz);
+        break;
+      case "crest-trash":
+        drawTrash(ctx, hz);
         break;
     }
   }
@@ -423,4 +444,51 @@ function drawBarricade(ctx, hz) {
   if (hz.state === "warn") {
     warnMark(ctx, STAGE_W - 24, FLOOR_TOP - BARRICADE_H - 8, hz.timer);
   }
+}
+
+// the trash can comes in from the right edge on its side, rolling left and turning over every TRASH_TURN px
+function tickTrash(hz, fighters, out) {
+  hz.timer--;
+  if (hz.state === "off") {
+    hz.x = STAGE_W + 40;
+    hz.dist = 0;
+    if (hz.timer <= 0) {
+      hz.state = "warn";
+      hz.timer = TRASH_WARN;
+    }
+  } else if (hz.state === "warn") {
+    if (hz.timer <= 0) {
+      hz.state = "roll";
+      hz.hit = [];
+    }
+  } else if (hz.state === "roll") {
+    hz.x -= TRASH_SPEED;
+    hz.dist += TRASH_SPEED;
+    hitOnce(hz, { x: hz.x, y: FLOOR_TOP - TRASH_H, w: TRASH_W, h: TRASH_H }, fighters, out, {
+      dmg: TRASH_DMG,
+      kb: 2.4,
+      angle: Math.PI + 0.35,
+      fromX: hz.x + TRASH_W / 2,
+      facing: -1,
+    });
+    if (hz.x < -TRASH_W) {
+      hz.state = "off";
+      hz.timer = TRASH_CYCLE;
+    }
+  }
+}
+
+function drawTrash(ctx, hz) {
+  if (hz.state === "off") {
+    return;
+  }
+  if (hz.state === "warn") {
+    warnMark(ctx, STAGE_W - 24, FLOOR_TOP - TRASH_H - 8, hz.timer);
+    return;
+  }
+  const im = ART.trash[Math.floor(hz.dist / TRASH_TURN) % ART.trash.length];
+  if (!ready(im)) {
+    return;
+  }
+  ctx.drawImage(im, hz.x, FLOOR_TOP - TRASH_H + 3, TRASH_W, TRASH_H);
 }
