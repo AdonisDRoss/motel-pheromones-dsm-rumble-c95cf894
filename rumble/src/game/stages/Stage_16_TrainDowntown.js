@@ -12,8 +12,9 @@ import freightUrl from "../../assets/stages/train-car-freight-graffiti.webp";
 
 // the run is six screens wide
 const TRAIN_W = 6144;
-// dusk up to DUSK_END, the city fades to night across BLEND_W, and it is night from BLEND_END on
-const DUSK_END = 2048;
+// one screen of dusk at the start (the dusk painting shows once, not tiled again), the city fades to night across BLEND_W,
+// and it is night from BLEND_END on
+const DUSK_END = 1024;
 const BLEND_W = 512;
 const BLEND_END = DUSK_END + BLEND_W;
 // the roof of the train: the fighters stand here
