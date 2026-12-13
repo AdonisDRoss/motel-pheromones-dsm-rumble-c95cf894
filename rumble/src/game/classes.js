@@ -2,11 +2,12 @@
 //   MID   (guitar players, and JT): the baseline. Normal speed, normal hits, normal toughness. The guitar players build groove a bit slower (METER_GAIN_BY_FIGHTER).
 //   HEAVY (bass players, and Stan the tank): slower, hit harder, shrug off light attacks and kicks, harder to knock around.
 //   LIGHT (Amber, Bird): fast, take more damage and fly further, but strike faster and build groove much quicker.
+//   Buddy Harley is MID weight with LIGHT's speed: his walk and jump come from LIGHT's PROFILES entry, and his normals are quicker (MOVES in moves.js).
 export const CLASS_BY_FIGHTER = {
   Donny: "mid", Jackson: "mid", Johnny: "mid", JT: "mid",
   Hew: "heavy", Greg: "heavy", "Stan Lee": "heavy", Dummy: "heavy", Zach: "mid",
   Amber: "light", Bird: "light",
-  Phil: "mid", "J.E.D.": "heavy", Trent: "mid", Sam: "heavy", "Buddy Harley": "light",
+  Phil: "mid", "J.E.D.": "heavy", Trent: "mid", Sam: "heavy", "Buddy Harley": "mid",
 };
 
 export const CLASS_STATS = {

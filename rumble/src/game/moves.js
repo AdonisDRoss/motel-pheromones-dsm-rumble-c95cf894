@@ -76,9 +76,12 @@ const HALVORSEN_MOVES = {
   air: { light: makeMove("jumpPunch", 3, 6, 6, 6, 3.8, 44, 40, 14, 0.3), heavy: makeMove("tabletSlam", 7, 6, 8, 13, 8, 60, 46, 10, 0.5), kick: makeMove("jumpKick", 5, 6, 6, 9, 5.4, 54, 30, 34, 0.1), grab: GRAB },
 };
 
-const MOVES = { Halvorsen: HALVORSEN_MOVES, Zach: ZACH_MOVES, Bird: BIRD_MOVES, "Stan Lee": STAN_MOVES, Amber: AMBER_MOVES, Donny: DONNY_MOVES, Dummy: DUMMY_MOVES, Hew: HEW_MOVES, JT: JT_MOVES, Jackson: JACKSON_MOVES, Greg: GREG_MOVES, Johnny: JOHNNY_MOVES };
+// Buddy Harley: MID class (Donny's damage and knockback) with LIGHT's speed: every normal starts one frame sooner, on his own sheets.
+const BUDDY_MOVES = scaleMoves(DONNY_MOVES, { s: -1, r: 0, dmg: 1, kb: 1 });
 
-const PROFILES = { Halvorsen: { walk: 0.9, back: 0.75, jumpVy: -12.2, gravity: 0.64, drift: 0.9 }, Bird: { walk: 1.16, back: 0.96, jumpVy: -13.5, gravity: 0.62, drift: 1.1 }, "Stan Lee": { walk: 0.86, back: 0.72, jumpVy: -12.2, gravity: 0.66, drift: 0.88 }, Amber: { walk: 1.16, back: 0.96, jumpVy: -13.5, gravity: 0.62, drift: 1.1 }, Donny: { walk: 1, back: 0.8, jumpVy: -13, gravity: 0.62, drift: 1 }, Hew: { walk: 0.82, back: 0.7, jumpVy: -12.2, gravity: 0.66, drift: 0.85 }, JT: { walk: 1, back: 0.8, jumpVy: -12.8, gravity: 0.62, drift: 1 }, Jackson: { walk: 1.02, back: 0.82, jumpVy: -12.8, gravity: 0.62, drift: 1 }, Greg: { walk: 0.86, back: 0.72, jumpVy: -12.3, gravity: 0.66, drift: 0.88 }, Johnny: { walk: 1.04, back: 0.85, jumpVy: -13, gravity: 0.62, drift: 1.02 } };
+const MOVES = { Halvorsen: HALVORSEN_MOVES, Zach: ZACH_MOVES, Bird: BIRD_MOVES, "Stan Lee": STAN_MOVES, Amber: AMBER_MOVES, Donny: DONNY_MOVES, Dummy: DUMMY_MOVES, Hew: HEW_MOVES, JT: JT_MOVES, Jackson: JACKSON_MOVES, Greg: GREG_MOVES, Johnny: JOHNNY_MOVES, "Buddy Harley": BUDDY_MOVES };
+
+const PROFILES = { Halvorsen: { walk: 0.9, back: 0.75, jumpVy: -12.2, gravity: 0.64, drift: 0.9 }, Bird: { walk: 1.16, back: 0.96, jumpVy: -13.5, gravity: 0.62, drift: 1.1 }, "Stan Lee": { walk: 0.86, back: 0.72, jumpVy: -12.2, gravity: 0.66, drift: 0.88 }, Amber: { walk: 1.16, back: 0.96, jumpVy: -13.5, gravity: 0.62, drift: 1.1 }, Donny: { walk: 1, back: 0.8, jumpVy: -13, gravity: 0.62, drift: 1 }, Hew: { walk: 0.82, back: 0.7, jumpVy: -12.2, gravity: 0.66, drift: 0.85 }, JT: { walk: 1, back: 0.8, jumpVy: -12.8, gravity: 0.62, drift: 1 }, Jackson: { walk: 1.02, back: 0.82, jumpVy: -12.8, gravity: 0.62, drift: 1 }, Greg: { walk: 0.86, back: 0.72, jumpVy: -12.3, gravity: 0.66, drift: 0.88 }, Johnny: { walk: 1.04, back: 0.85, jumpVy: -13, gravity: 0.62, drift: 1.02 }, "Buddy Harley": { walk: 1.16, back: 0.96, jumpVy: -13.5, gravity: 0.62, drift: 1.1 } }; // Buddy: LIGHT's speed (same as Bird and Amber)
 
 export const profileFor = (id) => PROFILES[id] ?? DEFAULT_PROFILE;
 
@@ -156,11 +159,12 @@ const HALVORSEN_SPECIALS = {
   kick: { ...makeMove("kick", 6, 6, 16, 10, 6.5, 62, 30, 28, 0.15), vx: 5 },
 };
 
-// Buddy Harley's ↓→ specials. Spin Kick (↓→ + X) is Donny's jumping spin kick, and Spinning Uppercut (↓→ + B) is
-// Halvorsen's rising uppercut: the same moves. The Harley FX come from his art. Until his sheets are cut, the idle shows.
+// Buddy Harley's ↓→ specials are Donny's own moves, with Donny's frame data and art (the sheets are in sheets.js).
+// Spin Kick (↓→ + X) is Donny's spin kick. Spinning Uppercut (↓→ + B) is Donny's rising spin uppercut (his ↑ + A jump-in),
+// so it lifts Buddy the same way.
 const BUDDY_SPECIALS = {
   kick: { ...makeMove("spinKick", 5, 24, 14, 14, 7, 54, 54, 6, 0.5), vx: 6.4, vy: -8.4, spin: true },
-  heavy: makeMove("uppercut", 9, 5, 22, 14, 9, 50, 80, -10, 1.1),
+  heavy: { ...makeMove("uppercut", 4, 10, 22, 12, 7.5, 46, 74, -14, 1.25), vx: 2.2, vy: -11.5 },
 };
 
 export const SPECIALS = { Dummy: DUMMY_SPECIALS, Halvorsen: HALVORSEN_SPECIALS, "Buddy Harley": BUDDY_SPECIALS, Zach: { light: { ...makeMove("special", 6, 1, 20, 0, 0, 0, 0, 0, 0), proj: { anim: "flame", speed: 7, dmg: 8, kb: 4, life: 70, w: 52, h: 44, yOff: 14 } }, kick: { ...makeMove("hairWhip", 9, 8, 20, 9, 5, 130, 52, 20, 0.2) }, heavy: { ...makeMove("stageDive", 6, 20, 22, 14, 7.5, 60, 50, 20, 0.5), vx: 7.2, vy: -7.5 } }, Bird: { light: { ...makeMove("micWhip", 9, 6, 18, 10, 5.5, 130, 40, 14, 0.3) }, heavy: { ...makeMove("cordSnag", 10, 6, 20, 6, -7, 155, 40, 16, 0) }, kick: { ...makeMove("stageDive", 6, 20, 22, 14, 7.5, 60, 50, 20, 0.5), vx: 7.2, vy: -7.5 } }, "Stan Lee": { light: { ...makeMove("blastBeat", 5, 14, 14, 13, 3.5, 62, 44, 16, 0.1) }, // Rolling Ruin: Stan crouches, tucks into a ball and bounces around the screen (projectile.ball, see projectiles.js).

@@ -1043,6 +1043,10 @@ const BUDDY_SHEETS = {
   slam: { url: buddySlamImg, frames: 4, dur: 5, loop: false, w: 272, h: 270 },
   // Peggy Sue (↑ + B jump-in): the cut keeps his standing body at the 222 px idle size in every frame. The leap's guitar and the landing ring extend the strip, not the body.
   peggySue: { url: buddyPeggySueImg, frames: 5, dur: 6, loop: false, w: 266, h: 363 },
+  // Spin Kick (↓→ + X) and Spinning Uppercut (↓→ + B) use Donny's own art until Buddy's are drawn. Donny's figure is 184 px
+  // standing against Buddy's 222 px, so scale 222 / 184 = 1.207 makes Buddy the same height as his idle (BODY_SCALE 0.5 in both).
+  spinKick: { url: spritesDonnySpinKickImg, frames: 8, dur: 5, loop: false, w: 176, h: 128, scale: 1.207 },
+  uppercut: { url: spritesDonnyUppercutImg, frames: 5, dur: 4, loop: false, w: 176, h: 128, scale: 1.207 },
   hitLight: { url: buddyHitLightImg, frames: 2, dur: 6, loop: false, w: 223, h: 232 },
   // the next batch: hit heavy, knock down, down, get up, taunt. The cream pickguard is filled with the body blue on every sheet that shows it.
   hitHeavy: { url: buddyHitHeavyImg, frames: 3, dur: 8, loop: false, w: 221, h: 246 },

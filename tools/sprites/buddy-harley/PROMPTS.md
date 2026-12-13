@@ -79,8 +79,8 @@ Slots now assigned:
 | Input | Move | Engine anim | Status |
 |---|---|---|---|
 | ↑ + B (jump-in) | Peggy Sue | `peggySue` (5 frames) | art in, cut, wired |
-| ↓ → + X | Spin Kick (Donny's jumping spin kick, same mechanics) | `spinKick` (8 frames) | wired, art to make |
-| ↓ → + B | Spinning Uppercut (Halvorsen's rising uppercut, same mechanics) | `uppercut` (4 frames) | wired, art to make |
+| ↓ → + X | Spin Kick (Donny's spin kick: same mechanics and art) | `spinKick` (8 frames) | wired, Donny's art (scale 1.207) |
+| ↓ → + B | Spinning Uppercut (Donny's rising spin uppercut: same mechanics and art) | `uppercut` (5 frames) | wired, Donny's art (scale 1.207) |
 | ↓ ← + B | Format C: (digital, 5 seconds) | `digitalWindup` (4 frames) | wired, art to make |
 | ↓ → + A | Punk Rock 101 (blastBeat sheet is cut) | `blastBeat` | not wired |
 | ↓ ← + A | Glitch Step | none | not wired, no art |
@@ -94,11 +94,15 @@ Slots now assigned:
 
 The game paints one digital texture over every frame for the five seconds that follow, so this wind-up only has to show the break-up.
 
-### Spin Kick (`spinKick`, 8 frames, ↓ → + X)
+### Spin Kick (`spinKick`, 8 frames, ↓ → + X): not needed for now
+
+Buddy uses Donny's spin kick art, scaled to Buddy's height (`scale: 1.207`, Donny's figure is 184 px to Buddy's 222 px). The prompt below is kept only in case Harley-themed frames are wanted later.
 
 > Pixel-art fighting-game character, full body, side view facing right, matching the single full-body Buddy Harley sprite. [base look as above] Row rules as above. Frames 1 to 8 in one row. Jumping spin kick: frame 1 crouch and take-off, guitar in hands. Frames 2 and 3 rising, the body starting to turn. Frame 4 the mid-spin frame, drawn square to the camera with the guitar swung out on its strap (the game squeezes this frame to make the turn). Frames 5 and 6 airborne, the kick leading, purple sound-ring arcs trailing from the boot with cyan binary digits flicking off the spin. Frames 7 and 8 landing on both feet. Feet on one baseline on the ground frames. 8 frames.
 
-### Spinning Uppercut (`uppercut`, 4 frames, ↓ → + B)
+### Spinning Uppercut (`uppercut`, 5 frames, ↓ → + B): not needed for now
+
+Buddy uses Donny's spinning uppercut art and frame data, scaled the same as the spin kick. The prompt below is kept only in case Harley-themed frames are wanted later.
 
 > Pixel-art fighting-game character, full body, side view facing right, matching the single full-body Buddy Harley sprite. [base look as above] Row rules as above. Frames 1 to 4 in one row. Spinning uppercut: frame 1 low crouch with the guitar pulled back. Frame 2 rising, the guitar swung up under his arm. Frame 3 the apex, the body turning once with the guitar over his head and a purple sound-ring burst with cyan and pink binary digits spiralling off the guitar. Frame 4 falling back toward standing. Feet on one baseline on the ground frames. 4 frames.
 
