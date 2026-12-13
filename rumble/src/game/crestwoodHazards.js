@@ -10,6 +10,7 @@ import { burstAt } from "./fx/particles";
 import { addTrauma } from "./fx/shake";
 import { pace } from "./hazardPace";
 import { STAGE_H, STAGE_W } from "./types";
+import { STUDIO_ROOM_W } from "./stages/Stage_09_Crestwood";
 import cymbalArt from "../assets/stages/crestwood-haz-cymbal.webp";
 import micArt from "../assets/stages/crestwood-haz-micstand.webp";
 import cableArt from "../assets/stages/crestwood-haz-cable.webp";
@@ -52,21 +53,24 @@ const CYMBAL_WARN = 40;
 const CYMBAL_FALL = 10;
 const CYMBAL_SETTLE = 40;
 const CYMBAL_DMG = 8;
-// the studio's anchors (cymbal, mic stand, cable) follow the studio painting, which is at 0.55 scale now (they were 560, 470 and 130 at 0.7)
-const CYMBAL_X = 440;
+// the studio's anchors (cymbal, mic stand, cable) are fractions of the room's width, so they stay on the painted kit, mic and
+// cable spots when the studio painting is scaled (they were 440, 369 and 102 px at the 0.55 scale)
+const CYMBAL_X = Math.round(STUDIO_ROOM_W * 0.781);
 
 const MIC_CYCLE = pace(480);
 const MIC_WARN = 50;
 const MIC_FALL = 18;
 const MIC_DOWN = 40;
 const MIC_DMG = 6;
-const MIC_BASE_X = 369;
+const MIC_BASE_X = Math.round(STUDIO_ROOM_W * 0.655);
 
 const CABLE_OFF = pace(360);
 const CABLE_WARN = 40;
 const CABLE_ON = 75;
 const CABLE_DMG = 6;
-const CABLE_X1 = 102;
+const CABLE_X1 = Math.round(STUDIO_ROOM_W * 0.181);
+// where the studio's props stand (world x), for the checks in the scratchpad test
+export const STUDIO_PROP_X = { cymbal: CYMBAL_X, mic: MIC_BASE_X, cable: CABLE_X1 };
 
 // the car: a pass across the lot from the right edge to the left, then a gap before the next one
 const CAR_CYCLE = pace(540);

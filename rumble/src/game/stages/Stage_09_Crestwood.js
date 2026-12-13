@@ -12,9 +12,12 @@ import { darkened, drawDoorPieces } from "../doorPieces";
 import { drawDoorFx } from "../doorFx";
 
 // the studio painting's scale. At the lot's 0.7 the studio door was 1.3 standing fighters tall and the props up to twice
-// a fighter; at 0.55 the door is about one standing fighter (124 px), so the room reads at the fighters' size.
-export const STUDIO_K = 0.55;
+// a fighter; at 0.55 the desk and drum kit still read too big beside the fighters, so the painting is scaled down a little
+// more (the room fills the screen, so the fighters come out larger against the painted props).
+export const STUDIO_K = 0.47;
 const STUDIO = paintLayout(STUDIO_K);
+// the room's width in world px (the painting's full width at this scale). The spawns and the studio props are fractions of it.
+export const STUDIO_ROOM_W = STUDIO.W;
 const PAINT_S = STUDIO.S;
 const PAINT_X = STUDIO.X;
 const PAINT_Y = STUDIO.Y;
@@ -96,8 +99,8 @@ export const CRESTWOOD_STAGE = {
   walls: { l: ROOM_L + 6, r: ROOM_R - 6 },
   cameraTop: Math.round(STUDIO.Y),
   cameraBottom: Math.round(STUDIO.Y + STUDIO.H) - 2,
-  // fighters start on the wood floor, well apart from each other, inside the room
-  spawn: [170, 430],
+  // fighters start on the wood floor, well apart from each other, inside the room (as fractions of the room's width)
+  spawn: [Math.round(STUDIO_ROOM_W * 0.302), Math.round(STUDIO_ROOM_W * 0.764)],
   // the wood floor is a platform, so fighters land on it instead of falling through
   platforms: [{ x: 0, y: FLOOR_TOP, w: STAGE_W, h: STAGE_H - FLOOR_TOP, passThrough: false }],
   platformIndex: { floor: 0 },
