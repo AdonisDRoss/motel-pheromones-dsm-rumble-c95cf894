@@ -44,8 +44,8 @@ Use the engine sheet name as the file name (`rumble/src/assets/sprites/buddy/<na
 | jumpPunch | suggested | 3 | Airborne strum punch with the guitar in hand. 3 frames. |
 | jumpAttack | suggested | 3 | Airborne guitar swing. 3 frames. |
 | jumpKick | suggested | 3 | Airborne kick, guitar swinging behind. 3 frames. |
-| blastBeat | SPECIAL 1: PUNK ROCK 101 | 5 | Power-chord burst from the guitar: purple sound rings spread out, one wider each frame. Engine slot to confirm. |
-| rollingRuin *or* floorTom | SPECIAL 2: BINARY TIME | 6 | Guitar in hand, places cyan binary tiles on the floor: they appear, blink and stay. Engine slot to confirm. |
+| punkRock101 (was blastBeat) | SPECIAL 1: PUNK ROCK 101 | 5 | Power-chord burst from the guitar: purple sound rings spread out, one wider each frame. Engine slot to confirm. |
+| binaryTime (was floorTom) | SPECIAL 2: BINARY TIME | 6 | Guitar in hand, places cyan binary tiles on the floor: they appear, blink and stay. Engine slot to confirm. |
 | special2 | ULTIMATE: HACKED | 6 | Guitar in hand, glitch takeover: pink and cyan scanline distortion, coat flickering, control-reversal look. Frames 4–6 burst. |
 | grab | suggested | 4 | Reaching grab with the free hand, guitar held in the other. 4 frames. |
 | carry | suggested | 4 | Holding an opponent over the shoulder, walking, guitar on its strap behind his back. 4 frames. |
@@ -82,7 +82,7 @@ Slots now assigned:
 | ↓ → + X | Spin Kick (Donny's spin kick mechanics) | `spinKick` (8 frames) | art in, cut, wired (turn on frame 6) |
 | ↓ → + B | Spinning Uppercut (Donny's rising spin uppercut mechanics) | `uppercut` (4 frames) | art in, cut, wired (spin on frame 3) |
 | ↓ ← + B | Format C: (digital, 5 seconds) | `digitalWindup` (4 frames) | art in, cut, wired |
-| ↓ → + A | Punk Rock 101 (blastBeat sheet is cut) | `blastBeat` | not wired |
+| ↓ → + A | Punk Rock 101 (punkRock101 sheet is cut) | `punkRock101` | not wired |
 | ↓ ← + A | Glitch Step | none | not wired, no art |
 | Q | Hacked (ultimate) | `special2` | sheet in, not wired |
 

@@ -2,7 +2,8 @@ import { classDamage, classStats, ultimateScale } from "./classes";
 import { carryPoseFor, slamSeqFor } from "./grabPoses";
 import { spawnBeam } from "./beams";
 import { emitHit, emitJump, emitLand, emitSwing, emitUltimate } from "./events";
-import { BACK_SPECIALS, GRAB_CARRY, GRAB_THROW, JT_BEAM, JUGGLE_HIT, JUMPINS, SPECIALS, ULTIMATE, ULTIMATE_BY_FIGHTER, ULTIMATE_NAMES, getMove, profileFor } from "./moves";
+import { BACK_SPECIALS, BUDDY_LASER_SHOT, GRAB_CARRY, GRAB_THROW, JT_BEAM, JUGGLE_HIT, JUMPINS, SPECIALS, ULTIMATE, ULTIMATE_BY_FIGHTER, ULTIMATE_NAMES, getMove, profileFor } from "./moves";
+import { spawnSatellite } from "./satellite";
 import { drawThread, smokePoof, spawnBike, spawnProjectile } from "./projectiles";
 import { getSpriteFrame, tickAnimator } from "./sprites/animator";
 import { isDigital, paintDigital } from "./digitalEffect";
@@ -337,6 +338,7 @@ export function updateFighter(f, input) {
     f.moveTotal = f.attackCooldown;
     placeRampage(f, step);
     placeFinale(f, step);
+    placeHack(f, step);
   }
   if (f.move?.finale && f.attackCooldown > 0) {
     tickFinale(f);
@@ -418,9 +420,15 @@ export function updateFighter(f, input) {
   if (f.invuln > 0) {
     f.invuln--;
   }
-  // Format C: the digital special's five seconds (digitalEffect.js)
+  // Format C: the digital special's five seconds (digitalEffect.js); then a cooldown before it can be used again
   if (isDigital(f)) {
     f.digitalT--;
+    if (f.digitalT === 0) {
+      f.digitalCool = DIGITAL_COOLDOWN;
+    }
+  }
+  if ((f.digitalCool ?? 0) > 0) {
+    f.digitalCool--;
   }
   if (f.tagRush > 0) {
     f.tagRush--;
@@ -452,7 +460,8 @@ export function updateFighter(f, input) {
     f.blockstun--;
   }
   // stuck in sludge (the pawn shop's puddles): no walking, jumping or attacks until it wears off
-  const canAct = f.hitstun === 0 && !inBlockstun && !f.isDummy && input !== null && !(f.stuckT > 0);
+  // the training dummy only moves when its CPU brain is driving it (TEACH fighting back, or FIGHT mode)
+  const canAct = f.hitstun === 0 && !inBlockstun && (!f.isDummy || f.aiDriven) && input !== null && !(f.stuckT > 0);
   // Groove heal: hold the ultimate button (Q / L) for 1.5 seconds (HEAL_HOLD) with a full groove meter
   // to win back half the health you've lost. A quick tap still fires the ultimate (on release).
   let ultTap = input?.specialPressed ?? false;
@@ -565,7 +574,9 @@ export function updateFighter(f, input) {
       // Grabs: Y or forward + Y = grab and carry, back + Y = over-the-shoulder throw (Y+B / Y+X still work too)
       const holdingBack = f.facing === 1 && input.left || f.facing === -1 && input.right;
       const grabKind = input.grabCarryPressed ? "carry" : input.grabThrowPressed ? "throw" : input.grabPressed ? holdingBack ? "throw" : "carry" : null;
-      const ult = ultTap && f.meterFull;
+      // Satellite Hijack: once the laser is armed, Q fires a shot instead (no meter needed); otherwise Q needs a full meter
+      const laserArmed = (f.laser?.charges ?? 0) > 0;
+      const ult = ultTap && (f.meterFull || laserArmed);
       const btn = grabKind ? "grab" : ult || input.heavyPressed ? "heavy" : input.kickPressed && (!(f.facing === 1 && input.left || f.facing === -1 && input.right) || BACK_SPECIALS[f.id]?.kick) ? "kick" : input.lightPressed || input.attackPressed ? "light" : null;
       const pos = f.onGround ? f.crouching ? "crouch" : "stand" : "air";
       // while digital, no attack, grab or special starts (walking and jumping still do)
@@ -593,9 +604,10 @@ export function updateFighter(f, input) {
           rank = 5;
         } else {
           if (ult) {
-            m = ULTIMATE_BY_FIGHTER[f.id] ?? ULTIMATE;
+            m = laserArmed ? BUDDY_LASER_SHOT : ULTIMATE_BY_FIGHTER[f.id] ?? ULTIMATE;
             rank = 5;
-          } else if (BACK_SPECIALS[f.id]?.[btn] && pos !== "air" && hasQcf(f, 4)) {
+          } else if (BACK_SPECIALS[f.id]?.[btn] && pos !== "air" && hasQcf(f, 4) && !(BACK_SPECIALS[f.id][btn].digital && (f.digitalCool ?? 0) > 0)) {
+            // (Format C is locked during its cooldown: the press falls through to the ordinary move)
             m = BACK_SPECIALS[f.id][btn];
             f.dirHist = [];
             rank = 4;
@@ -607,16 +619,26 @@ export function updateFighter(f, input) {
         }
         if (free || lateGrab && btn === "grab" || rank > 0 && f.lastRank > 0 && (rank > f.lastRank || rank === 1 && f.lastRank === 1 && f.lightChain < 3)) {
           if (ult) {
-            f.meterFull = false;
-            f.meter = 0;
+            // the name shows on every press, so Satellite Hijack's name is up from the first press, not only on a hit
             f.ultBanner = { name: ULTIMATE_NAMES[f.id] ?? "ULTIMATE", t: 0 };
-            emitUltimate(f.id);
+            if (laserArmed) {
+              // a laser shot: the meter is not spent, and the shot locks on where the opponent is at this press
+              f.laser.charges--;
+              f.laserX = f.foe ? f.foe.x + f.foe.w / 2 : f.x + f.w / 2;
+              if (f.laser.charges === 0) {
+                f.laser = null;
+              }
+            } else {
+              f.meterFull = false;
+              f.meter = 0;
+              emitUltimate(f.id);
+            }
           }
           f.attackKind = btn;
           // what this attack sounds like: a swing as it starts, then the impact when it lands (sfx.js)
           f.hitFx = rank === 4 ? "special" : rank === 5 ? "ult" : btn;
-          if (m.digital) {
-            emitSwing("special"); // Format C: the electric charge, not a punch swing
+          if (m.digital || m.watch) {
+            emitSwing("special"); // Format C: the electric charge, not a punch swing (and the watch press before a laser shot)
           } else if (f.hitFx === "light" || f.hitFx === "heavy" || f.hitFx === "kick") {
             emitSwing(f.hitFx);
           }
@@ -677,6 +699,14 @@ export function updateFighter(f, input) {
   f.vy += profileFor(f.id).gravity;
   if (f.vy > MAX_FALL) {
     f.vy = MAX_FALL;
+  }
+  // a hang move (Peggy Sue's leap): once he reaches the top, he stays there for move.hang frames before the smash
+  if (f.move?.hang && f.attackCooldown > 0 && !f.onGround && f.vy >= 0) {
+    const elapsed = f.moveTotal - f.attackCooldown;
+    if (elapsed >= f.move.startup - f.move.hang && elapsed < f.move.startup) {
+      f.vy = 0;
+      f.vx = 0;
+    }
   }
   // a fall through a gap between cars is steered by its bounces (see bounceOffGround), not by friction
   if (f.fallBounce) {
@@ -749,6 +779,8 @@ export function updateFighter(f, input) {
 // A fall through a gap between cars (the train): the track bed is a ground platform under the gap. The first landing hurts the
 // fighter and bounces them straight up. The next landing bounces them toward the nearest car roof; when they land on it they
 // lie a moment (the knockdown timer) and get up.
+// Format C (digital invulnerability): 10 seconds at 60 fps before it can be used again, counted from when he is vulnerable again
+const DIGITAL_COOLDOWN = 600;
 const FALL_DAMAGE = 10;
 // how high the first bounce goes, and how far above a roof the second bounce's apex reaches (px)
 const FALL_UP = 60;
@@ -842,6 +874,30 @@ function placeRampage(f, m) {
   f.vx = 0;
   f.vy = 0;
   smokePoof(f.x + f.w / 2, f.y + f.h / 2, 8, 1.1);
+}
+
+// Buddy's Satellite Hijack (moves.js): "gone" hides him and moves him to the far side of the stage, away from the opponent;
+// "reappear" brings him back there and arms the satellite (LASER READY, two shots). A laser step fires one shot (satellite.js),
+// at the spot the opponent was in when Q was pressed (f.laserX, set at the press in the dispatch above).
+function placeHack(f, step) {
+  if (step.laser) {
+    spawnSatellite(f, f.laserX ?? f.x + f.w / 2);
+    return;
+  }
+  if (step.hack === "gone") {
+    const mid = (WORLD.wallL + WORLD.wallR) / 2;
+    const foeMid = f.foe ? f.foe.x + f.foe.w / 2 : mid;
+    const foeOnLeft = foeMid < mid;
+    smokePoof(f.x + f.w / 2, f.y + f.h / 2, 8, 1.1);
+    f.x = foeOnLeft ? WORLD.wallR - f.w : WORLD.wallL;
+    f.facing = foeOnLeft ? -1 : 1;
+    f.vx = 0;
+    f.vy = 0;
+  } else if (step.hack === "reappear") {
+    f.laser = { charges: 2 };
+    f.ultBanner = { name: "LASER READY", t: 0 };
+    smokePoof(f.x + f.w / 2, f.y + f.h / 2, 8, 1.1);
+  }
 }
 
 // Hew's finale after the toss (moves.js): he runs off the nearer edge and leaves the opponent flat on the floor; the bike
@@ -998,7 +1054,7 @@ export function applyHit(target, hb) {
     return;
   }
   // an ultimate can't be blocked: it hits for full damage and plays out (its cinematic still runs)
-  if (target.blocking && facingAttacker && !isGrab && !hb.owner.move?.ultimate) {
+  if (target.blocking && facingAttacker && !isGrab && !hb.owner.move?.ultimate && !hb.sky) {
     const chip = hb.owner.move?.ultimate ? target.maxHp * 0.05 * ultimateScale(hb.owner.id) : dmg * 0.12;
     target.damage += chip;
     target.hp = Math.max(1, target.hp - chip);
@@ -1159,6 +1215,10 @@ function drawZippoFlame(ctx, W, H, frame, facing) {
 }
 
 export function drawFighter(ctx, f) {
+  // Satellite Hijack: he is gone while the "gone" step runs (moves.js)
+  if (f.move?.hidden && f.attackCooldown > 0) {
+    return;
+  }
   // KO'd fighters vanish, except while the KO slow-mo / replay is showing them fall
   if (f.ko && !f.koShow) {
     return;

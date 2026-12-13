@@ -6,6 +6,7 @@ import { makeAiBrain, tickAi } from "../../game/ai";
 import { DifficultyPicker } from "./OptionsScreen";
 import { isMuted, setMuted, sfxBell, sfxDoorBreak, sfxGrunt, sfxImpact, sfxJump, sfxAnnounce, sfxKO, sfxLand, sfxRoundCall, sfxMeterFull, sfxSpecial, sfxSuper, sfxSwing, sfxTag, sfxUltimate, unlockAudio } from "../../game/audio/sfx";
 import { drawBeams, resetBeams, snapshotBeams, updateBeams } from "../../game/beams";
+import { drawSatellite, resetSatellite, updateSatellite } from "../../game/satellite";
 import { playMusic, setMusicDuck, setMusicRate } from "../../game/audio/music";
 import { BOSS_FIGHTERS } from "../../game/bosses";
 import { applyCamera, focusCamera, makeCamera, minZoomFor, tickCamera } from "../../game/camera";
@@ -259,8 +260,10 @@ export function GameCanvas({ p1Roster = ["JT", "Hew", "Donny"], p2Roster = ["Jac
     playMusic(bossFight ? "boss" : WORLD.music);
     TRAINING.on = training;
     TRAINING.dummyOn = true;
+    TRAINING.mode = "teach";
     resetProjectiles();
     resetBeams();
+    resetSatellite();
     if (training) {
       teamP2.fighters.forEach((f) => {
         f.isDummy = true;
@@ -542,6 +545,7 @@ export function GameCanvas({ p1Roster = ["JT", "Hew", "Donny"], p2Roster = ["Jac
       f.floorTimer = 0;
       resetProjectiles();
       resetBeams();
+      resetSatellite();
       if (!training) {
         wins[side]++;
       }
@@ -611,6 +615,7 @@ export function GameCanvas({ p1Roster = ["JT", "Hew", "Donny"], p2Roster = ["Jac
       resetHazards(hazards);
       resetProjectiles();
       resetBeams();
+      resetSatellite();
       winner = null;
       clock = ROUND_FRAMES;
       phase = "play";
@@ -896,21 +901,31 @@ export function GameCanvas({ p1Roster = ["JT", "Hew", "Donny"], p2Roster = ["Jac
         tickShake(FIXED_DT / 1e3);
         return;
       }
-      if (training && TRAINING.behavior === "teach") {
-        // the dummy teaches the picked fighter's moves, then fights back until each taught move has landed
-        TRAINING.dummyOn = true;
+      if (training && TRAINING.dummyOn && TRAINING.mode === "teach") {
+        // TEACH (dummy on): the dummy teaches the picked fighter's moves, then fights back until each taught move has landed
         const picked = activeFighter(teamP1).id;
         if (!TRAINING.lesson || TRAINING.lesson.fighterId !== picked) {
           TRAINING.lesson = makeLesson(picked);
         }
-        if (tickLesson(TRAINING.lesson, i1.lightPressed || i1.heavyPressed || i1.kickPressed) === "ai") {
+        const fightingBack = tickLesson(TRAINING.lesson, i1.lightPressed || i1.heavyPressed || i1.kickPressed) === "ai";
+        activeFighter(teamP2).aiDriven = fightingBack;
+        if (fightingBack) {
           aiBrainP2.styleId = TRAINING.lesson.fighterId;
           tickAi(aiBrainP2, teamP2, teamP1, i2);
         } else {
           Object.assign(i2, makeInputState());
         }
+      } else if (training && TRAINING.dummyOn) {
+        // FIGHT (dummy on): the dummy just fights back in its own CPU style, no lesson
+        TRAINING.lesson = null;
+        delete aiBrainP2.styleId;
+        activeFighter(teamP2).aiDriven = true;
+        tickAi(aiBrainP2, teamP2, teamP1, i2);
       } else {
         TRAINING.lesson = null;
+        if (training) {
+          activeFighter(teamP2).aiDriven = false;
+        }
         if (aiOpponent && !training) {
           tickAi(aiBrainP2, teamP2, teamP1, i2);
         } else {
@@ -1044,6 +1059,10 @@ export function GameCanvas({ p1Roster = ["JT", "Hew", "Donny"], p2Roster = ["Jac
           sfxBell();
         }
         emitHit({ x: hb.x, y: hb.y, weight: hb.ball && !hb.stick ? "jab" : "special", victim: target.id, blocked });
+      }, getHurtbox);
+      updateSatellite([p1Active, p2Active], (owner, target, hb) => {
+        const blocked = applyHit(target, hb) === "blocked";
+        emitHit({ x: hb.x, y: hb.y, weight: "special", victim: target.id, blocked });
       }, getHurtbox);
       updateBeams([p1Active, p2Active], (owner, target, hb) => {
         const blocked = applyHit(target, hb) === "blocked";
@@ -1204,6 +1223,7 @@ export function GameCanvas({ p1Roster = ["JT", "Hew", "Donny"], p2Roster = ["Jac
       }
       drawProjectiles(ctx, w.proj);
       drawBeams(ctx, w.beams);
+      drawSatellite(ctx);
       drawSuperScene(ctx, w.sup);
       drawParticles(ctx, w.parts);
       drawSplashes(ctx, w.splashes);
@@ -1289,6 +1309,24 @@ export function GameCanvas({ p1Roster = ["JT", "Hew", "Donny"], p2Roster = ["Jac
           ctx.fillText(f.ultBanner.name, STAGE_W / 2, STAGE_H / 2 - 150);
           ctx.restore();
         }
+      }
+      // Satellite Hijack: LASER READY and the shots left, while a fighter's laser is armed (fighter.js placeHack)
+      for (const [team, x] of [[teamP1, STAGE_W * 0.25], [teamP2, STAGE_W * 0.75]]) {
+        const f = activeFighter(team);
+        if (!f?.laser || f.laser.charges <= 0 || f.ko) {
+          continue;
+        }
+        ctx.save();
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.font = "bold 26px Bangers, Impact, sans-serif";
+        ctx.lineWidth = 5;
+        ctx.strokeStyle = "#000";
+        const label = `LASER READY \xD7${f.laser.charges}`;
+        ctx.strokeText(label, x, STAGE_H / 2 - 110);
+        ctx.fillStyle = "hsl(195, 95%, 65%)";
+        ctx.fillText(label, x, STAGE_H / 2 - 110);
+        ctx.restore();
       }
       if (cine) {
         ctx.save();
@@ -1418,6 +1456,12 @@ export function GameCanvas({ p1Roster = ["JT", "Hew", "Donny"], p2Roster = ["Jac
             }} className="inline-flex items-center gap-1 border-2 border-acid-green text-acid-green px-2 py-0.5 font-display text-sm">
               DUMMY: {TRAINING.dummyOn ? "ON" : "OFF"}
             </button>}
+            {training && TRAINING.dummyOn && <button type="button" onClick={() => {
+              TRAINING.mode = TRAINING.mode === "teach" ? "fight" : "teach";
+              bumpUi((n) => n + 1);
+            }} className="inline-flex items-center gap-1 border-2 border-electric-yellow text-electric-yellow px-2 py-0.5 font-display text-sm">
+              MODE: {TRAINING.mode === "teach" ? "TEACH" : "FIGHT"}
+            </button>}
             <button type="button" onClick={togglePause} className="bg-electric-yellow text-ink font-display px-3 py-0.5 border-2 border-ink text-sm">
               RESUME
             </button>
@@ -1477,7 +1521,7 @@ export function GameCanvas({ p1Roster = ["JT", "Hew", "Donny"], p2Roster = ["Jac
       })()}
     {training && <div className="absolute top-14 left-3 z-30 flex flex-col gap-1 font-punk text-[11px] sm:text-xs">
         {[["DUMMY", TRAINING.behavior.toUpperCase(), () => {
-              TRAINING.behavior = TRAINING.behavior === "stand" ? "crouch" : TRAINING.behavior === "crouch" ? "block" : TRAINING.behavior === "block" ? "teach" : "stand";
+              TRAINING.behavior = TRAINING.behavior === "stand" ? "crouch" : TRAINING.behavior === "crouch" ? "block" : "stand";
             }], ["HITBOXES", debugOn ? "ON" : "OFF", () => {
               toggleDebug();
             }], ["INFINITE", TRAINING.infinite ? "ON" : "OFF", () => {
