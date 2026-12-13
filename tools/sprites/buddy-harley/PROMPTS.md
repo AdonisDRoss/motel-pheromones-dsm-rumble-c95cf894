@@ -131,3 +131,15 @@ Shared style for all five: pixel art, the same pixel size as Buddy's sprites, pa
 This plays before every beam shot of Satellite Hijack, so he presses the watch once per laser.
 
 Status: Round 3 art delivered (hackVanish, hackReappear, skyLaser, laserTarget, laserImpact, cut to engine strips). watchPress prompt delivered, sheet not yet. The Satellite Hijack code (vanish, reappear, the two laser shots, each after a watch press) is not wired yet.
+
+### Projectile: Rubik's cube (`rubiksThrow` 4 frames, `rubiksCube` 4 frames): requested
+
+The projectile attack. Proposed slot: ↓ ← + X (the back-kick slot, not used by Buddy yet). The cube is a plain gray or white sprite, because the game paints its colours in code as it flies. Keep every sticker neutral.
+
+**Throw strip (`rubiksThrow`, the attack animation).**
+
+> Pixel-art fighting-game character, full body, side view facing right, matching the single full-body Buddy Harley sprite. [base look as above] Row rules as above. Frames 1 to 4 in one row: he throws a Rubik's cube with his right hand, and the guitar stays in his left hand (or on its strap). Frame 1: wind-up, right arm cocked back, cube held at his hip. Frame 2: arm swinging forward, cube still in the hand. Frame 3: release, the cube has just left his fingers in front of him, arm fully extended. Frame 4: follow-through, arm pointing forward, hand open. The cube is plain light gray with dark gray gaps between the cubies and no colour on any face. Feet on one baseline, same scale in all frames. 4 frames.
+
+**Flying cube (`rubiksCube`, the projectile itself).** No character, so the base look is not used.
+
+> Pixel art of a 3x3 Rubik's-style puzzle cube, three-quarter view, tumbling in flight. Solid flat #00FF00 green background. One horizontal row of 4 frames, side by side, with a clear green gap between frames. Each frame is the same cube turned a further 30 degrees on its vertical axis, so it spins across the four frames. Every sticker is plain light gray or white (shading from #E8E8E8 to #B8B8B8), with dark gray (#4A4A4A) plastic gaps between the cubies. No colour anywhere. Thin dark outline, a soft white highlight on the top-left edge. The cube is about 70 px across at this scale (a third of his standing height at 222 px), centred in each frame. No shadow, no text, no border. 4 frames.
