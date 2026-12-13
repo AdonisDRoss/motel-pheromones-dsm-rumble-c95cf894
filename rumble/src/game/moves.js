@@ -310,8 +310,10 @@ export const HEW_ULTIMATE = { ...HEW_RUSH, chain: [HEW_DRILL, HEW_MERCH, FINALE_
 // (the "gone" step, hidden), then reappears there (hackReappear) and the satellite arms: LASER READY, two shots (fighter.js placeHack).
 // Every later Q, at any time, fires one shot: he presses his watch first (watchPress), then the laser fires where the opponent
 // was when Q was pressed (satellite.js). Every step is uninterruptible, like the other ultimates' steps.
+// The glitch-out hits whoever is in front of him as he goes (damage 9, about a third of the ultimate's two laser shots, 2 x 12% of max HP).
+// Its timing is unchanged: 2 startup + 4 active + 18 recovery = the old 24 ticks.
 const HACK_WINDUP = { ...makeMove("special2", 16, 0, 0, 0, 0, 0, 0, 0, 0), rampage: true };
-const HACK_VANISH = { ...makeMove("hackVanish", 0, 0, 24, 0, 0, 0, 0, 0, 0), rampage: true };
+const HACK_VANISH = { ...makeMove("hackVanish", 2, 4, 18, 9, 4, 64, 60, 10, 0), rampage: true };
 const HACK_GONE = { ...makeMove("idle", 0, 0, 12, 0, 0, 0, 0, 0, 0), rampage: true, hidden: true, hack: "gone" };
 const HACK_REAPPEAR = { ...makeMove("hackReappear", 0, 0, 24, 0, 0, 0, 0, 0, 0), rampage: true, hack: "reappear" };
 export const BUDDY_ULTIMATE = { ...HACK_WINDUP, chain: [HACK_VANISH, HACK_GONE, HACK_REAPPEAR] };
