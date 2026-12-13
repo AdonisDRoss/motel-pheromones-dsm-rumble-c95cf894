@@ -5,6 +5,7 @@ import titleTheme from "../../assets/audio/title-theme.mp3";
 import versusIntro from "../../assets/audio/versus-intro.mp3";
 import lastCoinStanding from "../../assets/audio/last-coin-standing.mp3";
 import leftysCecil from "../../assets/audio/leftys-cecil.mp3";
+import donnySwagger from "../../assets/audio/donny-swagger.mp3";
 import oneFinalHit from "../../assets/audio/one-final-hit.mp3";
 import skateShedSlam from "../../assets/audio/skate-shed-slam.mp3";
 import victoryAtDaybreak from "../../assets/audio/victory-at-daybreak.mp3";
@@ -22,6 +23,8 @@ const TRACKS = {
   leftys: { url: lastCoinStanding, volume: 0.42 },
   // Lefty's inside (the bar) and the alley: the Cecil master, with its spoken intro cut
   leftysInside: { url: leftysCecil, volume: 0.42 },
+  // Donny's bar (Lefty's inside): "Swagger". Its master runs about 1 dB hotter than the Cecil one, so the volume is set lower to match
+  donny: { url: donnySwagger, volume: 0.37 },
   // LMNOP warehouse ("One Final Hit", count-in trimmed off)
   lmnop: { url: oneFinalHit, volume: 0.42 },
   coop: { url: skateShedSlam, volume: 0.42 },
