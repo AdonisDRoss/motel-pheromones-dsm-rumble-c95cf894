@@ -600,6 +600,10 @@ import philCrouchEnterImg from "../../assets/sprites/phil/crouchEnter.webp";
 import philCrouchIdleImg from "../../assets/sprites/phil/crouchIdle.webp";
 import philCrouchExitImg from "../../assets/sprites/phil/crouchExit.webp";
 import philCrouchLightImg from "../../assets/sprites/phil/crouchLight.webp";
+import philDashImg from "../../assets/sprites/phil/dash.webp";
+import philBackDashImg from "../../assets/sprites/phil/backDash.webp";
+import philLightAttackImg from "../../assets/sprites/phil/lightAttack.webp";
+import philLightAttack2Img from "../../assets/sprites/phil/lightAttack2.webp";
 import buddyBlockImg from "../../assets/sprites/buddy/block.webp";
 import buddyCrouchImg from "../../assets/sprites/buddy/crouch.webp";
 import buddyCrouchEnterImg from "../../assets/sprites/buddy/crouchEnter.webp";
@@ -1112,6 +1116,10 @@ const PHIL_SHEETS = {
   crouchIdle: { url: philCrouchIdleImg, frames: 2, dur: 12, loop: true, w: 268, h: 262 },
   crouchExit: { url: philCrouchExitImg, frames: 2, dur: 4, loop: false, w: 194, h: 264 },
   crouchLight: { url: philCrouchLightImg, frames: 3, dur: 4, loop: false, w: 299, h: 272 },
+  dash: { url: philDashImg, frames: 6, dur: 4, loop: false, w: 170, h: 232 },
+  backDash: { url: philBackDashImg, frames: 6, dur: 4, loop: false, w: 148, h: 232 },
+  lightAttack: { url: philLightAttackImg, frames: 3, dur: 4, loop: false, w: 225, h: 307 },
+  lightAttack2: { url: philLightAttack2Img, frames: 3, dur: 5, loop: false, w: 258, h: 264 },
 };
 
 let spritesInstalled = false;
