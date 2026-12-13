@@ -5,7 +5,7 @@ import barBg from "../../assets/stages/indoor-bar-bg.webp";
 import barGirlArt from "../../assets/stages/bar-girl.webp";
 import crowdCups from "../../assets/stages/crowd-cups.webp";
 import crowdSmokers from "../../assets/stages/crowd-smokers.webp";
-import { ROOM_FLOOR_TOP, drawRoom, drawRoomPart, roomPt } from "./roomPaint";
+import { ROOM_FLOOR_TOP, ROOM_W, ROOM_X0, drawRoom, drawRoomPart, roomPt } from "./roomPaint";
 
 const loadImage = (src) => {
   const img = typeof Image !== "undefined" ? new Image() : null;
@@ -40,13 +40,14 @@ function draw(ctx) {
   }
   drawRoom(ctx, bg.img, "#120a06");
   // party goers along the back of the room, on the floor line
+  // the groups stand at the room's left and right edges, inside the room
   if (smokers.ready.ok) {
     const w = (smokers.img.naturalWidth / smokers.img.naturalHeight) * CROWD_H;
-    ctx.drawImage(smokers.img, 12, ROOM_FLOOR_TOP - CROWD_H, w, CROWD_H);
+    ctx.drawImage(smokers.img, ROOM_X0 + 6, ROOM_FLOOR_TOP - CROWD_H, w, CROWD_H);
   }
   if (cups.ready.ok) {
     const w = (cups.img.naturalWidth / cups.img.naturalHeight) * CROWD_H;
-    ctx.drawImage(cups.img, 716, ROOM_FLOOR_TOP - CROWD_H, w, CROWD_H);
+    ctx.drawImage(cups.img, ROOM_X0 + ROOM_W - w - 6, ROOM_FLOOR_TOP - CROWD_H, w, CROWD_H);
   }
   // the bar girl stands behind the counter: her head shows above the counter top, the rest is hidden by the counter front
   if (girl.ready.ok) {

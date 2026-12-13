@@ -7,8 +7,9 @@ import { STAGE_H, STAGE_W } from "../types";
 export const ROOM_PAINT_W = 1280;
 export const ROOM_PAINT_H = 720;
 export const ROOM_FLOOR_TOP = STAGE_H - 80;
-// world px per painting px: 0.68 puts a 1.8 m fighter (122 px) at about 68 px per metre of the painting's own props
-export const ROOM_S = 0.68;
+// world px per painting px. 0.5 makes the doors about 1.1 standing fighters tall (0.68 made them 1.5), the same rule as the
+// Crestwood studio. Props that live in the painting shrink with it; the people (the owner, the bar girl, the party goers) keep their size.
+export const ROOM_S = 0.5;
 // the painting point that sits on the fighters' floor line (centre of the painting, at the floor)
 const ANCHOR = { x: 640, y: 560 };
 export const ROOM_X0 = STAGE_W / 2 - ANCHOR.x * ROOM_S;

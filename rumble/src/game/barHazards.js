@@ -5,6 +5,7 @@ import { applyHit, rectsOverlap } from "./fighter";
 import { burstAt } from "./fx/particles";
 import { addTrauma } from "./fx/shake";
 import { pace } from "./hazardPace";
+import { ROOM_S, roomPt } from "./stages/roomPaint";
 import { STAGE_H } from "./types";
 import bottleUpArt from "../assets/stages/bar-bottle-a.webp";
 import bottleLieArt from "../assets/stages/bar-bottle-b.webp";
@@ -38,26 +39,31 @@ const FRIDGE_SPRITE_H = 342;
 const FRIDGE_CLOSED_W = 177;
 const FRIDGE_OPEN_W = 243;
 
+// the room is drawn at ROOM_S. The sizes below were first set at 0.68, so they scale with the room (K)
+const SET_AT_S = 0.68;
+const K = ROOM_S / SET_AT_S;
+
 // world sizes
-const BOTTLE_H = 60; // upright bottle, about half a fighter
+const BOTTLE_H = 60 * K; // upright bottle, about half a fighter at 0.68
 const BOTTLE_UP_WORLD_W = BOTTLE_H * (BOTTLE_UP_W / BOTTLE_UP_H);
-const BOTTLE_ROLL_W = 60; // a bottle lying on its side
+const BOTTLE_ROLL_W = 60 * K; // a bottle lying on its side
 const BOTTLE_ROLL_H = BOTTLE_ROLL_W * (BOTTLE_LIE_H / BOTTLE_LIE_W);
-const FRIDGE_H = 130; // about one fighter
+const FRIDGE_H = 130 * K; // about one fighter at 0.68
 const FRIDGE_K = FRIDGE_H / FRIDGE_SPRITE_H;
 const FRIDGE_CLOSED_WORLD_W = FRIDGE_CLOSED_W * FRIDGE_K;
 const FRIDGE_OPEN_WORLD_W = FRIDGE_OPEN_W * FRIDGE_K;
 
-const BOTTLE_X = 330;
-const BOTTLE_SHELF_Y = 300;
+// anchors in painting px: the back shelf's bottles, its shelf line, and the fridge in the painting
+const BOTTLE_X = roomPt(372, 0).x;
+const BOTTLE_SHELF_Y = roomPt(0, 272).y;
 const BOTTLE_CYCLE = pace(420);
 const BOTTLE_WARN = 40;
 const BOTTLE_FALL = 12;
 const BOTTLE_DMG = 6;
-const BOTTLE_ROLL = 100;
-const BOTTLE_ROLL_SPEED = 2.2;
+const BOTTLE_ROLL = 100 * K;
+const BOTTLE_ROLL_SPEED = 2.2 * K;
 
-const FRIDGE_X = 620;
+const FRIDGE_X = roomPt(799, 0).x;
 const FRIDGE_CYCLE = pace(540);
 const FRIDGE_WARN = 45;
 const FRIDGE_OPEN = 70;
