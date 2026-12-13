@@ -10,9 +10,11 @@ import { SIGN_TEXT, STANDING_HEIGHT, STANDING_LINE, sceneFor } from "../../game/
 const FRAME_MS = 170;
 const CLIP_DELAY_MS = 2200; // the still holds this long, then the scene's clip (if it has one) plays over the room
 const CRAWL_PX_PER_S = 26; // how fast the story scrolls up when the scene is not timed
-const CRAWL_MASK = "linear-gradient(to bottom, transparent, #000 16%, #000 84%, transparent)";
-const CRAWL_END_PAD = 28; // px kept between the last line and the bottom of the box, which the mask fades
-const ROOM_VH = 54; // the room's height as a share of the screen, leaving space under it for the story
+const CRAWL_MASK = "linear-gradient(to bottom, transparent, #000 8%, #000 92%, transparent)"; // a soft edge, so the story reads right to the top and bottom
+const CRAWL_END_PAD = 28; // px kept between the story and the top or bottom of the box, which the mask fades (at least a tenth of the box)
+const ROOM_VH = 44; // the room's height as a share of the screen, leaving space under it for the story
+const HOLD_MS = 4000; // once the story is read and the clip has ended, the last frame holds this long
+const FADE_MS = 1000; // then the screen fades to black (mpr-fade-to-black, 1 s) and the title comes up
 const KEYS = ["Enter", "Space", "Escape", "KeyF", "KeyJ", "KeyB"];
 
 // absolutely placed figure: x is the centre (percent across), bottom is the feet line (percent down), height is percent of the room
@@ -143,9 +145,12 @@ function Ride({ ride, room, go, onEnd }) {
 
 // the story: it scrolls up under the room and stops with its last line showing. `seconds` times the whole crawl (used when
 // the scene is timed); otherwise it scrolls at CRAWL_PX_PER_S.
-function Crawl({ paragraphs, go, seconds, width }) {
+function Crawl({ paragraphs, go, seconds, width, onFinish }) {
   const boxRef = useRef(null);
   const textRef = useRef(null);
+  // the latest onFinish, read when the crawl ends (kept out of the effect's deps so a re-render doesn't restart the scroll)
+  const finishRef = useRef(onFinish);
+  finishRef.current = onFinish;
   useEffect(() => {
     let raf = 0;
     let startAt = null;
@@ -156,7 +161,11 @@ function Crawl({ paragraphs, go, seconds, width }) {
         return;
       }
       const from = box.clientHeight; // the text starts just below the box
-      const to = Math.min(0, from - text.offsetHeight - CRAWL_END_PAD); // and stops with its last line just above the faded bottom
+      // the mask fades the top and bottom tenth of the box, so the story stops clear of both: a short story sits centred, and a
+      // long one stops with its last line just above the faded bottom
+      const pad = Math.max(CRAWL_END_PAD, from * 0.1);
+      const room = from - text.offsetHeight;
+      const to = room >= 2 * pad ? room / 2 : room - pad;
       if (!go) {
         text.style.transform = `translateY(${from}px)`;
         raf = requestAnimationFrame(frame);
@@ -170,13 +179,15 @@ function Crawl({ paragraphs, go, seconds, width }) {
       text.style.transform = `translateY(${from + (to - from) * t}px)`;
       if (t < 1) {
         raf = requestAnimationFrame(frame);
+      } else {
+        finishRef.current?.(); // the whole story has scrolled past: every line has been on screen
       }
     };
     raf = requestAnimationFrame(frame);
     return () => cancelAnimationFrame(raf);
   }, [go, paragraphs, seconds]);
   return (
-    <div ref={boxRef} className="relative overflow-hidden" style={{ width, height: "clamp(80px, 20vh, 150px)", WebkitMaskImage: CRAWL_MASK, maskImage: CRAWL_MASK }}>
+    <div ref={boxRef} className="relative overflow-hidden" style={{ width, height: "clamp(150px, 32vh, 280px)", WebkitMaskImage: CRAWL_MASK, maskImage: CRAWL_MASK }}>
       <div ref={textRef} className="absolute left-0 right-0 top-0 text-center text-paper leading-relaxed" style={{ transform: "translateY(100%)" }}>
         {paragraphs.map((p, i) => (
           <p key={i} style={{ margin: "0 0 0.8em" }}>
@@ -199,14 +210,36 @@ export function VictoryScene({ player, onDone, doneLabel = "BACK TO TITLE" }) {
   const [clipOn, setClipOn] = useState(false); // the clip's time has come, so it is started
   const [clipShowing, setClipShowing] = useState(false); // its first frame is playing, so it covers the still
   const [clipDone, setClipDone] = useState(!clip);
+  const [crawlDone, setCrawlDone] = useState(false); // the whole story has scrolled past, so it has all been readable
+  const [leaving, setLeaving] = useState(false); // the screen is fading to black, then onDone takes it to the next screen
   const videoRef = useRef(null);
   const roomWidth = `min(100%, calc(${ROOM_VH}vh * ${room.w / room.h}))`;
+  // onDone is read when the fade ends (kept out of the timer's deps, so a re-render of the parent doesn't restart it)
+  const doneRef = useRef(onDone);
+  doneRef.current = onDone;
 
   // the button and the keys work once the fade has finished, so a held key from the fight cannot skip it
   useEffect(() => {
     const t = setTimeout(() => setReady(true), 1400);
     return () => clearTimeout(t);
   }, []);
+  // the last frame holds while the story is read, then HOLD_MS more once both the story and the clip are done
+  useEffect(() => {
+    if (!ready || !crawlDone || !clipDone || leaving) {
+      return undefined;
+    }
+    const t = setTimeout(() => setLeaving(true), HOLD_MS);
+    return () => clearTimeout(t);
+  }, [ready, crawlDone, clipDone, leaving]);
+  useEffect(() => {
+    if (!leaving) {
+      return undefined;
+    }
+    const t = setTimeout(() => doneRef.current(), FADE_MS);
+    return () => clearTimeout(t);
+  }, [leaving]);
+  // leaving early (the button or a key) fades the same way; it is only offered once the clip has ended
+  const leave = () => setLeaving(true);
   useEffect(() => {
     if (!clip) {
       return undefined;
@@ -251,14 +284,14 @@ export function VictoryScene({ player, onDone, doneLabel = "BACK TO TITLE" }) {
       }
       e.preventDefault();
       if (clipDone) {
-        onDone();
+        leave();
       } else {
         skipClip();
       }
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [ready, clipDone, clipShowing, onDone]);
+  }, [ready, clipDone, clipShowing]);
 
   return (
     <div className="fixed inset-0 flex flex-col items-center justify-center gap-3 bg-ink p-3 text-paper">
@@ -285,16 +318,17 @@ export function VictoryScene({ player, onDone, doneLabel = "BACK TO TITLE" }) {
       </div>
       <div className="font-display text-sm text-electric-yellow">{scene.title}</div>
       <p className="font-display text-lg text-center max-w-xl">&ldquo;{line}&rdquo;</p>
-      <Crawl paragraphs={storyFor(player)} go={ready} seconds={ride?.seconds} width={roomWidth} />
+      <Crawl paragraphs={storyFor(player)} go={ready} seconds={ride?.seconds} width={roomWidth} onFinish={() => setCrawlDone(true)} />
       <button
         type="button"
-        disabled={!ready || !clipDone}
-        onClick={onDone}
+        disabled={!ready || !clipDone || leaving}
+        onClick={leave}
         className="border-2 border-hot-pink bg-hot-pink text-ink px-6 py-2 font-display text-lg hover:bg-ink hover:text-hot-pink disabled:opacity-40"
       >
         {doneLabel}
       </button>
       <div className="fixed inset-0 z-50 bg-black pointer-events-none" style={{ animation: "mpr-fade-from-black 1.2s ease-out forwards" }} />
+      {leaving && <div className="fixed inset-0 z-50 bg-black pointer-events-none" style={{ animation: `mpr-fade-to-black ${FADE_MS}ms ease-in forwards` }} />}
     </div>
   );
 }
