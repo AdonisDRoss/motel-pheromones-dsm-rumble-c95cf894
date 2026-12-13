@@ -11,12 +11,14 @@ import { drawBasementHazards, makeBasementHazards, tickBasementHazards } from ".
 import { drawCrestwoodHazards, makeCrestwoodHazards, tickCrestwoodHazards } from "./crestwoodHazards";
 import { drawBarHazards, drawBarHazardsFront, makeBarHazards, tickBarHazards } from "./barHazards";
 import { drawSkywalkHazards, makeSkywalkHazards, tickSkywalkHazards } from "./skywalkHazards";
+import { drawTrainHazards, makeTrainHazards, tickTrainHazards } from "./trainHazards";
 import { drawPawnCounterFront } from "./stages/Stage_12_PawnShop";
 import { pace } from "./hazardPace";
 import { STAGE_H, STAGE_W } from "./types";
 
-// stages with no hazards at all (the arena ring, the dojo, and the downtown train for now); every other stage has its own set.
-const NO_HAZARD_STAGES = ["arena", "dojo", "train_dusk", "train_night"];
+// stages with no hazards at all (the arena ring and the dojo); every other stage has its own set.
+const NO_HAZARD_STAGES = ["arena", "dojo"];
+const TRAIN_IDS = ["train_dusk", "train_night"]; // the downtown train (Stage_16): the WESTCATE sign on the roof
 const CRESTWOOD_IDS = ["crestwood", "crestwood-outside"];
 const ROOM_IDS = ["indoor-bar", "pawn-shop", "apartment"]; // "apartment" is the room above the pawn shop (Stage_13_Apartment)
 export const stageHasHazards = (id) => !NO_HAZARD_STAGES.includes(id);
@@ -64,6 +66,9 @@ export function makeHazards() {
   // the gym ring has no hazards: falling off the ropes is the only way to drop. The dojo has none either.
   if (!stageHasHazards(WORLD.id)) {
     return [];
+  }
+  if (TRAIN_IDS.includes(WORLD.id)) {
+    return makeTrainHazards();
   }
   if (WORLD.id === "skywalk") {
     return makeSkywalkHazards();
@@ -136,6 +141,9 @@ export function tickHazards(list, fighters) {
   }
   if (!stageHasHazards(WORLD.id)) {
     return [];
+  }
+  if (TRAIN_IDS.includes(WORLD.id)) {
+    return tickTrainHazards(list, fighters);
   }
   if (WORLD.id === "skywalk") {
     return tickSkywalkHazards(list, fighters);
@@ -334,6 +342,10 @@ export function drawHazards(ctx, list) {
     return;
   }
   if (!stageHasHazards(WORLD.id)) {
+    return;
+  }
+  if (TRAIN_IDS.includes(WORLD.id)) {
+    drawTrainHazards(ctx, list);
     return;
   }
   if (WORLD.id === "skywalk") {

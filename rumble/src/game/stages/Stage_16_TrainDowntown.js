@@ -1,12 +1,13 @@
 // Downtown Des Moines from the roof of a moving train, at dusk and at night. The roof is the floor.
 // The city scrolls slowly behind, a consist (loco, passenger, freight, passenger) passes on the next track, and the track
-// under the roof is drawn in code so the ties and rails race by. No hazards yet (see NO_HAZARD_STAGES in hazards.js).
+// under the roof is drawn in code so the ties and rails race by. The hazard is the WESTCATE sign on the roof (trainHazards.js).
 import { STAGE_H } from "../types";
 import duskBgUrl from "../../assets/stages/train-bg-dusk.webp";
 import nightBgUrl from "../../assets/stages/train-bg-night.webp";
 import locoUrl from "../../assets/stages/train-car-loco.webp";
 import passengerUrl from "../../assets/stages/train-car-passenger.webp";
-import freightUrl from "../../assets/stages/train-car-freight.webp";
+// the freight car with the "RC" spray tag on its side (the plain car is train-car-freight.webp)
+import freightUrl from "../../assets/stages/train-car-freight-graffiti.webp";
 
 export const TRAIN_W = 1024;
 // the roof of the train: the fighters stand here
