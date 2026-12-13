@@ -27,7 +27,7 @@ import { breakDoorPieces, clearDoorPieces, tickDoorPieces } from "./doorPieces";
 // fx: where the smoke and sparks start on the break. pieces: the door breaks into pieces from that box and point (doorPieces.js).
 // The studio's door breaks into pieces, then the open frame shows: the same timing as the bar's door, so the pieces can be seen.
 const PAIRS = [
-  { inside: CRESTWOOD_STAGE, outside: CRESTWOOD_OUTSIDE_STAGE, door: crestwoodDoor, doorEdge: DOOR_EDGE_X, openAt: 24, switchAt: 30, hold: true, pieces: CRESTWOOD_DOOR_BREAK },
+  { inside: CRESTWOOD_STAGE, outside: CRESTWOOD_OUTSIDE_STAGE, door: crestwoodDoor, doorEdge: DOOR_EDGE_X, openAt: 24, switchAt: 30, hold: true, fx: CRESTWOOD_DOOR_BREAK.impact, pieces: CRESTWOOD_DOOR_BREAK },
   { inside: INDOOR_BAR_STAGE, outside: LEFTYS_ALLEY_STAGE, door: barDoor, doorEdge: BAR_DOOR_EDGE_X, openAt: 24, switchAt: 30, hold: true, fx: BAR_DOOR_BREAK },
 ];
 // the launch for a fighter who breaks a door or the floor, in px per frame (up is negative)

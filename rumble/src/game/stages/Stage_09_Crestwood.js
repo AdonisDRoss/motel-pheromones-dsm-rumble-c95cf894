@@ -9,6 +9,7 @@ import doorBroken from "../../assets/stages/crestwood-door-barred-broken.webp";
 import doorOpen from "../../assets/stages/crestwood-door-barred-open.webp";
 import { FLOOR_TOP, drawCrestPainting, paintLayout } from "./crestwoodPaint";
 import { darkened, drawDoorPieces } from "../doorPieces";
+import { drawDoorFx } from "../doorFx";
 
 // the studio painting's scale. At the lot's 0.7 the studio door was 1.3 standing fighters tall and the props up to twice
 // a fighter; at 0.55 the door is about one standing fighter (124 px), so the room reads at the fighters' size.
@@ -77,6 +78,8 @@ function draw(ctx) {
   if (doorBrokenImg.ready.ok) {
     drawDoorPieces(ctx, darkened(doorBrokenImg.img));
   }
+  // the smoke and sparks of a door that has just broken, over everything (as in Lefty's bar)
+  drawDoorFx(ctx);
 }
 
 export const CRESTWOOD_STAGE = {
