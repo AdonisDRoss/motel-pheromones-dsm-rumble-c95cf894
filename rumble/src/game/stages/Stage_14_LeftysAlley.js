@@ -17,6 +17,10 @@ const FLOOR_TOP = STAGE_H - 80;
 const PAINT_Y = FLOOR_TOP - FLOOR_PAINT_Y * S;
 // the painting's right edge is the street's right wall: fighters stop at the art, and the camera never shows past it
 const ART_R = Math.round(PAINT_W);
+// the alley's hazards place themselves in painting px (the same painting the stage draws): alleyAt(px, py) is a world point
+export const alleyAt = (px, py) => ({ x: px * S, y: PAINT_Y + py * S });
+export const ALLEY_FLOOR_Y = FLOOR_TOP;
+export const ALLEY_ART_R = ART_R;
 
 const bgImg = typeof Image !== "undefined" ? new Image() : null;
 let bgReady = false;
