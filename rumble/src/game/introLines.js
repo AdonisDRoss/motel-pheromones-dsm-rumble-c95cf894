@@ -67,6 +67,12 @@ export const INTRO_LINES = {
     "Come as you are! Honestly, I'm not sure what I'm doing either.",
     "I'm just happy to be here, you know? Let's go!",
   ],
+  // computer programmer and guitarist: nerdy, computer-smart, talks like a 1950s rock 'n' roll kid
+  "Buddy Harley": [
+    "Hello, world! Gee, it's swell to finally meet you, daddy-o.",
+    "I coded every move I've got. Ones and zeros, cat. It's the bee's knees.",
+    "Keen. Let's run this round and see if you throw any bugs.",
+  ],
 };
 
 const FALLBACK = ["Let's go.", "Round one, let's get it."];

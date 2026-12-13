@@ -82,6 +82,14 @@ export const VICTORY_LINES = {
     "Hey, that was awesome! I'm just happy to be here, you know?",
     "I'm gonna go find my cardigan. Teen spirit can wait.",
   ],
+  // computer programmer and guitarist: nerdy, computer-smart, talks like a 1950s rock 'n' roll kid
+  "Buddy Harley": [
+    "Gee whiz, you hit a bug and crashed right on schedule, daddy-o.",
+    "Hello, world, and goodbye, you. Dig it, that was a clean round.",
+    "Want a rematch? Compile your moves first, cat. Jeepers.",
+    "Peggy Sue got her revenge, and you never even saw the patch notes.",
+    "Real swell fight, pal. Next time bring a better program.",
+  ],
 };
 
 const FALLBACK = ["Who's next?", "That's how we do it at Lefty's.", "Stay down."];
