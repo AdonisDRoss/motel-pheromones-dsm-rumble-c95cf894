@@ -2,7 +2,7 @@ import { activeFighter } from "./team";
 import { difficultyProfile } from "./settings";
 import { profileFor } from "./moves";
 import { PLATFORMS, WORLD } from "./stages/current";
-import { GET_UP_FRAMES, WALK_MAX } from "./types";
+import { GET_UP_FRAMES, HEAL_HOLD, WALK_MAX } from "./types";
 
 // CPU opponent. Instead of walking in and jabbing forever, it reads the
 // distance and what the player is doing, then picks a short "plan" (a few
@@ -114,8 +114,8 @@ const HURT_BLOCK = 2;
 const ULT_RANGE = 120;
 const JT_ULT_RANGE = 260;
 const ULT_WALK_IN = 0.5;
-// the groove heal (fighter.js) is a 3-second hold of the ultimate button: 180 frames, plus a margin
-const HEAL_FRAMES = 185;
+// the groove heal (fighter.js) is a hold of the ultimate button for HEAL_HOLD frames (1.5 seconds), plus a margin
+const HEAL_FRAMES = HEAL_HOLD + 5;
 // a hurt CPU heals only with this much room (px centre to centre); closer than that it backs off first
 const HEAL_SPACE = 120;
 
@@ -220,7 +220,7 @@ function buildPlan(name, style) {
       // fighter.js reads a tap of the ultimate button from specialTap (the CPU's specialHeld is always set now)
       return [press("specialPressed", { specialTap: true }), ...rep(30, {})];
     case "heal":
-      // hold the ultimate button: after 3 seconds with a full groove, half the lost health comes back (fighter.js)
+      // hold the ultimate button: after 1.5 seconds with a full groove, half the lost health comes back (fighter.js)
       return rep(HEAL_FRAMES, { specialHeld: true });
     default:
       if (name.startsWith("special:")) {

@@ -24,6 +24,9 @@ export const TAG_INVULN_FRAMES = 30;
 
 export const HEAL_PER_FRAME = 0.08;
 
+// the groove heal: frames of holding the ultimate button, with a full groove, before half the lost health comes back (1.5 s)
+export const HEAL_HOLD = 90;
+
 export const STAGE_W = 1024;
 
 export const STAGE_H = 576;

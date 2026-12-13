@@ -10,7 +10,7 @@ import { floorLineY } from "./stages/floorLine";
 import { TRAINING } from "./training";
 import { drawOpenMicCord, drawOpenMicWrap } from "./openMic";
 import { noteLessonHit } from "./lessons";
-import { AIR_FRICTION, FRICTION, GET_UP_FRAMES, MAX_FALL, METER_KIND_BY_FIGHTER, STAGE_H, STAGE_W, WALK_MAX, hpLayersFor, maxHpFor } from "./types";
+import { AIR_FRICTION, FRICTION, GET_UP_FRAMES, HEAL_HOLD, MAX_FALL, METER_KIND_BY_FIGHTER, STAGE_H, STAGE_W, WALK_MAX, hpLayersFor, maxHpFor } from "./types";
 
 // Greg's juggle: how many frames before the next swing a press still counts (the last frames of each swing)
 const JUGGLE_WINDOW = 10;
@@ -448,7 +448,7 @@ export function updateFighter(f, input) {
   }
   // stuck in sludge (the pawn shop's puddles): no walking, jumping or attacks until it wears off
   const canAct = f.hitstun === 0 && !inBlockstun && !f.isDummy && input !== null && !(f.stuckT > 0);
-  // Groove heal: hold the ultimate button (Q / L) for 3 seconds with a full groove meter
+  // Groove heal: hold the ultimate button (Q / L) for 1.5 seconds (HEAL_HOLD) with a full groove meter
   // to win back half the health you've lost. A quick tap still fires the ultimate (on release).
   let ultTap = input?.specialPressed ?? false;
   if (f.healFlash > 0) {
@@ -462,8 +462,8 @@ export function updateFighter(f, input) {
         f.healCharge = 0;
       } else if ((f.qHold ?? 0) >= 0) {
         f.qHold = (f.qHold ?? 0) + 1;
-        f.healCharge = f.qHold > 15 && f.meterFull ? (f.qHold - 15) / 165 : 0;
-        if (f.qHold >= 180 && f.meterFull) {
+        f.healCharge = f.qHold > 15 && f.meterFull ? (f.qHold - 15) / (HEAL_HOLD - 15) : 0;
+        if (f.qHold >= HEAL_HOLD && f.meterFull) {
           f.hp = Math.min(f.maxHp, f.hp + (f.maxHp - f.hp) * 0.5);
           f.damage = (f.damage ?? 0) * 0.5;
           f.meter = 0;
