@@ -22,6 +22,8 @@ Branch: `standalone-jsx-build`. Game source: `rumble/`. Pages serves `docs/`.
   Rolling Ruin (↓→B ball roll), Floor Tom (↓→X butt drop), Bear Hug grab, Drum Roll ultimate (bouncing ball). Tank: slower, heavier.
 - Bird: complete. His mic cable is drawn in code (drawMicCable in fighter.js) and runs off the stage edge he started on. Chat build: --jpg 72 --webp 66, music re-encoded to 44k for chat only (14.5 MB).
 
+- JT: the tall frames (victory, cymbalLeap, rimshotDrop, hitLight/hurt, heavyAttack, crashSlam, backbeatHop) carry `frameScale` in `sheets.js`, so each frame's standing figure draws at the idle height (131 px in the sheet, idle 130-132). Frames at or under 135 px are unchanged. Holy Light is not scaled: its glow is the effect, and its peak frame (170 px) stays big on purpose. Crouch and drop poses (99-119 px) stay short.
+
 ## Weight classes
 - game/classes.js: MID (guitars + JT, Buddy Harley), HEAVY (Hew, Greg, Stan Lee), LIGHT (Amber, Bird). Damage in/out, knockback taken and groove gain per class; walk/jump speeds live in PROFILES in moves.js. Badges on the select screen, class line at the top of the pause move list.
 - Buddy Harley is MID weight with LIGHT's speed: LIGHT's PROFILES entry (walk 1.16, drift 1.1, jump -13.5) and his normals start one frame sooner than Donny's (`BUDDY_MOVES` = Donny's table with startup -1).
