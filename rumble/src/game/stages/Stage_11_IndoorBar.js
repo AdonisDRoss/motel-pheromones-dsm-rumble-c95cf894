@@ -48,11 +48,21 @@ export const BAR_DOOR_EDGE_X = roomPt(16.6 + 715 * 0.2671, 0).x;
 export const BAR_DOOR_BREAK = roomPt(132, 330);
 
 // the painting without its cage door: once the door has broken, the gap behind the sprite is dark, not the painted bars.
+// The painted frame around the door (the beam above the sprite's lintel, and the post right of the opening) is erased, and
+// the gap is filled with wood cut from the open door sprite's own wood (the sprite is drawn over this, so only the gap shows).
 // Made once, on an offscreen canvas, from the loaded painting (the shut door keeps the painting as it is).
+const FRAME_FILL = {
+  header: { x: 80, y: 166, w: 112, h: 40, src: { x: 300, y: 105, w: 200, h: 40 } },
+  post: { x: 176, y: 200, w: 16, h: 276, src: { x: 185, y: 300, w: 60, h: 700 } },
+};
 let barBgNoDoor = null;
 function noDoorBg() {
   if (barBgNoDoor) {
     return barBgNoDoor;
+  }
+  const open = doorFrames[2];
+  if (!open.ready.ok) {
+    return bg.img; // the sprite is not loaded yet: draw the painting as it is, and try again next frame
   }
   const c = document.createElement("canvas");
   c.width = bg.img.naturalWidth;
@@ -65,6 +75,12 @@ function noDoorBg() {
   g.addColorStop(1, "#050302");
   cx.fillStyle = g;
   cx.fillRect(82, 200, 100, 274);
+  // the painted frame is erased and filled with wood from the sprite
+  for (const f of [FRAME_FILL.header, FRAME_FILL.post]) {
+    cx.clearRect(f.x, f.y, f.w, f.h);
+    const s = f.src;
+    cx.drawImage(open.img, s.x, s.y, s.w, s.h, f.x, f.y, f.w, f.h);
+  }
   barBgNoDoor = c;
   return c;
 }
