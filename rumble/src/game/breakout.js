@@ -9,7 +9,7 @@
 // that runs off screen does not switch anything. Whoever goes through a break is followed: the other fighter appears beside
 // them, says a line, then jumps through after them.
 import { setStage, WORLD } from "./stages/current";
-import { CRESTWOOD_STAGE, DOOR_EDGE_X, crestwoodDoor } from "./stages/Stage_09_Crestwood";
+import { CRESTWOOD_STAGE, CRESTWOOD_DOOR_BREAK, DOOR_EDGE_X, crestwoodDoor } from "./stages/Stage_09_Crestwood";
 import { CRESTWOOD_OUTSIDE_STAGE } from "./stages/Stage_10_CrestwoodOutside";
 import { PAWN_SHOP_STAGE } from "./stages/Stage_12_PawnShop";
 import { APARTMENT_STAGE } from "./stages/Stage_13_Apartment";
@@ -20,14 +20,14 @@ import { floorLineY } from "./stages/floorLine";
 import { INDOOR_BAR_STAGE, barDoor, BAR_DOOR_EDGE_X, BAR_DOOR_BREAK } from "./stages/Stage_11_IndoorBar";
 import { LEFTYS_ALLEY_STAGE } from "./stages/Stage_14_LeftysAlley";
 import { burstDoorFx, clearDoorFx, tickDoorFx } from "./doorFx";
+import { breakDoorPieces, clearDoorPieces, tickDoorPieces } from "./doorPieces";
 
 // a break flies: the door cracks at once, opens openAt frames in, and the fighter flies out through it at switchAt.
-// hold: the fighter stays pinned against the door until the switch (the bar's door: the smoke and the cracked frame show first).
-// fx: where the smoke and sparks start on the break.
-const DOOR_OPEN_AT = 2;
-const DOOR_SWITCH_AT = 4;
+// hold: the fighter stays pinned against the door until the switch (the door shows its break first).
+// fx: where the smoke and sparks start on the break. pieces: the door breaks into pieces from that box and point (doorPieces.js).
+// The studio's door breaks into pieces, then the open frame shows: the same timing as the bar's door, so the pieces can be seen.
 const PAIRS = [
-  { inside: CRESTWOOD_STAGE, outside: CRESTWOOD_OUTSIDE_STAGE, door: crestwoodDoor, doorEdge: DOOR_EDGE_X, openAt: DOOR_OPEN_AT, switchAt: DOOR_SWITCH_AT, hold: false },
+  { inside: CRESTWOOD_STAGE, outside: CRESTWOOD_OUTSIDE_STAGE, door: crestwoodDoor, doorEdge: DOOR_EDGE_X, openAt: 24, switchAt: 30, hold: true, pieces: CRESTWOOD_DOOR_BREAK },
   { inside: INDOOR_BAR_STAGE, outside: LEFTYS_ALLEY_STAGE, door: barDoor, doorEdge: BAR_DOOR_EDGE_X, openAt: 24, switchAt: 30, hold: true, fx: BAR_DOOR_BREAK },
 ];
 // the launch for a fighter who breaks a door or the floor, in px per frame (up is negative)
@@ -77,6 +77,7 @@ export function resetBreakout() {
   brokeThisRound = false;
   follow = null;
   clearDoorFx();
+  clearDoorPieces();
   for (const pair of PAIRS) {
     pair.door.frame = 0;
     if (WORLD.id === pair.outside.id) {
@@ -174,6 +175,7 @@ export function tickBreakout(fighters, inputs) {
   lastFighters = fighters;
   tickHoles();
   tickDoorFx();
+  tickDoorPieces();
   tickFollow();
   tickFlights(fighters);
   if (cool > 0) {
@@ -251,6 +253,9 @@ export function tickBreakout(fighters, inputs) {
         pair.door.frame = 1;
         if (pair.fx) {
           burstDoorFx(pair.fx.x, pair.fx.y);
+        }
+        if (pair.pieces) {
+          breakDoorPieces(pair.pieces.rect, pair.pieces.impact);
         }
         f.breakHit = false;
         f.vx = Math.min(f.vx, FLY_DOOR_VX);

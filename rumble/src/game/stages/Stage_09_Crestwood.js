@@ -1,13 +1,14 @@
 // Crestwood Studios: a recording room with a green wall, a drum kit, a mixing desk and a couch.
 // The studio painting is drawn at its own scale (STUDIO_K, below), with the wood floor as the fighting floor.
-// The studio's EXIT door on the left wall is drawn over with the door sprite: shut, cracked, then open
-// (crestwood-door-0/1/2). breakout.js changes the door's frame when a fighter is knocked through it.
+// The studio's EXIT door on the left wall is drawn over with the barred door sprite. Shut, it is the broken picture (darkened);
+// knocked through, that picture breaks into pieces (doorPieces.js), then the open picture shows. breakout.js changes the
+// door's frame when a fighter is knocked through it.
 import { STAGE_H, STAGE_W } from "../types";
 import crestwoodBg from "../../assets/stages/crestwood-bg.webp";
-import doorClosed from "../../assets/stages/crestwood-door-0.webp";
-import doorCracked from "../../assets/stages/crestwood-door-1.webp";
-import doorOpen from "../../assets/stages/crestwood-door-2.webp";
+import doorBroken from "../../assets/stages/crestwood-door-barred-broken.webp";
+import doorOpen from "../../assets/stages/crestwood-door-barred-open.webp";
 import { FLOOR_TOP, drawCrestPainting, paintLayout } from "./crestwoodPaint";
+import { darkened, drawDoorPieces } from "../doorPieces";
 
 // the studio painting's scale. At the lot's 0.7 the studio door was 1.3 standing fighters tall and the props up to twice
 // a fighter; at 0.55 the door is about one standing fighter (124 px), so the room reads at the fighters' size.
@@ -19,13 +20,14 @@ const PAINT_Y = STUDIO.Y;
 
 // the studio door in the painting (outer frame, the base sits on the back wall at y 577)
 const DOOR = { x: 75, y: 207, w: 153, h: 370 };
-// the door sprite (296 x 584): the door frame is 520 px tall from the lintel (local y 47) to the sill (local y 566),
-// centred on local x 147.5. The sign sits above the lintel. It is scaled so that frame matches the studio door's height.
-const SPRITE_W = 296;
-const SPRITE_H = 584;
-const FRAME_CX = 147.5;
-const FRAME_BOTTOM = 566;
-const FRAME_H = 520;
+// the barred door sprite (864 x 1152): the door frame runs from y 51 (the lintel) to y 1103 (the sill), centred on x 432.
+// It is scaled so that frame matches the studio door's height.
+const SPRITE_W = 864;
+const SPRITE_H = 1152;
+const FRAME_CX = 432;
+const FRAME_TOP = 51;
+const FRAME_BOTTOM = 1103;
+const FRAME_H = FRAME_BOTTOM - FRAME_TOP;
 const DOOR_K = DOOR.h / FRAME_H;
 const DOOR_LEFT = PAINT_X + (DOOR.x + DOOR.w / 2 - FRAME_CX * DOOR_K) * PAINT_S;
 const DOOR_TOP = PAINT_Y + (DOOR.y + DOOR.h - FRAME_BOTTOM * DOOR_K) * PAINT_S;
@@ -33,7 +35,12 @@ const DOOR_W = SPRITE_W * DOOR_K * PAINT_S;
 const DOOR_H = SPRITE_H * DOOR_K * PAINT_S;
 // world x of the door's right edge: a fighter knocked past it is at the door
 export const DOOR_EDGE_X = PAINT_X + (DOOR.x + DOOR.w) * PAINT_S;
-// the door's state, read by the draw below and changed by breakout.js: 0 closed, 1 cracked, 2 open (open stays open for the round)
+// the break: the door sprite's box, and the point the pieces fly out from (the door's middle, a little above it)
+export const CRESTWOOD_DOOR_BREAK = {
+  rect: { x: DOOR_LEFT, y: DOOR_TOP, w: DOOR_W, h: DOOR_H },
+  impact: { x: DOOR_LEFT + DOOR_W / 2, y: DOOR_TOP + DOOR_H * 0.45 },
+};
+// the door's state, read by the draw below and changed by breakout.js: 0 shut, 1 broken (the pieces fly), 2 open (open stays open for the round)
 export const crestwoodDoor = { frame: 0 };
 
 function loadImage(src) {
@@ -49,7 +56,8 @@ function loadImage(src) {
 }
 
 const bg = loadImage(crestwoodBg);
-const doorImgs = [loadImage(doorClosed), loadImage(doorCracked), loadImage(doorOpen)];
+const doorBrokenImg = loadImage(doorBroken);
+const doorOpenImg = loadImage(doorOpen);
 
 function draw(ctx) {
   ctx.fillStyle = "#0a0806";
@@ -57,9 +65,17 @@ function draw(ctx) {
   if (bg.ready.ok) {
     drawCrestPainting(ctx, bg.img, { top: ["#050403", "#17120e"], bottom: "#0d0806" }, STUDIO);
   }
-  const door = doorImgs[crestwoodDoor.frame];
-  if (door.ready.ok) {
-    ctx.drawImage(door.img, DOOR_LEFT, DOOR_TOP, DOOR_W, DOOR_H);
+  const frame = crestwoodDoor.frame;
+  // shut shows the broken picture; once it is open, the open picture. Between the two (frame 1) the pieces fly (doorPieces.js).
+  const door = frame === 2 ? doorOpenImg : doorBrokenImg;
+  if (frame !== 1 && door.ready.ok) {
+    const src = darkened(door.img);
+    if (src) {
+      ctx.drawImage(src, DOOR_LEFT, DOOR_TOP, DOOR_W, DOOR_H);
+    }
+  }
+  if (doorBrokenImg.ready.ok) {
+    drawDoorPieces(ctx, darkened(doorBrokenImg.img));
   }
 }
 
