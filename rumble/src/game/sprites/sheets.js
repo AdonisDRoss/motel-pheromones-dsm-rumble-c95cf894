@@ -613,6 +613,10 @@ import buddyKnockdownImg from "../../assets/sprites/buddy/knockdown.webp";
 import buddyDownImg from "../../assets/sprites/buddy/down.webp";
 import buddyGetUpImg from "../../assets/sprites/buddy/getUp.webp";
 import buddyTauntImg from "../../assets/sprites/buddy/taunt.webp";
+import buddyTauntBImg from "../../assets/sprites/buddy/tauntB.webp";
+import buddyVictoryImg from "../../assets/sprites/buddy/victory.webp";
+import buddyTagInImg from "../../assets/sprites/buddy/tagIn.webp";
+import buddyTagOutImg from "../../assets/sprites/buddy/tagOut.webp";
 import birdOpenMicRunImg from "../../assets/sprites/bird/openMicRun.webp";
 import birdOpenMicCordWrapImg from "../../assets/sprites/bird/openMicCordWrap.webp";
 import birdOpenMicCordLiftImg from "../../assets/sprites/bird/openMicCordLift.webp";
@@ -1023,7 +1027,8 @@ const BUDDY_SHEETS = {
   // jumpAttack's middle frame had no guitar body in the source. Its guitar is the overhead guitar mirrored, so the body leads the swing.
   jumpAttack: { url: buddyJumpAttackImg, frames: 3, dur: 5, loop: false, w: 295, h: 288 },
   // the next batch, cut from the green-screen sheets: each sheet is scaled from its own standing frames
-  jumpKick: { url: buddyJumpKickImg, frames: 3, dur: 4, loop: false, w: 350, h: 314 },
+  // jumpKick and slam had no standing frames to scale from, so they were too big; re-cut to the 219 px body of the idle
+  jumpKick: { url: buddyJumpKickImg, frames: 3, dur: 4, loop: false, w: 253, h: 227 },
   // the Special 1 sheet (punk rock power chord); its engine slot is still to confirm
   blastBeat: { url: buddyBlastBeatImg, frames: 5, dur: 5, loop: false, w: 261, h: 285 },
   // the Special 2 sheet (binary tiles on the floor); called floorTom here, engine slot still to confirm
@@ -1034,7 +1039,7 @@ const BUDDY_SHEETS = {
   // the next batch, in the order they are used: carry, throw, slam, hit light. Carry has no opponent drawn on his shoulder yet.
   carry: { url: buddyCarryImg, frames: 4, dur: 8, loop: true, w: 171, h: 228 },
   throw: { url: buddyThrowImg, frames: 4, dur: 4, loop: false, w: 200, h: 267 },
-  slam: { url: buddySlamImg, frames: 4, dur: 5, loop: false, w: 310, h: 308 },
+  slam: { url: buddySlamImg, frames: 4, dur: 5, loop: false, w: 272, h: 270 },
   hitLight: { url: buddyHitLightImg, frames: 2, dur: 6, loop: false, w: 223, h: 232 },
   // the next batch: hit heavy, knock down, down, get up, taunt. The cream pickguard is filled with the body blue on every sheet that shows it.
   hitHeavy: { url: buddyHitHeavyImg, frames: 3, dur: 8, loop: false, w: 221, h: 246 },
@@ -1042,6 +1047,11 @@ const BUDDY_SHEETS = {
   down: { url: buddyDownImg, frames: 2, dur: 10, loop: true, w: 408, h: 170 },
   getUp: { url: buddyGetUpImg, frames: 4, dur: 7, loop: false, w: 234, h: 238 },
   taunt: { url: buddyTauntImg, frames: 4, dur: 10, loop: true, w: 157, h: 228 },
+  // the groove taunt, the victory pose, and the tag in / tag out steps (all cut to the same 219 px body as the idle)
+  tauntB: { url: buddyTauntBImg, frames: 3, dur: 10, loop: true, w: 170, h: 233 },
+  victory: { url: buddyVictoryImg, frames: 3, dur: 14, loop: true, w: 178, h: 230 },
+  tagIn: { url: buddyTagInImg, frames: 3, dur: 6, loop: false, w: 203, h: 228 },
+  tagOut: { url: buddyTagOutImg, frames: 4, dur: 6, loop: false, w: 170, h: 229 },
 };
 
 let spritesInstalled = false;
