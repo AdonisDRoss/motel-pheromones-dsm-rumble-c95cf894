@@ -45,6 +45,11 @@ const ready = (im) => im && im.complete && im.naturalWidth;
 const CYMBAL_W = 64; // a cymbal laid flat: about half a fighter across
 const CYMBAL_W_HIT = CYMBAL_W * 0.85; // its hitbox is a little tighter than the picture
 const MIC_H = 118; // mic stand, base to top: about one fighter
+// the art is a mic stand lying on its side at about 49 degrees (the base plate at the lower left, the mic at the top right).
+// It is turned upright about its base plate, so the stand stands before it tips over; the fall still goes to the right.
+const MIC_ART_LEAN = 0.85; // radians the art leans clockwise
+const MIC_PLATE = { x: 33, y: 201, r: 39 }; // the base plate's centre and half-height, in sheet px
+const MIC_BOOM = 289; // sheet px from the base plate's centre to the mic's top
 const CABLE_W = 120; // live cable coil: lies along the floor
 const BARRICADE_H = 100; // traffic barricade: about 0.8 of a fighter
 const BRICK_W = 70; // loose brick pile: about half a fighter across
@@ -399,15 +404,16 @@ function drawMic(ctx, hz) {
   if (!ready(im)) {
     return;
   }
-  const k = MIC_H / im.naturalHeight;
+  // the sheet is drawn at the scale that makes the stand's length (plate to top) MIC_H
+  const k = MIC_H / MIC_BOOM;
   const w = im.naturalWidth * k;
   const h = im.naturalHeight * k;
-  // the base disk (about 32, 242 in the sheet crop) is the pivot, sitting on the floor
-  const px = 32 * k;
-  const py = 242 * k;
+  const px = MIC_PLATE.x * k;
+  const py = MIC_PLATE.y * k;
   ctx.save();
-  ctx.translate(hz.x, FLOOR_TOP);
-  ctx.rotate(hz.angle);
+  // the base plate's centre sits one plate-radius above the floor, so the plate lies on the floor as the stand tips
+  ctx.translate(hz.x, FLOOR_TOP - MIC_PLATE.r * k);
+  ctx.rotate(hz.angle - MIC_ART_LEAN);
   ctx.drawImage(im, -px, -py, w, h);
   ctx.restore();
   if (hz.state === "warn") {
