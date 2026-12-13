@@ -9,7 +9,7 @@ import { drawBridgeHazards, makeBridgeHazards, tickBridgeHazards } from "./bridg
 import { drawLeftysHazards, makeLeftysHazards, tickLeftysHazards } from "./leftysHazards";
 import { drawBasementHazards, makeBasementHazards, tickBasementHazards } from "./basementHazards";
 import { drawCrestwoodHazards, makeCrestwoodHazards, tickCrestwoodHazards } from "./crestwoodHazards";
-import { drawBarHazards, makeBarHazards, tickBarHazards } from "./barHazards";
+import { drawBarHazards, drawBarHazardsFront, makeBarHazards, tickBarHazards } from "./barHazards";
 import { drawPawnCounterFront } from "./stages/Stage_12_PawnShop";
 import { pace } from "./hazardPace";
 import { STAGE_H, STAGE_W } from "./types";
@@ -342,6 +342,8 @@ export function drawHazards(ctx, list) {
     // the pawn counter's front is drawn again over the cooler, so the fridge's lower half stays behind the glass
     if (WORLD.id === "pawn-shop") {
       drawPawnCounterFront(ctx);
+      // the spilled drinks and food fly and land over the counter glass
+      drawBarHazardsFront(ctx, list);
     }
     return;
   }
