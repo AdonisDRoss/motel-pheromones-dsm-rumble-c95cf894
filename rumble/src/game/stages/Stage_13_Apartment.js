@@ -1,8 +1,8 @@
 // The apartment above the pawn shop: a wood-panelled living room with a couch, two TVs, a kitchen counter and a window at night.
-// The sludge and the sword hazards are placed here (see barHazards.js, the "apartment" room).
+// The sludge drips are placed here (see barHazards.js, the "apartment" room). The two TVs show static.
 import { STAGE_H, STAGE_W } from "../types";
 import apartmentBg from "../../assets/stages/apartment-bg.webp";
-import { ROOM_FLOOR_TOP, drawRoom } from "./roomPaint";
+import { ROOM_FLOOR_TOP, ROOM_S, drawRoom, roomPt } from "./roomPaint";
 
 const loadImage = (src) => {
   const img = typeof Image !== "undefined" ? new Image() : null;
@@ -17,6 +17,33 @@ const loadImage = (src) => {
 };
 const bg = loadImage(apartmentBg);
 
+// the two TVs' screens, in painting px: static fills each one and is drawn again every frame
+const TV_SCREENS = [
+  { x: 108, y: 424, w: 92, h: 116 }, // the TV on the cabinet by the couch
+  { x: 930, y: 364, w: 84, h: 92 }, // the TV on the cabinet by the kitchen
+];
+const STATIC_SPECKS = 140; // grains of static per screen per frame
+
+function drawStatic(ctx) {
+  for (const s of TV_SCREENS) {
+    const p = roomPt(s.x, s.y);
+    const w = s.w * ROOM_S;
+    const h = s.h * ROOM_S;
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(p.x, p.y, w, h);
+    ctx.clip();
+    ctx.fillStyle = "#1c2220";
+    ctx.fillRect(p.x, p.y, w, h);
+    for (let i = 0; i < STATIC_SPECKS; i++) {
+      const v = 60 + Math.floor(Math.random() * 180);
+      ctx.fillStyle = `rgb(${v},${v},${v})`;
+      ctx.fillRect(p.x + Math.random() * w, p.y + Math.random() * h, 2, 2);
+    }
+    ctx.restore();
+  }
+}
+
 function draw(ctx) {
   if (!bg.ready.ok) {
     ctx.fillStyle = "#1a0f0a";
@@ -24,6 +51,7 @@ function draw(ctx) {
     return;
   }
   drawRoom(ctx, bg.img, "#1a0f0a");
+  drawStatic(ctx);
 }
 
 export const APARTMENT_STAGE = {

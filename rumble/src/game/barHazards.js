@@ -5,7 +5,7 @@
 // A spilled item touches fighters only while it is falling: water, beans and bread heal, soda and the green bottle hurt,
 // and the crushed can, bag and box are junk.
 // The apartment above the pawn shop (Stage_13_Apartment): sludge drips from the ceiling beams and pools on the floor (a fighter who steps
-// in is stuck for five seconds), and a sword falls off the back wall onto the floor in front of the counter.
+// in is stuck for five seconds). The sword code is kept in this file, but no stage places it now.
 // Sprites: bar-bottle-a (beer bottle), bar-fridge-closed and bar-fridge-open (cut from the bottle and fridge sheets),
 // fridge-* (the drinks and food, cut from the drinks and food sheet; fridge-water is also the bartender's water bottle),
 // sludge-* (the puddles, drip and splash, cut from the sludge sheet), pawn-sword (cut from the sword sheet).
@@ -231,7 +231,6 @@ export function makeBarHazards(stageId) {
   if (stageId === "apartment") {
     return [
       { kind: "pawn-sludge", timer: Math.round(SLUDGE_CYCLE / 2), drops: [], puddles: [], splashes: [] },
-      { kind: "pawn-sword", state: "hang", timer: Math.round(SWORD_CYCLE / 2), x: SWORD_HANG.x, y: SWORD_HANG.y, angle: SWORD_TILT, hit: [] },
     ];
   }
   return [
