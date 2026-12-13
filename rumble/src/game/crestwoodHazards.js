@@ -1,10 +1,9 @@
-// Crestwood's hazards, from the hand-keyed sheet (cymbal, mic stand, live cable, traffic barricade, loose brick):
+// Crestwood's hazards. The studio's props stay in the studio; they do not follow a fighter out the door.
 //  studio:  - a crash cymbal comes down from the rig over the room, lands on the floor and lies there a moment
 //           - the mic stand by the drum kit tips over and sweeps across the floor toward the couch
 //           - a live cable on the floor by the amps sparks, then stays live
-//  lot:     - a traffic barricade is shoved across the lot from the right edge, knocking whoever is in its way
-//           - a loose brick drops off the church ledge onto the lot
-//           - a trash can rolls across the lot from the right edge, turning over as it goes
+//  lot:     - a car comes down the street from the right edge at road level, one pass at a time, knocking whoever is in its way
+//             (a placeholder drawn in code until the car sprite is wired: see drawCar)
 // Sizes are set in world px: props are a third to six tenths of a fighter (a standing fighter is about 122 px).
 import { applyHit, rectsOverlap } from "./fighter";
 import { burstAt } from "./fx/particles";
@@ -14,12 +13,6 @@ import { STAGE_H, STAGE_W } from "./types";
 import cymbalArt from "../assets/stages/crestwood-haz-cymbal.webp";
 import micArt from "../assets/stages/crestwood-haz-micstand.webp";
 import cableArt from "../assets/stages/crestwood-haz-cable.webp";
-import barricadeArt from "../assets/stages/crestwood-haz-barricade.webp";
-import brickArt from "../assets/stages/crestwood-haz-brick.webp";
-import trash0Art from "../assets/stages/crest-trash-0.webp";
-import trash1Art from "../assets/stages/crest-trash-1.webp";
-import trash2Art from "../assets/stages/crest-trash-2.webp";
-import trash3Art from "../assets/stages/crest-trash-3.webp";
 
 const FLOOR_TOP = STAGE_H - 80;
 
@@ -35,9 +28,6 @@ const ART = {
   cymbal: load(cymbalArt),
   mic: load(micArt),
   cable: load(cableArt),
-  barricade: load(barricadeArt),
-  brick: load(brickArt),
-  trash: [load(trash0Art), load(trash1Art), load(trash2Art), load(trash3Art)],
 };
 const ready = (im) => im && im.complete && im.naturalWidth;
 
@@ -51,8 +41,8 @@ const MIC_ART_LEAN = 0.85; // radians the art leans clockwise
 const MIC_PLATE = { x: 33, y: 201, r: 39 }; // the base plate's centre and half-height, in sheet px
 const MIC_BOOM = 289; // sheet px from the base plate's centre to the mic's top
 const CABLE_W = 80; // live cable coil: lies along the floor
-const BARRICADE_H = 66; // traffic barricade: about half a fighter
-const BRICK_W = 46; // loose brick pile: about a third of a fighter across
+const CAR_W = 170; // a car in side view: about one and a half fighters long
+const CAR_H = 76; // about six tenths of a fighter tall, wheels on the road
 
 const CYMBAL_CYCLE = pace(600);
 const CYMBAL_WARN = 40;
@@ -75,26 +65,11 @@ const CABLE_ON = 75;
 const CABLE_DMG = 6;
 const CABLE_X1 = 102;
 
-const BARRICADE_CYCLE = pace(420);
-const BARRICADE_WARN = 40;
-const BARRICADE_SPEED = 6;
-const BARRICADE_DMG = 8;
-
-const BRICK_CYCLE = pace(520);
-const BRICK_WARN = 35;
-const BRICK_FALL = 10;
-const BRICK_SETTLE = 30;
-const BRICK_DMG = 6;
-const BRICK_X = 520;
-const BRICK_LEDGE_Y = 120;
-
-const TRASH_H = 40; // a trash can rolling on its side: about a third of a fighter tall
-const TRASH_W = TRASH_H * (223 / 176); // its sprite is 223 x 176
-const TRASH_CYCLE = pace(380);
-const TRASH_WARN = 40;
-const TRASH_SPEED = 4.5;
-const TRASH_TURN = 12; // px rolled for each of the four turning frames
-const TRASH_DMG = 6;
+// the car: a pass across the lot from the right edge to the left, then a gap before the next one
+const CAR_CYCLE = pace(540);
+const CAR_WARN = 50;
+const CAR_SPEED = 9;
+const CAR_DMG = 10;
 
 // one hit per swing, the way the other stages' hazards hit
 function hitOnce(hz, box, fighters, out, spec) {
@@ -150,16 +125,12 @@ export function makeCrestwoodHazards(id) {
     ];
   }
   if (id === "crestwood-outside") {
-    return [
-      { kind: "crest-barricade", state: "off", timer: Math.round(BARRICADE_CYCLE / 2), x: STAGE_W + 40, hit: [] },
-      { kind: "crest-brick", state: "idle", timer: Math.round(BRICK_CYCLE / 2), x: BRICK_X, y: BRICK_LEDGE_Y, homeY: BRICK_LEDGE_Y, hit: [] },
-      { kind: "crest-trash", state: "off", timer: Math.round(TRASH_CYCLE / 2), x: STAGE_W + 40, dist: 0, hit: [] },
-    ];
+    return [{ kind: "crest-car", state: "off", timer: Math.round(CAR_CYCLE / 2), x: STAGE_W + 40, hit: [] }];
   }
   return [];
 }
 
-// the cymbal and the brick both drop from above and land on the floor. Updates hz in place.
+// the cymbal drops from the rig and lands on the floor. Updates hz in place.
 function tickDrop(hz, fighters, out, spec) {
   hz.timer--;
   if (hz.state === "idle") {
@@ -270,32 +241,32 @@ function tickCable(hz, fighters, out) {
   }
 }
 
-function tickBarricade(hz, fighters, out) {
+// the car comes in from the right edge at road level and drives left across the lot, hitting whoever is in its way
+function tickCar(hz, fighters, out) {
   hz.timer--;
   if (hz.state === "off") {
     hz.x = STAGE_W + 40;
     if (hz.timer <= 0) {
       hz.state = "warn";
-      hz.timer = BARRICADE_WARN;
+      hz.timer = CAR_WARN;
     }
   } else if (hz.state === "warn") {
     if (hz.timer <= 0) {
-      hz.state = "run";
+      hz.state = "drive";
       hz.hit = [];
     }
-  } else if (hz.state === "run") {
-    hz.x -= BARRICADE_SPEED;
-    const w = BARRICADE_H * (240 / 209);
-    hitOnce(hz, { x: hz.x, y: FLOOR_TOP - BARRICADE_H, w, h: BARRICADE_H }, fighters, out, {
-      dmg: BARRICADE_DMG,
-      kb: 2.8,
+  } else if (hz.state === "drive") {
+    hz.x -= CAR_SPEED;
+    hitOnce(hz, { x: hz.x, y: FLOOR_TOP - CAR_H, w: CAR_W, h: CAR_H }, fighters, out, {
+      dmg: CAR_DMG,
+      kb: 3,
       angle: Math.PI + 0.35,
-      fromX: hz.x + w / 2,
+      fromX: hz.x + CAR_W / 2,
       facing: -1,
     });
-    if (hz.x < -BARRICADE_H) {
+    if (hz.x < -CAR_W) {
       hz.state = "off";
-      hz.timer = BARRICADE_CYCLE;
+      hz.timer = CAR_CYCLE;
     }
   }
 }
@@ -315,28 +286,14 @@ export function tickCrestwoodHazards(list, fighters) {
           dmg: CYMBAL_DMG,
         });
         break;
-      case "crest-brick":
-        tickDrop(hz, fighters, out, {
-          warn: BRICK_WARN,
-          fallSpeed: BRICK_FALL,
-          settle: BRICK_SETTLE,
-          cycle: BRICK_CYCLE,
-          w: BRICK_W * 0.8,
-          h: BRICK_W * 0.8 * (111 / 157),
-          dmg: BRICK_DMG,
-        });
-        break;
       case "crest-mic":
         tickMic(hz, fighters, out);
         break;
       case "crest-cable":
         tickCable(hz, fighters, out);
         break;
-      case "crest-barricade":
-        tickBarricade(hz, fighters, out);
-        break;
-      case "crest-trash":
-        tickTrash(hz, fighters, out);
+      case "crest-car":
+        tickCar(hz, fighters, out);
         break;
     }
   }
@@ -349,20 +306,14 @@ export function drawCrestwoodHazards(ctx, list) {
       case "crest-cymbal":
         drawCymbal(ctx, hz);
         break;
-      case "crest-brick":
-        drawBrick(ctx, hz);
-        break;
       case "crest-mic":
         drawMic(ctx, hz);
         break;
       case "crest-cable":
         drawCable(ctx, hz);
         break;
-      case "crest-barricade":
-        drawBarricade(ctx, hz);
-        break;
-      case "crest-trash":
-        drawTrash(ctx, hz);
+      case "crest-car":
+        drawCar(ctx, hz);
         break;
     }
   }
@@ -380,23 +331,6 @@ function drawCymbal(ctx, hz) {
     warnMark(ctx, hz.x, 26, hz.timer);
   }
   ctx.drawImage(im, hz.x - CYMBAL_W / 2 + shake, hz.y, CYMBAL_W, h);
-}
-
-function drawBrick(ctx, hz) {
-  const im = ART.brick;
-  if (!ready(im)) {
-    return;
-  }
-  const w = BRICK_W * 0.8;
-  const h = (w * im.naturalHeight) / im.naturalWidth;
-  if (hz.state === "warn") {
-    warnMark(ctx, hz.x, BRICK_LEDGE_Y - 14, hz.timer);
-    return;
-  }
-  if (hz.state === "idle") {
-    return;
-  }
-  ctx.drawImage(im, hz.x - w / 2, hz.y, w, h);
 }
 
 function drawMic(ctx, hz) {
@@ -440,61 +374,57 @@ function drawCable(ctx, hz) {
   }
 }
 
-function drawBarricade(ctx, hz) {
-  const im = ART.barricade;
-  if (!ready(im) || hz.state === "off") {
-    return;
-  }
-  const w = (BARRICADE_H * im.naturalWidth) / im.naturalHeight;
-  ctx.drawImage(im, hz.x, FLOOR_TOP - BARRICADE_H, w, BARRICADE_H);
-  if (hz.state === "warn") {
-    warnMark(ctx, STAGE_W - 24, FLOOR_TOP - BARRICADE_H - 8, hz.timer);
-  }
-}
-
-// the trash can comes in from the right edge on its side, rolling left and turning over every TRASH_TURN px
-function tickTrash(hz, fighters, out) {
-  hz.timer--;
-  if (hz.state === "off") {
-    hz.x = STAGE_W + 40;
-    hz.dist = 0;
-    if (hz.timer <= 0) {
-      hz.state = "warn";
-      hz.timer = TRASH_WARN;
-    }
-  } else if (hz.state === "warn") {
-    if (hz.timer <= 0) {
-      hz.state = "roll";
-      hz.hit = [];
-    }
-  } else if (hz.state === "roll") {
-    hz.x -= TRASH_SPEED;
-    hz.dist += TRASH_SPEED;
-    hitOnce(hz, { x: hz.x, y: FLOOR_TOP - TRASH_H, w: TRASH_W, h: TRASH_H }, fighters, out, {
-      dmg: TRASH_DMG,
-      kb: 2.4,
-      angle: Math.PI + 0.35,
-      fromX: hz.x + TRASH_W / 2,
-      facing: -1,
-    });
-    if (hz.x < -TRASH_W) {
-      hz.state = "off";
-      hz.timer = TRASH_CYCLE;
-    }
-  }
-}
-
-function drawTrash(ctx, hz) {
+// PLACEHOLDER: the car is drawn in code (a dark side-view car, wheels on the road, headlights to the left) until the
+// car sprite is wired. Replace the body of this function with drawImage(ART.car, hz.x, FLOOR_TOP - CAR_H, CAR_W, CAR_H).
+function drawCar(ctx, hz) {
   if (hz.state === "off") {
     return;
   }
   if (hz.state === "warn") {
-    warnMark(ctx, STAGE_W - 24, FLOOR_TOP - TRASH_H - 8, hz.timer);
+    warnMark(ctx, STAGE_W - 24, FLOOR_TOP - CAR_H - 8, hz.timer);
     return;
   }
-  const im = ART.trash[Math.floor(hz.dist / TRASH_TURN) % ART.trash.length];
-  if (!ready(im)) {
-    return;
+  const x = hz.x;
+  const y = FLOOR_TOP - CAR_H;
+  const w = CAR_W;
+  const h = CAR_H;
+  ctx.save();
+  // body
+  ctx.fillStyle = "#5b1d27";
+  ctx.fillRect(x, y + h * 0.38, w, h * 0.4);
+  // cabin, with two dark windows
+  ctx.beginPath();
+  ctx.moveTo(x + w * 0.22, y + h * 0.4);
+  ctx.lineTo(x + w * 0.32, y + h * 0.06);
+  ctx.lineTo(x + w * 0.72, y + h * 0.06);
+  ctx.lineTo(x + w * 0.82, y + h * 0.4);
+  ctx.closePath();
+  ctx.fill();
+  ctx.fillStyle = "#0d1620";
+  ctx.beginPath();
+  ctx.moveTo(x + w * 0.28, y + h * 0.38);
+  ctx.lineTo(x + w * 0.35, y + h * 0.14);
+  ctx.lineTo(x + w * 0.47, y + h * 0.14);
+  ctx.lineTo(x + w * 0.47, y + h * 0.38);
+  ctx.moveTo(x + w * 0.51, y + h * 0.38);
+  ctx.lineTo(x + w * 0.51, y + h * 0.14);
+  ctx.lineTo(x + w * 0.68, y + h * 0.14);
+  ctx.lineTo(x + w * 0.76, y + h * 0.38);
+  ctx.closePath();
+  ctx.fill();
+  // headlight at the front (the left, the way it drives)
+  ctx.fillStyle = "#ffe9a6";
+  ctx.fillRect(x, y + h * 0.5, w * 0.035, h * 0.1);
+  // wheels on the road
+  for (const cx of [x + w * 0.22, x + w * 0.78]) {
+    ctx.fillStyle = "#111";
+    ctx.beginPath();
+    ctx.arc(cx, y + h * 0.8, h * 0.2, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = "#8a8f99";
+    ctx.beginPath();
+    ctx.arc(cx, y + h * 0.8, h * 0.08, 0, Math.PI * 2);
+    ctx.fill();
   }
-  ctx.drawImage(im, hz.x, FLOOR_TOP - TRASH_H + 3, TRASH_W, TRASH_H);
+  ctx.restore();
 }
