@@ -782,7 +782,8 @@ const AMBER_SHEETS = {
   hurt: { url: amberHitLightImg, frames: 2, dur: 6, loop: false, w: 183, h: 229 },
   hitHeavy: { url: amberHitHeavyImg, frames: 3, dur: 6, loop: false, w: 208, h: 235 },
   knockdown: { url: amberKnockdownImg, frames: 4, dur: 7, loop: false, w: 211, h: 192 },
-  down: { url: amberDownImg, frames: 2, dur: 24, loop: true, w: 258, h: 90 },
+  // the lying strip is 90 px tall; sizing clamps strips under 128 px to 1, so without this it draws 1.4x bigger per pixel than her standing art
+  down: { url: amberDownImg, frames: 2, dur: 24, loop: true, w: 258, h: 90, scale: 90 / 128 },
   getUp: { url: amberGetUpImg, frames: 3, dur: 7, loop: false, w: 283, h: 229 },
   tagIn: { url: amberTagInImg, frames: 3, dur: 6, loop: false, w: 191, h: 205 },
   tagOut: { url: amberTagOutImg, frames: 3, dur: 6, loop: false, w: 148, h: 224 },
