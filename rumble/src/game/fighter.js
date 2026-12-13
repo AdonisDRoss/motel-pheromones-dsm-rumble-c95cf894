@@ -24,6 +24,8 @@ const FINALE_RUN = 13;
 const FINALE_BACK_RUN = 9;
 // how many frames an ultimate's name stays up (f.ultBanner, drawn by GameCanvas)
 export const ULT_BANNER_FRAMES = 84;
+// how many frames REVERSE! stays up (f.reverseFlash, set on the fighter who reverses; drawn by GameCanvas)
+export const REVERSE_FLASH_FRAMES = 42;
 
 // Per-fighter body scale so everyone stands the same height on screen.
 // The Dummy is the reference (1.0); the others were measured head-to-toe
@@ -73,6 +75,86 @@ const MASH_PRESSES = 4;
 const MASH_WINDOW = 30;
 const GRAB_EDGES = ["grabPressed", "grabCarryPressed", "grabThrowPressed"];
 const BUTTON_EDGES = { light: ["lightPressed"], heavy: ["heavyPressed"], kick: ["kickPressed"], grab: GRAB_EDGES };
+
+// Reversals: the opponent can reverse any melee move, ultimates included, by pressing grab at the same time the attacker presses
+// (or starts) the move. Projectiles can't be reversed. Each fighter counts its own frames (rvClock). A move's start and a grab press
+// within REVERSAL_WINDOW frames of each other reverse the move: the attacker is thrown off and the defender is freed (reverseMove).
+// A juggler's attack press during a juggle counts as a move start too.
+export const REVERSAL_WINDOW = 6;
+const ATTACK_EDGES = ["lightPressed", "heavyPressed", "kickPressed", "superPressed"];
+const closeIn = (a, b) => Math.abs((a ?? -99) - (b ?? -99)) <= REVERSAL_WINDOW;
+// a move that can be reversed: no grabs, no projectiles (an ultimate can be reversed even if it fires one), and it has a hitbox
+// a reversal needs the opponent in grab range: the grab move's reach (moves.js GRAB), level with the body
+const GRAB_RANGE = 32;
+function inGrabRange(a, d) {
+  const gap = Math.max(a.x - (d.x + d.w), d.x - (a.x + a.w), 0);
+  return gap <= GRAB_RANGE && a.y < d.y + d.h && d.y < a.y + a.h;
+}
+// a move that can be reversed: not a grab, and not a projectile. Anything started by the ultimate button (ult) can be reversed, whatever it is
+function reversible(m, ult) {
+  if (!m || m.grab || m.anim === "grab") {
+    return false;
+  }
+  return !!ult || (m.reach > 0 && !m.proj);
+}
+// the attacker loses the move and is thrown off; the defender is freed, and pops up if they were in the air
+function reverseMove(a, d) {
+  const dir = d.x + d.w / 2 >= a.x + a.w / 2 ? 1 : -1;
+  // the reverser's REVERSE! pops up on screen (GameCanvas)
+  d.reverseFlash = { t: 0 };
+  a.move = null;
+  a.moveAnim = null;
+  a.attackKind = "none";
+  a.attackStartup = 0;
+  a.attackActive = 0;
+  a.attackCooldown = Math.max(a.attackCooldown, 24);
+  a.chain = null;
+  a.juggleOn = false;
+  a.juggleQueued = false;
+  a.juggleAuto = 0;
+  a.moveHit = false;
+  a.hitstun = Math.max(a.hitstun, 14);
+  a.vx = -dir * 4.5;
+  a.vy = -6;
+  a.onGround = false;
+  d.hitstun = 0;
+  d.blockstun = 0;
+  d.invuln = Math.max(d.invuln, 14);
+  if (!d.onGround) {
+    d.vx = dir * 3;
+    d.vy = -7;
+  }
+}
+// called where a move starts (the dispatch, and each chain step): it is reversed at once if the opponent pressed grab in time
+function moveStarted(f, ult) {
+  f.moveStartAt = f.rvClock ?? 0;
+  f.moveUlt = !!ult;
+  const foe = f.foe;
+  if (foe && reversible(f.move, ult) && closeIn(f.moveStartAt, foe.grabAt) && inGrabRange(f, foe)) {
+    reverseMove(f, foe);
+  }
+}
+// run every frame for each fighter, with that fighter's own input
+function reversalCheck(f, input) {
+  const foe = f.foe;
+  if (!input || !foe) {
+    return;
+  }
+  if (GRAB_EDGES.some((k) => input[k])) {
+    f.grabAt = f.rvClock ?? 0;
+    // the opponent's move is running and started in time with this grab
+    if (foe.attackCooldown > 0 && reversible(foe.move, foe.moveUlt) && closeIn(foe.moveStartAt, f.grabAt) && inGrabRange(f, foe)) {
+      reverseMove(foe, f);
+      return;
+    }
+  }
+  if (f.juggleOn && ATTACK_EDGES.some((k) => input[k])) {
+    f.moveStartAt = f.rvClock ?? 0;
+    if (closeIn(f.moveStartAt, foe.grabAt) && inGrabRange(f, foe)) {
+      reverseMove(f, foe);
+    }
+  }
+}
 
 // this frame's escape from a carry: "cancel", "counter", "mash", or null
 function carriedEscape(f, input) {
@@ -184,6 +266,7 @@ function jumpUpFromFloor(f) {
 }
 
 export function updateFighter(f, input) {
+  f.rvClock = (f.rvClock ?? 0) + 1;
   if ((f.slowCool ?? 0) > 0) {
     f.slowCool--;
   }
@@ -205,6 +288,9 @@ export function updateFighter(f, input) {
   }
   if (f.ultBanner && ++f.ultBanner.t > ULT_BANNER_FRAMES) {
     f.ultBanner = null;
+  }
+  if (f.reverseFlash && ++f.reverseFlash.t > REVERSE_FLASH_FRAMES) {
+    f.reverseFlash = null;
   }
   if (f.ballT > 0) {
     f.ballT--;
@@ -332,14 +418,15 @@ export function updateFighter(f, input) {
     f.chain = null;
   }
   // Greg's juggle (moves.js): the strike launches them, then two swings come on their own; after that a swing comes only if
-  // the player pressed on time (juggleQueued). The juggle ends when a swing misses or the opponent is back on the floor.
+  // the player pressed on time (juggleQueued). Buddy's high kick uses the same loop: juggleAuto swings on their own (3),
+  // juggleStep is the swing it plays, and juggleFixed means presses add no more. The juggle ends when a swing misses or the opponent is back on the floor.
   if (f.attackCooldown === 0 && f.juggleOn) {
     const foeUp = f.foe && !f.foe.onGround && !f.foe.ko;
-    if (f.moveHit && foeUp && (f.juggleAuto > 0 || f.juggleQueued)) {
+    if (f.moveHit && foeUp && (f.juggleAuto > 0 || (f.juggleQueued && !f.juggleFixed))) {
       if (f.juggleAuto > 0) {
         f.juggleAuto--;
       }
-      f.chain = [JUGGLE_HIT];
+      f.chain = [f.juggleStep ?? JUGGLE_HIT];
       f.moveHit = false;
     } else {
       f.juggleOn = false;
@@ -359,6 +446,7 @@ export function updateFighter(f, input) {
     placeRampage(f, step);
     placeFinale(f, step);
     placeHack(f, step);
+    moveStarted(f, f.moveUlt);
   }
   if (f.move?.finale && f.attackCooldown > 0) {
     tickFinale(f);
@@ -516,6 +604,8 @@ export function updateFighter(f, input) {
     }
   }
   // (a carrier keeps the way he's facing: the held fighter can sit right on top of him)
+  // reversals are checked every frame, not only when the fighter can act: a juggled opponent is in hitstun
+  reversalCheck(f, input);
   if (f.foe && f.onGround && f.attackCooldown === 0 && f.hitstun === 0 && !inBlockstun && !f.carrying) {
     f.facing = f.foe.x + f.foe.w / 2 >= f.x + f.w / 2 ? 1 : -1;
   }
@@ -672,6 +762,7 @@ export function updateFighter(f, input) {
           f.moveHit = false;
           f.juggleOn = false;
           f.juggleQueued = false;
+          moveStarted(f, ult);
           if (m.chain) {
             f.rampSide = f.foe && f.x + f.w / 2 < f.foe.x + f.foe.w / 2 ? -1 : 1;
           }
@@ -1170,20 +1261,24 @@ export function applyHit(target, hb) {
   const power = kb * scale;
   target.vx = Math.cos(hb.angle) * power;
   target.vy = Math.sin(hb.angle) * power - 2.2;
-  if (hb.launch) {
+  // airOnly moves (Buddy's high kick) launch and juggle only a foe who is already in the air; on the floor they are an ordinary hit
+  const launchable = !hb.owner.move?.airOnly || !target.onGround;
+  if (hb.launch && launchable) {
     // a launch lifts them straight up at the move's rise speed instead of by knockback (Greg's juggle), but never past
     // the ceiling: the rise is capped at what it takes to get there from where they are
     const room = target.y - JUGGLE_CEILING;
     target.vx = Math.cos(hb.angle) * 2.5;
     target.vy = -Math.min(hb.launch, Math.sqrt(Math.max(0, 2 * profileFor(target.id).gravity * room)));
   }
-  if (hb.owner.move?.juggleStart) {
-    // the strike lands: the juggle starts, with two swings on their own (the strike's recovery is cut short)
+  if (hb.owner.move?.juggleStart && launchable) {
+    // the strike lands: the juggle starts, with juggleAuto swings on their own (two for Greg, three for Buddy's kick); the recovery is cut short
     hb.owner.juggleOn = true;
-    hb.owner.juggleAuto = 2;
+    hb.owner.juggleAuto = hb.owner.move.juggleAuto ?? 2;
+    hb.owner.juggleFixed = !!hb.owner.move.juggleFixed;
+    hb.owner.juggleStep = hb.owner.move.juggleStep ?? JUGGLE_HIT;
     hb.owner.attackCooldown = Math.min(hb.owner.attackCooldown, 2);
   }
-  if (hb.owner.move?.juggleStart || hb.owner.move?.juggle) {
+  if ((hb.owner.move?.juggleStart || hb.owner.move?.juggle) && launchable) {
     hb.owner.moveHit = true;
   }
   target.hitstun = Math.min(40, 10 + Math.floor(target.damage / 6));

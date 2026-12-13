@@ -601,6 +601,7 @@ import buddyCrouchHeavyImg from "../../assets/sprites/buddy/crouchHeavy.webp";
 import buddyLightAttackImg from "../../assets/sprites/buddy/lightAttack.webp";
 import buddyLightAttack2Img from "../../assets/sprites/buddy/lightAttack2.webp";
 import buddyLightAttack3Img from "../../assets/sprites/buddy/lightAttack3.webp";
+import buddyJabComboImg from "../../assets/sprites/buddy/jabCombo.webp";
 import buddyHeavyAttackImg from "../../assets/sprites/buddy/heavyAttack.webp";
 import buddyKickImg from "../../assets/sprites/buddy/kick.webp";
 import buddySweepImg from "../../assets/sprites/buddy/sweep.webp";
@@ -1024,6 +1025,8 @@ const BUDDY_SHEETS = {
   crouchLight: { url: buddyCrouchLightImg, frames: 3, dur: 4, loop: false, w: 313, h: 229 },
   crouchHeavy: { url: buddyCrouchHeavyImg, frames: 3, dur: 5, loop: false, w: 387, h: 273 },
   lightAttack: { url: buddyLightAttackImg, frames: 4, dur: 4, loop: false, w: 283, h: 232 },
+  // jabCombo: the A-button jab combo, six frames at 3 ticks each (left jab frames 2-3, right cross frames 5-6). The figure is 224 tall, like the rest.
+  jabCombo: { url: buddyJabComboImg, frames: 6, dur: 3, loop: false, w: 181, h: 232 },
   // lightAttack2 frame 3 had no guitar body in the source. Its body is composited in from the ready frame, rotated to the neck.
   lightAttack2: { url: buddyLightAttack2Img, frames: 4, dur: 4, loop: false, w: 269, h: 231 },
   lightAttack3: { url: buddyLightAttack3Img, frames: 5, dur: 4, loop: false, w: 298, h: 288 },

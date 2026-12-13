@@ -12,7 +12,7 @@ import { BOSS_FIGHTERS } from "../../game/bosses";
 import { applyCamera, focusCamera, makeCamera, minZoomFor, tickCamera } from "../../game/camera";
 import { attachDebugHotkey, isDebug, onDebugChange, toggleDebug } from "../../game/debug";
 import { clearAllHandlers, emitHit, onBounce, onHit, onJump, onLand, onMeterFull, onSwing, onTag, onUltimate } from "../../game/events";
-import { FIGHTER_COLORS, ULT_BANNER_FRAMES, applyHit, drawFighter, getActiveHitbox, getHurtbox, rectsOverlap, updateFighter } from "../../game/fighter";
+import { FIGHTER_COLORS, REVERSE_FLASH_FRAMES, ULT_BANNER_FRAMES, applyHit, drawFighter, getActiveHitbox, getHurtbox, rectsOverlap, updateFighter } from "../../game/fighter";
 import { tickEgoDrain } from "../../game/egoDrain";
 import { FIRST_BREAK, FLOOR_BREAK, currentScreenPrompt, followBubble, resetBreakout, resetMatchBreaks, tagIsScreenChange, tickBreakout } from "../../game/breakout";
 import { drawScreenPrompt } from "../../game/screenPrompt";
@@ -1307,6 +1307,26 @@ export function GameCanvas({ p1Roster = ["JT", "Hew", "Donny"], p2Roster = ["Jac
           ctx.strokeText(f.ultBanner.name, STAGE_W / 2, STAGE_H / 2 - 150);
           ctx.fillStyle = f.color;
           ctx.fillText(f.ultBanner.name, STAGE_W / 2, STAGE_H / 2 - 150);
+          ctx.restore();
+        }
+      }
+      // a reversal: REVERSE! pops up in the reverser's colour, under the ultimate's name (fighter.js reverseMove)
+      if (!cine) {
+        for (const f of [activeFighter(teamP1), activeFighter(teamP2)]) {
+          if (!f?.reverseFlash) {
+            continue;
+          }
+          const t = f.reverseFlash.t;
+          ctx.save();
+          ctx.globalAlpha = Math.max(0, Math.min(1, t / 4, (REVERSE_FLASH_FRAMES - t) / 12));
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          ctx.font = "bold 46px Bangers, Impact, sans-serif";
+          ctx.lineWidth = 6;
+          ctx.strokeStyle = "#000";
+          ctx.strokeText("REVERSE!", STAGE_W / 2, STAGE_H / 2 - 96);
+          ctx.fillStyle = f.color;
+          ctx.fillText("REVERSE!", STAGE_W / 2, STAGE_H / 2 - 96);
           ctx.restore();
         }
       }

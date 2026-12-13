@@ -41,6 +41,11 @@ Branch: `standalone-jsx-build`. Game source: `rumble/`. Pages serves `docs/`.
 - Peggy Sue (↑ + B jump-in, `peggySue`): cut from the 5-frame sheet, 363 px tall strip, standing body at the 222 px idle size.
 - Art prompts for the three new moves and the wind-up are in `tools/sprites/buddy-harley/PROMPTS.md` (Round 2).
 
+- Jab combo (`jabCombo`, A stand): a left jab then a right cross on one six-frame sheet (`buddy/jabCombo.webp`, 181 x 232, the figure 224 tall like the rest). The left jab (damage 4) is active on frames 3 (ticks 6-8), the cross (damage 6) on frames 5-6 (ticks 13-15). The cross always follows the jab (`chain` in `BUDDY_MOVES.stand.light`).
+- High kick (X stand, `kick`): head-high now (h 44, yOff 14), so it can reach a foe in the air. If it lands on an airborne foe (`airOnly`) it launches them (launch 9) and Buddy juggles them with up to three follow-up kicks (`juggleAuto` 3, `juggleFixed`: presses add no more, `juggleStep` = `BUDDY_JUGGLE_KICK`). Each follow-up rises level with them (the existing juggle block in fighter.js). On the floor it is an ordinary kick.
+- Reversals (fighter.js, `reversalCheck` / `moveStarted` / `reverseMove`): the opponent can reverse any melee move, ultimates included, but not projectiles or grabs. Pressing grab within 6 frames of the move's start, and standing in grab range (32 px, bodies level), cancels the move: the attacker is thrown off and the reverser is freed. A juggler's attack press during a juggle counts as a move start. `REVERSE!` pops up in the reverser's colour (`reverseFlash`, 42 frames, GameCanvas).
+- Kick combo art (`kickCombo`, left high then right high): prompt written in PROMPTS.md, sheet not yet. Not wired.
+
 Still unwired for Buddy:
 - `JUMPINS` light and kick (only heavy is set), `COMBOS` text (Buddy has no entry yet)
 - Grab, carry, throw and slam sheets are not checked against the shared grab moves
