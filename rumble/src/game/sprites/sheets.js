@@ -599,6 +599,11 @@ import buddyKickImg from "../../assets/sprites/buddy/kick.webp";
 import buddySweepImg from "../../assets/sprites/buddy/sweep.webp";
 import buddyJumpPunchImg from "../../assets/sprites/buddy/jumpPunch.webp";
 import buddyJumpAttackImg from "../../assets/sprites/buddy/jumpAttack.webp";
+import buddyJumpKickImg from "../../assets/sprites/buddy/jumpKick.webp";
+import buddyBlastBeatImg from "../../assets/sprites/buddy/blastBeat.webp";
+import buddyFloorTomImg from "../../assets/sprites/buddy/floorTom.webp";
+import buddySpecial2Img from "../../assets/sprites/buddy/special2.webp";
+import buddyGrabImg from "../../assets/sprites/buddy/grab.webp";
 import birdOpenMicRunImg from "../../assets/sprites/bird/openMicRun.webp";
 import birdOpenMicCordWrapImg from "../../assets/sprites/bird/openMicCordWrap.webp";
 import birdOpenMicCordLiftImg from "../../assets/sprites/bird/openMicCordLift.webp";
@@ -1008,6 +1013,15 @@ const BUDDY_SHEETS = {
   jumpPunch: { url: buddyJumpPunchImg, frames: 3, dur: 4, loop: false, w: 280, h: 268 },
   // jumpAttack's middle frame had no guitar body in the source. Its guitar is the overhead guitar mirrored, so the body leads the swing.
   jumpAttack: { url: buddyJumpAttackImg, frames: 3, dur: 5, loop: false, w: 295, h: 288 },
+  // the next batch, cut from the green-screen sheets: each sheet is scaled from its own standing frames
+  jumpKick: { url: buddyJumpKickImg, frames: 3, dur: 4, loop: false, w: 350, h: 314 },
+  // the Special 1 sheet (punk rock power chord); its engine slot is still to confirm
+  blastBeat: { url: buddyBlastBeatImg, frames: 5, dur: 5, loop: false, w: 261, h: 285 },
+  // the Special 2 sheet (binary tiles on the floor); called floorTom here, engine slot still to confirm
+  floorTom: { url: buddyFloorTomImg, frames: 6, dur: 5, loop: false, w: 183, h: 232 },
+  // the Ultimate sheet (glitch takeover)
+  special2: { url: buddySpecial2Img, frames: 6, dur: 5, loop: false, w: 172, h: 231 },
+  grab: { url: buddyGrabImg, frames: 4, dur: 4, loop: false, w: 280, h: 230 },
 };
 
 let spritesInstalled = false;
