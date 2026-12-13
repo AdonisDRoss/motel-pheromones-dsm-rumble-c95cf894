@@ -36,7 +36,7 @@ export const STAGES = [
   { ...INDOOR_BAR_STAGE, thumb: indoorBarThumb, blurb: "Lefty's inside: the bar with its stools and jukebox. The bartender throws bottles from behind the counter, two at a time. Junk comes down off the shelf when someone gets knocked around the stools." },
   { ...PAWN_SHOP_STAGE, thumb: pawnShopThumb, blurb: "The pawn shop: Stan behind the sales counter, guitars and TVs on the walls. The fridge door swings out. Knock someone up into the ceiling and they break through the floor into the apartment above, where sludge drips from the beams." },
   { ...SKYWALK_STAGE, thumb: skywalkThumb, blurb: "Des Moines skywalk at dusk, the city lit up through the glass. Jackson's stage. Watch the vending machine and the sparking ceiling wire." },
-  { ...TRAIN_STAGE, thumb: trainThumb, blurb: "On the roof of a train running through downtown Des Moines, over a river, from dusk into the night. Neon warning signs rise above the roof every few screens: don't jump as one comes up. A storm rolls in about a minute into each round." },
+  { ...TRAIN_STAGE, thumb: trainThumb, blurb: "On the roof of a train running through downtown Des Moines, over a river, from dusk into the night. Neon warning signs rise above the roof every few screens: don't jump as one comes up. Mind the gaps between the cars. A storm rolls in about a minute into each round." },
 ];
 
 export function selectStage(id) {

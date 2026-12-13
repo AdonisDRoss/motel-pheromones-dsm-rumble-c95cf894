@@ -1,7 +1,8 @@
 // Downtown Des Moines from the roof of a train: one run six screens long, over a river. It starts at dusk, the city goes dark across
 // a short blend, and the rest of the run is night. The fighters stand on the roof of the car they ride in, high on the screen. Behind
-// the cars is the river, calm water down to the track bed, which is gravel with the ties and rails across it. The cars touch, one roof
-// running along the train. About a minute into the fight the water turns to storm water and it starts to rain. The hazard is the WESTCATE sign that rises
+// the cars is the river, calm water down to the track bed, which is gravel with the ties and rails across it. Each car is its own roof,
+// with a gap between cars where there is no roof: a fighter who walks off or jumps short falls through and comes back on the nearest
+// car. About a minute into the fight the water turns to storm water and it starts to rain. The hazard is the WESTCATE sign that rises
 // above the roof every couple of screens (trainHazards.js).
 import { STAGE_H, STAGE_W } from "../types";
 import duskBgUrl from "../../assets/stages/train-bg-dusk.webp";
@@ -47,14 +48,14 @@ const CITY_Y = FLOOR_TOP - CITY_H;
 // them. CAR_LAYOUT gives, from the art, the file row where each car's roof starts (top) and how many rows its body runs (rows).
 const CAR_LAYOUT = { passenger: { top: 22, rows: 169 }, freight: { top: 8, rows: 187 } };
 // the margins either side of each car's upper body (its side walls, above the wheels) in its 800-px file, from the art. The cars are
-// placed by these edges so the side walls meet; the couplers under them overlap.
+// placed by these edges, with CAR_GAP between the side walls.
 const CAR_EDGE = { passenger: { l: 27, r: 22 }, freight: { l: 46, r: 32 } };
 const carScale = (name) => CAR_BODY / CAR_LAYOUT[name].rows;
 // our train: one car after another along the roof, repeating
 const OUR_CARS = ["passenger", "passenger", "freight", "passenger"];
-// the cars touch: one car's side wall meets the next car's, so the roof runs on without a break. A gap set above 0 would put
-// a gap back between cars, where a fighter who walks off or jumps short falls through and comes back on the nearest car (respawn below).
-const CAR_GAP = 0;
+// a gap between cars has no roof: a fighter who walks off a car or jumps short falls through to the track, and comes back on the
+// nearest car (respawn below). A running jump clears it.
+const CAR_GAP = 80;
 // every car along the run, left to right: x0 to x1 is its visible roof; dx and dw are where its image is drawn
 export const CARS = [];
 const bodyW = (name) => (800 - CAR_EDGE[name].l - CAR_EDGE[name].r) * carScale(name);
