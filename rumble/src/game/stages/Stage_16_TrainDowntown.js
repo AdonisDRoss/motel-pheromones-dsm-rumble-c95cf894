@@ -118,8 +118,8 @@ const WATER = { calm: loadImage(calmUrl), storm: loadImage(stormUrl) };
 const GRAVEL = loadImage(gravelUrl);
 
 // sky: the top colour and the colour at the city's base. The night layer gets a dark tint over the river.
-const DUSK = { city: loadImage(duskBgUrl), sky: ["#0b1030", "#283a7d"], tint: null };
-const NIGHT = { city: loadImage(nightBgUrl), sky: ["#030511", "#040d44"], tint: "rgba(2,6,20,0.5)" };
+const DUSK = { city: loadImage(duskBgUrl), sky: ["#0b1030", "#070c24"], tint: null };
+const NIGHT = { city: loadImage(nightBgUrl), sky: ["#030511", "#02030c"], tint: "rgba(2,6,20,0.5)" };
 
 // a picture repeated across x0..x1 in tiles of width tileW (and height h at y), every other tile mirrored so the edges meet
 // without a seam. off scrolls it.
