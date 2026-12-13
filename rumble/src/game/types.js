@@ -28,6 +28,10 @@ export const STAGE_W = 1024;
 
 export const STAGE_H = 576;
 
+// a knocked-down fighter gets up on a press (A, B, X) or jumps up on Up. GET_UP_FRAMES is the getUp animation's length:
+// once the press lands the floor timer drops to it (the animator plays getUp for the last 16 frames of the timer)
+export const GET_UP_FRAMES = 15;
+
 export const MAX_FALL = 14;
 
 export const WALK_MAX = 5.2;

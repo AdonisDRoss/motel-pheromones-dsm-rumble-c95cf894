@@ -2,7 +2,7 @@ import { activeFighter } from "./team";
 import { difficultyProfile } from "./settings";
 import { profileFor } from "./moves";
 import { PLATFORMS, WORLD } from "./stages/current";
-import { WALK_MAX } from "./types";
+import { GET_UP_FRAMES, WALK_MAX } from "./types";
 
 // CPU opponent. Instead of walking in and jabbing forever, it reads the
 // distance and what the player is doing, then picks a short "plan" (a few
@@ -102,6 +102,8 @@ const STYLES = {
 // like any CPU (see tickAi). smart: he also reads the fight (see the notes above habitShare)
 export const BOSS_DIFFICULTY = { id: "boss", label: "BOSS", react: 2.5, delay: 0, patience: 0.4, aggro: 1.5, ult: 1, slip: 0, chase: 1, smart: true };
 const BOSS_IDS = ["Halvorsen"];
+// frames a knocked-down CPU lies there before it presses to get up
+const DOWN_REACTION_FRAMES = 20;
 
 // the health bar's red third (under a third of max health): a CPU this hurt turns defensive. It guards about twice as often,
 // keeps its distance, and when its groove is full it heals instead of walking in (see tickAi)
@@ -421,6 +423,15 @@ export function tickAi(brain, selfTeam, enemyTeam, into) {
   const me = activeFighter(selfTeam);
   const foe = activeFighter(enemyTeam);
   clearAll(into);
+  // knocked flat: the CPU presses a button to get up once it has lain there a moment (the timer waits for that press)
+  if (me.onGround && !me.ko && me.floorTimer > GET_UP_FRAMES && me.floorTimer < 300 && !me.snaredBy && !me.carriedBy && !me.pose) {
+    brain.downT = (brain.downT ?? 0) + 1;
+    if (brain.downT === DOWN_REACTION_FRAMES) {
+      into.lightPressed = true;
+    }
+    return;
+  }
+  brain.downT = 0;
   if (me.ko || me.hitstun > 0 || me.carriedBy) {
     brain.plan = [];
     return;

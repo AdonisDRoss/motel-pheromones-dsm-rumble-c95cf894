@@ -114,12 +114,14 @@ export function teamWiped(team) {
   return team.fighters.every((f) => f.ko);
 }
 
-export function resetTeam(team, side) {
+// keepMeter: the ultimate meter carries over from round to round (a new match starts it empty).
+// feet: the floor the round starts on (the floor the last knockout landed on; the stage's start floor otherwise).
+export function resetTeam(team, side, { keepMeter = false, feet = WORLD.spawnFeet } = {}) {
   const facing = side === "P1" ? 1 : -1;
   const x = side === "P1" ? WORLD.spawnP1 : WORLD.spawnP2;
   team.fighters.forEach((f) => {
     f.x = x;
-    f.y = WORLD.spawnFeet - f.h;
+    f.y = feet - f.h;
     f.vx = 0;
     f.vy = 0;
     f.facing = facing;
@@ -154,7 +156,13 @@ export function resetTeam(team, side) {
     f.offstage = false;
     f.finaleDir = 0;
     f.chain = null;
+    const meter = f.meter;
+    const meterFull = f.meterFull;
     resetMeters(f);
+    if (keepMeter) {
+      f.meter = meter;
+      f.meterFull = meterFull;
+    }
   });
   team.activeIndex = 0;
   team.tagCooldown = 0;

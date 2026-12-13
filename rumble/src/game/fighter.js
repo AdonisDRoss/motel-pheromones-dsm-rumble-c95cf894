@@ -9,7 +9,7 @@ import { PLATFORMS, WORLD } from "./stages/current";
 import { TRAINING } from "./training";
 import { drawOpenMicCord, drawOpenMicWrap } from "./openMic";
 import { noteLessonHit } from "./lessons";
-import { AIR_FRICTION, FRICTION, MAX_FALL, METER_KIND_BY_FIGHTER, STAGE_H, STAGE_W, WALK_MAX, hpLayersFor, maxHpFor } from "./types";
+import { AIR_FRICTION, FRICTION, GET_UP_FRAMES, MAX_FALL, METER_KIND_BY_FIGHTER, STAGE_H, STAGE_W, WALK_MAX, hpLayersFor, maxHpFor } from "./types";
 
 // Greg's juggle: how many frames before the next swing a press still counts (the last frames of each swing)
 const JUGGLE_WINDOW = 10;
@@ -159,6 +159,24 @@ function standUpFromBall(f) {
   f.ballIn = null;
 }
 
+// a knockdown waits on the floor for the player's press. Holds that are not knockdowns keep their own timers:
+// the snare, the carry, the pose, the ball and the long timers (open mic 300, bike and finale 400).
+export function waitingToGetUp(f) {
+  return f.floorTimer > GET_UP_FRAMES && f.floorTimer < 300 && !f.ko && !f.pose && !f.carriedBy && !f.slamBy && !f.snaredBy && !f.ballT;
+}
+
+// Up on the floor: the fighter jumps straight up out of the knockdown
+function jumpUpFromFloor(f) {
+  f.floorTimer = 0;
+  f.hitstun = 0;
+  f.jumpAge = 0;
+  f.vy = profileFor(f.id).jumpVy;
+  f.jumpsLeft = Math.max(0, f.jumpsLeft - 1);
+  f.onGround = false;
+  f.crouching = false;
+  emitJump();
+}
+
 export function updateFighter(f, input) {
   if (f.ultBanner && ++f.ultBanner.t > ULT_BANNER_FRAMES) {
     f.ultBanner = null;
@@ -261,9 +279,16 @@ export function updateFighter(f, input) {
     }
   }
   if (f.floorTimer > 0) {
-    // knocked flat: can't act; the timer only runs once they've hit the floor
+    // knocked flat: can't act. Once they've hit the floor they stay down until a press: A, B or X gets them up,
+    // Up jumps them up (see waitingToGetUp)
     f.hitstun = Math.max(f.hitstun, 2);
-    if (f.onGround) {
+    if (f.onGround && waitingToGetUp(f)) {
+      if (input?.upPressed) {
+        jumpUpFromFloor(f);
+      } else if (input && (input.lightPressed || input.heavyPressed || input.kickPressed)) {
+        f.floorTimer = Math.min(f.floorTimer, GET_UP_FRAMES);
+      }
+    } else if (f.onGround) {
       f.floorTimer--;
     }
   }

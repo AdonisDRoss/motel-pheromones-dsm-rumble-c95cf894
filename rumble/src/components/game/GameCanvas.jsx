@@ -12,6 +12,7 @@ import { attachDebugHotkey, isDebug, onDebugChange, toggleDebug } from "../../ga
 import { clearAllHandlers, emitHit, onBounce, onHit, onJump, onLand, onMeterFull, onSwing, onTag, onUltimate } from "../../game/events";
 import { FIGHTER_COLORS, ULT_BANNER_FRAMES, applyHit, drawFighter, getActiveHitbox, getHurtbox, rectsOverlap, updateFighter } from "../../game/fighter";
 import { tickEgoDrain } from "../../game/egoDrain";
+import { resetBreakout, tickBreakout } from "../../game/breakout";
 import { tickOpenMic } from "../../game/openMic";
 import { tickCrashTest } from "../../game/crashTest";
 import { consumeHitstop, freeze, resetHitstop } from "../../game/fx/hitstop";
@@ -26,7 +27,7 @@ import { classStats, ultimateScale } from "../../game/classes";
 import { BACK_SPECIALS, COMBOS, JUMPINS, MOVE_NAMES, SPECIALS, getMove } from "../../game/moves";
 import { drawHairLashes, drawProjectiles, resetProjectiles, snapshotProjectiles, updateProjectiles } from "../../game/projectiles";
 import { getAnimState, preloadFighter, setAnimState } from "../../game/sprites/animator";
-import { WORLD, drawStage, drawStageFront, drawsOverFront } from "../../game/stages/current";
+import { PLATFORMS, WORLD, drawStage, drawStageFront, drawsOverFront } from "../../game/stages/current";
 import { selectStage } from "../../game/stages";
 import { drawSuperScene, endSuperScene, getSuperScene, isSuperSceneActive, resetSupers, snapshotSuperScene, tickSuperScene, tryFireSuper } from "../../game/supers";
 import { activeFighter, autoTagIfDown, makeTeam, resetTeam, tickTeam, tryTag } from "../../game/team";
@@ -348,6 +349,8 @@ export function GameCanvas({ p1Roster = ["JT", "Hew", "Donny"], p2Roster = ["Jac
       }
     };
     let koSeq = null;
+    // the floor the last knockout came to rest on: the next round starts there (null: the stage's start floor)
+    let koFloorFeet = null;
     let replay = null;
     let victory = null;
     let timeScale = 1;
@@ -392,21 +395,35 @@ export function GameCanvas({ p1Roster = ["JT", "Hew", "Donny"], p2Roster = ["Jac
       setMusicRate(final ? 0.6 : 0.78);
     };
     // simple ragdoll arc for the KO'd fighter: fly, bounce once, slide to a stop
+    // the surface a falling KO'd fighter lands on: the highest platform under them that they were at or above
+    // last frame (a ring, a roof, a ledge), otherwise the floor
+    const koSurface = (f, prevFeet) => {
+      let top = FLOOR_Y;
+      const cx = f.x + f.w / 2;
+      for (const p of PLATFORMS) {
+        if (p.y >= prevFeet - 0.5 && p.y < top && cx >= p.x && cx <= p.x + p.w) {
+          top = p.y;
+        }
+      }
+      return top;
+    };
     const koPhysics = (f) => {
       if (f.onGround) {
         f.vx *= 0.82;
         f.x += f.vx;
       } else {
+        const prevFeet = f.y + f.h;
         f.vy += 0.55;
         f.x += f.vx;
         f.y += f.vy;
-        if (f.y + f.h >= FLOOR_Y) {
-          f.y = FLOOR_Y - f.h;
+        const surface = koSurface(f, prevFeet);
+        if (f.y + f.h >= surface) {
+          f.y = surface - f.h;
           if (f.vy > 5) {
             f.vy *= -0.35;
             f.vx *= 0.6;
             addTrauma(0.35);
-            burstAt(f.x + f.w / 2, FLOOR_Y, 1);
+            burstAt(f.x + f.w / 2, surface, 1);
           } else {
             f.vy = 0;
             f.onGround = true;
@@ -437,6 +454,8 @@ export function GameCanvas({ p1Roster = ["JT", "Hew", "Donny"], p2Roster = ["Jac
         setMusicRate(1);
         if (koSeq.final) {
           winner = koSeq.victimTeam === teamP1 ? "P2" : "P1";
+          // the next round starts on the floor this knockout came to rest on
+          koFloorFeet = koSeq.victim.onGround ? koSeq.victim.y + koSeq.victim.h : null;
           startReplay();
         } else {
           koSeq.victim.koShow = false;
@@ -541,6 +560,9 @@ export function GameCanvas({ p1Roster = ["JT", "Hew", "Donny"], p2Roster = ["Jac
       }
     };
     const newRound = () => {
+      const freshMatch = matchOver;
+      // back in the studio with the door shut, before the fighters are placed on the round's floor
+      resetBreakout();
       if (matchOver) {
         // new match: wipe the round score
         wins.P1 = 0;
@@ -550,8 +572,11 @@ export function GameCanvas({ p1Roster = ["JT", "Hew", "Donny"], p2Roster = ["Jac
       } else if (!training) {
         roundNo++;
       }
-      resetTeam(teamP1, "P1");
-      resetTeam(teamP2, "P2");
+      // the ultimate meter carries over between rounds (a new match starts it empty), and the round starts on the KO floor
+      const roundOpts = { keepMeter: !freshMatch, feet: freshMatch ? undefined : koFloorFeet ?? undefined };
+      resetTeam(teamP1, "P1", roundOpts);
+      resetTeam(teamP2, "P2", roundOpts);
+      koFloorFeet = null;
       resetHazards(hazards);
       resetProjectiles();
       resetBeams();
@@ -1023,6 +1048,8 @@ export function GameCanvas({ p1Roster = ["JT", "Hew", "Donny"], p2Roster = ["Jac
         }
       }
       tickMeters([...teamP1.fighters, ...teamP2.fighters]);
+      // a knockback through the studio door (or off the lot's left edge) switches the fight to the other half of the stage
+      tickBreakout([p1Active, p2Active], [i1, i2]);
       const hazardHits = hazardsOnRef.current ? tickHazards(hazards, [p1Active, p2Active]) : [];
       for (const h of hazardHits) {
         emitHit({ x: h.x, y: h.y, weight: h.fighter.hp <= 0 ? "ko" : h.weight ?? "jab", victim: h.fighter.id });
