@@ -47,7 +47,7 @@ export function drawDoorFx(ctx) {
   ctx.save();
   for (const p of smoke) {
     // a soft puff: opaque at its middle, fading to nothing at its edge
-    const a = (p.life / p.max) * 0.85;
+    const a = (p.life / p.max) * 0.6;
     const g = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.r);
     g.addColorStop(0, `rgba(160,152,150,${a.toFixed(3)})`);
     g.addColorStop(1, "rgba(160,152,150,0)");

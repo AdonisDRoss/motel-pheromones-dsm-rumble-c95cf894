@@ -47,6 +47,28 @@ const doorFrames = [null, loadImage(barDoorCracked), loadImage(barDoorOpen)];
 export const BAR_DOOR_EDGE_X = roomPt(16.6 + 715 * 0.2671, 0).x;
 export const BAR_DOOR_BREAK = roomPt(132, 330);
 
+// the painting without its cage door: once the door has broken, the gap behind the sprite is dark, not the painted bars.
+// Made once, on an offscreen canvas, from the loaded painting (the shut door keeps the painting as it is).
+let barBgNoDoor = null;
+function noDoorBg() {
+  if (barBgNoDoor) {
+    return barBgNoDoor;
+  }
+  const c = document.createElement("canvas");
+  c.width = bg.img.naturalWidth;
+  c.height = bg.img.naturalHeight;
+  const cx = c.getContext("2d");
+  cx.drawImage(bg.img, 0, 0);
+  // the cage door's opening in painting px: inside the sprite's frame, from its lintel down to the floor
+  const g = cx.createLinearGradient(0, 200, 0, 476);
+  g.addColorStop(0, "#120c09");
+  g.addColorStop(1, "#050302");
+  cx.fillStyle = g;
+  cx.fillRect(82, 200, 100, 274);
+  barBgNoDoor = c;
+  return c;
+}
+
 function drawDoor(ctx, frame) {
   const d = doorFrames[frame];
   if (!d || !d.ready.ok) {
@@ -113,7 +135,8 @@ function draw(ctx) {
     ctx.fillRect(-200, -200, STAGE_W + 400, STAGE_H + 400);
     return;
   }
-  drawRoom(ctx, bg.img, "#120a06");
+  // a broken door shows the dark gap behind it, with the painted cage erased
+  drawRoom(ctx, barDoor.frame > 0 ? noDoorBg() : bg.img, "#120a06");
   drawDoor(ctx, barDoor.frame);
   const now = typeof performance !== "undefined" ? performance.now() : 0;
   // the bar girl stands behind the counter: her head shows above the counter top, the rest is hidden by the counter front
