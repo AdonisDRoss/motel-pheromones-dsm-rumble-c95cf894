@@ -297,6 +297,9 @@ export function updateFighter(f, input) {
   if (f.hitstun > 0) {
     f.hitstun--;
   }
+  if (f.stuckT > 0) {
+    f.stuckT--;
+  }
   if (f.attackCooldown > 0) {
     f.attackCooldown--;
   }
@@ -442,7 +445,8 @@ export function updateFighter(f, input) {
   if (inBlockstun) {
     f.blockstun--;
   }
-  const canAct = f.hitstun === 0 && !inBlockstun && !f.isDummy && input !== null;
+  // stuck in sludge (the pawn shop's puddles): no walking, jumping or attacks until it wears off
+  const canAct = f.hitstun === 0 && !inBlockstun && !f.isDummy && input !== null && !(f.stuckT > 0);
   // Groove heal: hold the ultimate button (Q / L) for 3 seconds with a full groove meter
   // to win back half the health you've lost. A quick tap still fires the ultimate (on release).
   let ultTap = input?.specialPressed ?? false;

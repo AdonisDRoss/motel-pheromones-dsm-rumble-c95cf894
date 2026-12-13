@@ -30,7 +30,7 @@ export const STAGES = [
   { ...DOJO_STAGE, thumb: dojoThumb, blurb: "Quiet training hall: tatami floor, shoji screens and a garden view. No hazards." },
   { ...CRESTWOOD_STAGE, thumb: crestwoodThumb, blurb: "Crestwood Studios recording room: drum kit, mixing desk and the EXIT door on the left wall." },
   { ...INDOOR_BAR_STAGE, thumb: indoorBarThumb, blurb: "Lefty's inside: the bar with its stools and jukebox. The bartender throws bottles from behind the counter, two at a time. Junk comes down off the shelf when someone gets knocked around the stools." },
-  { ...PAWN_SHOP_STAGE, thumb: pawnShopThumb, blurb: "The pawn shop: Stan behind the sales counter, guitars and TVs on the walls. The fridge door swings out." },
+  { ...PAWN_SHOP_STAGE, thumb: pawnShopThumb, blurb: "The pawn shop: Stan behind the sales counter, guitars and TVs on the walls. Sludge drips from the ceiling and pools on the floor, and a sword falls off the back wall." },
 ];
 
 export function selectStage(id) {

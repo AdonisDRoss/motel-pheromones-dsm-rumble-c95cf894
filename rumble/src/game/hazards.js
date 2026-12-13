@@ -339,7 +339,7 @@ export function drawHazards(ctx, list) {
   }
   if (ROOM_IDS.includes(WORLD.id)) {
     drawBarHazards(ctx, list);
-    // the pawn counter's front is drawn again over the cooler, so the fridge's lower half stays behind the glass
+    // the pawn counter's front goes over the room, and the sludge and the sword are drawn after it so they fall in front of the counter
     if (WORLD.id === "pawn-shop") {
       drawPawnCounterFront(ctx);
     }
