@@ -1,4 +1,4 @@
-// The apartment above the pawn shop: a wood-panelled office with a desk, a lamp and a phone, and a rain-streaked window over the street.
+// The apartment above the pawn shop: a wood-panelled living room with a couch, two TVs, a kitchen counter and a window at night.
 // The sludge and the sword hazards are placed here (see barHazards.js, the "apartment" room).
 import { STAGE_H, STAGE_W } from "../types";
 import apartmentBg from "../../assets/stages/apartment-bg.webp";
