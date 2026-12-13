@@ -140,6 +140,12 @@ function clearAll(into) {
   }
 }
 
+// the input that makes a held fighter's toss (fighter.js): light = shove, heavy = power slam, kick = punt. There is no slam button,
+// so a "slam" style presses heavy. (The style used to press "slamPressed", which nothing reads, so those CPUs never let go on purpose.)
+export function tossButton(toss) {
+  return (toss === "slam" ? "heavy" : toss) + "Pressed";
+}
+
 function pickWeighted(list) {
   const total = list.reduce((s, [, w]) => s + w, 0);
   let r = Math.random() * total;
@@ -454,7 +460,7 @@ export function tickAi(brain, selfTeam, enemyTeam, into) {
     brain.carryFor = (brain.carryFor ?? 0) + 1;
     into[toward] = true;
     if (brain.carryFor > 18 + Math.floor(Math.random() * 20)) {
-      into[style.toss + "Pressed"] = true;
+      into[tossButton(style.toss)] = true;
       brain.carryFor = 0;
     }
     return;
