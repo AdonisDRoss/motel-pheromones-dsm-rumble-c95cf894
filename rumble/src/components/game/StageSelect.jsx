@@ -50,13 +50,13 @@ export function StageSelect({ onBack, onConfirm, initial = "leftys" }) {
       [@media(pointer:coarse)]:aspect-auto [@media(pointer:coarse)]:border-0 [@media(pointer:coarse)]:rounded-none [@media(pointer:coarse)]:shadow-none
       [@media(pointer:coarse)]:w-[100dvw] [@media(pointer:coarse)]:h-[100dvh] [@media(pointer:coarse)]:max-h-[100dvh]
     `}>
-    <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", padding: "8px 14px", borderBottom: `2px solid ${YELLOW}`, background: "rgba(10,8,20,0.8)" }}>
+    <div className="neon-edge" style={{ display: "flex", alignItems: "center", justifyContent: "space-between", padding: "8px 14px", borderBottom: `2px solid ${PINK}`, background: "rgba(10,8,20,0.8)" }}>
       <button type="button" onClick={onBack} style={{ fontFamily: DISPLAY, fontSize: 16, color: YELLOW, background: "none", border: "none", cursor: "pointer" }}>◀ FIGHTERS</button>
       <div style={{ fontFamily: DISPLAY, fontSize: "clamp(18px, 4.6vh, 26px)", letterSpacing: 1 }}>PICK YOUR STAGE</div>
       <div style={{ width: 80 }} />
     </div>
-    <div ref={rowRef} onWheel={onWheel} style={{ position: "relative", flex: 1, minHeight: 0, display: "flex", gap: "3%", alignItems: "center", justifyContent: "safe center", padding: "2% 4%", overflowX: "auto", overflowY: "hidden", scrollbarWidth: "thin", scrollbarColor: `${YELLOW} transparent` }}>
-      {STAGES.map((s, i) => <button key={s.id} ref={(el) => { cardRefs.current[i] = el; }} type="button" onClick={() => sel === i ? onConfirm(s.id) : setSel(i)} onDoubleClick={() => onConfirm(s.id)} style={{ flex: "0 0 auto", width: "clamp(220px, 40vw, 400px)", background: "rgba(10,8,20,0.9)", border: `4px solid ${sel === i ? YELLOW : "rgba(245,240,225,0.25)"}`, borderRadius: 8, padding: 0, overflow: "hidden", cursor: "pointer", transform: sel === i ? "scale(1.04)" : "none", boxShadow: sel === i ? `0 0 0 3px ${PINK}` : "none", transition: "transform 0.12s", textAlign: "left" }}>
+    <div ref={rowRef} onWheel={onWheel} style={{ position: "relative", flex: 1, minHeight: 0, display: "flex", gap: "3%", alignItems: "center", justifyContent: "safe center", padding: "2% 4%", overflowX: "auto", overflowY: "hidden", scrollbarWidth: "thin", scrollbarColor: `${PINK} transparent` }}>
+      {STAGES.map((s, i) => <button key={s.id} ref={(el) => { cardRefs.current[i] = el; }} type="button" className={sel === i ? "neon-edge" : undefined} onClick={() => sel === i ? onConfirm(s.id) : setSel(i)} onDoubleClick={() => onConfirm(s.id)} style={{ flex: "0 0 auto", width: "clamp(220px, 40vw, 400px)", background: "rgba(10,8,20,0.9)", border: `4px solid ${sel === i ? PINK : "rgba(245,240,225,0.25)"}`, borderRadius: 8, padding: 0, overflow: "hidden", cursor: "pointer", transform: sel === i ? "scale(1.04)" : "none", boxShadow: sel === i ? `0 0 0 3px ${PINK}` : "none", transition: "transform 0.12s", textAlign: "left" }}>
           <div style={{ position: "relative", width: "100%", height: "clamp(70px, 36vh, 248px)", overflow: "hidden" }}>
             <img src={s.thumb} alt={s.name} style={{ width: "100%", height: "100%", objectFit: "cover", display: "block", filter: sel === i ? "none" : "saturate(0.5) brightness(0.7)" }} />
           </div>

@@ -98,7 +98,7 @@ export function ArcadeMap({ player, ladder, index, status, onFight, onQuit }) {
         <span className="font-display text-sm text-electric-yellow">FIGHT {Math.min(index + 1, ladder.length)} / {ladder.length}</span>
       </div>
 
-      {banner && <div className="arcade-map-banner font-display text-lg text-center bg-ink/80 border-2 border-electric-yellow py-1">{banner}</div>}
+      {banner && <div className="arcade-map-banner font-display text-lg text-center bg-ink/80 border-2 border-hot-pink neon-edge py-1">{banner}</div>}
 
       {/* the 16:9 ratio is set inline: the aspect-video class is not in this build's CSS, which left the map box 8px tall */}
       <div className="arcade-map-board relative w-full rounded border-4 border-ink overflow-hidden" style={{ aspectRatio: "16 / 9", background: "linear-gradient(160deg, #1a1030, #0b0814 60%, #1f0f1a)" }}>

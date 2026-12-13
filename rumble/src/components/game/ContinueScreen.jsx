@@ -16,7 +16,7 @@ const choiceStyle = (on) => ({
   whiteSpace: "nowrap",
   background: on ? YELLOW : "#141414",
   color: on ? "#0a0a0a" : PAPER,
-  border: `3px solid ${on ? YELLOW : "rgba(245,240,225,0.5)"}`,
+  border: `3px solid ${on ? PINK : "rgba(245,240,225,0.5)"}`,
   cursor: "pointer",
 });
 
@@ -94,8 +94,8 @@ export function ContinueScreen({ opponent, venueName, continuesLeft, onContinue,
         <div style={{ fontFamily: "Bangers, Impact, sans-serif", fontSize: 22, letterSpacing: 1, color: "rgba(245,240,225,0.7)" }}>NO CONTINUES LEFT</div>
       )}
       <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 12, marginTop: 8 }}>
-        {canContinue && <button type="button" onClick={() => choose(0)} onPointerEnter={() => setSel(0)} style={choiceStyle(selected === 0)}>CONTINUE</button>}
-        <button type="button" onClick={() => choose(1)} onPointerEnter={() => canContinue && setSel(1)} style={choiceStyle(selected === 1)}>TITLE</button>
+        {canContinue && <button type="button" onClick={() => choose(0)} onPointerEnter={() => setSel(0)} className={selected === 0 ? "neon-edge" : undefined} style={choiceStyle(selected === 0)}>CONTINUE</button>}
+        <button type="button" onClick={() => choose(1)} onPointerEnter={() => canContinue && setSel(1)} className={selected === 1 ? "neon-edge" : undefined} style={choiceStyle(selected === 1)}>TITLE</button>
       </div>
     </div>
   );

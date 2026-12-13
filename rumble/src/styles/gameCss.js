@@ -11,6 +11,7 @@ export const GAME_CSS = `:root {
   --electric-yellow: 52 100% 55%;
   --acid-green: 90 80% 55%;
   --sky-blast: 200 90% 60%;
+  --neon-cyan: 186 100% 58%;
   --brick: 12 55% 40%;
   --night: 240 35% 12%;
 
@@ -669,6 +670,50 @@ button, input:where([type="button"], [type="reset"], [type="submit"]), ::file-se
 }
 .border-acid-green {
   border-color: var(--color-acid-green);
+}
+/* the menu frames: a pink line with a cyan line alongside it inside, each with a highlight that flows round it and a flicker.
+   The lines are drawn over the element's edge (the pseudo-elements), so the element keeps its own size and its text stays as it is. */
+.neon-edge {
+  position: relative;
+}
+.neon-edge::before,
+.neon-edge::after {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+  border-radius: inherit;
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+}
+.neon-edge::after {
+  inset: 0;
+  padding: 2px;
+  background: linear-gradient(90deg, hsl(var(--hot-pink)) 0%, #ffe3f1 25%, hsl(var(--hot-pink)) 50%, #ffe3f1 75%, hsl(var(--hot-pink)) 100%) 0 0 / 200% 100%;
+  animation: neon-flow 1.8s linear infinite, neon-flicker 2.9s linear infinite;
+}
+.neon-edge::before {
+  inset: 4px;
+  padding: 2px;
+  background: linear-gradient(90deg, hsl(var(--neon-cyan)) 0%, #e8ffff 25%, hsl(var(--neon-cyan)) 50%, #e8ffff 75%, hsl(var(--neon-cyan)) 100%) 0 0 / 200% 100%;
+  animation: neon-flow-rev 2.4s linear infinite, neon-flicker 3.7s linear infinite reverse;
+}
+@keyframes neon-flow {
+  from { background-position: 0% 0%; }
+  to { background-position: 100% 0%; }
+}
+@keyframes neon-flow-rev {
+  from { background-position: 100% 0%; }
+  to { background-position: 0% 0%; }
+}
+@keyframes neon-flicker {
+  0%, 100% { opacity: 1; }
+  6% { opacity: 0.4; }
+  8% { opacity: 1; }
+  37% { opacity: 0.65; }
+  39% { opacity: 1; }
+  71% { opacity: 0.3; }
+  73% { opacity: 1; }
 }
 .border-electric-yellow {
   border-color: var(--color-electric-yellow);

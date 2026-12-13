@@ -20,7 +20,7 @@ const FRAME_CLASS = `
 `;
 
 function Header({ title, onBack, backLabel = "◀ BACK" }) {
-  return <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", padding: "8px 14px", borderBottom: `2px solid ${YELLOW}`, background: INK }}>
+  return <div className="neon-edge" style={{ display: "flex", alignItems: "center", justifyContent: "space-between", padding: "8px 14px", borderBottom: `2px solid ${PINK}`, background: INK }}>
     <button type="button" onClick={onBack} style={{ fontFamily: DISPLAY, fontSize: 16, color: YELLOW, background: "none", border: "none", cursor: "pointer" }}>{backLabel}</button>
     <div style={{ fontFamily: DISPLAY, fontSize: "clamp(18px, 4.6vh, 26px)", letterSpacing: 1 }}>{title}</div>
     <div style={{ width: 80 }} />
@@ -167,10 +167,10 @@ export function JoinScreen({ onBack }) {
 }
 
 function StartBtn() {
-  return <button type="button" onPointerDown={(e) => {
+  return <button type="button" className="neon-edge" onPointerDown={(e) => {
       e.preventDefault();
       guestInput.press("Start");
-    }} onPointerUp={() => guestInput.release("Start")} style={{ fontFamily: DISPLAY, fontSize: 14, color: YELLOW, background: INK, border: `2px solid ${YELLOW}`, borderRadius: 999, padding: "2px 16px", letterSpacing: 2 }}>
+    }} onPointerUp={() => guestInput.release("Start")} style={{ fontFamily: DISPLAY, fontSize: 14, color: YELLOW, background: INK, border: `2px solid ${PINK}`, borderRadius: 999, padding: "2px 16px", letterSpacing: 2 }}>
     START
   </button>;
 }
@@ -178,7 +178,7 @@ function StartBtn() {
 function GuestView({ st, onLeave }) {
   // bottom-centre strip (clear of the health bars and the touch buttons)
   const tag = <div style={{ position: "absolute", bottom: "calc(env(safe-area-inset-bottom) + 6px)", left: "50%", transform: "translateX(-50%)", zIndex: 40, display: "flex", gap: 8, alignItems: "center", whiteSpace: "nowrap" }}>
-    <button type="button" onClick={onLeave} style={{ fontFamily: DISPLAY, fontSize: 13, color: YELLOW, background: INK, border: `2px solid ${YELLOW}`, borderRadius: 6, padding: "1px 8px" }}>◀ LEAVE</button>
+    <button type="button" onClick={onLeave} className="neon-edge" style={{ fontFamily: DISPLAY, fontSize: 13, color: YELLOW, background: INK, border: `2px solid ${PINK}`, borderRadius: 6, padding: "1px 8px" }}>◀ LEAVE</button>
     <span style={{ fontFamily: DISPLAY, fontSize: 14, color: st.slot === 2 ? BLUE : PINK, textShadow: "2px 2px 0 #000" }}>
       {slotName(st.slot)} · {st.code}
     </span>

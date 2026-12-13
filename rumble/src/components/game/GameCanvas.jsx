@@ -1349,7 +1349,7 @@ export function GameCanvas({ p1Roster = ["JT", "Hew", "Donny"], p2Roster = ["Jac
   return <div ref={wrapRef} className={isFs ? "game-shell is-fullscreen" : "game-shell relative w-full max-w-[1024px] mx-auto"} onPointerDown={() => unlockAudio()}>
     <canvas ref={canvasRef} width={STAGE_W} height={STAGE_H} className={isFs ? "game-canvas bg-night" : "game-canvas w-full h-auto border-4 border-ink rounded-md shadow-2xl bg-night"} style={{ imageRendering: "pixelated" }} />
     {/* one small pause button, bottom centre between the touch clusters; menu, sound, full screen and hitboxes live in the pause screen */}
-    {!paused && <button type="button" onClick={togglePause} aria-label="Pause" title="Pause (P / Esc)" className="absolute bg-ink text-electric-yellow border-2 border-electric-yellow rounded-full px-3 py-1 font-display text-sm hover:bg-hot-pink hover:text-ink transition-colors shadow-lg" style={{ left: "50%", transform: "translateX(-50%)", zIndex: 120, opacity: 0.8, bottom: "calc(env(safe-area-inset-bottom) + 0.6rem)" }}>
+    {!paused && <button type="button" onClick={togglePause} aria-label="Pause" title="Pause (P / Esc)" className="absolute bg-ink text-electric-yellow border-2 border-hot-pink neon-edge rounded-full px-3 py-1 font-display text-sm hover:bg-hot-pink hover:text-ink transition-colors shadow-lg" style={{ left: "50%", transform: "translateX(-50%)", zIndex: 120, opacity: 0.8, bottom: "calc(env(safe-area-inset-bottom) + 0.6rem)" }}>
       II
     </button>}
     {matchMenu && <MatchEndMenu menu={matchMenu} sel={matchSel} setSel={setMatchSel} onRematch={() => rematchRef.current?.()} onSelect={() => onExit?.()} />}
@@ -1417,22 +1417,22 @@ export function GameCanvas({ p1Roster = ["JT", "Hew", "Donny"], p2Roster = ["Jac
             <button type="button" onClick={togglePause} className="bg-electric-yellow text-ink font-display px-3 py-0.5 border-2 border-ink text-sm">
               RESUME
             </button>
-            <button type="button" onClick={toggleMute} aria-label={muted ? "Unmute" : "Mute"} className="inline-flex items-center gap-1 border-2 border-electric-yellow text-electric-yellow px-2 py-0.5 font-display text-sm">
+            <button type="button" onClick={toggleMute} aria-label={muted ? "Unmute" : "Mute"} className="inline-flex items-center gap-1 border-2 border-hot-pink neon-edge text-electric-yellow px-2 py-0.5 font-display text-sm">
               {muted ? <VolumeX className="w-4 h-4" /> : <Volume2 className="w-4 h-4" />}
               {muted ? "SOUND OFF" : "SOUND ON"}
             </button>
-            <button type="button" onClick={toggleFullscreen} className="inline-flex items-center gap-1 border-2 border-electric-yellow text-electric-yellow px-2 py-0.5 font-display text-sm">
+            <button type="button" onClick={toggleFullscreen} className="inline-flex items-center gap-1 border-2 border-hot-pink neon-edge text-electric-yellow px-2 py-0.5 font-display text-sm">
               {isFs ? <Minimize2 className="w-4 h-4" /> : <Maximize2 className="w-4 h-4" />}
               {isFs ? "EXIT FULL SCREEN" : "FULL SCREEN"}
             </button>
-            <button type="button" onClick={() => toggleDebug()} className={"inline-flex items-center gap-1 border-2 px-2 py-0.5 font-display text-sm " + (debugOn ? "bg-hot-pink text-ink border-hot-pink" : "border-electric-yellow text-electric-yellow")}>
+            <button type="button" onClick={() => toggleDebug()} className={"inline-flex items-center gap-1 border-2 px-2 py-0.5 font-display text-sm " + (debugOn ? "bg-hot-pink text-ink border-hot-pink" : "border-hot-pink neon-edge text-electric-yellow")}>
               <Bug className="w-4 h-4" />
               {debugOn ? "HITBOXES ON" : "HITBOXES"}
             </button>
             {stageHasHazards(stageId) && <button type="button" onClick={() => {
               hazardsOnRef.current = !hazardsOnRef.current;
               bumpUi((n) => n + 1);
-            }} className={"inline-flex items-center gap-1 border-2 px-2 py-0.5 font-display text-sm " + (hazardsOnRef.current ? "border-electric-yellow text-electric-yellow" : "bg-hot-pink text-ink border-hot-pink")}>
+            }} className={"inline-flex items-center gap-1 border-2 px-2 py-0.5 font-display text-sm " + (hazardsOnRef.current ? "border-hot-pink neon-edge text-electric-yellow" : "bg-hot-pink text-ink border-hot-pink")}>
               HAZARDS: {hazardsOnRef.current ? "ON" : "OFF"}
             </button>}
             {onExit && <button type="button" onClick={onExit} className="border-2 border-hot-pink text-hot-pink px-2 py-0.5 font-display text-sm">
@@ -1511,7 +1511,7 @@ function MatchEndMenu({ menu, sel, setSel, onRematch, onSelect }) {
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, [sel]);
-  const btn = (i, label) => <button type="button" onClick={() => choose(i)} onPointerEnter={() => setSel(i)} style={{ width: "min(320px, 70%)", padding: "12px 0", fontFamily: "Bangers, Impact, sans-serif", fontSize: 30, letterSpacing: 2, whiteSpace: "nowrap", borderRadius: 6, border: `4px solid ${sel === i ? "hsl(52,100%,55%)" : "hsl(330,95%,62%)"}`, background: sel === i ? "hsl(330,95%,62%)" : "rgba(10,8,20,0.92)", color: sel === i ? "#0a0814" : "hsl(330,95%,62%)", transform: sel === i ? "scale(1.06)" : "none", transition: "transform 0.1s", cursor: "pointer" }}>
+  const btn = (i, label) => <button type="button" onClick={() => choose(i)} onPointerEnter={() => setSel(i)} className={sel === i ? "neon-edge" : undefined} style={{ width: "min(320px, 70%)", padding: "12px 0", fontFamily: "Bangers, Impact, sans-serif", fontSize: 30, letterSpacing: 2, whiteSpace: "nowrap", borderRadius: 6, border: "4px solid hsl(330,95%,62%)", background: sel === i ? "hsl(330,95%,62%)" : "rgba(10,8,20,0.92)", color: sel === i ? "#0a0814" : "hsl(330,95%,62%)", transform: sel === i ? "scale(1.06)" : "none", transition: "transform 0.1s", cursor: "pointer" }}>
       {label}
     </button>;
   return <div style={{ position: "absolute", inset: 0, zIndex: 40, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 16, background: "rgba(8,6,18,0.78)" }}>

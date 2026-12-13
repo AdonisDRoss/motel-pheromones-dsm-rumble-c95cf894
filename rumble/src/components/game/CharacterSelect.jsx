@@ -141,7 +141,7 @@ export function CharacterSelect({ onConfirm, onBack, mode = "3v3", training = fa
       [@media(pointer:coarse)]:aspect-auto [@media(pointer:coarse)]:border-0 [@media(pointer:coarse)]:rounded-none [@media(pointer:coarse)]:shadow-none
       [@media(pointer:coarse)]:w-[100dvw] [@media(pointer:coarse)]:h-[100dvh] [@media(pointer:coarse)]:max-h-[100dvh]
     `} style={{ paddingLeft: "env(safe-area-inset-left)", paddingRight: "env(safe-area-inset-right)", paddingTop: "env(safe-area-inset-top)" }}>
-    <div className="shrink-0 flex items-center justify-between px-3 sm:px-4 py-1.5 sm:py-2 bg-ink/80 border-b-2 border-electric-yellow [@media(pointer:coarse)_and_(orientation:landscape)]:px-2 [@media(pointer:coarse)_and_(orientation:landscape)]:py-0.5 [@media(pointer:coarse)_and_(orientation:landscape)]:border-b">
+    <div className="shrink-0 flex items-center justify-between px-3 sm:px-4 py-1.5 sm:py-2 bg-ink/80 border-b-2 border-hot-pink neon-edge [@media(pointer:coarse)_and_(orientation:landscape)]:px-2 [@media(pointer:coarse)_and_(orientation:landscape)]:py-0.5 [@media(pointer:coarse)_and_(orientation:landscape)]:border-b">
       <button type="button" onClick={onBack} className="font-display text-sm text-electric-yellow hover:text-hot-pink [@media(pointer:coarse)_and_(orientation:landscape)]:text-xs">
         ◀ TITLE
       </button>
@@ -262,7 +262,7 @@ function TeamPanel({ side, picks, slots, active, onClick, compact }) {
   const accent = side === "P1" ? "hot-pink" : "sky-blast";
   const slotIdxs = Array.from({ length: slots }, (_, i) => i);
   const cols = slots === 1 ? "grid-cols-1" : "grid-cols-3";
-  return <button type="button" onClick={onClick} className={["relative flex flex-col items-stretch text-left rounded border-2 overflow-hidden p-2 min-w-0", compact ? "p-1.5" : "", active ? "border-electric-yellow" : "border-ink/60"].join(" ")}>
+  return <button type="button" onClick={onClick} className={["relative flex flex-col items-stretch text-left rounded border-2 overflow-hidden p-2 min-w-0", compact ? "p-1.5" : "", active ? "border-hot-pink neon-edge" : "border-ink/60"].join(" ")}>
     <div className={`flex items-center gap-2 ${compact ? "mb-1" : "mb-2"}`}>
       <img src={faction.art} alt="" className={`object-cover rounded border-2 border-ink ${compact ? "w-7 h-7" : "w-10 h-10"}`} />
       <div>
@@ -296,7 +296,7 @@ function CompactTeam({ side, picks, slots, active, onClick }) {
   const faction = TEAM_FACTIONS[side];
   const accent = side === "P1" ? "hot-pink" : "sky-blast";
   const slotIdxs = Array.from({ length: slots }, (_, i) => i);
-  return <button type="button" onClick={onClick} className={["min-w-0 min-h-0 flex flex-col items-stretch text-left rounded border-2 overflow-hidden p-1 gap-1", active ? "border-electric-yellow" : "border-ink/60"].join(" ")}>
+  return <button type="button" onClick={onClick} className={["min-w-0 min-h-0 flex flex-col items-stretch text-left rounded border-2 overflow-hidden p-1 gap-1", active ? "border-hot-pink neon-edge" : "border-ink/60"].join(" ")}>
     <div className="flex items-center gap-1">
       <img src={faction.art} alt="" className="w-5 h-5 object-cover rounded border border-ink" />
       <div className="min-w-0">

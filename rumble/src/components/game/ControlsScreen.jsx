@@ -12,7 +12,7 @@ export function ControlsScreen({ onBack }) {
     <div className="absolute inset-0 bg-[linear-gradient(180deg,transparent_60%,hsl(330_80%_20%/0.4))]" />
     <div className="relative p-4 md:p-6 space-y-4">
       <div className="flex items-center justify-between gap-3">
-        <button type="button" onClick={onBack} className="flex items-center gap-1 font-display text-electric-yellow border-2 border-electric-yellow rounded px-3 py-1 hover:bg-electric-yellow hover:text-ink transition-colors">
+        <button type="button" onClick={onBack} className="flex items-center gap-1 font-display text-electric-yellow border-2 border-hot-pink neon-edge rounded px-3 py-1 hover:bg-electric-yellow hover:text-ink transition-colors">
           <ArrowLeft className="w-4 h-4" />
           BACK
         </button>
@@ -124,7 +124,10 @@ export function ControlsScreen({ onBack }) {
 
 function Panel({ title, accent, children }) {
   const accentVar = `hsl(var(--${accent}))`;
-  return <div className="relative rounded-md p-3 md:p-4 bg-black/55 backdrop-blur-sm" style={{ border: `1.5px solid ${accentVar}`, boxShadow: `0 0 14px ${accentVar}, inset 0 0 8px hsl(0 0% 0% / 0.4)` }}>
+  // the yellow panels take the menu frame (pink with a cyan line); their title stays yellow
+  const neon = accent === "electric-yellow";
+  const edgeVar = neon ? "hsl(var(--hot-pink))" : accentVar;
+  return <div className={"relative rounded-md p-3 md:p-4 bg-black/55 backdrop-blur-sm" + (neon ? " neon-edge" : "")} style={{ border: `1.5px solid ${edgeVar}`, boxShadow: `0 0 14px ${edgeVar}, inset 0 0 8px hsl(0 0% 0% / 0.4)` }}>
     <h2 className="font-display text-lg md:text-xl tracking-widest mb-2" style={{ color: accentVar, textShadow: `0 0 10px ${accentVar}` }}>
       {title}
     </h2>
