@@ -101,8 +101,9 @@ const CROWD_FEET_ROW = 124;
 const CROWD_FRAME_MS = { smokers: 220, cups: 140 };
 // both groups stand a little bigger than their sheets, and their feet sit a little up the floor, toward the bar
 const CROWD_K = 1.12;
-// the smokers are drawn smaller, about the size of the party goers at the other end (their figure is 104 px tall in the sheet: 71 px here)
-const SMOKER_K = 0.68;
+// the smokers are drawn at the size of the party goers with cups at the other end: their figures come out about 104 px tall, the same as
+// the cup crowd's (about 92 px in its sheet, at CROWD_K)
+const SMOKER_K = 1;
 const CROWD_LIFT = 10;
 
 // the smoker sheet, with the fence post behind the smoker girl cut out. It is made once, from the loaded sheet, on an offscreen
