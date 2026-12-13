@@ -49,20 +49,25 @@ const ITEMS = [
 ];
 const WATER = { im: load(waterArt), w: 82, h: 200 };
 
-// the wire strip: four frames, each 332 x 605 world px, side by side. The strip's left edge puts the tip at x 560.
+// the wire strip: four frames, each 332 x 605 art px, side by side. It is drawn at WIRE_S, so the cable hangs about a player's height
+// (about 130 world px) from the truss, and the sparks sit just above a standing fighter's head. Only a fighter who jumps up into them is hit.
 const WIRE_IM = load(wireArt);
 const WIRE_FW = 332;
 const WIRE_FH = 605;
-const WIRE_X = 385;
+const WIRE_S = 0.38; // art px -> world px
+const WIRE_X = 497; // the strip's left edge: the tip lands at x 560, where it was before
+const WIRE_Y = 129; // the strip's top: the truss hangs just under the ceiling
 const WIRE_OFF = pace(360);
 const WIRE_WARN = 40;
 const WIRE_ON = 75;
 const WIRE_DMG = 6;
 const WIRE_FRAME_MS = 5; // frames each spark frame shows
 const WIRE_DEAD = 3; // the frame of the dead wire
-// the tip zone on the floor: where the sparks land
-const WIRE_HIT = { x: 526, y: FLOOR_TOP - 90, w: 68, h: 90 };
-const WIRE_TIP = { x: 560, y: FLOOR_TOP - 40 };
+// the spark zone, in the air above a standing fighter's head. A standing fighter's body box starts at FLOOR_TOP - 72 + 6 (y 430),
+// so the zone never touches them from the floor; a jump that carries the body up into it does.
+// The tip is at art (165, 490) in the strip.
+const WIRE_TIP = { x: WIRE_X + 165 * WIRE_S, y: WIRE_Y + 490 * WIRE_S };
+const WIRE_HIT = { x: WIRE_TIP.x - 28, y: 290, w: 56, h: 55 };
 
 export function makeSkywalkHazards() {
   return [
@@ -246,12 +251,18 @@ function drawVend(ctx, hz) {
 
 // --- exposed ceiling wire ---
 
-// one touch per tick, as the other shocks do: the fighter's hitstun and invuln stop it from being hit again straight away
-function tryHit(hb, fighters, out) {
+// one shock per fighter per spark cycle (hz.hitFoes, reset when the wire goes on). The shock knocks a jumper straight up, so without this
+// they stayed inside the spark zone and were shocked again every time their invulnerability ran out
+function tryHit(hb, fighters, out, hz) {
   markOverhead(hb.x, hb.y, hb.w, hb.h); // the ceiling wire's spark: it reaches fighters in the air (hazardZones.js)
+  hz.hitFoes ??= new Set();
   for (const f of fighters) {
+    if (hz.hitFoes.has(f)) {
+      continue;
+    }
     if (!(f.ko || f.invuln > 0 || f.hitstun > 0)) {
       if (rectsOverlap(hb.x, hb.y, hb.w, hb.h, f.x + 4, f.y + 6, f.w - 8, f.h - 8)) {
+        hz.hitFoes.add(f);
         applyHit(f, hb);
         out.push({ x: f.x + f.w / 2, y: f.y + f.h / 2, fighter: f, kind: "skywalk-wire" });
       }
@@ -270,6 +281,7 @@ function tickWire(hz, fighters, out) {
     if (hz.timer <= 0) {
       hz.state = "on";
       hz.timer = WIRE_ON;
+      hz.hitFoes = new Set();
     }
   } else if (hz.state === "on") {
     const hb = {
@@ -282,9 +294,9 @@ function tickWire(hz, fighters, out) {
       angle: -Math.PI / 2,
       owner: { facing: 1, x: WIRE_HIT.x, y: WIRE_HIT.y, w: WIRE_HIT.w, h: WIRE_HIT.h, damage: 0 },
     };
-    tryHit(hb, fighters, out);
+    tryHit(hb, fighters, out, hz);
     if (hz.timer % 3 === 0) {
-      burstAt(WIRE_TIP.x + (Math.random() - 0.5) * 40, WIRE_TIP.y + Math.random() * 40, 1);
+      burstAt(WIRE_TIP.x + (Math.random() - 0.5) * 24, WIRE_TIP.y + Math.random() * 24, 1);
     }
     if (hz.timer <= 0) {
       hz.state = "off";
@@ -301,7 +313,7 @@ function drawWire(ctx, hz) {
   if (hz.state === "on") {
     frame = Math.floor((WIRE_ON - hz.timer) / WIRE_FRAME_MS) % 3;
   }
-  ctx.drawImage(WIRE_IM, frame * WIRE_FW, 0, WIRE_FW, WIRE_FH, WIRE_X, 0, WIRE_FW, WIRE_FH);
+  ctx.drawImage(WIRE_IM, frame * WIRE_FW, 0, WIRE_FW, WIRE_FH, WIRE_X, WIRE_Y, WIRE_FW * WIRE_S, WIRE_FH * WIRE_S);
   if (hz.state === "warn") {
     warnMark(ctx, WIRE_TIP.x, WIRE_HIT.y - 14, hz.timer);
   }
