@@ -111,7 +111,19 @@ function rectsOverlap(ax, ay, aw, ah, bx, by, bw, bh) {
   return ax < bx + bw && ax + aw > bx && ay < by + bh && ay + ah > by;
 }
 
+// the list is built for the stage it is ticked on. A door break changes the stage mid-round (the studio to the lot,
+// Lefty's bar to the alley), so the list is rebuilt for the new half; otherwise the old half's props would carry on.
+function syncHazardsToStage(list) {
+  if (list.stageId === undefined) {
+    list.stageId = WORLD.id;
+  } else if (list.stageId !== WORLD.id) {
+    resetHazards(list);
+    list.stageId = WORLD.id;
+  }
+}
+
 export function tickHazards(list, fighters) {
+  syncHazardsToStage(list);
   if (WORLD.id === "basement") {
     return tickBasementHazards(list, fighters);
   }
