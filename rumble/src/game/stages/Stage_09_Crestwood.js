@@ -64,7 +64,8 @@ function draw(ctx) {
   ctx.fillStyle = "#0a0806";
   ctx.fillRect(-200, -200, STAGE_W + 400, STAGE_H + 400);
   if (bg.ready.ok) {
-    drawCrestPainting(ctx, bg.img, { top: ["#050403", "#17120e"], bottom: "#0d0806" }, STUDIO);
+    // cropped at the couch: the painting ends on it, and the room's wall carries on past it (no mirrored repeat of the couch)
+    drawCrestPainting(ctx, bg.img, { top: ["#050403", "#17120e"], bottom: "#0d0806" }, STUDIO, { mirror: false, wall: ["#1f1b13", "#080604"] });
   }
   const frame = crestwoodDoor.frame;
   // shut shows the broken picture; once it is open, the open picture. Between the two (frame 1) the pieces fly (doorPieces.js).
