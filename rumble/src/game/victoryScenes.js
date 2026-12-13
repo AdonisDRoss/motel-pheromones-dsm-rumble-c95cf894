@@ -135,14 +135,18 @@ const SCENES = {
     title: "THE DOJO",
     room: { src: roomDojo, w: 1672, h: 941 },
     figures: [{ kind: "winner", x: 50, bottom: DOJO_FEET, height: personPct(DOJO_FEET) }],
+    // the tube man clip (docs/clips/dummy-tubeman.mp4, silent, 3 s), after the dojo sprite: a red inflatable from the car lot
+    // across the road waves at Dummy through the garden window, and Dummy bows back. The clip is 1280x720 and covers the room.
+    clip: { src: "clips/dummy-tubeman.mp4" },
   },
   Halvorsen: {
     // the final boss's own room: his office over Des Moines, the venues on the street below all shut up
     title: "THE OFFICE",
     room: { src: roomHalvorsenOffice, w: 1280, h: 720 },
-    figures: [], // Halvorsen is in the still itself, at the window, so no sprite is drawn over it
-    // the office clip (docs/clips/halvorsen-office.mp4, silent, 3 s), after the still: the rain drifts past the glass, the
-    // neon outside flickers out, and the street shuffles on. The still is the clip's first frame.
+    // his sprite stands at the window first (the still is the office with no one in it), then the office clip
+    // (docs/clips/halvorsen-office.mp4, silent, 3 s): the rain drifts past the glass, the neon outside flickers out, and the
+    // street shuffles on. The sprite is pixel art, so it is drawn without smoothing.
+    figures: [{ kind: "winner", x: 45, pixel: true }],
     clip: { src: "clips/halvorsen-office.mp4" },
   },
 };

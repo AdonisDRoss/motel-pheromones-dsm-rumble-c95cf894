@@ -50,11 +50,11 @@ function Strip({ url, frames, fw, fh, pixel, style }) {
 }
 
 // a fighter's victory pose: their own victory strip, or their portrait if they have none
-function Winner({ player, x, bottom = STANDING_LINE, height = STANDING_HEIGHT, scale = 1 }) {
+function Winner({ player, x, bottom = STANDING_LINE, height = STANDING_HEIGHT, scale = 1, pixel }) {
   const style = place(x, bottom, height * scale);
   const victory = FIGHTER_ANIMS[player]?.victory;
   if (victory) {
-    return <Strip url={victory.url} frames={victory.frames} fw={victory.w} fh={victory.h} style={style} />;
+    return <Strip url={victory.url} frames={victory.frames} fw={victory.w} fh={victory.h} pixel={pixel} style={style} />;
   }
   const portrait = PORTRAIT_ART[player];
   return portrait ? <img src={portrait} alt="" draggable={false} style={style} /> : null;
@@ -78,7 +78,7 @@ function HighwaySign({ x, bottom, height }) {
 function Figure({ player, f }) {
   switch (f.kind) {
     case "winner":
-      return <Winner player={player} x={f.x} bottom={f.bottom} height={f.height} scale={f.scale} />;
+      return <Winner player={player} x={f.x} bottom={f.bottom} height={f.height} scale={f.scale} pixel={f.pixel} />;
     case "member":
       return <Winner player={f.name} x={f.x} bottom={f.bottom} height={f.height} />;
     case "still":

@@ -47,7 +47,7 @@ const STORIES = {
   ],
   Dummy: [
     "Everyone else went out to celebrate. Dummy went back to the dojo, turned on the lights over the tatami, and ran the drills once more.",
-    "He didn't need a crowd. He bowed to the empty room, set the trophy on the bench, and stood still until the lights clicked off.",
+    "He didn't need a crowd. Through the garden window a red inflatable from the car lot across the road was waving at him in the wind. Dummy bowed. The inflatable bowed back, and he kept bowing until the lights clicked off.",
   ],
 };
 
