@@ -604,6 +604,9 @@ import buddyLightAttack2Img from "../../assets/sprites/buddy/lightAttack2.webp";
 import buddyLightAttack3Img from "../../assets/sprites/buddy/lightAttack3.webp";
 import buddyJabComboImg from "../../assets/sprites/buddy/jabCombo.webp";
 import buddyKickComboImg from "../../assets/sprites/buddy/kickCombo.webp";
+import buddyRubiksThrowImg from "../../assets/sprites/buddy/rubiksThrow.webp";
+import buddyRubiksCubeImg from "../../assets/sprites/buddy/rubiksCube.webp";
+import buddyIceCubeImg from "../../assets/sprites/buddy/iceCube.webp";
 import buddyHeavyAttackImg from "../../assets/sprites/buddy/heavyAttack.webp";
 import buddyKickImg from "../../assets/sprites/buddy/kick.webp";
 import buddySweepImg from "../../assets/sprites/buddy/sweep.webp";
@@ -1033,6 +1036,11 @@ const BUDDY_SHEETS = {
   jabCombo: { url: buddyJabComboImg, frames: 6, dur: 3, loop: false, w: 181, h: 232 },
   // kickCombo: the X-button kick combo, six frames at 3 ticks each (left high kick frame 3, right high kick frames 5-6). The figure is 224 tall.
   kickCombo: { url: buddyKickComboImg, frames: 6, dur: 3, loop: false, w: 195, h: 232 },
+  // Rubik's cube (↓← + X): the throw (4 frames, 3 ticks each), the flying cube (4 frames, tumbles, drawn in projectiles.js)
+  // and the ice block (3 frames, drawn over a frozen fighter in drawIceBlock). The cube and ice sheets belong to Buddy.
+  rubiksThrow: { url: buddyRubiksThrowImg, frames: 4, dur: 3, loop: false, w: 211, h: 232 },
+  rubiksCube: { url: buddyRubiksCubeImg, frames: 4, dur: 2, loop: true, w: 88, h: 88 },
+  iceCube: { url: buddyIceCubeImg, frames: 3, dur: 10, loop: true, w: 197, h: 268 },
   // lightAttack2 frame 3 had no guitar body in the source. Its body is composited in from the ready frame, rotated to the neck.
   lightAttack2: { url: buddyLightAttack2Img, frames: 4, dur: 4, loop: false, w: 269, h: 231 },
   lightAttack3: { url: buddyLightAttack3Img, frames: 5, dur: 4, loop: false, w: 298, h: 288 },

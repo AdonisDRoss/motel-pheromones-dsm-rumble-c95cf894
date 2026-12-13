@@ -4,7 +4,11 @@ import { spawnBeam } from "./beams";
 import { emitHit, emitJump, emitLand, emitSwing, emitUltimate } from "./events";
 import { BACK_SPECIALS, BUDDY_LASER_SHOT, GRAB_CARRY, GRAB_THROW, JT_BEAM, JUGGLE_HIT, JUMPINS, SPECIALS, ULTIMATE, ULTIMATE_BY_FIGHTER, ULTIMATE_NAMES, getMove, profileFor } from "./moves";
 import { spawnSatellite } from "./satellite";
-import { drawThread, smokePoof, spawnBike, spawnProjectile } from "./projectiles";
+import { drawIceBlock, drawThread, smokePoof, spawnBike, spawnProjectile } from "./projectiles";
+
+// Buddy's Rubik's ice: a fighter frozen by his cube can't act until a Buddy hit breaks the ice. This is the longest it
+// holds without one (about 8 seconds), so a frozen fighter is never stuck for good.
+export const ICE_FRAMES = 480;
 import { getSpriteFrame, tickAnimator } from "./sprites/animator";
 import { isDigital, paintDigital } from "./digitalEffect";
 import { currentFootprints, currentZones } from "./hazardZones";
@@ -374,6 +378,16 @@ export function updateFighter(f, input) {
   if (f.stitched > 0) {
     f.stitched--;
   }
+  if (f.iceT > 0) {
+    // frozen in ice: can't act and holds still. Only a Buddy hit breaks the ice (applyHit), or it runs out
+    f.iceT--;
+    f.vx = 0;
+    f.hitstun = Math.max(f.hitstun, 2);
+    if (f.iceT === 0 || f.ko) {
+      f.iceT = 0;
+      f.iceBy = null;
+    }
+  }
   if (f.snareT > 0) {
     // being reeled in by Amber's thread: slide along the floor on your back toward her
     const o = f.snaredBy;
@@ -613,7 +627,9 @@ export function updateFighter(f, input) {
     f.crouching = false;
   }
   f.blocking = inBlockstun;
-  if (canAct && input && f.onGround && f.attackCooldown === 0 && (f.facing === 1 && input.left || f.facing === -1 && input.right) && input.kickHeld && !input.up) {
+  // back + X blocks, except Buddy's Rubik's Throw (↓← + X): on the press frame the back-X special wins over the block
+  const backKickSpecial = input && input.kickPressed && BACK_SPECIALS[f.id]?.kick && hasQcf(f, 4);
+  if (canAct && input && f.onGround && f.attackCooldown === 0 && (f.facing === 1 && input.left || f.facing === -1 && input.right) && input.kickHeld && !input.up && !backKickSpecial) {
     f.blocking = true;
   }
   if (canAct && input && f.tauntTimer === 0 && !f.blocking) {
@@ -1183,6 +1199,23 @@ export function applyHit(target, hb) {
   if (target.invuln > 0 || target.ko || isDigital(target)) {
     return;
   }
+  // Rubik's ice: while frozen, only Buddy can hurt them. His hit breaks the ice and then lands like any other hit.
+  // A cube that lands on a free fighter freezes them (it still does its damage); a cube on a frozen one just breaks the ice.
+  const wasIced = target.iceT > 0;
+  if (wasIced) {
+    if (hb.owner.id !== "Buddy Harley") {
+      return;
+    }
+    target.iceT = 0;
+    target.iceBy = null;
+  }
+  if (hb.spec?.ice && !wasIced) {
+    target.iceT = ICE_FRAMES;
+    target.iceBy = hb.owner;
+    target.attackStartup = 0;
+    target.attackActive = 0;
+    target.chain = [];
+  }
   // an ultimate can't be interrupted: its frames play out start to finish
   if (target.attackKind !== "none" && target.attackCooldown > 0 && (target.move?.ultimate || target.move?.beam || target.move?.rampage)) {
     return;
@@ -1618,6 +1651,10 @@ export function drawFighter(ctx, f) {
     }
     if (f.healCharge > 0 || f.healFlash > 0) {
       drawHealAura(ctx, drawX + drawW / 2, dy + drawH * 0.6, drawH, f);
+    }
+    if (f.iceT > 0) {
+      // Rubik's ice covers the frozen figure; its green-cut window lets the figure show through
+      drawIceBlock(ctx, f, drawX, dy, drawW, drawH);
     }
   } else {
     ctx.fillStyle = hitFlash ? "hsl(0, 0%, 100%)" : invulnFlash ? "hsl(200, 90%, 75%)" : f.color;

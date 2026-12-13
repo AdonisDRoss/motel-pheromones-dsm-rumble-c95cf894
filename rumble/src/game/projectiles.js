@@ -114,7 +114,7 @@ export function spawnProjectile(owner, spec) {
     const cy = owner.y + owner.h / 2;
     projectiles.push({ x: cx - r, y: cy - r, w: r * 2, h: r * 2, vx: 0, vy: 0, grav: 0, floorY: 1e9, damage: spec.push.dmg ?? 0, knockback: spec.push.kb, life: 5, age: 0, owner, spec, anim: "punkBurst", pierce: true, radial: true });
   }
-  projectiles.push({ x: dir === 1 ? owner.x + owner.w : owner.x - spec.w, y: spec.floor ? floorY - spec.h : owner.y + spec.yOff, w: spec.w, h: spec.h, vx: dir * spec.speed, vy: spec.vy ?? 0, grav: spec.grav ?? 0, floorY, damage: spec.dmg, knockback: spec.kb, life: spec.life, age: 0, owner, spec, anim: spec.anim, ink: spec.ink, stitch: spec.stitch, snare: spec.snare, hue: spec.hue, fx: spec.fx, pierce: spec.pierce, grow: spec.grow });
+  projectiles.push({ x: dir === 1 ? owner.x + owner.w : owner.x - spec.w, y: spec.floor ? floorY - spec.h : owner.y + spec.yOff, w: spec.w, h: spec.h, vx: dir * spec.speed, vy: spec.vy ?? 0, grav: spec.grav ?? 0, floorY, damage: spec.dmg, knockback: spec.kb, life: spec.life, age: 0, owner, spec, anim: spec.anim, ink: spec.ink, stitch: spec.stitch, snare: spec.snare, hue: spec.hue, fx: spec.fx, pierce: spec.pierce, grow: spec.grow, ice: spec.ice });
 }
 
 // Hew's finale bike (moves.js FINALE_BIKE): it rides in from the far side at floor level, toward the edge `dir` points at.
@@ -377,6 +377,46 @@ function endBallFor(p) {
   if (p.ball && p.owner.ballT > 1) {
     p.owner.ballT = 1;
   }
+}
+
+// Buddy's Rubik's cube (↓← + X): the grey cube tumbles through its four frames as it flies. The sheet is Buddy's.
+function drawRubiksCube(ctx, p) {
+  const anim = FIGHTER_ANIMS[p.owner.id]?.rubiksCube;
+  const img = anim && getKeyedSprite(anim.url);
+  if (!img) {
+    if (anim) {
+      loadKeyedSprite(anim.url).catch(() => {});
+    }
+    return;
+  }
+  const fw = Math.floor(img.width / anim.frames);
+  const frame = Math.floor(p.age / 2) % anim.frames;
+  const s = p.w * 1.2; // the cube is drawn a little larger than its hitbox
+  ctx.save();
+  ctx.translate(p.x + p.w / 2, p.y + p.h / 2);
+  ctx.drawImage(img, fw * frame, 0, fw, img.height, -s / 2, -s / 2, s, s * img.height / fw);
+  ctx.restore();
+}
+
+// The ice block around a frozen fighter (f.iceT ticks left, f.iceBy is the Buddy who froze them). The block's cell
+// is drawn at the figure's scale: its base sits just under the feet, so the figure shows through the green-cut window.
+// The three frames cycle (intact, glint, one more crack). Drawn after the figure, so the ice covers it.
+export function drawIceBlock(ctx, f, drawX, dy, drawW, drawH) {
+  const anim = f.iceBy && FIGHTER_ANIMS[f.iceBy.id]?.iceCube;
+  const img = anim && getKeyedSprite(anim.url);
+  if (!img) {
+    if (anim) {
+      loadKeyedSprite(anim.url).catch(() => {});
+    }
+    return;
+  }
+  const fw = Math.floor(img.width / anim.frames);
+  const frame = Math.floor(f.iceT / 10) % anim.frames;
+  const k = drawH / 224; // the figure is 224 px tall in Buddy's art, the same scale as the other sheets
+  const dw = fw * k;
+  const dh = img.height * k;
+  const bottom = dy + drawH + 8 * k; // the cell's base row is 8 px above its bottom edge
+  ctx.drawImage(img, fw * frame, 0, fw, img.height, drawX + drawW / 2 - dw / 2, bottom - dh, dw, dh);
 }
 
 function drawRollingBall(ctx, p) {
@@ -902,6 +942,10 @@ export function drawProjectiles(ctx, list = projectiles) {
     }
     if (p.ball) {
       drawRollingBall(ctx, p);
+      continue;
+    }
+    if (p.anim === "rubiksCube") {
+      drawRubiksCube(ctx, p);
       continue;
     }
     if (p.bike) {
