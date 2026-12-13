@@ -24,3 +24,20 @@ Branch: `standalone-jsx-build`. Game source: `rumble/`. Pages serves `docs/`.
 
 ## Weight classes
 - game/classes.js: MID (guitars + JT), HEAVY (Hew, Greg, Stan Lee), LIGHT (Amber, Bird). Damage in/out, knockback taken and groove gain per class; walk/jump speeds live in PROFILES in moves.js. Badges on the select screen, class line at the top of the pause move list.
+
+## Buddy Harley (unlocked)
+- Select: Buddy is no longer in `LOCKED_FIGHTERS` (CharacterSelect.jsx). He is listed in the select screen.
+- Sprites: `FIGHTER_ANIMS["Buddy Harley"] = BUDDY_SHEETS` is set in `installSprites()`, and Buddy is in the preload list. Before this, `SPRITE_SHEETS` held `BUDDY_SHEETS` before its `const` was declared, so the bundle saw `undefined` and Buddy drew as the placeholder block.
+- Scale: `BODY_SCALE["Buddy Harley"] = 0.5` (the new-fighter rule). Before this he drew about twice Jackson's height.
+- Format C: digital special (↓ ← + B, `digitalWindup`). Five seconds (300 frames, wind-up included). No hits, grabs or attacks, but he can walk and jump. Tag-out and KO end it. Code: `game/digitalEffect.js`, `paintDigital()`. The texture is a placeholder 0/1 tile until `DIGITAL_TEXTURE_URL` is set to the finished texture.
+- Spin Kick (↓ → + X, `spinKick`): Donny's jumping spin kick with the same mechanics. Spinning Uppercut (↓ → + B, `uppercut`): Halvorsen's rising uppercut with the same mechanics. Both use the same anim names, so their art slots in per fighter. Until a Buddy sheet exists, the idle shows. The spin draw only runs on a real `spinKick` strip, so a missing sheet never draws blank frames.
+- Peggy Sue (↑ + B jump-in, `peggySue`): cut from the 5-frame sheet, 363 px tall strip, standing body at the 222 px idle size.
+- Art prompts for the three new moves and the wind-up are in `tools/sprites/buddy-harley/PROMPTS.md` (Round 2).
+
+Still unwired for Buddy:
+- `MOVES` and `PROFILES` (normal attacks and walk/jump speeds use the fallback)
+- `JUMPINS` light and kick (only heavy is set), `COMBOS` text, `ULTIMATE_BY_FIGHTER` and `ULTIMATE_NAMES` (Hacked)
+- Specials not yet assigned: Punk Rock 101 (`blastBeat`, ↓ → + A), Binary Time (`floorTom`, the old ↓ → + X slot, now Spin Kick), Glitch Step (↓ ← + A)
+- `ai.js` CPU style for Buddy
+- Portrait (`PORTRAIT_ART`) for the HUD, which still shows the "B" placeholder
+- Art: `spinKick` (8 frames), `uppercut` (4 frames), `digitalWindup` (4 frames)

@@ -26,7 +26,7 @@ export const ULT_BANNER_FRAMES = 84;
 // Per-fighter body scale so everyone stands the same height on screen.
 // The Dummy is the reference (1.0); the others were measured head-to-toe
 // in their idle pose and matched to it (Dummy ~103px tall at 1x).
-export const BODY_SCALE = { Dummy: 1, Zach: 1, Hew: 0.595, Donny: 0.585, JT: 0.83, Jackson: 0.5, Greg: 0.5, Johnny: 0.5, Amber: 0.5, "Stan Lee": 0.5, Bird: 0.5, Halvorsen: 1.2 }; // Jackson's art is cut at 2x for sharpness. Halvorsen (the final boss) is 20% bigger than the rest
+export const BODY_SCALE = { Dummy: 1, Zach: 1, Hew: 0.595, Donny: 0.585, JT: 0.83, Jackson: 0.5, Greg: 0.5, Johnny: 0.5, Amber: 0.5, "Stan Lee": 0.5, Bird: 0.5, "Buddy Harley": 0.5, Halvorsen: 1.2 }; // Jackson's art is cut at 2x for sharpness. Halvorsen (the final boss) is 20% bigger than the rest
 
 export const FIGHTER_COLORS = { Johnny: "hsl(110, 90%, 50%)", Greg: "hsl(210, 90%, 60%)", Dummy: "hsl(48, 100%, 55%)", JT: "hsl(330, 95%, 58%)", Bird: "hsl(200, 90%, 60%)", Hew: "hsl(90, 80%, 55%)", Amber: "hsl(35, 100%, 58%)", Donny: "hsl(280, 70%, 60%)", Jackson: "hsl(4, 85%, 58%)", "Stan Lee": "hsl(0, 85%, 58%)" };
 
@@ -1230,13 +1230,15 @@ export function drawFighter(ctx, f) {
   let dy = f.y;
   if (frame) {
     const drawH = (f.h + 28) * 1.22 * Math.max(1, frame.sh / 128) * (BODY_SCALE[f.id] ?? 1) * frame.scale * (f.shrink ?? 1);
+    f.drawnH = drawH; // the height this frame was drawn at (tests check the size holds through a special)
     const drawW = drawH * (frame.sw / frame.sh);
     const drawX = f.x + f.w / 2 - drawW / 2;
     dy = f.y + f.h - drawH + WORLD.spriteDrop;
     let sx = frame.sx;
     let spinScale = 1;
     let bob = 0;
-    if (f.moveAnim === "spinKick" && f.attackKind !== "none" && f.moveTotal > 0) {
+    // the spin only runs on a real spinKick strip: a fighter with no spinKick art (Buddy until it's cut) shows its fallback frame whole
+    if (f.moveAnim === "spinKick" && frame.key === "spinKick" && f.attackKind !== "none" && f.moveTotal > 0) {
       const prog = 1 - f.attackCooldown / f.moveTotal;
       if (prog < 0.12) {
         sx = frame.sw * 1;
@@ -1332,7 +1334,8 @@ export function drawFighter(ctx, f) {
       drawThread(ctx, o.x + o.w / 2 + o.facing * o.w * 0.55, o.y + o.h * 0.62, f.x + f.w / 2 + toward * f.w * 0.9, f.y + f.h - 6);
     }
     ctx.save();
-    const breathe = frame.key === "idle" ? Math.sin(performance.now() / 380) * 0.014 : 0;
+    // idle breathing stretches the figure ±1.4%; a digital fighter holds still so his size never pulses
+    const breathe = frame.key === "idle" && !isDigital(f) ? Math.sin(performance.now() / 380) * 0.014 : 0;
     ctx.translate(drawX + drawW / 2, dy + drawH - bob);
     if (f.pose && f.pose.rot) {
       // held by a grab: turn the hit pose about the middle of the body
