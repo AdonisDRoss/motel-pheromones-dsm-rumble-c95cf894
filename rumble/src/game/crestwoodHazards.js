@@ -5,7 +5,7 @@
 //  lot:     - a traffic barricade is shoved across the lot from the right edge, knocking whoever is in its way
 //           - a loose brick drops off the church ledge onto the lot
 //           - a trash can rolls across the lot from the right edge, turning over as it goes
-// Sizes are set in world px: props are half to one fighter tall (a standing fighter is about 122 px).
+// Sizes are set in world px: props are a third to six tenths of a fighter (a standing fighter is about 122 px).
 import { applyHit, rectsOverlap } from "./fighter";
 import { burstAt } from "./fx/particles";
 import { addTrauma } from "./fx/shake";
@@ -42,17 +42,17 @@ const ART = {
 const ready = (im) => im && im.complete && im.naturalWidth;
 
 // world heights/widths of each prop (the sheet is cut at the sheet's own pixel size)
-const CYMBAL_W = 64; // a cymbal laid flat: about half a fighter across
+const CYMBAL_W = 42; // a cymbal laid flat: about a third of a fighter across
 const CYMBAL_W_HIT = CYMBAL_W * 0.85; // its hitbox is a little tighter than the picture
-const MIC_H = 118; // mic stand, base to top: about one fighter
+const MIC_H = 76; // mic stand, base to top: about six tenths of a fighter
 // the art is a mic stand lying on its side at about 49 degrees (the base plate at the lower left, the mic at the top right).
 // It is turned upright about its base plate, so the stand stands before it tips over; the fall still goes to the right.
 const MIC_ART_LEAN = 0.85; // radians the art leans clockwise
 const MIC_PLATE = { x: 33, y: 201, r: 39 }; // the base plate's centre and half-height, in sheet px
 const MIC_BOOM = 289; // sheet px from the base plate's centre to the mic's top
-const CABLE_W = 120; // live cable coil: lies along the floor
-const BARRICADE_H = 100; // traffic barricade: about 0.8 of a fighter
-const BRICK_W = 70; // loose brick pile: about half a fighter across
+const CABLE_W = 80; // live cable coil: lies along the floor
+const BARRICADE_H = 66; // traffic barricade: about half a fighter
+const BRICK_W = 46; // loose brick pile: about a third of a fighter across
 
 const CYMBAL_CYCLE = pace(600);
 const CYMBAL_WARN = 40;
@@ -88,7 +88,7 @@ const BRICK_DMG = 6;
 const BRICK_X = 520;
 const BRICK_LEDGE_Y = 120;
 
-const TRASH_H = 60; // a trash can rolling on its side: about half a fighter tall
+const TRASH_H = 40; // a trash can rolling on its side: about a third of a fighter tall
 const TRASH_W = TRASH_H * (223 / 176); // its sprite is 223 x 176
 const TRASH_CYCLE = pace(380);
 const TRASH_WARN = 40;
