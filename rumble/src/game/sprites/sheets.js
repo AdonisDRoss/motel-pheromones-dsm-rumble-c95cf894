@@ -1063,7 +1063,7 @@ const BUDDY_SHEETS = {
   // the next batch: hit heavy, knock down, down, get up, taunt. The cream pickguard is filled with the body blue on every sheet that shows it.
   hitHeavy: { url: buddyHitHeavyImg, frames: 3, dur: 8, loop: false, w: 221, h: 246 },
   knockdown: { url: buddyKnockdownImg, frames: 2, dur: 6, loop: false, w: 471, h: 230 },
-  down: { url: buddyDownImg, frames: 2, dur: 10, loop: true, w: 408, h: 170 },
+  down: { url: buddyDownImg, frames: 2, dur: 10, loop: true, w: 408, h: 170, scale: 0.6 }, // lying figure was ~190 px long vs ~110-120 for the rest of the cast; 0.6 brings it in line
   getUp: { url: buddyGetUpImg, frames: 4, dur: 7, loop: false, w: 234, h: 238 },
   taunt: { url: buddyTauntImg, frames: 4, dur: 10, loop: true, w: 157, h: 228 },
   // the groove taunt, the victory pose, and the tag in / tag out steps (all cut to the same 219 px body as the idle)
