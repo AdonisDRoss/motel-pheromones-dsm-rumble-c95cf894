@@ -1,0 +1,146 @@
+# Phil: sprite prompts
+
+Phil, "The Wrecking Force" (The Slow Retreat faction). Groove fighter and rhythm guitarist, heavy hitter in close range and mosh pits. Locked "coming soon" on the select screen (`LOCKED_FIGHTERS` in `CharacterSelect.jsx`). Row names, frame counts and move examples come from the Phil sprite sheet template (attached 2026-12-13).
+
+## Read first: where the sources disagree
+
+- **Frame size.** The template says 128×128 per frame with a bottom-centre anchor. The working pipeline (HANDOFF.md) uses one green-screen row per animation, cut by `scut.py`, with a standing fighter about 222 px tall in a 232 px row, the same as Buddy. These prompts follow the pipeline. Tell me if you want 128 px frames instead.
+- **Frame counts.** A few template rows show more thumbnails than their labels. These prompts use the labels.
+- **Engine names.** The template row names are mapped to engine sheet names in each section. Sheets marked **new** need move wiring in `moves.js` before they show in game.
+- **Not in the template.** The engine also needs `down` and `knockdown` for a knockdown. They are listed at the end as suggested rows.
+
+## Base look (goes at the top of every prompt)
+
+> Pixel-art fighting-game character, full body, side view facing right, matching the Phil sprite sheet template. Phil: a heavy, broad-shouldered rocker with short brown hair and a full brown beard. Sleeveless black shirt with three white up-arrows printed on the front. Pink-red neckerchief knotted at his neck. Frayed denim cutoff shorts. Black high-top sneakers with white toes and soles. Tattoos on both forearms and upper arms, and dark tattoos on both calves and thighs. A cream-coloured semi-hollow Telecaster-style electric guitar with a brown leather strap across his chest. Palette: deep reds and browns, black, dark navy denim, cream guitar, tan skin, white arrow prints. Effects in fire orange (bonfire), gold (coins), pink-red (arrows) and dark silhouettes (mosh pit).
+
+## Row rules (goes after the base look in every prompt)
+
+> Solid flat #00FF00 green background. One horizontal row of N frames, side by side. Frames do not touch; leave a clear green gap between frames. Every frame is the same scale, with the feet on one shared baseline. The shirt, neckerchief, shorts, tattoos and guitar look identical in every frame. The guitar is in his hands or on its strap in every frame, as the row says. No shadow, no ground line, no border, no text, no UI.
+
+## Sheets
+
+Standing figure about 222 px tall in a 232 px row. Each section gives the engine sheet name, the template row and the frame count, then the prompt to send after the base look and row rules.
+
+### Idle (`idle`, template row 01, 4 frames)
+
+> Frames 1 to 4 in one row: relaxed stance, weight on one leg, guitar held low in both hands, a slight bob and strum. 4 frames that loop cleanly.
+
+### Walk (`walk`, template row 02, 6 frames)
+
+> Frames 1 to 6 in one row: one full walking cycle. The guitar hangs on its strap across his chest, arms swinging loosely, feet on one baseline. 6 frames that loop cleanly.
+
+### Jump (`jumpAir`, template row 03, 3 frames)
+
+> Frames 1 to 3 in one row: frame 1 rising from a crouch, knees bent. Frame 2 at the top of the jump, knees tucked, the guitar swung behind him on its strap. Frame 3 coming down, legs reaching for the floor. Feet not on the ground in frames 2 and 3.
+
+### Hurt (`hitLight`, template row 04, 2 frames)
+
+> Frames 1 to 2 in one row: frame 1 head snapping back and the chest hit, guitar pulled back on its strap. Frame 2 recovering, one hand to the chest, the guitar swinging back to the front.
+
+### Crouch enter (`crouchEnter`, template row 05, 2 frames)
+
+> Frames 1 to 2 in one row: frame 1 knees bending and hips dropping, one hand on the guitar neck. Frame 2 the low crouch reached, both knees bent, guitar held across the thighs.
+
+### Crouch idle (`crouchIdle`, template row 06, 2 frames)
+
+> Frames 1 to 2 in one row: a low crouch held with a slight breathing bob, guitar across the knees. 2 frames that loop cleanly.
+
+### Crouch exit (`crouchExit`, template row 07, 2 frames)
+
+> Frames 1 to 2 in one row: frame 1 pushing up out of the crouch. Frame 2 standing again, the guitar swinging back to the chest.
+
+### Crouch attack (`crouchLight`, template row 08, 3 frames)
+
+> Frames 1 to 3 in one row: frame 1 ready, low, guitar held across the thighs. Frame 2 a low guitar swing forward. Frame 3 the swing at full extension, low to the floor, a small white impact spark at the guitar body.
+
+### Dash (`dash`, template row 09, 6 frames)
+
+> Frames 1 to 6 in one row: a forward dash. Body leaning into it, legs pumping, guitar bouncing on its strap, a few grey motion lines behind his heels. Feet on one baseline except during the dash strides.
+
+### Back dash (`backDash`, template row 10, 6 frames) — **new**
+
+> Frames 1 to 6 in one row: a backward dash. Body leaning back, feet skidding backward, guitar held across the chest, a few faint grey motion lines behind him.
+
+### Light attack (`lightAttack`, template row 11, 3 frames)
+
+> Frames 1 to 3 in one row: a quick guitar strike. Frame 1 ready, the guitar held up by the neck. Frame 2 the guitar swung out in a short strike. Frame 3 at full extension with a small white impact spark at the guitar head.
+
+### Medium attack (`lightAttack2`, template row 12, 3 frames)
+
+> Frames 1 to 3 in one row: a wider guitar swing. Frame 1 wind-up, guitar drawn back. Frame 2 the guitar arcing across. Frame 3 at full extension with a white impact spark at the guitar body.
+
+### Heavy attack (`heavyAttack`, template row 13, 3 frames)
+
+> Frames 1 to 3 in one row: an overhead guitar chop. Frame 1 guitar raised over the shoulder. Frame 2 the guitar coming down. Frame 3 at impact with a small white spark and a puff of dust at the floor.
+
+### Guitar smash (`guitarSmash`, template row 14, 4 frames) — **new**
+
+> Frames 1 to 4 in one row: a big guitar smash. Frame 1 the guitar raised high over his head. Frame 2 mid-swing. Frame 3 the guitar driven down toward the floor, a burst of white sparks at impact. Frame 4 recovering, the guitar lifted back up. The guitar stays whole in every frame.
+
+*Check:* the template row shows a smash but does not say whether the guitar breaks. This prompt keeps it whole. Say if it should break.
+
+### Air attack (`jumpAttack`, template row 15, 3 frames)
+
+> Frames 1 to 3 in one row: an airborne guitar swing. Frame 1 leaping with the guitar raised. Frame 2 swinging it down mid-air. Frame 3 landing as the swing hits, a small white spark at the guitar.
+
+### Taunt, laugh (`taunt`, template row 16, 4 frames)
+
+> Frames 1 to 4 in one row: a taunt, laughing. Head back, one hand on the guitar neck, mouth open, a small bob through the four frames.
+
+### Taunt, point (`tauntB`, template row 17, 4 frames)
+
+> Frames 1 to 4 in one row: a taunt, pointing. Guitar held in one hand, the other arm pointing straight forward, chin up, a small step through the four frames.
+
+### Turn around (`turn`, template extra row, 4 frames) — **new**
+
+> Frames 1 to 4 in one row: turning from facing right to facing left. Feet pivot in place, the guitar swings across the body on its strap, the figure stays the same scale in every frame.
+
+### Special 1: Phil Dozer (`philDozer`, template row 18, 10 frames, ↓↙←→ + P) — **new**
+
+> Frames 1 to 10 in one row: Phil starts a mosh pit and charges back and forth. Frames 1 to 3: he starts running forward, guitar held in both hands, shoulders down. Frames 4 to 6: he charges back the other way, body low and hitting outward. Frames 7 to 10: a crowd of small dark mosh-pit silhouettes swirls around him, Phil in the middle of the pit, still driving forward. The crowd is dark silhouettes only, no colour.
+
+*Wiring later:* several hits on frames 4, 6, 8 and 10, since the move hits multiple times.
+
+### Special 2: The Unemployed (`unemployed`, template row 19, 7 frames, ↓↙← + K) — **new**
+
+> Frames 1 to 7 in one row: Phil throws change from his pocket at the opponent. Frames 1 to 2 reaching into his pocket. Frames 3 to 4 the arm snapping forward and the coins flying out. Frames 5 to 7 the arm extended with a few small gold coins flying to the right, then recovering.
+
+*Wiring later:* small hits on frames 4 to 6, one per coin, each doing a small amount.
+
+### Special 3: Bonfire (`bonfire`, template row 20, 8 frames, ↓↘→ + P, hold) — **new**
+
+> Frames 1 to 8 in one row: Phil throws a burning log. Frames 1 to 2 a squat and set, the log at his shoulder. Frames 3 to 4 the throw, the log leaving his hands with a fire trail. Frames 5 to 6 the log flying across the stage, flames behind it. Frames 7 to 8 the log hits and bursts into a fire explosion with orange embers, and smaller burning logs break away.
+
+*Wiring later:* hitbox on the impact frames 7 to 8 (explosion), with the burning log as the projectile on frames 4 to 6.
+
+### Ultimate: Arrows (`arrows`, template row 21, 14 frames, ← ↙ ↓ ↘ → → + P + K) — **new**
+
+> Frames 1 to 14 in one row: Phil kneels, aims his guitar, and fires a powerful arrow. Frames 1 to 3 he kneels on one knee, guitar raised like a bow, aiming. Frames 4 to 6 he draws the guitar into the firing position. Frames 7 to 9 a pink-red arrow of light forms along the neck and he fires. Frames 10 to 14 the arrow flies to the right in a line with a pink-red glow, and an arrow impact star appears at the end in the last frames.
+
+*Wiring later:* the arrow hits on frames 10 to 14 (projectile), and the ultimate's cinematic runs on the kneel.
+
+### Knockback (`hitHeavy`, template row 22, 4 frames)
+
+> Frames 1 to 4 in one row: knocked back. Frames 1 to 2 body arching backward, guitar flung back on its strap. Frame 3 at the furthest point. Frame 4 landing on the heels, one hand touching the floor.
+
+### Get up (`getUp`, template row 23, 4 frames)
+
+> Frames 1 to 4 in one row: getting up off the floor. Frame 1 on his back. Frame 2 rolling onto one side. Frame 3 on one knee with the guitar held across him. Frame 4 standing again.
+
+### Victory (`victory`, template row 24, 4 frames)
+
+> Frames 1 to 4 in one row: a victory pose. A rock stance, the guitar raised over his head, a small cheer and bob, ending on the guitar held high.
+
+## Suggested rows (not in the template, the engine needs them)
+
+### Down (`down`, 2 frames)
+
+> Frames 1 to 2 in one row: lying on his back on the floor, guitar beside him. Frame 2 a small shift, still flat on the floor.
+
+### Knockdown (`knockdown`, 2 frames)
+
+> Frames 1 to 2 in one row: knocked off his feet, body falling backward with the guitar flying up on its strap. Frame 2 landed flat on the floor with the guitar beside him.
+
+## Wiring later
+
+Phil is still locked on the select screen. The engine needs sheets for every row above. The `down` and `knockdown` rows are not in the template and are suggested. New moves (`backDash`, `guitarSmash`, `turn`, `philDozer`, `unemployed`, `bonfire`, `arrows`) need entries in `moves.js` and `sheets.js` before they show in game.
