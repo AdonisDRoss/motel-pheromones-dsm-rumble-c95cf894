@@ -1,0 +1,205 @@
+{
+ "idle": {
+  "src": "s_idle.png",
+  "out": "idle",
+  "norm": 1,
+  "k": 0.862,
+  "split": [
+   261,
+   495,
+   732,
+   966,
+   1199
+  ]
+ },
+ "walk": {
+  "src": "s_walk.png",
+  "out": "walk",
+  "norm": 1,
+  "k": 0.862,
+  "split": [
+   277,
+   507,
+   741,
+   974,
+   1203
+  ]
+ },
+ "run": {
+  "src": "s_run.png",
+  "out": "run",
+  "norm": 1,
+  "k": 0.862,
+  "split": [
+   249,
+   474,
+   714,
+   976,
+   1201
+  ]
+ },
+ "dash": {
+  "src": "s_dash.png",
+  "out": "dash",
+  "k": 0.862
+ },
+ "jumpStart": {
+  "src": "s_jump.png",
+  "out": "jumpStart",
+  "frames": [
+   0
+  ],
+  "k": 0.862
+ },
+ "jumpAir": {
+  "src": "s_jump.png",
+  "out": "jumpAir",
+  "frames": [
+   1,
+   2,
+   3
+  ],
+  "k": 0.862
+ },
+ "jumpLand": {
+  "src": "s_jump.png",
+  "out": "jumpLand",
+  "frames": [
+   4
+  ],
+  "k": 0.862
+ },
+ "block": {
+  "src": "s_block.png",
+  "out": "block",
+  "k": 0.862,
+  "split": [
+   714
+  ]
+ },
+ "crouch": {
+  "src": "s_crouch.png",
+  "out": "crouch",
+  "k": 0.862,
+  "split": [
+   267,
+   499,
+   737,
+   972,
+   1200
+  ]
+ },
+ "crouchEnter": {
+  "src": "s_crouch.png",
+  "out": "crouchEnter",
+  "frames": [
+   0,
+   1
+  ],
+  "k": 0.862,
+  "split": [
+   267,
+   499,
+   737,
+   972,
+   1200
+  ]
+ },
+ "crouchIdle": {
+  "src": "s_crouch.png",
+  "out": "crouchIdle",
+  "frames": [
+   2,
+   3
+  ],
+  "k": 0.862,
+  "split": [
+   267,
+   499,
+   737,
+   972,
+   1200
+  ]
+ },
+ "crouchExit": {
+  "src": "s_crouch.png",
+  "out": "crouchExit",
+  "frames": [
+   4,
+   5
+  ],
+  "k": 0.862,
+  "split": [
+   267,
+   499,
+   737,
+   972,
+   1200
+  ]
+ },
+ "crouchLight": {
+  "src": "s_cl.png",
+  "out": "crouchLight",
+  "k": 0.862,
+  "near": 40,
+  "split": [
+   459,
+   945
+  ]
+ },
+ "crouchHeavy": {
+  "src": "s_ch.png",
+  "out": "crouchHeavy",
+  "k": 0.862,
+  "near": 40,
+  "split": [
+   438,
+   964
+  ]
+ },
+ "lightAttack": {
+  "src": "s_la.png",
+  "out": "lightAttack",
+  "k": 0.862,
+  "near": 40,
+  "split": [
+   322,
+   740,
+   1174
+  ]
+ },
+ "lightAttack2": {
+  "src": "s_la2.png",
+  "out": "lightAttack2",
+  "k": 0.862,
+  "near": 40,
+  "split": [
+   322,
+   692,
+   1154
+  ]
+ },
+ "lightAttack3": {
+  "src": "s_la3.png",
+  "out": "lightAttack3",
+  "k": 0.862,
+  "near": 40,
+  "split": [
+   261,
+   545,
+   871,
+   1191
+  ]
+ },
+ "heavyAttack": {
+  "src": "s_heavy.png",
+  "out": "heavyAttack",
+  "k": 0.862,
+  "near": 40,
+  "split": [
+   332,
+   711,
+   1163
+  ]
+ }
+}
