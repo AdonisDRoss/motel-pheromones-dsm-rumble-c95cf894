@@ -5,6 +5,7 @@ import { emitHit, emitJump, emitLand, emitSwing, emitUltimate } from "./events";
 import { BACK_SPECIALS, GRAB_CARRY, GRAB_THROW, JT_BEAM, JUGGLE_HIT, JUMPINS, SPECIALS, ULTIMATE, ULTIMATE_BY_FIGHTER, ULTIMATE_NAMES, getMove, profileFor } from "./moves";
 import { drawThread, smokePoof, spawnBike, spawnProjectile } from "./projectiles";
 import { getSpriteFrame, tickAnimator } from "./sprites/animator";
+import { isDigital, paintDigital } from "./digitalEffect";
 import { PLATFORMS, WORLD } from "./stages/current";
 import { floorLineY } from "./stages/floorLine";
 import { TRAINING } from "./training";
@@ -417,6 +418,10 @@ export function updateFighter(f, input) {
   if (f.invuln > 0) {
     f.invuln--;
   }
+  // Format C: the digital special's five seconds (digitalEffect.js)
+  if (isDigital(f)) {
+    f.digitalT--;
+  }
   if (f.tagRush > 0) {
     f.tagRush--;
   }
@@ -563,7 +568,8 @@ export function updateFighter(f, input) {
       const ult = ultTap && f.meterFull;
       const btn = grabKind ? "grab" : ult || input.heavyPressed ? "heavy" : input.kickPressed && (!(f.facing === 1 && input.left || f.facing === -1 && input.right) || BACK_SPECIALS[f.id]?.kick) ? "kick" : input.lightPressed || input.attackPressed ? "light" : null;
       const pos = f.onGround ? f.crouching ? "crouch" : "stand" : "air";
-      if (btn && !(btn === "grab" && pos === "air")) {
+      // while digital, no attack, grab or special starts (walking and jumping still do)
+      if (btn && !isDigital(f) && !(btn === "grab" && pos === "air")) {
         let m = getMove(f.id, pos, btn);
         const special = SPECIALS[f.id]?.[btn];
         let rank = btn === "heavy" ? 3 : btn === "kick" ? 2 : btn === "light" ? 1 : 0;
@@ -624,6 +630,9 @@ export function updateFighter(f, input) {
           f.juggleQueued = false;
           if (m.chain) {
             f.rampSide = f.foe && f.x + f.w / 2 < f.foe.x + f.foe.w / 2 ? -1 : 1;
+          }
+          if (m.digital) {
+            f.digitalT = m.digital;
           }
           if (m.at) {
             placeRampage(f, m);
@@ -941,7 +950,7 @@ export function getActiveHitbox(f) {
 }
 
 export function getHurtbox(f) {
-  if (f.ko || f.invuln > 0) {
+  if (f.ko || f.invuln > 0 || isDigital(f)) {
     return null;
   }
   const inset = 4;
@@ -953,7 +962,7 @@ export function rectsOverlap(ax, ay, aw, ah, bx, by, bw, bh) {
 }
 
 export function applyHit(target, hb) {
-  if (target.invuln > 0 || target.ko) {
+  if (target.invuln > 0 || target.ko || isDigital(target)) {
     return;
   }
   // an ultimate can't be interrupted: its frames play out start to finish
@@ -1025,6 +1034,7 @@ export function applyHit(target, hb) {
   target.hp = Math.max(0, target.hp - dmg);
   if (target.hp <= 0) {
     target.ko = true;
+    target.digitalT = 0;
   }
   if (isGrab) {
     target.floorTimer = 30;
@@ -1257,6 +1267,10 @@ export function drawFighter(ctx, f) {
     tctx.restore();
     if (frame.key === "rockItFuel") {
       drawZippoFlame(tctx, tint.width, tint.height, frame, f.facing);
+    }
+    // Format C: one texture painted over every frame he draws while digital (digitalEffect.js)
+    if (isDigital(f)) {
+      paintDigital(tctx, tint.width, tint.height, f.digitalT);
     }
     if (hitFlash) {
       tctx.globalCompositeOperation = "source-atop";

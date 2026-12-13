@@ -28,6 +28,8 @@ function configureRushIn(incoming, target, side) {
   target.vx = side === "P1" ? -6 : 6;
   target.vy = -8;
   target.tagOutTimer = 18;
+  // tagging out ends Format C: (digitalEffect.js) so the benched fighter isn't left half-digital
+  target.digitalT = 0;
 }
 
 export function makeTeam(side, ids) {
