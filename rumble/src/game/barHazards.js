@@ -4,7 +4,7 @@
 // The pawn shop: the fridge door swings out of the cooler on the back wall, and drinks and food spill out.
 // A spilled item touches fighters only while it is falling: water, beans and bread heal, soda and the green bottle hurt,
 // and the crushed can, bag and box are junk.
-// The apartment above the pawn shop (no stage yet): sludge drips from the ceiling beams and pools on the floor (a fighter who steps
+// The apartment above the pawn shop (Stage_13_Apartment): sludge drips from the ceiling beams and pools on the floor (a fighter who steps
 // in is stuck for five seconds), and a sword falls off the back wall onto the floor in front of the counter.
 // Sprites: bar-bottle-a (beer bottle), bar-fridge-closed and bar-fridge-open (cut from the bottle and fridge sheets),
 // fridge-* (the drinks and food, cut from the drinks and food sheet; fridge-water is also the bartender's water bottle),
@@ -227,7 +227,7 @@ export function makeBarHazards(stageId) {
   if (stageId === "pawn-shop") {
     return [{ kind: "bar-fridge", state: "idle", timer: Math.round(FRIDGE_CYCLE / 2), hit: [], items: [] }];
   }
-  // the apartment room above the pawn shop: no stage uses this id yet, so nothing places these hazards
+  // the apartment above the pawn shop (Stage_13_Apartment)
   if (stageId === "apartment") {
     return [
       { kind: "pawn-sludge", timer: Math.round(SLUDGE_CYCLE / 2), drops: [], puddles: [], splashes: [] },
