@@ -6,6 +6,10 @@ import { BRIDGE_STAGE } from "./Stage_06_Bridge";
 import { BASEMENT_STAGE } from "./Stage_07_Basement";
 import { DOJO_STAGE } from "./Stage_08_Dojo";
 import { CRESTWOOD_STAGE } from "./Stage_09_Crestwood";
+import { INDOOR_BAR_STAGE } from "./Stage_11_IndoorBar";
+import { PAWN_SHOP_STAGE } from "./Stage_12_PawnShop";
+import indoorBarThumb from "../../assets/stages/indoor-bar-thumb.jpg";
+import pawnShopThumb from "../../assets/stages/pawn-shop-thumb.jpg";
 import crestwoodThumb from "../../assets/stages/crestwood-thumb.jpg";
 import dojoThumb from "../../assets/stages/dojo-thumb.jpg";
 import basementThumb from "../../assets/stages/basement-thumb.jpg";
@@ -25,6 +29,8 @@ export const STAGES = [
   { ...BASEMENT_STAGE, thumb: basementThumb, blurb: "Basement house party. Watch the bonfire flare up on the backyard deck, and the live PA cable on the floor." },
   { ...DOJO_STAGE, thumb: dojoThumb, blurb: "Quiet training hall: tatami floor, shoji screens and a garden view. No hazards." },
   { ...CRESTWOOD_STAGE, thumb: crestwoodThumb, blurb: "Crestwood Studios recording room: drum kit, mixing desk and the EXIT door on the left wall." },
+  { ...INDOOR_BAR_STAGE, thumb: indoorBarThumb, blurb: "Lefty's inside: the bar with its stools and jukebox. A bottle comes off the back shelf and rolls, and the fridge door swings out." },
+  { ...PAWN_SHOP_STAGE, thumb: pawnShopThumb, blurb: "The pawn shop: Stan behind the sales counter, guitars and TVs on the walls. No hazards." },
 ];
 
 export function selectStage(id) {
