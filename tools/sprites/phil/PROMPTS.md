@@ -165,6 +165,30 @@ Phil faces right, so a back kick goes out behind him, to the left. Use the base 
 
 > Frames 1 to 3 in one row: Phil's air back kick. He faces right, so the kick goes out behind him to the left. Frame 1 leaping, the guitar held across the chest. Frame 2 the back leg kicked straight out behind him in mid-air, the guitar swung forward. Frame 3 coming down, the back leg tucked back in, feet not yet on the floor.
 
+## Round 3: jab, uppercut combo, low crouch
+
+### Jab (`lightAttack`, 3 frames, **redraw**, replaces the guitar strike as the light attack)
+
+> Frames 1 to 3 in one row: Phil's jab. Frame 1 fists up in a guard, body turned slightly, the guitar hanging on its strap across the chest. Frame 2 the lead fist shooting straight forward from the shoulder, the rear fist tucked. Frame 3 at full extension, the lead arm straight, a small white impact spark at the fist. The guitar stays on the strap in every frame, not in the hand.
+
+### Uppercut, the second hit of the jab combo (`uppercut`, 4 frames, **new**)
+
+> Frames 1 to 4 in one row: Phil's uppercut, the second hit after the jab. Frame 1 the body dropping and turning into the punch, the rear fist low by the hip. Frame 2 the legs driving up, the fist rising from the hip. Frame 3 at full extension, the fist up at chin height, body rising onto the toes. Frame 4 a small white impact spark at the fist, the body recovering. The guitar stays on the strap behind his back.
+
+*Wiring later:* the combo is jab, then uppercut if the light button is pressed again soon after the jab lands.
+
+### Low crouch (all four crouch sheets, **redraw**)
+
+The crouch art so far is not low enough: the figure stands about as tall as idle. In every crouch frame, the head must be clearly lower than in the standing pose, about 60 to 65 percent of his standing height, with the hips at knee height. The head is the same size as in the idle pose.
+
+> **Crouch enter** (`crouchEnter`, 2 frames): Frames 1 to 2 in one row: Phil dropping into a crouch. Frame 1 a half squat, knees bent, the guitar held across the body. Frame 2 the full crouch: hips down to knee height, thighs close to level, knees wide, the guitar held across the thighs.
+
+> **Crouch idle** (`crouchIdle`, 2 frames): Frames 1 to 2 in one row: the full crouch held with a slight breathing bob, hips at knee height, guitar across the knees. The head stays at the same low height in both frames. 2 frames that loop cleanly.
+
+> **Crouch exit** (`crouchExit`, 2 frames): Frames 1 to 2 in one row: frame 1 the full crouch pushing up, hips rising to a half squat. Frame 2 back to standing, the guitar swinging back to the chest.
+
+> **Crouch attack** (`crouchLight`, 3 frames): Frames 1 to 3 in one row: a low guitar attack from the crouch. Frame 1 the full crouch, guitar held across the thighs. Frame 2 the guitar swung low across in front of him, still crouched. Frame 3 full extension in the crouch, arms straight, a small white impact spark at the guitar. The head stays low in every frame.
+
 ## Wiring later
 
 Phil is still locked on the select screen. The engine needs sheets for every row above. The `down` and `knockdown` rows are not in the template and are suggested. New moves (`backDash`, `guitarSmash`, `turn`, `philDozer`, `unemployed`, `bonfire`, `arrows`) need entries in `moves.js` and `sheets.js` before they show in game.
