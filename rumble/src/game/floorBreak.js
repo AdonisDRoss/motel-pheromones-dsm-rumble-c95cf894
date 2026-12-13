@@ -1,17 +1,19 @@
 // The pawn shop's floor break. A fighter knocked up into the shop's ceiling goes up through the apartment floor above it, and
 // the floor stays broken for the rest of the round: a hole in the apartment floor. Sludge that drips through a hole pools on the
 // shop floor instead of the apartment's (barHazards.js).
-import { PAWN_FLOOR_Y } from "./stages/roomPaint";
+import { PAWN_FLOOR_Y, PAWN_ROOM_S, ROOM_S } from "./stages/roomPaint";
 import floorBreak0 from "../assets/stages/floor-break-0.webp";
 import floorBreak1 from "../assets/stages/floor-break-1.webp";
 import floorBreak2 from "../assets/stages/floor-break-2.webp";
 import floorBreak3 from "../assets/stages/floor-break-3.webp";
 
 // the hole is drawn at the floor line, 140 px wide (the sprite is 214 x 201)
-const HOLE_W = 140;
+// the hole is drawn at the pawn level's room scale (its art is the same, the room is drawn smaller)
+const HOLE_SCALE = PAWN_ROOM_S / ROOM_S;
+const HOLE_W = 140 * HOLE_SCALE;
 const HOLE_H = HOLE_W * (201 / 214);
 // a drip within this many px of a hole's centre comes down through it
-const HOLE_HALF = 50;
+const HOLE_HALF = 50 * HOLE_SCALE;
 // frames per crack frame: 0 to 2 are the crack and the bursts, 3 is the settled hole with its smoke
 const FRAME_FRAMES = 6;
 const HOLE_MAX_T = FRAME_FRAMES * 3;

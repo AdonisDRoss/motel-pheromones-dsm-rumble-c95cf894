@@ -18,6 +18,9 @@ let overFrontFn = null;
 export function setStage(def) {
   WORLD.id = def.id;
   WORLD.w = def.worldW;
+  // the walls a fighter stays between: a painted room's edges, or the whole stage
+  WORLD.wallL = def.walls?.l ?? 0;
+  WORLD.wallR = def.walls?.r ?? def.worldW;
   WORLD.spawnP1 = def.spawn[0];
   WORLD.spawnP2 = def.spawn[1];
   // where fighters stand at the start of a round (the floor unless the stage has a raised start, like a ring)

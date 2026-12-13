@@ -11,21 +11,23 @@ import { CRESTWOOD_STAGE, DOOR_EDGE_X, crestwoodDoor } from "./stages/Stage_09_C
 import { CRESTWOOD_OUTSIDE_STAGE } from "./stages/Stage_10_CrestwoodOutside";
 import { PAWN_SHOP_STAGE } from "./stages/Stage_12_PawnShop";
 import { APARTMENT_STAGE } from "./stages/Stage_13_Apartment";
-import { roomPt } from "./stages/roomPaint";
+import { PAWN_ROOM, roomPt } from "./stages/roomPaint";
 import { breakFloorAt, holeAt, resetHoles, tickHoles } from "./floorBreak";
 import { pickIntroLine } from "./introLines";
 import { floorLineY } from "./stages/floorLine";
 
 const PAIRS = [{ inside: CRESTWOOD_STAGE, outside: CRESTWOOD_OUTSIDE_STAGE, door: crestwoodDoor, doorEdge: DOOR_EDGE_X }];
-// the door cracks at DOOR_OPEN_AT frames, opens 12 frames later, and the fight switches at DOOR_SWITCH_AT
-const DOOR_OPEN_AT = 12;
-const DOOR_SWITCH_AT = 30;
-// the fighter who breaks the apartment floor hangs against the shop's ceiling for FLOOR_SWITCH_AT frames, then goes up through
-const FLOOR_SWITCH_AT = 16;
+// a break flies: the door cracks at once, opens DOOR_OPEN_AT frames in, and the fighter flies out through it at DOOR_SWITCH_AT
+const DOOR_OPEN_AT = 2;
+const DOOR_SWITCH_AT = 4;
+// the launch for a fighter who breaks a door or the floor, in px per frame (up is negative)
+const FLY_DOOR_VX = -14;
+const FLY_DOOR_VY = -6;
+const FLY_FLOOR_VY = -12;
 // frames after a switch before a fighter at the outside's left edge can send them back (no bouncing)
 const COOL_FRAMES = 60;
 // the pawn shop's ceiling, world px: a fighter knocked up past this line reaches the apartment floor
-const CEILING_Y = roomPt(0, 60).y;
+const CEILING_Y = roomPt(0, 60, PAWN_ROOM).y;
 // the follower: they stand and say their line for FOLLOW_SAY frames, then jump after the fighter who went through
 const FOLLOW_SAY = 80;
 const FOLLOW_JUMP_VY = -13;
@@ -33,7 +35,6 @@ const FOLLOW_JUMP_VX = 4;
 const FOLLOW_MAX = 240;
 
 let pending = null; // { pair, fighter, t }: a fighter has broken the closed door and is going through
-let floorPending = null; // { f, t }: a fighter has knocked into the shop's ceiling, and the floor is about to give
 let floorBroke = false; // the apartment floor has broken this match (there is one hole per match)
 let cool = 0;
 let brokeThisRound = false;
@@ -55,7 +56,6 @@ export function followBubble() {
 
 // a new match: the apartment floor is whole again, and the ceiling can break once more
 export function resetMatchBreaks() {
-  floorPending = null;
   floorBroke = false;
   resetHoles();
 }
@@ -63,7 +63,6 @@ export function resetMatchBreaks() {
 // a new round starts in the studio with the door shut (the apartment's hole, if any, stays for the match)
 export function resetBreakout() {
   pending = null;
-  floorPending = null;
   cool = 0;
   brokeThisRound = false;
   follow = null;
@@ -79,7 +78,7 @@ export function resetBreakout() {
 }
 
 function place(f, x) {
-  f.x = Math.max(0, Math.min(WORLD.w - f.w, x));
+  f.x = Math.max(WORLD.wallL, Math.min(WORLD.wallR - f.w, x));
   f.y = floorLineY() - f.h;
   f.vx = 0;
   f.vy = 0;
@@ -97,6 +96,24 @@ function switchTo(def, fighter, x, followed = true) {
   place(fighter, x);
   if (followed) {
     startFollow(fighter);
+  }
+}
+
+// a break carries the fighter through: the half changes around them and they keep their flight (no landing spot is set)
+function switchFlying(def, f) {
+  setStage(def);
+  cool = COOL_FRAMES;
+  f.flying = true;
+  f.invuln = Math.max(f.invuln, 20);
+  startFollow(f);
+}
+
+// a flying fighter lands on the way down: until then the hole and the edges leave them be
+function tickFlights(fighters) {
+  for (const f of fighters) {
+    if (f && f.flying && f.onGround && f.vy >= 0) {
+      f.flying = false;
+    }
   }
 }
 
@@ -146,37 +163,19 @@ export function tickBreakout(fighters, inputs) {
   lastFighters = fighters;
   tickHoles();
   tickFollow();
+  tickFlights(fighters);
   if (cool > 0) {
     cool--;
   }
   if (pending) {
     pending.t++;
     if (pending.t === DOOR_OPEN_AT) {
-      pending.pair.door.frame = 1;
-    }
-    if (pending.t === DOOR_OPEN_AT + 12) {
       pending.pair.door.frame = 2;
     }
     if (pending.t >= DOOR_SWITCH_AT) {
       const f = pending.fighter;
       pending = null;
-      switchTo(CRESTWOOD_OUTSIDE_STAGE, f, 150);
-    }
-    return null;
-  }
-  if (floorPending) {
-    // the fighter hangs against the ceiling while the floor gives, then goes up through the new hole
-    const f = floorPending.f;
-    floorPending.t++;
-    f.x = Math.max(0, Math.min(WORLD.w - f.w, f.x));
-    f.y = CEILING_Y;
-    f.vx = 0;
-    f.vy = 0;
-    if (floorPending.t >= FLOOR_SWITCH_AT) {
-      floorPending = null;
-      floorBroke = true;
-      breakFloorAt(f.x + f.w / 2);
-      switchTo(APARTMENT_STAGE, f, f.x);
+      switchFlying(CRESTWOOD_OUTSIDE_STAGE, f);
     }
     return null;
   }
@@ -190,33 +189,30 @@ export function tickBreakout(fighters, inputs) {
       f.breakHit = false;
     }
     const pressingLeft = !!inputs?.[i]?.left;
-    // the pawn shop's ceiling: the first knock up into it breaks the apartment floor, and the fighter goes up through the new hole.
-    // After that the hole is open: a knock up at its place goes straight up through it; a knock elsewhere does nothing.
-    // The hole checks need no cool-down: a fighter only drops or rises through one when they are hit (place() clears hitstun).
+    // the pawn shop's ceiling: a knock up into it breaks the apartment floor, and the fighter flies up through the gap (the replay plays).
+    // After that the hole is open: a knock up at its place flies up through it; a knock elsewhere does nothing.
     if (WORLD.id === PAWN_SHOP_STAGE.id && f.hitstun > 0 && f.vy < 0 && f.y <= CEILING_Y) {
       if (floorBroke) {
         if (holeAt(f.x + f.w / 2)) {
-          switchTo(APARTMENT_STAGE, f, f.x);
+          switchFlying(APARTMENT_STAGE, f);
           return null;
         }
       } else {
-        floorPending = { f, t: 0 };
+        floorBroke = true;
+        breakFloorAt(f.x + f.w / 2);
+        f.vy = Math.min(f.vy, FLY_FLOOR_VY);
+        switchFlying(APARTMENT_STAGE, f);
         return FLOOR_BREAK;
       }
     }
-    // the apartment: a knock while over the open hole drops the fighter back down into the shop
-    if (WORLD.id === APARTMENT_STAGE.id && f.hitstun > 0 && holeAt(f.x + f.w / 2)) {
+    // the apartment: a knock while over the open hole drops the fighter back down into the shop (a flying fighter lands first)
+    if (WORLD.id === APARTMENT_STAGE.id && f.hitstun > 0 && !f.flying && holeAt(f.x + f.w / 2)) {
       switchTo(PAWN_SHOP_STAGE, f, f.x);
       return null;
     }
     // the edges and the door: after a switch these wait out the cool-down, so a fighter doesn't bounce straight back
     if (cool > 0) {
       continue;
-    }
-    // the apartment's left edge sends a fighter back down to the shop, as the lot's edge does for the studio
-    if (WORLD.id === APARTMENT_STAGE.id && f.x <= 0 && (f.hitstun > 0 || pressingLeft)) {
-      switchTo(PAWN_SHOP_STAGE, f, 100, false);
-      return null;
     }
     for (const pair of PAIRS) {
       const inZone = f.x <= pair.doorEdge + 12;
@@ -227,9 +223,13 @@ export function tickBreakout(fighters, inputs) {
           return null;
         }
         if (f.breakHit) {
+          // the door cracks now, and the fighter flies out through it
           pending = { pair, fighter: f, t: 0 };
-          pair.door.frame = 0;
+          pair.door.frame = 1;
           f.breakHit = false;
+          f.vx = Math.min(f.vx, FLY_DOOR_VX);
+          f.vy = Math.min(f.vy, FLY_DOOR_VY);
+          f.flying = true;
           if (brokeThisRound) {
             return null;
           }
@@ -237,7 +237,7 @@ export function tickBreakout(fighters, inputs) {
           return FIRST_BREAK;
         }
       }
-      if (WORLD.id === pair.outside.id && f.x <= 0 && (f.hitstun > 0 || pressingLeft)) {
+      if (WORLD.id === pair.outside.id && f.x <= 0 && !f.flying && (f.hitstun > 0 || pressingLeft)) {
         switchTo(pair.inside, f, 100, false);
         return null;
       }

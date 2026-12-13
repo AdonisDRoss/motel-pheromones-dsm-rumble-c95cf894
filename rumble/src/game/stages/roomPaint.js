@@ -1,35 +1,45 @@
-// Interior rooms (Lefty's inside, the pawn shop) are drawn from one 1280 x 720 painting at a single scale, so the
-// props and the people in it match the fighters' size (the same rule as the other stages). The painting's anchor
-// point, its floor, sits on the fighters' floor line. The strips either side and the bands above and below are dark,
-// and the painting's edges fade into them.
+// Interior rooms (Lefty's inside, the pawn shop and the apartment above it) are drawn from one 1280 x 720 painting at a single
+// scale, so the props match the fighters' size. The painting's anchor point, its floor, sits on the fighters' floor line. The strips
+// either side and the bands above and below are dark, and the painting's edges fade into them.
+// A room can be drawn at its own scale. The pawn level is drawn smaller than Lefty's, so its props sit at the right size beside the fighters.
 import { STAGE_H, STAGE_W } from "../types";
 
 export const ROOM_PAINT_W = 1280;
 export const ROOM_PAINT_H = 720;
 export const ROOM_FLOOR_TOP = STAGE_H - 80;
-// the pawn level's floor line (the shop and the apartment above it): lower than the painting's anchor, so the fighters' feet and
-// the puddles sit on the floor in front of the furniture, which is painted up against the anchor line
-export const PAWN_FLOOR_Y = STAGE_H - 48;
+// the painting point that sits on the fighters' floor line (centre of the painting, at the floor)
+const ANCHOR = { x: 640, y: 560 };
+
+// a room: the painting at scale S, its anchor at the centre of the screen on the fighters' floor line
+export function makeRoom(S) {
+  return { S, X0: STAGE_W / 2 - ANCHOR.x * S, Y0: ROOM_FLOOR_TOP - ANCHOR.y * S, W: ROOM_PAINT_W * S, H: ROOM_PAINT_H * S };
+}
+
 // world px per painting px. 0.5 makes the doors about 1.1 standing fighters tall (0.68 made them 1.5), the same rule as the
 // Crestwood studio. Props that live in the painting shrink with it; the people (the owner, the bar girl, the party goers) keep their size.
 export const ROOM_S = 0.5;
-// the painting point that sits on the fighters' floor line (centre of the painting, at the floor)
-const ANCHOR = { x: 640, y: 560 };
-export const ROOM_X0 = STAGE_W / 2 - ANCHOR.x * ROOM_S;
-export const ROOM_Y0 = ROOM_FLOOR_TOP - ANCHOR.y * ROOM_S;
-export const ROOM_W = ROOM_PAINT_W * ROOM_S;
-export const ROOM_H = ROOM_PAINT_H * ROOM_S;
+export const ROOM = makeRoom(ROOM_S);
+// the pawn level (the shop and the apartment above it) is drawn at 0.4: its counter, fridge and TVs read smaller beside the fighters
+export const PAWN_ROOM_S = 0.4;
+export const PAWN_ROOM = makeRoom(PAWN_ROOM_S);
+// the pawn level's floor: the painting's front floor (painting y 624) sits on the fighters' feet
+export const PAWN_FLOOR_Y = roomPt(0, 624, PAWN_ROOM).y;
+export const ROOM_X0 = ROOM.X0;
+export const ROOM_Y0 = ROOM.Y0;
+export const ROOM_W = ROOM.W;
+export const ROOM_H = ROOM.H;
 
-// world position of a painting point
-export function roomPt(px, py) {
-  return { x: ROOM_X0 + px * ROOM_S, y: ROOM_Y0 + py * ROOM_S };
+// world position of a painting point, in the given room (Lefty's by default)
+export function roomPt(px, py, room = ROOM) {
+  return { x: room.X0 + px * room.S, y: room.Y0 + py * room.S };
 }
 
 // the painting, drawn over a dark ground; its left, right and top edges fade into the ground colour
-export function drawRoom(ctx, img, ground) {
+export function drawRoom(ctx, img, ground, room = ROOM) {
+  const { X0, Y0, W, H } = room;
   ctx.fillStyle = ground;
   ctx.fillRect(-200, -200, STAGE_W + 400, STAGE_H + 400);
-  ctx.drawImage(img, ROOM_X0, ROOM_Y0, ROOM_W, ROOM_H);
+  ctx.drawImage(img, X0, Y0, W, H);
   const fade = (rx, ry, rw, rh, gx0, gy0, gx1, gy1) => {
     const g = ctx.createLinearGradient(gx0, gy0, gx1, gy1);
     g.addColorStop(0, ground);
@@ -37,13 +47,13 @@ export function drawRoom(ctx, img, ground) {
     ctx.fillStyle = g;
     ctx.fillRect(rx, ry, rw, rh);
   };
-  fade(ROOM_X0, ROOM_Y0, 36, ROOM_H, ROOM_X0, 0, ROOM_X0 + 36, 0);
-  fade(ROOM_X0 + ROOM_W - 36, ROOM_Y0, 36, ROOM_H, ROOM_X0 + ROOM_W, 0, ROOM_X0 + ROOM_W - 36, 0);
-  fade(ROOM_X0, ROOM_Y0, ROOM_W, 30, 0, ROOM_Y0, 0, ROOM_Y0 + 30);
+  fade(X0, Y0, 36, H, X0, 0, X0 + 36, 0);
+  fade(X0 + W - 36, Y0, 36, H, X0 + W, 0, X0 + W - 36, 0);
+  fade(X0, Y0, W, 30, 0, Y0, 0, Y0 + 30);
 }
 
 // draws a piece of the painting again, over the characters that stand behind it (a counter front, say)
-export function drawRoomPart(ctx, img, px, py, pw, ph) {
-  const p = roomPt(px, py);
-  ctx.drawImage(img, px, py, pw, ph, p.x, p.y, pw * ROOM_S, ph * ROOM_S);
+export function drawRoomPart(ctx, img, px, py, pw, ph, room = ROOM) {
+  const p = roomPt(px, py, room);
+  ctx.drawImage(img, px, py, pw, ph, p.x, p.y, pw * room.S, ph * room.S);
 }

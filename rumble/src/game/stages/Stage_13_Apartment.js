@@ -3,7 +3,7 @@
 // (floorBreak.js), and the sludge drips from the beams fall here. The two TVs blink white.
 import { STAGE_H, STAGE_W } from "../types";
 import apartmentBg from "../../assets/stages/apartment-bg.webp";
-import { PAWN_FLOOR_Y, drawRoom, roomPt } from "./roomPaint";
+import { PAWN_FLOOR_Y, PAWN_ROOM, drawRoom, roomPt } from "./roomPaint";
 import { drawHoles } from "../floorBreak";
 
 const loadImage = (src) => {
@@ -27,7 +27,10 @@ const TV_SCREENS = [
 
 // the open floor between the two TVs' furniture, in world px. The sludge drips fall here and its puddles stay here, so none lands on
 // a TV's stand. The left TV's cabinet ends at painting x 222; the right TV's stand starts at painting x 898.
-export const APARTMENT_FLOOR_SPAN = { lo: roomPt(222, 0).x, hi: roomPt(898, 0).x };
+export const APARTMENT_FLOOR_SPAN = { lo: roomPt(222, 0, PAWN_ROOM).x, hi: roomPt(898, 0, PAWN_ROOM).x };
+
+// the apartment's walls are the painted room's walls (painting x 36 and 1242), inset a little; the fighters stay between them
+const APARTMENT_WALLS = { l: roomPt(36, 0, PAWN_ROOM).x + 4, r: roomPt(1242, 0, PAWN_ROOM).x - 4 };
 
 // the TVs blink: their screens go white for TV_BLINK frames, then back to the painting's own colour, and so on. Fast, like a set about
 // to short out. The white comes from a copy of the painting made once with the screens filled in code; the blink only picks which copy to draw.
@@ -68,7 +71,7 @@ function draw(ctx) {
   }
   tvFrame++;
   const white = Math.floor(tvFrame / TV_BLINK) % 2 === 0;
-  drawRoom(ctx, white && blinkCopy ? blinkCopy : bg.img, "#1a0f0a");
+  drawRoom(ctx, white && blinkCopy ? blinkCopy : bg.img, "#1a0f0a", PAWN_ROOM);
   drawHoles(ctx);
 }
 
@@ -77,7 +80,9 @@ export const APARTMENT_STAGE = {
   name: "THE APARTMENT",
   worldW: STAGE_W,
   // the left fighter starts on the open floor beside the left TV, not on its cabinet
-  spawn: [APARTMENT_FLOOR_SPAN.lo + 12, STAGE_W - 264],
+  walls: APARTMENT_WALLS,
+  // the right fighter starts just past the kitchen TV's stand (painting x 1030)
+  spawn: [APARTMENT_FLOOR_SPAN.lo + 12, roomPt(1030, 0, PAWN_ROOM).x + 6],
   platforms: [{ x: 0, y: PAWN_FLOOR_Y, w: STAGE_W, h: STAGE_H - PAWN_FLOOR_Y, passThrough: false }],
   spawnFeet: PAWN_FLOOR_Y,
   platformIndex: { floor: 0 },

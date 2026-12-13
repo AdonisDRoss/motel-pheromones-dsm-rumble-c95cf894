@@ -18,7 +18,7 @@ import { pace } from "./hazardPace";
 import { WORLD } from "./stages/current";
 import { holeAt } from "./floorBreak";
 import { floorLineY } from "./stages/floorLine";
-import { ROOM_S, ROOM_W, ROOM_X0, roomPt } from "./stages/roomPaint";
+import { PAWN_ROOM, ROOM_W, ROOM_X0, roomPt } from "./stages/roomPaint";
 import { APARTMENT_FLOOR_SPAN } from "./stages/Stage_13_Apartment";
 import { STAGE_H } from "./types";
 import bottleUpArt from "../assets/stages/bar-bottle-a.webp";
@@ -74,8 +74,8 @@ const BOTTLE_H = 60;
 const BOTTLE_UP_WORLD_W = BOTTLE_H * (BOTTLE_UP_W / BOTTLE_UP_H);
 const WATER_W = BOTTLE_H * (WATER_CUT_W / WATER_CUT_H);
 
-// the bartender (the bar girl) stands behind the counter at painting point (660, 400). Her bottles leave her hand just above the counter top.
-const THROW_FROM = roomPt(660, 400);
+// the bartender (the bar girl) stands behind the counter at painting point (617, 372). Her bottles leave her hand just above the counter top.
+const THROW_FROM = roomPt(617, 372);
 const THROW_X = THROW_FROM.x;
 const THROW_Y = THROW_FROM.y - 22;
 const THROW_CYCLE = pace(420);
@@ -90,9 +90,9 @@ const BOTTLE_LAND_Y = FLOOR_TOP - BOTTLE_H / 2;
 
 // the pawn shop's cooler, in painting px: its left edge, the floor it stands on (y 480, hidden behind the counter), and its height from the top (y 213)
 const FRIDGE_PAINT = { x: 748, base: 480, h: 267 };
-const FRIDGE_X = roomPt(FRIDGE_PAINT.x, 0).x;
-const FRIDGE_BASE = roomPt(0, FRIDGE_PAINT.base).y;
-const FRIDGE_H = FRIDGE_PAINT.h * ROOM_S;
+const FRIDGE_X = roomPt(FRIDGE_PAINT.x, 0, PAWN_ROOM).x;
+const FRIDGE_BASE = roomPt(0, FRIDGE_PAINT.base, PAWN_ROOM).y;
+const FRIDGE_H = FRIDGE_PAINT.h * PAWN_ROOM.S;
 const FRIDGE_K = FRIDGE_H / FRIDGE_SPRITE_H;
 const FRIDGE_CLOSED_WORLD_W = FRIDGE_CLOSED_W * FRIDGE_K;
 const FRIDGE_OPEN_WORLD_W = FRIDGE_OPEN_W * FRIDGE_K;

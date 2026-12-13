@@ -434,7 +434,7 @@ export function GameCanvas({ p1Roster = ["JT", "Hew", "Donny"], p2Roster = ["Jac
           }
         }
       }
-      f.x = Math.max(4, Math.min(WORLD.w - f.w - 4, f.x));
+      f.x = Math.max(WORLD.wallL + 4, Math.min(WORLD.wallR - f.w - 4, f.x));
     };
     const koStep = () => {
       const { victim, killer } = koSeq;
@@ -883,6 +883,8 @@ export function GameCanvas({ p1Roster = ["JT", "Hew", "Donny"], p2Roster = ["Jac
           applyHit(target, hb);
           emitHit({ x: hb.x, y: hb.y, weight: "special", victim: target.id });
         }, getHurtbox);
+        // the camera follows the ultimate's attacker and victim, so the play stays framed (it used to hold still)
+        tickCamera(camera, [attacker, victim]);
         input.endFrame();
         tickParticles();
         tickSplashes();

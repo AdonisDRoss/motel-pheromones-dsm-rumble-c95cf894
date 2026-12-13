@@ -356,7 +356,7 @@ export function updateFighter(f, input) {
     const foe = f.foe;
     const side = foe.x + foe.w / 2 > WORLD.w / 2 ? -1 : 1;
     const tx = side < 0 ? foe.x - f.w - 4 : foe.x + foe.w + 4;
-    f.x = Math.max(0, Math.min(WORLD.w - f.w, f.x + (tx - f.x) * (f.move.snap ? 1 : 0.3)));
+    f.x = Math.max(WORLD.wallL, Math.min(WORLD.wallR - f.w, f.x + (tx - f.x) * (f.move.snap ? 1 : 0.3)));
     f.facing = -side;
     f.y = foe.y + foe.h - f.h;
     f.vx = 0;
@@ -367,7 +367,7 @@ export function updateFighter(f, input) {
     const foe = f.foe;
     const side = foe.x + foe.w / 2 > WORLD.w / 2 ? -1 : 1;
     const tx = side < 0 ? foe.x - f.w - 4 : foe.x + foe.w + 4;
-    f.x = Math.max(0, Math.min(WORLD.w - f.w, f.x + (tx - f.x) * 0.3));
+    f.x = Math.max(WORLD.wallL, Math.min(WORLD.wallR - f.w, f.x + (tx - f.x) * 0.3));
     f.facing = -side;
     f.y = foe.y + foe.h / 2 - f.h / 2;
     f.vx = 0;
@@ -671,12 +671,12 @@ export function updateFighter(f, input) {
   // walking stops at the world edges; a fighter knocked back on a stage with edgeDrop can go over the edge and fall
   const finaleFree = !!f.move?.finale && f.attackCooldown > 0;
   const edgeOpen = (WORLD.edgeDrop && f.hitstun > 0) || finaleFree;
-  if (f.x < 0 && !edgeOpen) {
-    f.x = 0;
+  if (f.x < WORLD.wallL && !edgeOpen) {
+    f.x = WORLD.wallL;
     f.vx = 0;
   }
-  if (f.x + f.w > WORLD.w && !edgeOpen) {
-    f.x = WORLD.w - f.w;
+  if (f.x + f.w > WORLD.wallR && !edgeOpen) {
+    f.x = WORLD.wallR - f.w;
     f.vx = 0;
   }
   const prevY = f.y;
