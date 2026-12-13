@@ -1,6 +1,6 @@
 import { useEffect, useRef } from "react";
 import { playMusic } from "../../game/audio/music";
-import { drawFighter, makeFighter } from "../../game/fighter";
+import { BODY_SCALE, drawFighter, makeFighter } from "../../game/fighter";
 import { burstAt, drawParticles, resetParticles, tickParticles } from "../../game/fx/particles";
 import { pickIntroLine } from "../../game/introLines";
 import { preloadFighter } from "../../game/sprites/animator";
@@ -8,8 +8,10 @@ import { STAGES } from "../../game/stages";
 import { STAGE_H, STAGE_W } from "../../game/types";
 
 // Versus intro, shown after the fighters and stage are picked and before the round's own "3, 2, 1".
-// The stage preview fills the screen with a big VS. P1 slams down on the left, taunts and says a line;
-// then P2 does the same on the right. Then the fight starts.
+// The stage preview is a movie screen in the middle of the frame: it runs a little past each fighter on both sides,
+// and its bottom edge sits at the fighters' hips, so they stand in front of it. A big VS sits over it. P1 slams down
+// on the left, taunts and says a line; then P2 does the same on the right. Then the screen grows out to the whole
+// frame, and the fight starts.
 const DISPLAY = "Bangers, Impact, sans-serif";
 const YELLOW = "hsl(52,100%,55%)";
 const PINK = "hsl(330,95%,62%)";
@@ -24,6 +26,10 @@ const TAUNT_LEN = 84;
 const TALK_DELAY = 20; // frames after landing before the line types out
 const TALK_LEN = 100; // frames the line stays up after it is typed
 const GAP = 130; // frames from P1 landing to P2 starting to fall
+const BOX_PAD = 64; // screen px the movie screen runs past each fighter's centre, on its outside
+const BOX_TOP = 72; // the screen's top edge, under the stage name bar
+const HIP_H = 52; // a full-size fighter's hips, feet up (about half of its 104 px figure); scaled by BODY_SCALE
+const GROW_LEN = 30; // frames the screen takes to grow from the box to the whole frame
 const SKIP_AFTER = 30; // skip input is ignored for the first half second
 const SKIP_CODES = ["Enter", "Space", "KeyF", "KeyJ", "KeyG", "KeyK"];
 
@@ -85,27 +91,76 @@ function step(s) {
     }
   }
   tickParticles();
+  // once P2 has said his line, the screen grows out to the whole frame, and the intro is over when it has
   const last = s.sides[1];
-  return last.landedAt !== null && s.t >= last.landedAt + TALK_DELAY + TALK_LEN + 24;
+  if (s.growAt === null && last.landedAt !== null && s.t >= last.landedAt + TALK_DELAY + TALK_LEN + 24) {
+    s.growAt = s.t;
+  }
+  if (s.growAt === null) {
+    return false;
+  }
+  const k = clamp01((s.t - s.growAt) / GROW_LEN);
+  s.grow = k * k * (3 - 2 * k); // ease in and out
+  return k >= 1;
 }
 
-const clamp01 = (v) => Math.max(0, Math.min(1, v));
-
-function drawCover(ctx, img) {
-  const k = Math.max(STAGE_W / img.naturalWidth, STAGE_H / img.naturalHeight);
-  const w = img.naturalWidth * k;
-  const h = img.naturalHeight * k;
-  ctx.drawImage(img, (STAGE_W - w) / 2, (STAGE_H - h) / 2, w, h);
+function clamp01(v) {
+  return Math.max(0, Math.min(1, v));
 }
 
-function drawVS(ctx, t) {
+// the screen's rectangle in frame px: from the box (the fighters' hips) to the whole frame, by s.grow
+function screenRect(s) {
+  // fighters are drawn zoomed around the frame's centre; the screen is placed in those same frame px
+  const zoomX = (x) => (x - STAGE_W / 2) * ZOOM + STAGE_W / 2;
+  const hipY = (side) => (FLOOR - HIP_H * (BODY_SCALE[side.id] ?? 1) - PIVOT_Y) * ZOOM + PIVOT_Y;
+  const left = zoomX(s.sides[0].cx) - BOX_PAD;
+  const right = zoomX(s.sides[1].cx) + BOX_PAD;
+  const bottom = (hipY(s.sides[0]) + hipY(s.sides[1])) / 2;
+  const box = { x: left, y: BOX_TOP, w: right - left, h: bottom - BOX_TOP };
+  const g = s.grow;
+  const lerp = (a, b) => a + (b - a) * g;
+  return { x: lerp(box.x, 0), y: lerp(box.y, 0), w: lerp(box.w, STAGE_W), h: lerp(box.h, STAGE_H), g };
+}
+
+// the stage preview, covering the screen rectangle r (cropped to fill it), with a frame while it is still a box
+function drawScreen(ctx, img, r) {
+  ctx.save();
+  ctx.beginPath();
+  ctx.rect(r.x, r.y, r.w, r.h);
+  ctx.clip();
+  ctx.fillStyle = "#07050c";
+  ctx.fillRect(r.x, r.y, r.w, r.h);
+  if (img.complete && img.naturalWidth) {
+    const k = Math.max(r.w / img.naturalWidth, r.h / img.naturalHeight);
+    const w = img.naturalWidth * k;
+    const h = img.naturalHeight * k;
+    ctx.drawImage(img, r.x + (r.w - w) / 2, r.y + (r.h - h) / 2, w, h);
+  }
+  ctx.fillStyle = "rgba(8,6,18,0.45)";
+  ctx.fillRect(r.x, r.y, r.w, r.h);
+  ctx.restore();
+  if (r.g < 1) {
+    // the movie screen's frame: an ink border with a yellow line inside it, fading out as the screen grows
+    ctx.save();
+    ctx.globalAlpha = 1 - r.g;
+    ctx.lineWidth = 6;
+    ctx.strokeStyle = "#0a0814";
+    ctx.strokeRect(r.x + 3, r.y + 3, r.w - 6, r.h - 6);
+    ctx.lineWidth = 2;
+    ctx.strokeStyle = YELLOW;
+    ctx.strokeRect(r.x + 9, r.y + 9, r.w - 18, r.h - 18);
+    ctx.restore();
+  }
+}
+
+function drawVS(ctx, t, fade) {
   // slams in big, then breathes
   const grow = t < 16 ? 2.6 - (t / 16) * 1.6 : 1;
   const pulse = t >= 80 ? 1 + 0.03 * Math.sin(t / 6) : 1;
   ctx.save();
   ctx.translate(STAGE_W / 2, STAGE_H / 2 - 10);
   ctx.scale(grow * pulse, grow * pulse);
-  ctx.globalAlpha = clamp01(t / 8);
+  ctx.globalAlpha = clamp01(t / 8) * fade;
   ctx.font = `230px ${DISPLAY}`;
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
@@ -208,12 +263,9 @@ function draw(ctx, s, img) {
   }
   ctx.fillStyle = "#07050c";
   ctx.fillRect(-20, -20, STAGE_W + 40, STAGE_H + 40);
-  if (img.complete && img.naturalWidth) {
-    drawCover(ctx, img);
-  }
-  ctx.fillStyle = "rgba(8,6,18,0.45)";
-  ctx.fillRect(0, 0, STAGE_W, STAGE_H);
-  drawVS(ctx, s.t);
+  const r = screenRect(s);
+  drawScreen(ctx, img, r);
+  drawVS(ctx, s.t, 1 - r.g);
   // the fighters, zoomed in around the centre
   ctx.save();
   ctx.translate(STAGE_W / 2, PIVOT_Y);
@@ -260,7 +312,7 @@ export function VersusIntro({ p1, p2, stageId, onDone }) {
     preloadFighter(p2);
     playMusic("intro");
     resetParticles();
-    const s = { t: 0, shake: 0, stageName: stage.name, sides: [makeSide(p1, 0), makeSide(p2, 1)] };
+    const s = { t: 0, shake: 0, stageName: stage.name, sides: [makeSide(p1, 0), makeSide(p2, 1)], growAt: null, grow: 0 };
 
     let done = false;
     let raf = 0;
