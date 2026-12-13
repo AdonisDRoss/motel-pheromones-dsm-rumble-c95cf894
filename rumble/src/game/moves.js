@@ -172,8 +172,9 @@ const HALVORSEN_SPECIALS = {
 const BUDDY_SPECIALS = {
   kick: { ...makeMove("spinKick", 5, 24, 14, 14, 7, 54, 54, 6, 0.5), vx: 6.4, vy: -8.4, spin: true },
   heavy: { ...makeMove("uppercut", 4, 10, 22, 12, 7.5, 46, 74, -14, 1.25), vx: 2.2, vy: -11.5 },
-  // Punk Rock 101 (↓→ + A): a guitar burst. The fist and chord come first, then the purple ring swells out from the guitar (punkRock101 sheet)
-  light: makeMove("punkRock101", 6, 14, 20, 8, 5.5, 60, 70, 10, 0.3),
+  // Punk Rock 101 (↓→ + A): a range attack. The fist and chord come first, then a purple ring leaves the guitar and swells as it flies (proj.grow).
+  // Anyone right beside him when it goes off is shoved back (proj.push: a burst of radius 80 around Buddy, no damage).
+  light: { ...makeMove("punkRock101", 6, 1, 22, 0, 0, 0, 0, 0, 0), proj: { anim: "punkRing", speed: 6.5, dmg: 8, kb: 5.5, life: 70, w: 40, h: 40, yOff: 22, grow: 0.5, hue: 285, push: { r: 80, kb: 4.5, dmg: 0 } } },
 };
 
 export const SPECIALS = { Dummy: DUMMY_SPECIALS, Halvorsen: HALVORSEN_SPECIALS, "Buddy Harley": BUDDY_SPECIALS, Zach: { light: { ...makeMove("special", 6, 1, 20, 0, 0, 0, 0, 0, 0), proj: { anim: "flame", speed: 7, dmg: 8, kb: 4, life: 70, w: 52, h: 44, yOff: 14 } }, kick: { ...makeMove("hairWhip", 9, 8, 20, 9, 5, 130, 52, 20, 0.2) }, heavy: { ...makeMove("stageDive", 6, 20, 22, 14, 7.5, 60, 50, 20, 0.5), vx: 7.2, vy: -7.5 } }, Bird: { light: { ...makeMove("micWhip", 9, 6, 18, 10, 5.5, 130, 40, 14, 0.3) }, heavy: { ...makeMove("cordSnag", 10, 6, 20, 6, -7, 155, 40, 16, 0) }, kick: { ...makeMove("stageDive", 6, 20, 22, 14, 7.5, 60, 50, 20, 0.5), vx: 7.2, vy: -7.5 } }, "Stan Lee": { light: { ...makeMove("blastBeat", 5, 14, 14, 13, 3.5, 62, 44, 16, 0.1) }, // Rolling Ruin: Stan crouches, tucks into a ball and bounces around the screen (projectile.ball, see projectiles.js).

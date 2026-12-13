@@ -63,7 +63,7 @@ const pickImg = typeof Image !== "undefined" ? new Image() : null;
 if (pickImg) {
   pickImg.src = pickArt;
 }
-const DRAWN = new Set(["hairWhip", "tomRing", "needles", "trophy", "hoop", "bassToss", "drumstick", "shockwave", "hat", "pick", "echo", "shirt", "inkGlob", "riffWave", "cigarette", "fireSpit", "sprayJet", "needleRain", "needleFlash"]);
+const DRAWN = new Set(["hairWhip", "tomRing", "needles", "trophy", "hoop", "bassToss", "drumstick", "shockwave", "hat", "pick", "echo", "shirt", "inkGlob", "riffWave", "cigarette", "fireSpit", "sprayJet", "needleRain", "needleFlash", "punkRing", "punkBurst"]);
 const drumstickImg = typeof Image !== "undefined" ? new Image() : null;
 if (drumstickImg) {
   drumstickImg.src = drumstickArt;
@@ -107,7 +107,14 @@ export function spawnProjectile(owner, spec) {
   }
   const dir = owner.facing;
   const floorY = owner.y + owner.h;
-  projectiles.push({ x: dir === 1 ? owner.x + owner.w : owner.x - spec.w, y: spec.floor ? floorY - spec.h : owner.y + spec.yOff, w: spec.w, h: spec.h, vx: dir * spec.speed, vy: spec.vy ?? 0, grav: spec.grav ?? 0, floorY, damage: spec.dmg, knockback: spec.kb, life: spec.life, age: 0, owner, spec, anim: spec.anim, ink: spec.ink, stitch: spec.stitch, snare: spec.snare, hue: spec.hue, fx: spec.fx, pierce: spec.pierce });
+  if (spec.push) {
+    // Punk Rock 101's shove: a short burst centred on Buddy. Everyone whose body is inside it is pushed back, once each (pierce + radial in updateProjectiles)
+    const r = spec.push.r;
+    const cx = owner.x + owner.w / 2;
+    const cy = owner.y + owner.h / 2;
+    projectiles.push({ x: cx - r, y: cy - r, w: r * 2, h: r * 2, vx: 0, vy: 0, grav: 0, floorY: 1e9, damage: spec.push.dmg ?? 0, knockback: spec.push.kb, life: 5, age: 0, owner, spec, anim: "punkBurst", pierce: true, radial: true });
+  }
+  projectiles.push({ x: dir === 1 ? owner.x + owner.w : owner.x - spec.w, y: spec.floor ? floorY - spec.h : owner.y + spec.yOff, w: spec.w, h: spec.h, vx: dir * spec.speed, vy: spec.vy ?? 0, grav: spec.grav ?? 0, floorY, damage: spec.dmg, knockback: spec.kb, life: spec.life, age: 0, owner, spec, anim: spec.anim, ink: spec.ink, stitch: spec.stitch, snare: spec.snare, hue: spec.hue, fx: spec.fx, pierce: spec.pierce, grow: spec.grow });
 }
 
 // Hew's finale bike (moves.js FINALE_BIKE): it rides in from the far side at floor level, toward the edge `dir` points at.
@@ -439,6 +446,13 @@ export function updateProjectiles(fighters, onHit, hurtboxOf) {
     }
     p.x += p.vx;
     p.age++;
+    if (p.grow) {
+      // Punk Rock 101's ring swells as it flies: the box grows from its middle, so the hitbox and the drawing grow together
+      p.w += p.grow;
+      p.h += p.grow;
+      p.x -= p.grow / 2;
+      p.y -= p.grow / 2;
+    }
     if (p.grav) {
       // lobbed (Amber's trophy): arcs down and shatters on the floor
       p.y += p.vy;
@@ -489,7 +503,8 @@ export function updateProjectiles(fighters, onHit, hurtboxOf) {
             p.hitFoes ??= new Set();
             if (!p.hitFoes.has(f)) {
               p.hitFoes.add(f);
-              const angle = p.vx > 0 ? -0.35 : Math.PI + 0.35;
+              // a radial burst (Punk Rock 101's shove) pushes each body away from Buddy's middle; otherwise the push follows the projectile's direction
+              const angle = p.radial ? (f.x + f.w / 2 >= p.owner.x + p.owner.w / 2 ? -0.35 : Math.PI + 0.35) : (p.vx > 0 ? -0.35 : Math.PI + 0.35);
               onHit(p.owner, f, { x: p.x, y: p.y, w: p.w, h: p.h, damage: p.damage, knockback: p.knockback, angle, owner: p.owner, spec: p.spec });
             }
             continue;
@@ -842,6 +857,35 @@ function drawNeedleFlash(ctx, p) {
   ctx.restore();
 }
 
+// Punk Rock 101: a purple sound ring. The flying ring swells (its w and h grow, see updateProjectiles); the burst at Buddy's body is the same
+// ring, starting small and spreading out while it fades (the push area)
+function drawPunkRing(ctx, p) {
+  const cx = p.x + p.w / 2;
+  const cy = p.y + p.h / 2;
+  const full = Math.min(p.w, p.h) / 2;
+  const t = Math.min(1, p.age / p.life);
+  const R = p.radial ? full * (0.3 + 0.7 * t) : full;
+  const fade = Math.max(0, 1 - t);
+  const hue = p.hue ?? 285;
+  ctx.save();
+  ctx.globalCompositeOperation = "lighter";
+  const glow = ctx.createRadialGradient(cx, cy, 0, cx, cy, R);
+  glow.addColorStop(0, `hsla(${hue},100%,80%,${0.35 * fade})`);
+  glow.addColorStop(1, `hsla(${hue},100%,60%,0)`);
+  ctx.fillStyle = glow;
+  ctx.beginPath();
+  ctx.arc(cx, cy, R, 0, Math.PI * 2);
+  ctx.fill();
+  for (let i = 0; i < 3; i++) {
+    ctx.strokeStyle = `hsla(${hue - i * 8},100%,${74 - i * 12}%,${0.85 * fade})`;
+    ctx.lineWidth = 5 - i * 1.4;
+    ctx.beginPath();
+    ctx.arc(cx, cy, R * (1 - i * 0.18), 0, Math.PI * 2);
+    ctx.stroke();
+  }
+  ctx.restore();
+}
+
 export function drawProjectiles(ctx, list = projectiles) {
   if (list === projectiles) {
     drawPuffs(ctx);
@@ -878,6 +922,10 @@ export function drawProjectiles(ctx, list = projectiles) {
     }
     if (p.anim === "hewMerchTee") {
       drawMerchTee(ctx, p);
+      continue;
+    }
+    if (p.anim === "punkRing" || p.anim === "punkBurst") {
+      drawPunkRing(ctx, p);
       continue;
     }
     const anim = DRAWN.has(p.anim) ? null : FIGHTER_ANIMS[p.owner.id]?.[p.anim];
