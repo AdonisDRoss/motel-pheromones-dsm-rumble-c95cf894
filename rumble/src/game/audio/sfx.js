@@ -13,6 +13,7 @@ import ann6 from "../../assets/audio/announcer/two.mp3";
 import ann7 from "../../assets/audio/announcer/one.mp3";
 import ann8 from "../../assets/audio/announcer/winner.mp3";
 import ann9 from "../../assets/audio/announcer/the-winner.mp3";
+import annHolyShit from "../../assets/audio/announcer/holy-shit.mp3";
 import grunt01 from "../../assets/audio/grunts/grunt_01.mp3";
 import grunt02 from "../../assets/audio/grunts/grunt_02.mp3";
 import grunt03 from "../../assets/audio/grunts/grunt_03.mp3";
@@ -69,12 +70,13 @@ import fxSuper from "../../assets/audio/fx/super.mp3";
 import fxJump from "../../assets/audio/fx/jump.mp3";
 import fxLand from "../../assets/audio/fx/land.mp3";
 import fxBlock from "../../assets/audio/fx/block.mp3";
+import fxDoorBreak from "../../assets/audio/fx/door-break.mp3";
 
 // Sound effects and announcer, played by a Web Audio engine running at 44.1 kHz (the rate
 // every clip and song is at) next to the music's own <audio> element.
 
 // announcer clips in use (the rest of the pack sits in assets/audio/announcer/, unused)
-const ANNOUNCER = { "player-one": ann0, "player-two": ann1, "prepare-yourself": ann2, "final-round": ann3, "fight": ann4, "three": ann5, "two": ann6, "one": ann7, "winner": ann8, "the-winner": ann9 };
+const ANNOUNCER = { "player-one": ann0, "player-two": ann1, "prepare-yourself": ann2, "final-round": ann3, "fight": ann4, "three": ann5, "two": ann6, "one": ann7, "winner": ann8, "the-winner": ann9, "holy-shit": annHolyShit };
 const ROUND = { 1: round1Call, 2: round2Call, 3: round3Call };
 // fighter grunt clips; their loudness is already leveled in the files. "01"-"24" are the male voices,
 // "f01"-"f07" the female ones
@@ -101,7 +103,7 @@ const ULTS = { dummy: ultDummy, zach: ultZach, hew: ultHew, donny: ultDonny, jt:
 const ULT_BY_FIGHTER = { Dummy: "dummy", Zach: "zach", Hew: "hew", Donny: "donny", JT: "jt", Jackson: "jackson", Greg: "greg", Johnny: "johnny", Amber: "amber", Bird: "bird", Halvorsen: "halvorsen" };
 // fighting sound effects (synthesised, see scratchpad/sfx/make_sfx.py): swings as an attack starts, impacts when it lands,
 // plus jumps, landings, grabs, throws, specials, supers and blocks. Each keeps its synth as the fallback
-const FX = { "swing-light": fxSwingLight, "swing-heavy": fxSwingHeavy, "swing-kick": fxSwingKick, "punch-light": fxPunchLight, "punch-heavy": fxPunchHeavy, kick: fxKick, grab: fxGrab, throw: fxThrow, special: fxSpecial, super: fxSuper, jump: fxJump, land: fxLand, block: fxBlock };
+const FX = { "swing-light": fxSwingLight, "swing-heavy": fxSwingHeavy, "swing-kick": fxSwingKick, "punch-light": fxPunchLight, "punch-heavy": fxPunchHeavy, kick: fxKick, grab: fxGrab, throw: fxThrow, special: fxSpecial, super: fxSuper, jump: fxJump, land: fxLand, block: fxBlock, "door-break": fxDoorBreak };
 // recorded clips: name -> [url, gain]
 const CLIPS = { ko: [koSample, 1.4], ...Object.fromEntries(Object.entries(ROUND).map(([n, u]) => ["round" + n, [u, 1.3]])), ...Object.fromEntries(Object.entries(ANNOUNCER).map(([n, u]) => ["ann:" + n, [u, 1.6]])), ...Object.fromEntries(Object.entries(GRUNTS).map(([n, u]) => ["grunt:" + n, [u, 1]])), ...Object.fromEntries(Object.entries(ULTS).map(([n, u]) => ["ult:" + n, [u, 1]])), ...Object.fromEntries(Object.entries(FX).map(([n, u]) => ["fx:" + n, [u, 1]])) };
 
@@ -398,6 +400,8 @@ export function sfxImpact(e) {
 export const sfxKO = () => playClip("ko", "koSynth");
 // one announcer line by name ("player-one", "prepare-yourself", "three", "winner", ...)
 export const sfxAnnounce = (name) => playClip("ann:" + name);
+// a studio door splintering (the wood break)
+export const sfxDoorBreak = () => playClip("fx:door-break");
 // round number 1..3; round 3 doubles as the final round until a "final round" clip exists
 export const sfxRoundCall = (n) => playClip("round" + Math.min(3, n));
 

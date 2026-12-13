@@ -1,6 +1,7 @@
-// Two-part stages. A fighter knocked through a studio door switches the fight to the outside half of the stage;
-// a fighter who goes off the outside's left edge (knocked or walking) is sent back in. Only fighters count:
-// a hit or a projectile that runs off screen does not switch anything.
+// Two-part stages. A special, or a grab that throws or slams a fighter into the studio's door, breaks the door: it
+// cracks, then opens, and the fight moves to the church lot. A plain knock into a shut door does nothing. An open door
+// is a straight pass for any knock. A fighter who goes off the lot's left edge (knocked or walking) is sent back in.
+// Only fighters count: a hit or a projectile that runs off screen does not switch anything.
 import { setStage, WORLD } from "./stages/current";
 import { CRESTWOOD_STAGE, DOOR_EDGE_X, crestwoodDoor } from "./stages/Stage_09_Crestwood";
 import { CRESTWOOD_OUTSIDE_STAGE } from "./stages/Stage_10_CrestwoodOutside";
@@ -15,13 +16,18 @@ const COOL_FRAMES = 60;
 // fighters land on the floor line in either half
 const FLOOR_TOP = STAGE_H - 80;
 
-let pending = null; // { pair, fighter, t }: a fighter is going through a closed door
+let pending = null; // { pair, fighter, t }: a fighter has broken the closed door and is going through
 let cool = 0;
+let brokeThisRound = false;
+
+// tickBreakout's return value on the first door break of a round (the game plays its slow-motion replay then)
+export const FIRST_BREAK = "first-break";
 
 // the round starts in the studio with the door shut
 export function resetBreakout() {
   pending = null;
   cool = 0;
+  brokeThisRound = false;
   for (const pair of PAIRS) {
     pair.door.frame = 0;
     if (WORLD.id === pair.outside.id) {
@@ -37,6 +43,7 @@ function place(f, x) {
   f.vy = 0;
   f.onGround = true;
   f.hitstun = 0;
+  f.breakHit = false;
   f.invuln = Math.max(f.invuln, 20);
 }
 
@@ -47,52 +54,64 @@ function switchTo(def, fighter, x) {
   place(fighter, x);
 }
 
-// called once per frame of play: fighters are the two active fighters, inputs their button state this frame
+// called once per frame of play: fighters are the two active fighters, inputs their button state this frame.
+// Returns FIRST_BREAK on the frame the round's first door break starts, otherwise null.
 export function tickBreakout(fighters, inputs) {
   if (cool > 0) {
     cool--;
   }
-  for (const pair of PAIRS) {
-    if (pending && pending.pair === pair) {
-      pending.t++;
-      if (pending.t === DOOR_OPEN_AT) {
-        pair.door.frame = 1;
-      }
-      if (pending.t === DOOR_OPEN_AT + 12) {
-        pair.door.frame = 2;
-      }
-      if (pending.t >= DOOR_SWITCH_AT) {
-        const f = pending.fighter;
-        pending = null;
-        switchTo(pair.outside, f, 150);
-      }
-      return;
+  if (pending) {
+    pending.t++;
+    if (pending.t === DOOR_OPEN_AT) {
+      pending.pair.door.frame = 1;
     }
+    if (pending.t === DOOR_OPEN_AT + 12) {
+      pending.pair.door.frame = 2;
+    }
+    if (pending.t >= DOOR_SWITCH_AT) {
+      const f = pending.fighter;
+      pending = null;
+      switchTo(CRESTWOOD_OUTSIDE_STAGE, f, 150);
+    }
+    return null;
   }
   if (cool > 0) {
-    return;
+    return null;
   }
   for (let i = 0; i < fighters.length; i++) {
     const f = fighters[i];
     if (!f || f.ko || f.carriedBy || f.slamBy || f.ballT > 0) {
       continue;
     }
+    // breakHit: this fighter was hit by a special or thrown/slammed (set in fighter.js); it lasts while they're in hitstun
+    if (f.hitstun <= 0) {
+      f.breakHit = false;
+    }
     const pressingLeft = !!inputs?.[i]?.left;
     for (const pair of PAIRS) {
-      if (WORLD.id === pair.inside.id && f.hitstun > 0 && f.vx < 0 && f.x <= pair.doorEdge + 12) {
+      const inZone = f.x <= pair.doorEdge + 12;
+      if (WORLD.id === pair.inside.id && f.hitstun > 0 && f.vx < 0 && inZone) {
         if (pair.door.frame === 2) {
-          // the door is already open this round: straight through
+          // the door is already open this round: any knock goes straight through
           switchTo(pair.outside, f, 150);
-        } else {
+          return null;
+        }
+        if (f.breakHit) {
           pending = { pair, fighter: f, t: 0 };
           pair.door.frame = 0;
+          f.breakHit = false;
+          if (brokeThisRound) {
+            return null;
+          }
+          brokeThisRound = true;
+          return FIRST_BREAK;
         }
-        return;
       }
       if (WORLD.id === pair.outside.id && f.x <= 0 && (f.hitstun > 0 || pressingLeft)) {
         switchTo(pair.inside, f, 100);
-        return;
+        return null;
       }
     }
   }
+  return null;
 }

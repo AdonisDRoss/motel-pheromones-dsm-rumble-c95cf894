@@ -4,7 +4,7 @@ import { MobileGamepad } from "./MobileGamepad";
 import { isGamepadConnected, onGamepadChange } from "../../game/gamepad";
 import { makeAiBrain, tickAi } from "../../game/ai";
 import { DifficultyPicker } from "./OptionsScreen";
-import { isMuted, setMuted, sfxBell, sfxGrunt, sfxImpact, sfxJump, sfxAnnounce, sfxKO, sfxLand, sfxRoundCall, sfxMeterFull, sfxSpecial, sfxSuper, sfxSwing, sfxTag, sfxUltimate, unlockAudio } from "../../game/audio/sfx";
+import { isMuted, setMuted, sfxBell, sfxDoorBreak, sfxGrunt, sfxImpact, sfxJump, sfxAnnounce, sfxKO, sfxLand, sfxRoundCall, sfxMeterFull, sfxSpecial, sfxSuper, sfxSwing, sfxTag, sfxUltimate, unlockAudio } from "../../game/audio/sfx";
 import { drawBeams, resetBeams, snapshotBeams, updateBeams } from "../../game/beams";
 import { playMusic, setMusicDuck, setMusicRate } from "../../game/audio/music";
 import { applyCamera, focusCamera, makeCamera, minZoomFor, tickCamera } from "../../game/camera";
@@ -12,7 +12,7 @@ import { attachDebugHotkey, isDebug, onDebugChange, toggleDebug } from "../../ga
 import { clearAllHandlers, emitHit, onBounce, onHit, onJump, onLand, onMeterFull, onSwing, onTag, onUltimate } from "../../game/events";
 import { FIGHTER_COLORS, ULT_BANNER_FRAMES, applyHit, drawFighter, getActiveHitbox, getHurtbox, rectsOverlap, updateFighter } from "../../game/fighter";
 import { tickEgoDrain } from "../../game/egoDrain";
-import { resetBreakout, tickBreakout } from "../../game/breakout";
+import { FIRST_BREAK, resetBreakout, tickBreakout } from "../../game/breakout";
 import { tickOpenMic } from "../../game/openMic";
 import { tickCrashTest } from "../../game/crashTest";
 import { consumeHitstop, freeze, resetHitstop } from "../../game/fx/hitstop";
@@ -357,6 +357,7 @@ export function GameCanvas({ p1Roster = ["JT", "Hew", "Donny"], p2Roster = ["Jac
     let skipTap = false;
     const REC_MAX = 300; // 5 seconds of recorded frames for the replay
     const REPLAY_LEAD = 150; // how much fight to show before the KO hit
+    const BREAK_LEAD = 90; // how much fight to show before a door break (1.5 s)
     const rec = [];
     const EMPTY_INPUT = makeInputState();
     const anyPressed = (i) => i.attackPressed || i.lightPressed || i.heavyPressed || i.kickPressed || i.grabPressed || i.superPressed || i.tagPressed;
@@ -470,21 +471,40 @@ export function GameCanvas({ p1Roster = ["JT", "Hew", "Donny"], p2Roster = ["Jac
     const startReplay = () => {
       const koAt = rec.length - koSeq.n - 1;
       const from = Math.max(0, koAt - REPLAY_LEAD);
-      replay = { frames: rec.slice(from), koAt: koAt - from, cursor: 0, hold: 0, n: 0 };
+      // full speed up to the knockout, then slow motion for the hit and the fall; then the victory
+      replay = { frames: rec.slice(from), koAt: koAt - from, slowAt: koAt - from - 12, cursor: 0, hold: 0, n: 0, after: "victory" };
+      phase = "replay";
+      setMusicDuck(0.45);
+    };
+    // the round's first door break: a skippable slow-motion replay of the hit that broke it, then the fight carries on
+    const startBreakReplay = () => {
+      const at = rec.length - 1;
+      const from = Math.max(0, at - BREAK_LEAD);
+      if (at - from < 6) {
+        return;
+      }
+      replay = { frames: rec.slice(from), koAt: at - from, slowAt: at - from - 30, cursor: 0, hold: 0, n: 0, after: "play" };
       phase = "replay";
       setMusicDuck(0.45);
     };
     const replayStep = (skip) => {
       replay.n++;
-      // full speed up to the knockout, then slow motion for the hit and the fall
-      replay.cursor += replay.cursor < replay.koAt - 12 ? 1 : 0.4;
+      // full speed up to the slow-motion point, then slow motion into the hit
+      replay.cursor += replay.cursor < replay.slowAt ? 1 : 0.4;
       if (replay.cursor >= replay.frames.length - 1) {
         replay.cursor = replay.frames.length - 1;
         replay.hold++;
       }
       if (replay.hold > 40 || skip && replay.n > 20) {
+        const after = replay.after;
         replay = null;
-        startVictory(winner);
+        if (after === "play") {
+          phase = "play";
+          setMusicDuck(1);
+          setMusicRate(1);
+        } else {
+          startVictory(winner);
+        }
       }
     };
     const startVictory = (side) => {
@@ -680,7 +700,7 @@ export function GameCanvas({ p1Roster = ["JT", "Hew", "Donny"], p2Roster = ["Jac
       ctx.font = "bold 30px Bangers, Impact, sans-serif";
       ctx.fillStyle = "#fff";
       ctx.fillText("REPLAY", rx + 18, 25);
-      if (replay.cursor >= replay.koAt - 12) {
+      if (replay.cursor >= replay.slowAt) {
         ctx.fillStyle = "hsl(48,100%,60%)";
         ctx.fillText("SLOW-MO", rx + 130, 25);
       }
@@ -1048,8 +1068,12 @@ export function GameCanvas({ p1Roster = ["JT", "Hew", "Donny"], p2Roster = ["Jac
         }
       }
       tickMeters([...teamP1.fighters, ...teamP2.fighters]);
-      // a knockback through the studio door (or off the lot's left edge) switches the fight to the other half of the stage
-      tickBreakout([p1Active, p2Active], [i1, i2]);
+      // a special or a throw into the studio door breaks it, and the lot's left edge sends fighters back in (breakout.js)
+      if (tickBreakout([p1Active, p2Active], [i1, i2]) === FIRST_BREAK) {
+        sfxDoorBreak();
+        sfxAnnounce("holy-shit");
+        startBreakReplay();
+      }
       const hazardHits = hazardsOnRef.current ? tickHazards(hazards, [p1Active, p2Active]) : [];
       for (const h of hazardHits) {
         emitHit({ x: h.x, y: h.y, weight: h.fighter.hp <= 0 ? "ko" : h.weight ?? "jab", victim: h.fighter.id });

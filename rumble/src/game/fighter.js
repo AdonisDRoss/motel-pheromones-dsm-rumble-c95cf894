@@ -126,6 +126,8 @@ function landToss(f, carrier, toss, behind) {
   f.vx = carrier.facing * toss.vx * (behind ? -1 : 1);
   f.vy = toss.vy;
   f.hitstun = toss.stun;
+  // a throw or a slam sends them into the studio door (breakout.js)
+  f.breakHit = true;
   f.invuln = 10;
   f.flashTimer = 6;
   f.flashStage = "white";
@@ -950,6 +952,8 @@ export function applyHit(target, hb) {
     hb.owner.moveHit = true;
   }
   target.hitstun = Math.min(40, 10 + Math.floor(target.damage / 6));
+  // a special (or an ultimate) that lands can break the studio door (breakout.js)
+  target.breakHit = hb.owner.hitFx === "special" || hb.owner.hitFx === "ult";
   target.onGround = false;
   target.invuln = Math.max(target.invuln, 8);
   if (hb.spec?.bike) {
