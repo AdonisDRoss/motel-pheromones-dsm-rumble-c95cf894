@@ -4,6 +4,7 @@
 import { applyHit, rectsOverlap } from "./fighter";
 import { burstAt } from "./fx/particles";
 import { pace } from "./hazardPace";
+import { markGround, markOverhead } from "./hazardZones";
 import fireArt from "../assets/stages/basement-fire.webp";
 import djArt from "../assets/stages/dj-table.webp";
 import recordArt from "../assets/stages/dj-record.webp";
@@ -68,6 +69,12 @@ export function makeBasementHazards() {
 }
 
 function hitFighters(hb, fighters, out, kind, angle) {
+  // the CPU's danger zone (hazardZones.js): the record is thrown through the air, the fire and the cable are on the floor
+  if (kind === "record") {
+    markOverhead(hb.x, hb.y, hb.w, hb.h);
+  } else {
+    markGround(hb.x, hb.y, hb.w, hb.h);
+  }
   for (const f of fighters) {
     if (f.ko || f.invuln > 0 || f.hitstun > 0) {
       continue;

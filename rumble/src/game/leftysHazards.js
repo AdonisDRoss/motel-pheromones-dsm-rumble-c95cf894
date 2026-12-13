@@ -8,6 +8,7 @@
 import { applyHit, getActiveHitbox, rectsOverlap } from "./fighter";
 import { burstAt } from "./fx/particles";
 import { pace } from "./hazardPace";
+import { markGround } from "./hazardZones";
 import { addTrauma } from "./fx/shake";
 import { PLATFORMS, PLATFORM_INDEX } from "./stages/current";
 import { STAGE_W } from "./types";
@@ -81,6 +82,8 @@ function warnMark(ctx, x, y, t) {
 // hit every fighter overlapping box once per hazard swing; returns true if anyone got hit
 function hitFighters(hz, box, fighters, out, spec) {
   let any = false;
+  // the CPU's danger zone while this hazard is live (hazardZones.js)
+  markGround(box.x, box.y, box.w, box.h);
   for (const f of fighters) {
     if (f.ko || f.invuln > 0 || hz.hit.includes(f)) {
       continue;

@@ -10,6 +10,7 @@ import { applyHit, rectsOverlap } from "./fighter";
 import { burstAt } from "./fx/particles";
 import { addTrauma } from "./fx/shake";
 import { pace } from "./hazardPace";
+import { markGround } from "./hazardZones";
 import { STAGE_H, STAGE_W } from "./types";
 import { STUDIO_ROOM_W } from "./stages/Stage_09_Crestwood";
 import cymbalArt from "../assets/stages/crestwood-haz-cymbal.webp";
@@ -87,6 +88,7 @@ const CAR_REST = CAR_EVERY - CAR_WARN - CAR_DRIVE;
 
 // one hit per swing, the way the other stages' hazards hit
 function hitOnce(hz, box, fighters, out, spec) {
+  markGround(box.x, box.y, box.w, box.h); // the CPU's danger zone while it is live (hazardZones.js)
   for (const f of fighters) {
     if (f.ko || f.invuln > 0 || hz.hit.includes(f)) {
       continue;
@@ -103,6 +105,7 @@ function hitOnce(hz, box, fighters, out, spec) {
 
 // the live cable hits whoever is over it each frame they are not already in hitstun, like the wire on the other stages
 function hitRepeat(box, fighters, out, kind, dmg) {
+  markGround(box.x, box.y, box.w, box.h); // the live cable and the passing car (hazardZones.js)
   for (const f of fighters) {
     if (f.ko || f.invuln > 0 || f.hitstun > 0) {
       continue;

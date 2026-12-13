@@ -6,6 +6,7 @@ import skaterArt from "../assets/stages/coop-skater.webp";
 import wipeArt from "../assets/stages/coop-wipeout.webp";
 import { COOP_FLOOR, coopAt } from "./stages/Stage_04_ChickenCoop";
 import { pace } from "./hazardPace";
+import { markGround } from "./hazardZones";
 
 const load = (src) => {
   if (typeof Image === "undefined") {
@@ -161,6 +162,7 @@ export function tickCoopHazards(list, fighters) {
   }
   if (hz.phase === "descend" || hz.phase === "ride") {
     const box = skaterBox(hz);
+    markGround(box.x, box.y, box.w, box.h); // the CPU keeps out of his way (hazardZones.js)
     for (const f of fighters) {
       if (f.ko) {
         continue;

@@ -6,6 +6,7 @@ import rideArt from "../assets/stages/bridge-skater.webp";
 import wipeArt from "../assets/stages/bridge-wipeout.webp";
 import { BRIDGE_FLOOR, DECK_L, DECK_R } from "./stages/Stage_06_Bridge";
 import { pace } from "./hazardPace";
+import { markGround } from "./hazardZones";
 
 const load = (src) => {
   if (typeof Image === "undefined") {
@@ -98,6 +99,7 @@ export function tickBridgeHazards(list, fighters) {
   }
   if (hz.phase === "ride") {
     const box = cyclistBox(hz);
+    markGround(box.x, box.y, box.w, box.h); // the CPU keeps out of his path (hazardZones.js)
     for (const f of fighters) {
       if (f.ko) {
         continue;

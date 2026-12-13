@@ -12,6 +12,7 @@
 // fridge-* (the drinks and food, cut from the drinks and food sheet; fridge-water is also the bartender's water bottle),
 // sludge-drip and sludge-splash (cut from the sludge sheet; the puddles are drawn in code, flat on the floor), pawn-sword (cut from the sword sheet).
 import { applyHit, rectsOverlap } from "./fighter";
+import { markGround } from "./hazardZones";
 import { burstAt } from "./fx/particles";
 import { addTrauma } from "./fx/shake";
 import { pace } from "./hazardPace";
@@ -179,6 +180,7 @@ const SWORD_DMG = 10;
 
 // one hit per swing. Knocks the fighter away from the hazard's centre.
 function hitOnce(hz, box, fighters, out, dmg, kb) {
+  markGround(box.x, box.y, box.w, box.h); // the CPU's danger zone while it is live (hazardZones.js)
   const cx = box.x + box.w / 2;
   for (const f of fighters) {
     if (f.ko || f.invuln > 0 || hz.hit.includes(f)) {
@@ -396,6 +398,7 @@ function tickPools(pools, fighters, active) {
     }
     // the pool's footprint on the floor, against the fighter's feet
     const box = { x: p.x - p.w * 0.42, y: floorLineY() - p.h * 0.5, w: p.w * 0.84, h: p.h * 0.5 };
+    markGround(box.x, box.y, box.w, box.h); // a puddle sticks a fighter who steps in: the CPU keeps out (hazardZones.js)
     for (const f of fighters) {
       // only a fighter standing on the floor steps in; one who jumps over the pool does not
       const inside = !f.ko && f.y + f.h >= floorLineY() - 2 && rectsOverlap(box.x, box.y, box.w, box.h, f.x + 6, f.y + f.h - 10, f.w - 12, 10);

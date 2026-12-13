@@ -3,6 +3,7 @@
 //   a water (a quarter of the time) heals. Like the bar's spilled drinks, only a touch while an item is still airborne counts, and it lies on the floor for a while after.
 // - an exposed ceiling wire hangs from the steel truss and sparks at its tip. The art is the four-frame strip in skywalk-haz-wire.webp: frames 0-2 spark, frame 3 is the dead wire.
 import { applyHit, rectsOverlap } from "./fighter";
+import { markGround, markOverhead } from "./hazardZones";
 import { burstAt } from "./fx/particles";
 import { pace } from "./hazardPace";
 import { STAGE_H } from "./types";
@@ -135,6 +136,7 @@ function spawnItem(hz) {
 
 // one hit per item, knocking the fighter away from the item's centre (as the bar's spilled items do)
 function hitOnce(it, box, fighters, out, dmg, kb) {
+  markGround(box.x, box.y, box.w, box.h); // the CPU's danger zone while the item is live (hazardZones.js)
   const cx = box.x + box.w / 2;
   for (const f of fighters) {
     if (f.ko || f.invuln > 0 || it.hit.includes(f)) {
@@ -246,6 +248,7 @@ function drawVend(ctx, hz) {
 
 // one touch per tick, as the other shocks do: the fighter's hitstun and invuln stop it from being hit again straight away
 function tryHit(hb, fighters, out) {
+  markOverhead(hb.x, hb.y, hb.w, hb.h); // the ceiling wire's spark: it reaches fighters in the air (hazardZones.js)
   for (const f of fighters) {
     if (!(f.ko || f.invuln > 0 || f.hitstun > 0)) {
       if (rectsOverlap(hb.x, hb.y, hb.w, hb.h, f.x + 4, f.y + 6, f.w - 8, f.h - 8)) {

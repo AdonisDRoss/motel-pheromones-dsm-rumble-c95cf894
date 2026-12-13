@@ -5,6 +5,8 @@ import pressArt from "../assets/stages/lmnop-press.webp";
 import inkArt from "../assets/stages/lmnop-ink.webp";
 import { LMNOP_DRYER, LMNOP_PRESS } from "./stages/Stage_03_Lmnop";
 import { pace } from "./hazardPace";
+import { markGround, markOverhead } from "./hazardZones";
+import { STAGE_H } from "./types";
 
 const load = (src) => {
   if (typeof Image === "undefined") {
@@ -51,6 +53,11 @@ function hazardHit(f, hz, dmg, kb, upward, out, weight, ink) {
 function tickPress(hz, list, fighters, out) {
   hz.t--;
   if (hz.t > 0) {
+    // the press's zone while its arms swing and while it comes down (hazardZones.js)
+    if (hz.phase === "index" || hz.phase === "stroke") {
+      const h = (hz.phase === "index" ? 80 : 120) * PS;
+      markGround(hz.x - PRESS_REACH, hz.footY - h, 2 * PRESS_REACH, h);
+    }
     if (hz.phase === "index") {
       // arms swinging round: shove anyone standing in the press zone
       for (const f of fighters) {
@@ -81,6 +88,11 @@ function tickPress(hz, list, fighters, out) {
 
 function tickDryer(hz, fighters, out) {
   hz.t--;
+  // the lamp's column is a hazard from its warning to the end of its burst, for anyone under it or in the air (hazardZones.js)
+  if (hz.phase === "warn" || hz.phase === "on") {
+    markGround(hz.x - hz.w / 2, 0, hz.w, STAGE_H);
+    markOverhead(hz.x - hz.w / 2, 0, hz.w, STAGE_H);
+  }
   if (hz.phase === "on") {
     hz.tick++;
     if (hz.tick % 30 === 1) {
