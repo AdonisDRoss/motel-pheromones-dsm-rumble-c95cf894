@@ -6,6 +6,7 @@ import versusIntro from "../../assets/audio/versus-intro.mp3";
 import lastCoinStanding from "../../assets/audio/last-coin-standing.mp3";
 import leftysCecil from "../../assets/audio/leftys-cecil.mp3";
 import donnySwagger from "../../assets/audio/donny-swagger.mp3";
+import jacksonBossfight from "../../assets/audio/jackson-bossfight.mp3";
 import oneFinalHit from "../../assets/audio/one-final-hit.mp3";
 import skateShedSlam from "../../assets/audio/skate-shed-slam.mp3";
 import victoryAtDaybreak from "../../assets/audio/victory-at-daybreak.mp3";
@@ -25,8 +26,8 @@ const TRACKS = {
   leftysInside: { url: leftysCecil, volume: 0.42 },
   // Donny's bar (Lefty's inside): "Swagger". Its master runs about 1 dB hotter than the Cecil one, so the volume is set lower to match
   donny: { url: donnySwagger, volume: 0.37 },
-  // Jackson's stage (the Skywalk): the same "Swagger" master as Donny's bar, given again for this stage
-  jackson: { url: donnySwagger, volume: 0.37 },
+  // Jackson's stage (the Skywalk): "Bossfight". Its master runs about 4.5 dB hotter than the others, so the volume is set much lower to match
+  jackson: { url: jacksonBossfight, volume: 0.22 },
   // LMNOP warehouse ("One Final Hit", count-in trimmed off)
   lmnop: { url: oneFinalHit, volume: 0.42 },
   coop: { url: skateShedSlam, volume: 0.42 },
