@@ -4,7 +4,7 @@
 //           - a live cable on the floor by the amps sparks, then stays live
 //  lot:     - a car crosses the lot at road level, one pass every 15 seconds, knocking whoever is in its way. The passes alternate:
 //             right to left, then left to right, and so on
-//             (a placeholder drawn in code until the car sprite is wired: see drawCar)
+//             (the car is the alley sedan sprite: see drawCar)
 // Sizes are set in world px: props are a third to six tenths of a fighter (a standing fighter is about 122 px).
 import { applyHit, rectsOverlap } from "./fighter";
 import { burstAt } from "./fx/particles";
@@ -15,6 +15,7 @@ import { STUDIO_ROOM_W } from "./stages/Stage_09_Crestwood";
 import cymbalArt from "../assets/stages/crestwood-haz-cymbal.webp";
 import micArt from "../assets/stages/crestwood-haz-micstand.webp";
 import cableArt from "../assets/stages/crestwood-haz-cable.webp";
+import carArt from "../assets/stages/alley-sedan.webp";
 
 const FLOOR_TOP = STAGE_H - 80;
 
@@ -30,6 +31,7 @@ const ART = {
   cymbal: load(cymbalArt),
   mic: load(micArt),
   cable: load(cableArt),
+  car: load(carArt),
 };
 const ready = (im) => im && im.complete && im.naturalWidth;
 
@@ -47,7 +49,7 @@ const MIC_PLATE = { x: 33, y: 201, r: 39 }; // the base plate's centre and half-
 const MIC_BOOM = 289; // sheet px from the base plate's centre to the mic's top
 const CABLE_W = Math.round(PLAYER_H * 0.35); // live cable coil: lies along the floor, about a third of a fighter long
 const CAR_W = 170; // a car in side view: about one and a half fighters long
-const CAR_H = 76; // about six tenths of a fighter tall, wheels on the road
+const CAR_H = Math.round(CAR_W * (119 / 420)); // the sedan sprite's own shape (alley-sedan.webp is 420 x 119): wheels on the road
 
 const CYMBAL_CYCLE = pace(600);
 const CYMBAL_WARN = 40;
@@ -391,8 +393,8 @@ function drawCable(ctx, hz) {
   }
 }
 
-// PLACEHOLDER: the car is drawn in code (a dark side-view car, wheels on the road, headlights to the left) until the
-// car sprite is wired. Replace the body of this function with drawImage(ART.car, hz.x, FLOOR_TOP - CAR_H, CAR_W, CAR_H).
+// the car is the alley sedan sprite (side view, its headlights on the left, so it drives left as drawn). Until that image has
+// loaded, the code-drawn car below stands in: a dark side-view car, wheels on the road, headlights to the left.
 function drawCar(ctx, hz) {
   if (hz.state === "off") {
     return;
@@ -405,6 +407,18 @@ function drawCar(ctx, hz) {
   const y = FLOOR_TOP - CAR_H;
   const w = CAR_W;
   const h = CAR_H;
+  if (ready(ART.car)) {
+    ctx.save();
+    if (hz.dir > 0) {
+      // driving the other way: turned round, so the headlights still lead
+      ctx.translate(x + w / 2, 0);
+      ctx.scale(-1, 1);
+      ctx.translate(-(x + w / 2), 0);
+    }
+    ctx.drawImage(ART.car, x, y, w, h);
+    ctx.restore();
+    return;
+  }
   ctx.save();
   if (hz.dir > 0) {
     // driving the other way: the same side view turned round, so the headlight still leads
