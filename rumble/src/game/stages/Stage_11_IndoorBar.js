@@ -99,6 +99,9 @@ function drawDoor(ctx, frame) {
 const CROWD_FRAMES = 4;
 const CROWD_FEET_ROW = 124;
 const CROWD_FRAME_MS = { smokers: 220, cups: 140 };
+// both groups stand a little bigger than their sheets, and their feet sit a little up the floor, toward the bar
+const CROWD_K = 1.12;
+const CROWD_LIFT = 10;
 
 // the smoker sheet, with the fence post behind the smoker girl cut out. It is made once, from the loaded sheet, on an offscreen
 // canvas (the basement's crowd uses the sheet as it is). Frame-local px: the top rail is right of her elbow and above y 76, the
@@ -142,7 +145,9 @@ function drawCrowd(ctx, src, ms, x, now) {
   const h = src.naturalHeight || src.height;
   const cw = w / CROWD_FRAMES;
   const frame = Math.floor(now / ms) % CROWD_FRAMES;
-  ctx.drawImage(src, frame * cw, 0, cw, h, x, ROOM_FLOOR_TOP - CROWD_FEET_ROW, cw, h);
+  const dw = cw * CROWD_K;
+  const dh = h * CROWD_K;
+  ctx.drawImage(src, frame * cw, 0, cw, h, x, ROOM_FLOOR_TOP - CROWD_LIFT - CROWD_FEET_ROW * CROWD_K, dw, dh);
 }
 
 function draw(ctx) {
@@ -167,7 +172,7 @@ function draw(ctx) {
     drawCrowd(ctx, smokersCut, CROWD_FRAME_MS.smokers, WALLS.l + 6, now);
   }
   if (cups.ready.ok) {
-    const cw = cups.img.naturalWidth / CROWD_FRAMES;
+    const cw = (cups.img.naturalWidth / CROWD_FRAMES) * CROWD_K;
     drawCrowd(ctx, cups.img, CROWD_FRAME_MS.cups, WALLS.r - cw - 6, now);
   }
   // the smoke and sparks of a door that has just broken, over everything
