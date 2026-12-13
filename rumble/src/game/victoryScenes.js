@@ -13,6 +13,7 @@ import roomJtStudio from "../assets/victory/room-jt-studio.webp";
 import roomDonnyBar from "../assets/victory/room-donny-bar.webp";
 import roomHalvorsenOffice from "../assets/victory/room-halvorsen-office.webp";
 import roomJacksonHallway from "../assets/victory/room-jackson-hallway.webp";
+import roomBuddyDiner from "../assets/victory/room-buddy-diner.webp";
 import roomLmnop from "../assets/stages/lmnop-warehouse.jpg";
 import roomDojo from "../assets/stages/dojo-bg.webp";
 import carZach from "../assets/victory/car-zach.webp";
@@ -157,6 +158,16 @@ const SCENES = {
     figures: [{ kind: "winner", x: 42, bottom: 93, height: personPct(93), pixel: true }],
     clip: { src: "clips/halvorsen-office.mp4" },
   },
+  Buddy: {
+    // Buddy's own ending: the diner. The still is the first frame of the clip (Buddy by the window booth), so no sprite is
+    // drawn over it. The clip (docs/clips/buddy-ending.mp4, silent, 9 s, 10 fps, three shots in this order): he goes to the
+    // jukebox and the notes float up; he sits down in the booth; the picture pulls back through the window to the DINER sign
+    // and the city at night. It holds on its last frame.
+    title: "THE DINER",
+    room: { src: roomBuddyDiner, w: 1280, h: 720 },
+    figures: [], // Buddy is in the clip itself
+    clip: { src: "clips/buddy-ending.mp4" },
+  },
 };
 
 // each LMNOP winner has their own ending, played after the crew's still (the still is the same for all three). Amber's is
@@ -185,7 +196,7 @@ function lmnopFigures(player) {
 
 // which room each winner gets. Greg, Amber and Johnny (and anyone else without one of their own) end up at LMNOP with the
 // crew. Dummy has the dojo to himself. Halvorsen, the final boss, has his office.
-const ROOM_FOR = { JT: "JT", Hew: "Hew", Donny: "Donny", Jackson: "Jackson", Bird: "Bird", Zach: "Zach", "Stan Lee": "Stan", Dummy: "Dummy", Halvorsen: "Halvorsen" };
+const ROOM_FOR = { JT: "JT", Hew: "Hew", Donny: "Donny", Jackson: "Jackson", Bird: "Bird", Zach: "Zach", "Stan Lee": "Stan", Dummy: "Dummy", Halvorsen: "Halvorsen", "Buddy Harley": "Buddy" };
 
 export function sceneFor(player) {
   const key = ROOM_FOR[player] ?? "LMNOP";

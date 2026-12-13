@@ -14,6 +14,7 @@ const SCENE_LIST = [
   { id: "Greg", label: "LMNOP", room: "Greg, Amber and Johnny" },
   { id: "Dummy", label: "Dummy", room: "The dojo" },
   { id: "Halvorsen", label: "Halvorsen", room: "Office over Des Moines" },
+  { id: "Buddy Harley", label: "Buddy", room: "The diner, the jukebox" },
 ];
 
 const PINK = "hsl(var(--hot-pink))";

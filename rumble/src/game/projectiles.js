@@ -391,7 +391,7 @@ function drawRubiksCube(ctx, p) {
   }
   const fw = Math.floor(img.width / anim.frames);
   const frame = Math.floor(p.age / 2) % anim.frames;
-  const s = p.w * 1.2; // the cube is drawn a little larger than its hitbox
+  const s = p.w * 0.75; // the cube is drawn smaller than its hitbox so it reads as a cube thrown from the hand, not a block
   ctx.save();
   ctx.translate(p.x + p.w / 2, p.y + p.h / 2);
   ctx.drawImage(img, fw * frame, 0, fw, img.height, -s / 2, -s / 2, s, s * img.height / fw);
