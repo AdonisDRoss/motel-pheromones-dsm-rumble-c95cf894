@@ -153,14 +153,13 @@ const DRIP_H = 22; // the drip sprite (84 x 142) at fighter scale
 const DRIP_W = DRIP_H * (84 / 142);
 const SPLASH_W = 26; // the splash sprite (95 x 107)
 const SPLASH_H = SPLASH_W * (107 / 95);
-// the pools are drawn in code so they lie flat: each one's width and height on the floor (about a third as tall as wide)
+// the pools are drawn in code so they lie flat: each one's width and height on the floor (about a third as tall as wide).
+// Both halves use these: the biggest is about 1.3 fighters wide and 30 px tall, so the back edge stays low on the floor.
 const POOL_SIZES = [
-  { w: 200, h: 60 },
-  { w: 120, h: 38 },
-  { w: 70, h: 22 },
+  { w: 96, h: 30 },
+  { w: 60, h: 19 },
+  { w: 36, h: 12 },
 ];
-// the apartment's puddles are 0.6 of those sizes: the biggest is 36 px tall, so its back edge stays below the TVs' stands
-const APT_POOL_SIZES = POOL_SIZES.map((s) => ({ w: Math.round(s.w * 0.6), h: Math.round(s.h * 0.6) }));
 const POOL_STEPS = 32; // points around each pool's edge
 
 // the sword: its sprite is 1280 x 669, cut from a blade about 1400 px long, scaled so the blade is 110 world px
@@ -442,7 +441,7 @@ function tickSludge(hz, fighters) {
         if (shop) {
           hz.shopPuddles.push(makePool(d.x));
         } else {
-          hz.puddles.push(makePool(d.x, APT_POOL_SIZES, APARTMENT_FLOOR_SPAN.lo, APARTMENT_FLOOR_SPAN.hi));
+          hz.puddles.push(makePool(d.x, POOL_SIZES, APARTMENT_FLOOR_SPAN.lo, APARTMENT_FLOOR_SPAN.hi));
         }
       }
       if (shop) {
