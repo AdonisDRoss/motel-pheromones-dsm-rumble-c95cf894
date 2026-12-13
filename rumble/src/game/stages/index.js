@@ -9,6 +9,9 @@ import { CRESTWOOD_STAGE } from "./Stage_09_Crestwood";
 import { INDOOR_BAR_STAGE } from "./Stage_11_IndoorBar";
 import { PAWN_SHOP_STAGE } from "./Stage_12_PawnShop";
 import { SKYWALK_STAGE } from "./Stage_15_Skywalk";
+import { TRAIN_DUSK_STAGE, TRAIN_NIGHT_STAGE } from "./Stage_16_TrainDowntown";
+import trainDuskThumb from "../../assets/stages/train-dusk-thumb.jpg";
+import trainNightThumb from "../../assets/stages/train-night-thumb.jpg";
 import indoorBarThumb from "../../assets/stages/indoor-bar-thumb.jpg";
 import pawnShopThumb from "../../assets/stages/pawn-shop-thumb.jpg";
 import skywalkThumb from "../../assets/stages/skywalk-thumb.jpg";
@@ -34,6 +37,8 @@ export const STAGES = [
   { ...INDOOR_BAR_STAGE, thumb: indoorBarThumb, blurb: "Lefty's inside: the bar with its stools and jukebox. The bartender throws bottles from behind the counter, two at a time. Junk comes down off the shelf when someone gets knocked around the stools." },
   { ...PAWN_SHOP_STAGE, thumb: pawnShopThumb, blurb: "The pawn shop: Stan behind the sales counter, guitars and TVs on the walls. The fridge door swings out. Knock someone up into the ceiling and they break through the floor into the apartment above, where sludge drips from the beams." },
   { ...SKYWALK_STAGE, thumb: skywalkThumb, blurb: "Des Moines skywalk at dusk, the city lit up through the glass. Jackson's stage. Watch the vending machine and the sparking ceiling wire." },
+  { ...TRAIN_DUSK_STAGE, thumb: trainDuskThumb, blurb: "On the roof of a train running through downtown Des Moines at dusk. The city slides by and a train passes on the next track. No hazards yet." },
+  { ...TRAIN_NIGHT_STAGE, thumb: trainNightThumb, blurb: "The same downtown train run, after dark. Neon and office windows slide past, and the ties race under the roof. No hazards yet." },
 ];
 
 export function selectStage(id) {

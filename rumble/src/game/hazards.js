@@ -15,8 +15,8 @@ import { drawPawnCounterFront } from "./stages/Stage_12_PawnShop";
 import { pace } from "./hazardPace";
 import { STAGE_H, STAGE_W } from "./types";
 
-// stages with no hazards at all (the arena ring and the dojo); every other stage has its own set.
-const NO_HAZARD_STAGES = ["arena", "dojo"];
+// stages with no hazards at all (the arena ring, the dojo, and the downtown train for now); every other stage has its own set.
+const NO_HAZARD_STAGES = ["arena", "dojo", "train_dusk", "train_night"];
 const CRESTWOOD_IDS = ["crestwood", "crestwood-outside"];
 const ROOM_IDS = ["indoor-bar", "pawn-shop", "apartment"]; // "apartment" is the room above the pawn shop (Stage_13_Apartment)
 export const stageHasHazards = (id) => !NO_HAZARD_STAGES.includes(id);
