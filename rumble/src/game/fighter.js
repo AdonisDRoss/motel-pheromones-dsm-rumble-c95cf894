@@ -1237,18 +1237,20 @@ export function drawFighter(ctx, f) {
     let sx = frame.sx;
     let spinScale = 1;
     let bob = 0;
-    // the spin only runs on a real spinKick strip: a fighter with no spinKick art (Buddy until it's cut) shows its fallback frame whole
+    // the spin only runs on a real spinKick strip: a fighter with no spinKick art shows its fallback frame whole
     if (f.moveAnim === "spinKick" && frame.key === "spinKick" && f.attackKind !== "none" && f.moveTotal > 0) {
+      // which strip frames show, as [wind-up, turn, landing, end]. Donny's default turns on frame 4 (1, 3, 6, 7); Buddy's turns on frame 6 (sheets.js)
+      const [wind, turn, land, end] = frame.spinFrames ?? [1, 3, 6, 7];
       const prog = 1 - f.attackCooldown / f.moveTotal;
       if (prog < 0.12) {
-        sx = frame.sw * 1;
+        sx = frame.sw * wind;
       } else if (prog < 0.78) {
-        sx = frame.sw * 3;
+        sx = frame.sw * turn;
         const phase = (prog - 0.12) / 0.66 * Math.PI * 5;
         const wave = Math.cos(phase);
         spinScale = (wave < 0 ? -1 : 1) * Math.max(0.16, Math.abs(wave));
       } else {
-        sx = frame.sw * (prog < 0.9 ? 6 : 7);
+        sx = frame.sw * (prog < 0.9 ? land : end);
       }
     } else {
       if (frame.key === "walk" || frame.key === "run") {

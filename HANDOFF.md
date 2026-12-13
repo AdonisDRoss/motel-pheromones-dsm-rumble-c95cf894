@@ -31,7 +31,10 @@ Branch: `standalone-jsx-build`. Game source: `rumble/`. Pages serves `docs/`.
 - Sprites: `FIGHTER_ANIMS["Buddy Harley"] = BUDDY_SHEETS` is set in `installSprites()`, and Buddy is in the preload list. Before this, `SPRITE_SHEETS` held `BUDDY_SHEETS` before its `const` was declared, so the bundle saw `undefined` and Buddy drew as the placeholder block.
 - Scale: `BODY_SCALE["Buddy Harley"] = 0.5` (the new-fighter rule). Before this he drew about twice Jackson's height.
 - Format C: digital special (↓ ← + B, `digitalWindup`). Five seconds (300 frames, wind-up included). No hits, grabs or attacks, but he can walk and jump. Tag-out and KO end it. Code: `game/digitalEffect.js`, `paintDigital()`. The texture is a placeholder 0/1 tile until `DIGITAL_TEXTURE_URL` is set to the finished texture.
-- Spin Kick (↓ → + X, `spinKick`): Donny's spin kick, same mechanics and same art (Donny's `spinKick.webp`, 8 frames). Spinning Uppercut (↓ → + B, `uppercut`): Donny's rising spin uppercut, same mechanics (startup 4, active 10, dmg 12, lifts him) and same art (Donny's `uppercut.webp`, 5 frames). Both sheets are in `BUDDY_SHEETS` with `scale: 1.207`: Donny's figure is 184 px to Buddy's 222 px, so the scale makes him the same height as his idle (`drawnH` 147.25 vs idle 107.7 is the 1.367 cell ratio, and the figure ratio comes out equal). Buddy-themed versions are optional later (prompts in PROMPTS.md).
+- Spin Kick (↓ → + X, `spinKick`): Donny's spin kick mechanics with Buddy's own 8-frame sheet (`buddy/spinKick.webp`). `spinFrames: [1, 5, 6, 7]` in `BUDDY_SHEETS` sets the strip frames as [wind-up, turn, landing, end]: the body squeezes on frame 6 (index 5). Donny's default is 1, 3, 6, 7 (turn on frame 4), read in `fighter.js` as `frame.spinFrames`.
+- Spinning Uppercut (↓ → + B, `uppercut`): Donny's rising spin uppercut mechanics (startup 4, active 10, dmg 12, lifts him) with Buddy's own 4-frame sheet (`buddy/uppercut.webp`). The spinning guitar is frame 3.
+- Format C wind-up: `digitalWindup` (`buddy/digitalWindup.webp`, 4 frames, solid to ghost).
+- All three are cut to the 222 px standing height, so they need no per-sheet `scale`. Measured drawn heights: idle 107.7, spin kick 127.72, uppercut 150.59, wind-up 108.18. They follow the sheet heights (268, 316, 227 against idle's 226), so Buddy doesn't grow or shrink.
 - Peggy Sue (↑ + B jump-in, `peggySue`): cut from the 5-frame sheet, 363 px tall strip, standing body at the 222 px idle size.
 - Art prompts for the three new moves and the wind-up are in `tools/sprites/buddy-harley/PROMPTS.md` (Round 2).
 
@@ -41,4 +44,4 @@ Still unwired for Buddy:
 - Specials not yet assigned: Punk Rock 101 (`blastBeat`, ↓ → + A), Binary Time (`floorTom`, the old ↓ → + X slot, now Spin Kick), Glitch Step (↓ ← + A)
 - `ai.js` CPU style for Buddy
 - Portrait (`PORTRAIT_ART`) for the HUD, which still shows the "B" placeholder
-- Art: `digitalWindup` (4 frames). Spin Kick and Uppercut use Donny's art for now.
+- Art: the digital wind-up, spin kick and uppercut sheets are cut and wired (from the sheets you sent).

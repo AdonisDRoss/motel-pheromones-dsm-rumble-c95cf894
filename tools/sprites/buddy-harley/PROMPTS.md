@@ -79,30 +79,30 @@ Slots now assigned:
 | Input | Move | Engine anim | Status |
 |---|---|---|---|
 | ↑ + B (jump-in) | Peggy Sue | `peggySue` (5 frames) | art in, cut, wired |
-| ↓ → + X | Spin Kick (Donny's spin kick: same mechanics and art) | `spinKick` (8 frames) | wired, Donny's art (scale 1.207) |
-| ↓ → + B | Spinning Uppercut (Donny's rising spin uppercut: same mechanics and art) | `uppercut` (5 frames) | wired, Donny's art (scale 1.207) |
-| ↓ ← + B | Format C: (digital, 5 seconds) | `digitalWindup` (4 frames) | wired, art to make |
+| ↓ → + X | Spin Kick (Donny's spin kick mechanics) | `spinKick` (8 frames) | art in, cut, wired (turn on frame 6) |
+| ↓ → + B | Spinning Uppercut (Donny's rising spin uppercut mechanics) | `uppercut` (4 frames) | art in, cut, wired (spin on frame 3) |
+| ↓ ← + B | Format C: (digital, 5 seconds) | `digitalWindup` (4 frames) | art in, cut, wired |
 | ↓ → + A | Punk Rock 101 (blastBeat sheet is cut) | `blastBeat` | not wired |
 | ↓ ← + A | Glitch Step | none | not wired, no art |
 | Q | Hacked (ultimate) | `special2` | sheet in, not wired |
 
 **Size rule for every new sheet.** The body stays at the idle size in every frame. Frames that reach up (the guitar overhead, a spin) make the strip taller, not the figure bigger. Frames are cut at one shared scale from the standing frames, so the body is the same px height across the whole sheet.
 
-### Format C: digital wind-up (`digitalWindup`, 4 frames)
+### Format C: digital wind-up (`digitalWindup`, 4 frames): delivered
 
 > Pixel-art fighting-game character, full body, side view facing right, matching the single full-body Buddy Harley sprite. [base look as above] Row rules as above. Frames 1 to 4 in one row: he breaks apart into digital ones and zeros. Frame 1 solid and whole. Frame 2 the edges crumble into small green and cyan 1 and 0 blocks, still mostly solid. Frame 3 mostly binary fragments with a faint silhouette. Frame 4 a ghost outline of binary digits, guitar still held in both hands. Feet on one baseline, same scale in all frames. 4 frames.
 
 The game paints one digital texture over every frame for the five seconds that follow, so this wind-up only has to show the break-up.
 
-### Spin Kick (`spinKick`, 8 frames, ↓ → + X): not needed for now
+### Spin Kick (`spinKick`, 8 frames, ↓ → + X): delivered
 
-Buddy uses Donny's spin kick art, scaled to Buddy's height (`scale: 1.207`, Donny's figure is 184 px to Buddy's 222 px). The prompt below is kept only in case Harley-themed frames are wanted later.
+Cut from the sheet you sent, to the 222 px standing height. The turn (body square to the camera) is frame 6. The prompt below is kept only as a record.
 
 > Pixel-art fighting-game character, full body, side view facing right, matching the single full-body Buddy Harley sprite. [base look as above] Row rules as above. Frames 1 to 8 in one row. Jumping spin kick: frame 1 crouch and take-off, guitar in hands. Frames 2 and 3 rising, the body starting to turn. Frame 4 the mid-spin frame, drawn square to the camera with the guitar swung out on its strap (the game squeezes this frame to make the turn). Frames 5 and 6 airborne, the kick leading, purple sound-ring arcs trailing from the boot with cyan binary digits flicking off the spin. Frames 7 and 8 landing on both feet. Feet on one baseline on the ground frames. 8 frames.
 
-### Spinning Uppercut (`uppercut`, 5 frames, ↓ → + B): not needed for now
+### Spinning Uppercut (`uppercut`, 4 frames, ↓ → + B): delivered
 
-Buddy uses Donny's spinning uppercut art and frame data, scaled the same as the spin kick. The prompt below is kept only in case Harley-themed frames are wanted later.
+Cut from the sheet you sent, to the 222 px standing height. The spinning guitar is frame 3. The prompt below is kept only as a record.
 
 > Pixel-art fighting-game character, full body, side view facing right, matching the single full-body Buddy Harley sprite. [base look as above] Row rules as above. Frames 1 to 4 in one row. Spinning uppercut: frame 1 low crouch with the guitar pulled back. Frame 2 rising, the guitar swung up under his arm. Frame 3 the apex, the body turning once with the guitar over his head and a purple sound-ring burst with cyan and pink binary digits spiralling off the guitar. Frame 4 falling back toward standing. Feet on one baseline on the ground frames. 4 frames.
 
