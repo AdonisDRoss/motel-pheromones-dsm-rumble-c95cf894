@@ -32,5 +32,13 @@ export function buildLadder(player) {
   return fights;
 }
 
+// venues drawn on the map but not in the ladder yet (their stages are still being built, so the ladder keeps cycling VENUES):
+// Crestwood Studios is the Crestwood Baptist Church spot, 3717 Forest Avenue, on the east bank just south of the river;
+// the pawn shop is in the south-side blocks at lower left
+export const MAP_ONLY_VENUES = [
+  { id: "crestwood", name: "Crestwood Studios", stage: "crestwood", x: 57, y: 52 },
+  { id: "pawn", name: "The Pawn Shop", stage: "pawn", x: 26, y: 66 },
+];
+
 // every venue the map draws, the bridge included
-export const MAP_VENUES = [...VENUES, BOSS_VENUE];
+export const MAP_VENUES = [...VENUES, ...MAP_ONLY_VENUES, BOSS_VENUE];
