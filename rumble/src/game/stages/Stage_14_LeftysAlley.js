@@ -15,6 +15,8 @@ const PAINT_W = ALLEY_W * S;
 const PAINT_H = ALLEY_H * S;
 const FLOOR_TOP = STAGE_H - 80;
 const PAINT_Y = FLOOR_TOP - FLOOR_PAINT_Y * S;
+// the painting's right edge is the street's right wall: fighters stop at the art, and the camera never shows past it
+const ART_R = Math.round(PAINT_W);
 
 const bgImg = typeof Image !== "undefined" ? new Image() : null;
 let bgReady = false;
@@ -56,7 +58,8 @@ function draw(ctx) {
 export const LEFTYS_ALLEY_STAGE = {
   id: "lefty-alley",
   name: "LEFTY'S ALLEY",
-  worldW: STAGE_W,
+  worldW: ART_R,
+  walls: { l: 0, r: ART_R },
   spawn: [220, STAGE_W - 264],
   platforms: [{ x: 0, y: FLOOR_TOP, w: STAGE_W, h: STAGE_H - FLOOR_TOP, passThrough: false }],
   platformIndex: { floor: 0 },
