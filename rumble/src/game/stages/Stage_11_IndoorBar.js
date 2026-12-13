@@ -1,5 +1,5 @@
 // Lefty's inside: the bar with its stools, the back-bar shelves and the jukebox. A bar girl stands behind the counter,
-// and party goers are along the back of the room. Hazards (beer bottles, the fridge door) are in barHazards.js.
+// and party goers stand at the room's two ends, in front of the bar. Hazards (beer bottles, the fridge door) are in barHazards.js.
 import { STAGE_H, STAGE_W } from "../types";
 import barBg from "../../assets/stages/indoor-bar-bg.webp";
 import barGirlArt from "../../assets/stages/bar-girl.webp";
@@ -23,14 +23,67 @@ const girl = loadImage(barGirlArt);
 const cups = loadImage(crowdCups);
 const smokers = loadImage(crowdSmokers);
 
+// the room's walls: the painting's left and right edges, inset a little (fighters can't walk out past them)
+const WALLS = { l: ROOM_X0 + 6, r: ROOM_X0 + ROOM_W - 6 };
+
 // the bar girl: her sprite is 354 x 543, drawn 53 px tall (a fighter's head is about a seventh of its height)
 const GIRL_H = 53;
 const GIRL_W = (354 / 543) * GIRL_H;
-// the counter's top edge and front, in painting px
-const COUNTER = { x: 300, y: 400, w: 720, h: 44 };
-const GIRL_PT = { x: 660, y: 400 };
-// the party goers: crowd groups, 128 px tall (fighter size), standing on the floor behind the fighters
-const CROWD_H = 128;
+// the counter's top edge and front, in painting px (the new bar art: the top edge at y 372, the front's base at y 478)
+const COUNTER = { x: 322, y: 372, w: 590, h: 106 };
+// the bar girl's spot behind the counter, in painting px (the middle of the counter)
+const GIRL_PT = { x: 617, y: 372 };
+
+// the party goers: each group's sheet holds four frames side by side, and one frame is drawn at a time.
+// The sheet is 128 px tall (fighter size); its feet sit on the floor line, 124 px down the cell.
+const CROWD_FRAMES = 4;
+const CROWD_FEET_ROW = 124;
+const CROWD_FRAME_MS = { smokers: 220, cups: 140 };
+
+// the smoker sheet, with the fence post behind the smoker girl cut out. It is made once, from the loaded sheet, on an offscreen
+// canvas (the basement's crowd uses the sheet as it is). Frame-local px: the top rail is right of her elbow and above y 76, the
+// two posts run down from y 74 to 112 right of x 58, and the bottom rail sits above y 120 right of her boots.
+let smokersCut = null;
+function cutRailing(img) {
+  const w = img.naturalWidth;
+  const h = img.naturalHeight;
+  const cw = w / CROWD_FRAMES;
+  const c = document.createElement("canvas");
+  c.width = w;
+  c.height = h;
+  const cx = c.getContext("2d");
+  cx.drawImage(img, 0, 0);
+  const data = cx.getImageData(0, 0, w, h);
+  const px = data.data;
+  for (let y = 0; y < h; y++) {
+    for (let x = 0; x < w; x++) {
+      const lx = x % cw;
+      const i = (y * w + x) * 4;
+      const r = px[i];
+      const b = px[i + 2];
+      // the posts: from x 58 down the whole run, and from x 54 below her elbow (her legs are left of 52 in every frame)
+      const post = (lx >= 58 && y >= 74 && y <= 121) || (lx >= 54 && y >= 84 && y <= 121);
+      const top = lx >= 62 && y >= 66 && y <= 76;
+      const bottom = lx >= 53 && y >= 104 && y <= 120;
+      // the bottom rail left of the boots is warm brown; the jeans there are blue, so they stay
+      const bottomWarm = lx >= 44 && lx < 53 && y >= 108 && y <= 117 && r - b > 14;
+      if (post || top || bottom || bottomWarm) {
+        px[i + 3] = 0;
+      }
+    }
+  }
+  cx.putImageData(data, 0, 0);
+  return c;
+}
+
+// one party-goer group: its current frame, feet on the floor line, at world x
+function drawCrowd(ctx, src, ms, x, now) {
+  const w = src.naturalWidth || src.width;
+  const h = src.naturalHeight || src.height;
+  const cw = w / CROWD_FRAMES;
+  const frame = Math.floor(now / ms) % CROWD_FRAMES;
+  ctx.drawImage(src, frame * cw, 0, cw, h, x, ROOM_FLOOR_TOP - CROWD_FEET_ROW, cw, h);
+}
 
 function draw(ctx) {
   if (!bg.ready.ok) {
@@ -39,22 +92,21 @@ function draw(ctx) {
     return;
   }
   drawRoom(ctx, bg.img, "#120a06");
-  // party goers along the back of the room, on the floor line
-  // the groups stand at the room's left and right edges, inside the room
-  if (smokers.ready.ok) {
-    const w = (smokers.img.naturalWidth / smokers.img.naturalHeight) * CROWD_H;
-    ctx.drawImage(smokers.img, ROOM_X0 + 6, ROOM_FLOOR_TOP - CROWD_H, w, CROWD_H);
-  }
-  if (cups.ready.ok) {
-    const w = (cups.img.naturalWidth / cups.img.naturalHeight) * CROWD_H;
-    ctx.drawImage(cups.img, ROOM_X0 + ROOM_W - w - 6, ROOM_FLOOR_TOP - CROWD_H, w, CROWD_H);
-  }
+  const now = typeof performance !== "undefined" ? performance.now() : 0;
   // the bar girl stands behind the counter: her head shows above the counter top, the rest is hidden by the counter front
   if (girl.ready.ok) {
     const p = roomPt(GIRL_PT.x, GIRL_PT.y);
-    const counterTop = p.y;
-    ctx.drawImage(girl.img, p.x - GIRL_W / 2, counterTop - 34, GIRL_W, GIRL_H);
-    drawRoomPart(ctx, bg.img, COUNTER.x, COUNTER.y, COUNTER.w, COUNTER.h);
+    ctx.drawImage(girl.img, p.x - GIRL_W / 2, p.y - 34, GIRL_W, GIRL_H);
+  }
+  drawRoomPart(ctx, bg.img, COUNTER.x, COUNTER.y, COUNTER.w, COUNTER.h);
+  // the party goers stand at the room's two ends, in front of the bar: drawn after the counter, so it never cuts across them
+  if (smokers.ready.ok) {
+    smokersCut = smokersCut || cutRailing(smokers.img);
+    drawCrowd(ctx, smokersCut, CROWD_FRAME_MS.smokers, WALLS.l + 6, now);
+  }
+  if (cups.ready.ok) {
+    const cw = cups.img.naturalWidth / CROWD_FRAMES;
+    drawCrowd(ctx, cups.img, CROWD_FRAME_MS.cups, WALLS.r - cw - 6, now);
   }
 }
 
@@ -62,7 +114,8 @@ export const INDOOR_BAR_STAGE = {
   id: "indoor-bar",
   name: "LEFTY'S BAR",
   worldW: STAGE_W,
-  spawn: [220, STAGE_W - 264],
+  walls: WALLS,
+  spawn: [WALLS.l + 24, WALLS.r - 96],
   platforms: [{ x: 0, y: ROOM_FLOOR_TOP, w: STAGE_W, h: STAGE_H - ROOM_FLOOR_TOP, passThrough: false }],
   platformIndex: { floor: 0 },
   draw,
