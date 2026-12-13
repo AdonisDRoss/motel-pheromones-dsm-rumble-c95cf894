@@ -28,6 +28,8 @@ const TRACKS = {
   basement: { url: streetLogic, volume: 0.42 },
   // The Dojo (training and every mode that picks it)
   dojo: { url: chinatown, volume: 0.42 },
+  // Crestwood Studios (placeholder: shares the LMNOP track until a studio cue is picked)
+  crestwood: { url: oneFinalHit, volume: 0.42 },
 };
 
 let el = null;

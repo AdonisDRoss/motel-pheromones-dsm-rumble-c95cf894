@@ -5,6 +5,8 @@ import { ARENA_STAGE } from "./Stage_05_Arena";
 import { BRIDGE_STAGE } from "./Stage_06_Bridge";
 import { BASEMENT_STAGE } from "./Stage_07_Basement";
 import { DOJO_STAGE } from "./Stage_08_Dojo";
+import { CRESTWOOD_STAGE } from "./Stage_09_Crestwood";
+import crestwoodThumb from "../../assets/stages/crestwood-thumb.jpg";
 import dojoThumb from "../../assets/stages/dojo-thumb.jpg";
 import basementThumb from "../../assets/stages/basement-thumb.jpg";
 import arenaThumb from "../../assets/stages/arena-thumb.jpg";
@@ -22,6 +24,7 @@ export const STAGES = [
   { ...BRIDGE_STAGE, thumb: bridgeThumb, blurb: "Rider Way Bridge over the river. Watch the cyclist come across the deck, and don't go over the rail." },
   { ...BASEMENT_STAGE, thumb: basementThumb, blurb: "Basement house party. Watch the bonfire flare up on the backyard deck, and the live PA cable on the floor." },
   { ...DOJO_STAGE, thumb: dojoThumb, blurb: "Quiet training hall: tatami floor, shoji screens and a garden view. No hazards." },
+  { ...CRESTWOOD_STAGE, thumb: crestwoodThumb, blurb: "Crestwood Studios recording room: drum kit, mixing desk and the EXIT door on the left wall." },
 ];
 
 export function selectStage(id) {

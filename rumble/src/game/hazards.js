@@ -11,8 +11,9 @@ import { drawBasementHazards, makeBasementHazards, tickBasementHazards } from ".
 import { pace } from "./hazardPace";
 import { STAGE_H, STAGE_W } from "./types";
 
-// stages with no hazards at all (the arena ring and the dojo); every other stage has its own set
-const NO_HAZARD_STAGES = ["arena", "dojo"];
+// stages with no hazards at all (the arena ring and the dojo); every other stage has its own set.
+// Crestwood has no hazard set yet (its hazards are still being designed), so it runs with none.
+const NO_HAZARD_STAGES = ["arena", "dojo", "crestwood", "crestwood-outside"];
 export const stageHasHazards = (id) => !NO_HAZARD_STAGES.includes(id);
 
 const FLOOR_TOP = STAGE_H - 80;
