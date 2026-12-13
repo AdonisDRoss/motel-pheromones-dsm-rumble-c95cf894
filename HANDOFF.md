@@ -44,5 +44,5 @@ Still unwired for Buddy:
 - Grab, carry, throw and slam sheets are not checked against the shared grab moves
 - Specials not yet assigned: Punk Rock 101 (`blastBeat`, ↓ → + A), Binary Time (`floorTom`, the old ↓ → + X slot, now Spin Kick), Glitch Step (↓ ← + A)
 - `ai.js` CPU style for Buddy
-- Portrait (`PORTRAIT_ART`) for the HUD, which still shows the "B" placeholder
+- Done: HUD face for Buddy (`assets/portraits/buddy.jpg`, cropped from his card) and for the boss Halvorsen (`halvorsen.jpg`), both in `PORTRAIT_ART` (`game/sprites/manifest.js`)
 - Art: the digital wind-up, spin kick and uppercut sheets are cut and wired (from the sheets you sent).
