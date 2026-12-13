@@ -25,6 +25,8 @@ const TRACKS = {
   leftysInside: { url: leftysCecil, volume: 0.42 },
   // Donny's bar (Lefty's inside): "Swagger". Its master runs about 1 dB hotter than the Cecil one, so the volume is set lower to match
   donny: { url: donnySwagger, volume: 0.37 },
+  // Jackson's stage (the Skywalk): the same "Swagger" master as Donny's bar, given again for this stage
+  jackson: { url: donnySwagger, volume: 0.37 },
   // LMNOP warehouse ("One Final Hit", count-in trimmed off)
   lmnop: { url: oneFinalHit, volume: 0.42 },
   coop: { url: skateShedSlam, volume: 0.42 },

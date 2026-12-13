@@ -8,8 +8,10 @@ import { DOJO_STAGE } from "./Stage_08_Dojo";
 import { CRESTWOOD_STAGE } from "./Stage_09_Crestwood";
 import { INDOOR_BAR_STAGE } from "./Stage_11_IndoorBar";
 import { PAWN_SHOP_STAGE } from "./Stage_12_PawnShop";
+import { SKYWALK_STAGE } from "./Stage_15_Skywalk";
 import indoorBarThumb from "../../assets/stages/indoor-bar-thumb.jpg";
 import pawnShopThumb from "../../assets/stages/pawn-shop-thumb.jpg";
+import skywalkThumb from "../../assets/stages/skywalk-thumb.jpg";
 import crestwoodThumb from "../../assets/stages/crestwood-thumb.jpg";
 import dojoThumb from "../../assets/stages/dojo-thumb.jpg";
 import basementThumb from "../../assets/stages/basement-thumb.jpg";
@@ -31,6 +33,7 @@ export const STAGES = [
   { ...CRESTWOOD_STAGE, thumb: crestwoodThumb, blurb: "Crestwood Studios recording room: drum kit, mixing desk and the EXIT door on the left wall." },
   { ...INDOOR_BAR_STAGE, thumb: indoorBarThumb, blurb: "Lefty's inside: the bar with its stools and jukebox. The bartender throws bottles from behind the counter, two at a time. Junk comes down off the shelf when someone gets knocked around the stools." },
   { ...PAWN_SHOP_STAGE, thumb: pawnShopThumb, blurb: "The pawn shop: Stan behind the sales counter, guitars and TVs on the walls. The fridge door swings out. Knock someone up into the ceiling and they break through the floor into the apartment above, where sludge drips from the beams." },
+  { ...SKYWALK_STAGE, thumb: skywalkThumb, blurb: "Des Moines skywalk at dusk, the city lit up through the glass. Jackson's stage. No hazards." },
 ];
 
 export function selectStage(id) {
