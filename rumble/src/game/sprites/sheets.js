@@ -1006,7 +1006,7 @@ const BUDDY_SHEETS = {
   kick: { url: buddyKickImg, frames: 3, dur: 4, loop: false, w: 296, h: 232 },
   sweep: { url: buddySweepImg, frames: 3, dur: 4, loop: false, w: 355, h: 212 },
   jumpPunch: { url: buddyJumpPunchImg, frames: 3, dur: 4, loop: false, w: 280, h: 268 },
-  // jumpAttack's middle frame had no guitar body in the source. Its body is composited in from the landing frame, rotated to the neck.
+  // jumpAttack's middle frame had no guitar body in the source. Its guitar is the overhead guitar mirrored, so the body leads the swing.
   jumpAttack: { url: buddyJumpAttackImg, frames: 3, dur: 5, loop: false, w: 295, h: 288 },
 };
 
