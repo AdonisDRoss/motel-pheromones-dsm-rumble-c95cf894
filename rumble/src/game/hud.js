@@ -129,20 +129,28 @@ function drawSideBars(ctx, team, side, x, y, w, hpH, grooveH, gap, nameH) {
   drawMeterBar(ctx, f, side, x, grooveY, w, grooveH);
 }
 
-function drawHpBar(ctx, f, side, x, y, w, h) {
+// the health layers, bottom to top: red, yellow, green, and blue for a fighter with a fourth layer (Halvorsen)
+export const HP_LAYER_COLORS = ["hsl(0, 85%, 45%)", "hsl(50, 100%, 52%)", "hsl(120, 80%, 45%)", "hsl(225, 90%, 58%)"];
+
+// which layer the health is in (0 is the bottom one), and how full that layer is, 0 to 1. Each layer is an equal share of the bar.
+export function hpLayerFill(pct, layers) {
+  const scaled = Math.max(0, Math.min(1, pct)) * layers;
+  const layer = Math.min(layers - 1, Math.max(0, Math.ceil(scaled) - 1));
+  return { layer, top: scaled - layer };
+}
+
+export function drawHpBar(ctx, f, side, x, y, w, h) {
   ctx.save();
   ctx.fillStyle = "hsl(0,0%,8%)";
   ctx.fillRect(x, y, w, h);
   const pct = Math.max(0, f.hp / f.maxHp);
   const fillW = w * pct;
   const fillX = side === "left" ? x + (w - fillW) : x;
-  // layered bar in thirds: green drains to yellow, yellow drains to red, red drains to empty; empty = KO
-  const tier = pct > 2 / 3 ? 2 : pct > 1 / 3 ? 1 : 0;
-  const top = (pct - tier / 3) * 3;
-  const TIERS = ["hsl(0, 85%, 45%)", "hsl(50, 100%, 52%)", "hsl(120, 80%, 45%)"];
-  ctx.fillStyle = tier > 0 ? TIERS[tier - 1] : "hsl(0,0%,8%)";
+  // layered bar: blue (Halvorsen only) drains to green, green to yellow, yellow to red, red to empty; empty = KO
+  const { layer, top } = hpLayerFill(pct, f.hpLayers ?? 3);
+  ctx.fillStyle = layer > 0 ? HP_LAYER_COLORS[layer - 1] : "hsl(0,0%,8%)";
   ctx.fillRect(x, y, w, h);
-  const fillColor = f.ko ? "hsl(0,0%,30%)" : TIERS[tier];
+  const fillColor = f.ko ? "hsl(0,0%,30%)" : HP_LAYER_COLORS[layer];
   const fillW2 = w * top;
   const fillX2 = side === "left" ? x + (w - fillW2) : x;
   const g = ctx.createLinearGradient(0, y, 0, y + h);

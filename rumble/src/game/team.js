@@ -2,7 +2,7 @@ import { emitTag } from "./events";
 import { makeFighter } from "./fighter";
 import { resetMeters } from "./meters";
 import { WORLD } from "./stages/current";
-import { DEFAULT_HP, HEAL_PER_FRAME, STAGE_H, STAGE_W, TAG_COOLDOWN_FRAMES, TAG_INVULN_FRAMES } from "./types";
+import { HEAL_PER_FRAME, STAGE_H, STAGE_W, TAG_COOLDOWN_FRAMES, TAG_INVULN_FRAMES, hpLayersFor, maxHpFor } from "./types";
 
 const RUSH_FRAMES = 14;
 
@@ -123,8 +123,9 @@ export function resetTeam(team, side) {
     f.vx = 0;
     f.vy = 0;
     f.facing = facing;
-    f.hp = DEFAULT_HP;
-    f.maxHp = DEFAULT_HP;
+    f.hp = maxHpFor(f.id);
+    f.maxHp = maxHpFor(f.id);
+    f.hpLayers = hpLayersFor(f.id);
     f.damage = 0;
     f.hitstun = 0;
     f.attackActive = 0;

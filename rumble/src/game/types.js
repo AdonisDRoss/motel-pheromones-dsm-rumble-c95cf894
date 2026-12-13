@@ -12,6 +12,12 @@ export const METER_KIND_BY_FIGHTER = { JT: "groove", Hew: "groove", Donny: "groo
 
 export const DEFAULT_HP = 120;
 
+// health is drawn in layers: everyone has three (red, yellow, green). Halvorsen, the final boss, has a fourth, a blue top layer,
+// so his max health is four thirds of the rest. Each layer is the same size, and the top layer drains first.
+export const HP_LAYERS = { Halvorsen: 4 };
+export const hpLayersFor = (id) => HP_LAYERS[id] ?? 3;
+export const maxHpFor = (id) => Math.round((DEFAULT_HP * hpLayersFor(id)) / 3);
+
 export const TAG_COOLDOWN_FRAMES = 12;
 
 export const TAG_INVULN_FRAMES = 30;
