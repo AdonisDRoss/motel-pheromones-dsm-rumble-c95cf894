@@ -10,13 +10,14 @@ import roomZachRain from "../assets/victory/room-zach-rain.webp";
 import roomHewRoad from "../assets/victory/room-hew-road.webp";
 import roomStanPawnshop from "../assets/victory/room-stan-pawnshop.webp";
 import roomJtStudio from "../assets/victory/room-jt-studio.webp";
-import roomDonnyBoxcar from "../assets/victory/room-donny-boxcar.webp";
+import roomDonnyBar from "../assets/victory/room-donny-bar.webp";
 import roomHalvorsenOffice from "../assets/victory/room-halvorsen-office.webp";
 import roomJacksonHallway from "../assets/victory/room-jackson-hallway.webp";
 import roomLmnop from "../assets/stages/lmnop-warehouse.jpg";
 import roomDojo from "../assets/stages/dojo-bg.webp";
 import carZach from "../assets/victory/car-zach.webp";
 import pawnbrokerStan from "../assets/victory/pawnbroker-stan.webp";
+import bartenderDonny from "../assets/victory/bartender-donny.webp";
 import arSuitJackson from "../assets/victory/ar-suit-jackson.webp";
 import arRedhairJackson from "../assets/victory/ar-redhair-jackson.webp";
 
@@ -30,10 +31,13 @@ export const STANDING_HEIGHT = personPct(STANDING_LINE);
 
 const COUNTER_TOP = 50; // the pawn counter's top edge: the pawnbroker is cut off here
 const BROKER_FEET = 62; // he stands at the counter's base, behind it
+const BAR_TOP = 52; // the bar's top edge: the bartender is cut off here
+const BAR_FEET = 64; // she stands behind the bar's front
 const HEAD_TO_WAIST = 0.44; // share of a standing person's height from the top of the head down to the waist
 // strict perspective puts someone behind a counter at about a tenth of the room's height, too small to read on screen.
 // Figures behind a counter are scaled up by this. Set it to 1 for strict perspective.
 const BEHIND_SCALE = 2;
+const BAR_SCALE = 1.6; // the bartender sits a little smaller than the pawnbroker's BEHIND_SCALE gives her
 const ZACH_SCALE = 0.75; // Zach stands at 75% of a standing winner; the car is scaled with him (see below)
 const CAR_HEIGHT = 0.9; // an SUV is about 0.9 of a person's height (1.6 m against 1.8 m)
 const FLOOR_LINE = 95; // the LMNOP crew stand on the warehouse floor in front of the stage, not on the stage
@@ -67,11 +71,14 @@ const SCENES = {
     clip: { src: "clips/hew-leave.mp4" },
   },
   Donny: {
-    title: "THE BOXCAR",
-    room: { src: roomDonnyBoxcar, w: 1006, h: 664 },
-    figures: [], // Donny is in the still itself: sitting in the open boxcar door with his guitar, so no sprite is drawn over it
-    // the boxcar clip (docs/clips/donny-boxcar.mp4, silent, 3 s), after the still: the train rolls down the tracks at sunset.
-    // The still is the clip's first frame.
+    // the bar first, with Donny's sprite (as before), then the boxcar clip: he hops the freight at sunset as the train rolls
+    title: "THE BAR",
+    room: { src: roomDonnyBar, w: 1200, h: 675 },
+    figures: [
+      { kind: "still", src: bartenderDonny, x: 56, bottom: BAR_TOP, height: personPct(BAR_FEET) * HEAD_TO_WAIST * BAR_SCALE },
+      { kind: "winner", x: 28 },
+    ],
+    // the boxcar clip (docs/clips/donny-boxcar.mp4, silent, 3 s), after the sprite scene. It is cut to the bar room's frame.
     clip: { src: "clips/donny-boxcar.mp4" },
   },
   Stan: {
