@@ -184,6 +184,27 @@ function jumpUpFromFloor(f) {
 }
 
 export function updateFighter(f, input) {
+  if ((f.slowCool ?? 0) > 0) {
+    f.slowCool--;
+  }
+  // Binary Time's slow (moves.js): a slowed fighter acts on every other frame, so he moves and times his moves at half speed.
+  // The five seconds count every frame, so the slow lasts the same real time. The animator skips the same frames (drawFighter).
+  if (f.slowT > 0) {
+    f.slowT--;
+    f.slowSkip = !f.slowSkip;
+    if (f.slowT === 0) {
+      f.slowSkip = false;
+      if (f.slowBy) {
+        f.slowBy.slowCool = SLOW_COOLDOWN;
+        f.slowBy = null;
+      }
+    }
+    if (f.slowSkip) {
+      return;
+    }
+  } else {
+    f.slowSkip = false;
+  }
   if (f.ultBanner && ++f.ultBanner.t > ULT_BANNER_FRAMES) {
     f.ultBanner = null;
   }
@@ -607,7 +628,7 @@ export function updateFighter(f, input) {
           if (ult) {
             m = laserArmed ? BUDDY_LASER_SHOT : ULTIMATE_BY_FIGHTER[f.id] ?? ULTIMATE;
             rank = 5;
-          } else if (BACK_SPECIALS[f.id]?.[btn] && pos !== "air" && hasQcf(f, 4) && !(BACK_SPECIALS[f.id][btn].digital && (f.digitalCool ?? 0) > 0)) {
+          } else if (BACK_SPECIALS[f.id]?.[btn] && pos !== "air" && hasQcf(f, 4) && !(BACK_SPECIALS[f.id][btn].digital && (f.digitalCool ?? 0) > 0) && !(BACK_SPECIALS[f.id][btn].slowFoe && (f.slowCool ?? 0) > 0)) {
             // (Format C is locked during its cooldown: the press falls through to the ordinary move)
             m = BACK_SPECIALS[f.id][btn];
             f.dirHist = [];
@@ -782,6 +803,8 @@ export function updateFighter(f, input) {
 // lie a moment (the knockdown timer) and get up.
 // Format C (digital invulnerability): 10 seconds at 60 fps before it can be used again, counted from when he is vulnerable again
 const DIGITAL_COOLDOWN = 600;
+// Binary Time's cooldown on the attacker, counted from when the opponent's slow wears off (same length as Format C's)
+const SLOW_COOLDOWN = 600;
 const FALL_DAMAGE = 10;
 // how high the first bounce goes, and how far above a roof the second bounce's apex reaches (px)
 const FALL_UP = 60;
@@ -1159,6 +1182,11 @@ export function applyHit(target, hb) {
     hb.owner.moveHit = true;
   }
   target.hitstun = Math.min(40, 10 + Math.floor(target.damage / 6));
+  if (hb.owner.move?.slowFoe) {
+    // Binary Time: a clean hit slows them (updateFighter). The attacker's cooldown starts when the slow wears off.
+    target.slowT = Math.max(target.slowT ?? 0, hb.owner.move.slowFoe);
+    target.slowBy = hb.owner;
+  }
   // a special (or an ultimate) that lands can break the studio door (breakout.js)
   target.breakHit = hb.owner.hitFx === "special" || hb.owner.hitFx === "ult";
   target.onGround = false;
@@ -1273,11 +1301,11 @@ export function drawFighter(ctx, f) {
     return;
   }
   if (f.isDummy && TRAINING.on && TRAINING.wire) {
-    tickAnimator(f);
+    if (!f.slowSkip) tickAnimator(f);
     drawWireframe(ctx, f);
     return;
   }
-  tickAnimator(f);
+  if (!f.slowSkip) tickAnimator(f);
   ctx.save();
   for (const seg of f.trail) {
     const k = seg.life / 12;

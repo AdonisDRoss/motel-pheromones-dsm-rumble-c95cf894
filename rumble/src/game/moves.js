@@ -124,6 +124,9 @@ const DUMMY_JUMPINS = {
 // drives the knee snap, the shockwave launch and the landing blow. Its hits are the cinematic's, not the move's.
 const DUMMY_ULTIMATE = { ...makeMove("crashTestRoll", 16, 4, 6, 0, 0, 60, 46, 18, 0), rush: true, ultimate: true, crashTest: true };
 
+// Binary Time (↓← + A): a clean hit slows the opponent for this many frames (five seconds at 60 fps); see fighter.js
+const BINARY_SLOW_FRAMES = 300;
+
 export const BACK_SPECIALS = {
   Dummy: DUMMY_BACK_SPECIALS,
   // Zach: Backstrum Hop: hops back while swinging the guitar down (down-back + A)
@@ -151,7 +154,7 @@ export const BACK_SPECIALS = {
   // No melee box (reach 0), so the wind-up can't hit anyone.
   // Binary Time (↓← + A): he kneels and slaps the floor, binary tiles light up along it. A low hit, so it catches a crouching opponent
   "Buddy Harley": {
-    light: makeMove("binaryTime", 10, 10, 22, 7, 4.5, 58, 40, 0, 0.2),
+    light: { ...makeMove("binaryTime", 10, 10, 22, 7, 4.5, 58, 40, 0, 0.2), slowFoe: BINARY_SLOW_FRAMES },
     heavy: { ...makeMove("digitalWindup", 18, 1, 12, 0, 0, 0, 0, 0, 0), digital: DIGITAL_FRAMES },
   },
 };
