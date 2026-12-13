@@ -143,11 +143,12 @@ const SCENES = {
 // each LMNOP winner has their own ending, played after the crew's still (the still is the same for all three). Amber's is
 // docs/clips/amber-plane.mp4 (silent, 8.4 s): she and Greg toast, the son's paper airplane hits the camera, the camera falls
 // and the picture fades to black. Johnny's is docs/clips/johnny-leave.mp4 (silent, 10 s): he drives off down 104th Street.
-// Greg has no ending yet, so for him the crew's still is the whole scene. These are module constants on purpose:
-// VictoryScene keys its clip timer on the clip object, so it must keep the same identity across renders.
+// Greg's is docs/clips/greg-band.mp4 (silent, 8.9 s): the band on stage in three shots, the crowd cheering. These are module
+// constants on purpose: VictoryScene keys its clip timer on the clip object, so it must keep the same identity across renders.
 const LMNOP_CLIP = {
   Amber: { src: "clips/amber-plane.mp4" },
   Johnny: { src: "clips/johnny-leave.mp4" },
+  Greg: { src: "clips/greg-band.mp4" },
 };
 
 // the LMNOP crew all stand on the floor, evenly spaced. A winner from outside the crew (Dummy, the boss) stands with them.
