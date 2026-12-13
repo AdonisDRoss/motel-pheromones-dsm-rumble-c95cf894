@@ -595,6 +595,10 @@ import buddyLightAttackImg from "../../assets/sprites/buddy/lightAttack.webp";
 import buddyLightAttack2Img from "../../assets/sprites/buddy/lightAttack2.webp";
 import buddyLightAttack3Img from "../../assets/sprites/buddy/lightAttack3.webp";
 import buddyHeavyAttackImg from "../../assets/sprites/buddy/heavyAttack.webp";
+import buddyKickImg from "../../assets/sprites/buddy/kick.webp";
+import buddySweepImg from "../../assets/sprites/buddy/sweep.webp";
+import buddyJumpPunchImg from "../../assets/sprites/buddy/jumpPunch.webp";
+import buddyJumpAttackImg from "../../assets/sprites/buddy/jumpAttack.webp";
 import birdOpenMicRunImg from "../../assets/sprites/bird/openMicRun.webp";
 import birdOpenMicCordWrapImg from "../../assets/sprites/bird/openMicCordWrap.webp";
 import birdOpenMicCordLiftImg from "../../assets/sprites/bird/openMicCordLift.webp";
@@ -976,7 +980,7 @@ const HALVORSEN_SHEETS = {
   jump: { url: spritesHalvorsenJumpImg, frames: 2, dur: 8, loop: true, w: 87, h: 128 },
 };
 
-// Buddy Harley (The Coded Rebel): movement, block, crouch and light/heavy attack sheets so far, cut from the green-screen sheets.
+// Buddy Harley (The Coded Rebel): movement, block, crouch, attack, kick, sweep and jump punch/attack sheets so far, cut from the green-screen sheets.
 // The rest of his set is still to come, and he stays locked on the select screen.
 const BUDDY_SHEETS = {
   idle: { url: buddyIdleImg, frames: 6, dur: 10, loop: true, w: 181, h: 226 },
@@ -995,9 +999,15 @@ const BUDDY_SHEETS = {
   crouchLight: { url: buddyCrouchLightImg, frames: 3, dur: 4, loop: false, w: 313, h: 229 },
   crouchHeavy: { url: buddyCrouchHeavyImg, frames: 3, dur: 5, loop: false, w: 387, h: 273 },
   lightAttack: { url: buddyLightAttackImg, frames: 4, dur: 4, loop: false, w: 283, h: 232 },
-  lightAttack2: { url: buddyLightAttack2Img, frames: 4, dur: 4, loop: false, w: 269, h: 231 },
+  // lightAttack2 is three frames: the source's frame 3 had no guitar body, so it was dropped.
+  lightAttack2: { url: buddyLightAttack2Img, frames: 3, dur: 4, loop: false, w: 269, h: 231 },
   lightAttack3: { url: buddyLightAttack3Img, frames: 5, dur: 4, loop: false, w: 298, h: 288 },
   heavyAttack: { url: buddyHeavyAttackImg, frames: 4, dur: 5, loop: false, w: 301, h: 264 },
+  kick: { url: buddyKickImg, frames: 3, dur: 4, loop: false, w: 296, h: 232 },
+  sweep: { url: buddySweepImg, frames: 3, dur: 4, loop: false, w: 355, h: 212 },
+  jumpPunch: { url: buddyJumpPunchImg, frames: 3, dur: 4, loop: false, w: 280, h: 268 },
+  // jumpAttack is two frames: the source's middle frame had no guitar body, so it was dropped.
+  jumpAttack: { url: buddyJumpAttackImg, frames: 2, dur: 5, loop: false, w: 295, h: 288 },
 };
 
 let spritesInstalled = false;

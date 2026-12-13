@@ -201,5 +201,45 @@
    711,
    1163
   ]
+ },
+ "kick": {
+  "src": "s_kick.png",
+  "out": "kick",
+  "k": 0.862,
+  "near": 40,
+  "split": [
+   423,
+   944
+  ]
+ },
+ "sweep": {
+  "src": "s_sweep.png",
+  "out": "sweep",
+  "k": 0.862,
+  "near": 40,
+  "split": [
+   422,
+   982
+  ]
+ },
+ "jumpPunch": {
+  "src": "s_jumpPunch.png",
+  "out": "jumpPunch",
+  "k": 0.862,
+  "near": 40,
+  "split": [
+   417,
+   931
+  ]
+ },
+ "jumpAttack": {
+  "src": "s_jumpAttack.png",
+  "out": "jumpAttack",
+  "k": 0.862,
+  "near": 40,
+  "split": [
+   417,
+   970
+  ]
  }
 }
