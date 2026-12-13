@@ -1,5 +1,5 @@
 // Weight classes, from the band roles on the fighters' cards.
-//   MID   (guitar players, and JT): the baseline. Normal speed, normal hits, normal toughness.
+//   MID   (guitar players, and JT): the baseline. Normal speed, normal hits, normal toughness. The guitar players build groove a bit slower (METER_GAIN_BY_FIGHTER).
 //   HEAVY (bass players, and Stan the tank): slower, hit harder, shrug off light attacks and kicks, harder to knock around.
 //   LIGHT (Amber, Bird): fast, take more damage and fly further, but strike faster and build groove much quicker.
 export const CLASS_BY_FIGHTER = {
@@ -26,6 +26,15 @@ export const ultimateScale = (id) => ULT_DMG_BY_CLASS[classOf(id)] ?? 1;
 // extra outgoing damage for individual fighters, on top of their class: a bit more than a plain mid,
 // still under every heavy (heavy move tables run from 1.08 to 1.3)
 export const DMG_OUT_BY_FIGHTER = { Zach: 1.05 };
+
+// groove gain for individual fighters, on top of their class. The guitar players are mid class with JT (the drummer), and
+// they build groove a bit slower than the baseline; JT keeps the baseline. 0.85 is the dial: lower it to slow them further.
+export const GUITAR_METER_GAIN = 0.85;
+export const METER_GAIN_BY_FIGHTER = {
+  Donny: GUITAR_METER_GAIN, Jackson: GUITAR_METER_GAIN, Johnny: GUITAR_METER_GAIN, Zach: GUITAR_METER_GAIN,
+  Phil: GUITAR_METER_GAIN, Trent: GUITAR_METER_GAIN,
+};
+export const meterGainOf = (id) => classStats(id).meterGain * (METER_GAIN_BY_FIGHTER[id] ?? 1);
 
 // damage a hitbox does to a target after both fighters' classes
 export function classDamage(hb, target) {
