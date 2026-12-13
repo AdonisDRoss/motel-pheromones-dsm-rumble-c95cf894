@@ -109,3 +109,21 @@ Cut from the sheet you sent, to the 222 px standing height. The spinning guitar 
 ### Peggy Sue (`peggySue`, 5 frames, ↑ + B), delivered
 
 Stance, stride, leap with the guitar overhead and a purple arc, landing crouch with a purple ring, stance. Cut at the standard scale: the standing frames match the idle body. The leap's guitar and the landing ring make the strip taller; the body does not grow.
+
+## Round 3: Hacked ultimate (Q): new art
+
+The `special2` Hacked sheet stays as the opening. Round 3 adds the vanish, the reappear and a two-shot sky laser at the opponent's last position. Until this art lands, the vanish and reappear use the game's existing smoke puff (as Johnny's Rampage does), and the laser is drawn in code.
+
+Shared style for all five: pixel art, the same pixel size as Buddy's sprites, palette of seafoam-green guitar with cyan and hot-pink glitch accents. Solid flat #00FF00 background, clear green gaps between frames, nothing else in the frame.
+
+**Vanish (`hackVanish`, 4 frames, one row).** > Buddy Harley, the base look from the top of this file, in a glitch breakup. Frame 1 whole, standing, guitar in hands. Frame 2 thin horizontal scanline slices cut through him, pink and cyan. Frame 3 mostly broken into small 1 and 0 blocks, a faint silhouette left. Frame 4 gone: only a faint cyan afterimage on the floor.
+
+**Reappear (`hackReappear`, 4 frames, one row).** > The same breakup in reverse. Frame 1 a few 1 and 0 specks gather on the floor. Frame 2 a faint silhouette rebuilt from pixels. Frame 3 almost solid, guitar appearing in his hands. Frame 4 whole, standing stance with a cyan flash at his feet.
+
+**Sky laser column (`skyLaser`, 4 frames, one row, tall).** > A thin vertical laser falling from the top of the frame to the floor line at the bottom. A hot-pink outer glow with a bright white-cyan core, the core flickering in frames 2 and 4. Binary digits drift up inside the beam. Frames are 2× taller than wide (for example 96 × 512 px). Say if the engine needs another size.
+
+**Target reticle (`laserTarget`, 4 frames, one row).** > A flat reticle on the floor, a square of four corner brackets with 1 and 0 digits in the middle, hot-pink with cyan edges. It pulses in size over the four frames. Drawn as a floor ellipse (about 2:1 wide), 256 × 128 px.
+
+**Impact burst (`laserImpact`, 4 frames, one row).** > A small burst where the beam hits the floor: cyan and pink pixel sparks and 1 and 0 chips flying outward, the burst growing and fading over the four frames. 128 × 96 px.
+
+Status: art prompt delivered; no sheets yet. Code for the vanish, reappear and laser is not wired yet.
