@@ -29,7 +29,7 @@ const DRYER = { off: 380, warn: 60, on: 90 };
 
 export function makeLmnopHazards() {
   return [
-    { kind: "press", stage: "lmnop", x: LMNOP_PRESS.x, footY: LMNOP_PRESS.footY, phase: "idle", t: 140, hit: [] },
+    { kind: "press", stage: "lmnop", x: LMNOP_PRESS.x, reach: PRESS_REACH, footY: LMNOP_PRESS.footY, phase: "idle", t: 140, hit: [] },
     { kind: "dryer", stage: "lmnop", x: LMNOP_DRYER.x, w: LMNOP_DRYER.w, lampY: LMNOP_DRYER.lampY, phase: "off", t: 240, tick: 0 },
   ];
 }

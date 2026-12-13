@@ -14,7 +14,7 @@ import { drawSkywalkHazards, makeSkywalkHazards, tickSkywalkHazards } from "./sk
 import { drawTrainHazards, makeTrainHazards, tickTrainHazards } from "./trainHazards";
 import { drawPawnCounterFront } from "./stages/Stage_12_PawnShop";
 import { pace } from "./hazardPace";
-import { beginZones, markGround, markOverhead } from "./hazardZones";
+import { beginZones, markFootprint, markGround, markOverhead } from "./hazardZones";
 import { STAGE_H, STAGE_W } from "./types";
 
 // stages with no hazards at all (the arena ring and the dojo); every other stage has its own set.
@@ -135,10 +135,24 @@ function syncHazardsToStage(list) {
   }
 }
 
+// the floor span of each hazard that has one (a press reach, a dryer column, a vent, a sign), whether or not it is hitting now
+function markFootprints(list) {
+  for (const hz of list) {
+    if (hz.x === undefined) {
+      continue;
+    }
+    const half = hz.reach ?? (hz.w ? hz.w / 2 : 0);
+    if (half > 0) {
+      markFootprint(hz.x - half, hz.x + half);
+    }
+  }
+}
+
 export function tickHazards(list, fighters) {
   // the CPU's danger zones are rebuilt from scratch each frame (hazardZones.js)
   beginZones();
   syncHazardsToStage(list);
+  markFootprints(list);
   if (WORLD.id === "basement") {
     return tickBasementHazards(list, fighters);
   }

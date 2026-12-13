@@ -7,6 +7,7 @@ import { spawnSatellite } from "./satellite";
 import { drawThread, smokePoof, spawnBike, spawnProjectile } from "./projectiles";
 import { getSpriteFrame, tickAnimator } from "./sprites/animator";
 import { isDigital, paintDigital } from "./digitalEffect";
+import { currentFootprints, currentZones } from "./hazardZones";
 import { PLATFORMS, WORLD } from "./stages/current";
 import { floorLineY } from "./stages/floorLine";
 import { TRAINING } from "./training";
@@ -876,9 +877,45 @@ function placeRampage(f, m) {
   smokePoof(f.x + f.w / 2, f.y + f.h / 2, 8, 1.1);
 }
 
+// Satellite Hijack's reappear spot: the wall farthest from the opponent if no hazard covers it (hazards.js footprints, and any
+// live danger zone), otherwise the first clear spot walking in from that wall toward the opponent. Every spot is clamped to the
+// stage walls (WORLD.wallL / wallR), the same bounds the wall rule in the physics step uses.
+function reappearX(f) {
+  const lo = WORLD.wallL;
+  const hi = WORLD.wallR - f.w;
+  const mid = (WORLD.wallL + WORLD.wallR) / 2;
+  const foeMid = f.foe ? f.foe.x + f.foe.w / 2 : mid;
+  const far = foeMid < mid ? hi : lo;
+  const near = far === lo ? hi : lo;
+  const step = far === lo ? 4 : -4;
+  const clear = (x) => {
+    for (const fp of currentFootprints()) {
+      if (x < fp.x1 && fp.x0 < x + f.w) {
+        return false;
+      }
+    }
+    for (const z of currentZones().ground) {
+      if (x < z.x + z.w && z.x < x + f.w && z.y < f.y + f.h && f.y < z.y + z.h) {
+        return false;
+      }
+    }
+    return true;
+  };
+  for (let x = far; ; x += step) {
+    const spot = Math.max(lo, Math.min(hi, x));
+    if (clear(spot)) {
+      return spot;
+    }
+    if (spot === near) {
+      break;
+    }
+  }
+  return far;
+}
+
 // Buddy's Satellite Hijack (moves.js): "gone" hides him and moves him to the far side of the stage, away from the opponent;
-// "reappear" brings him back there and arms the satellite (LASER READY, two shots). A laser step fires one shot (satellite.js),
-// at the spot the opponent was in when Q was pressed (f.laserX, set at the press in the dispatch above).
+// "reappear" brings him back at a clear spot (reappearX) and arms the satellite (LASER READY, two shots). A laser step fires one
+// shot (satellite.js), at the spot the opponent was in when Q was pressed (f.laserX, set at the press in the dispatch above).
 function placeHack(f, step) {
   if (step.laser) {
     spawnSatellite(f, f.laserX ?? f.x + f.w / 2);
@@ -894,6 +931,10 @@ function placeHack(f, step) {
     f.vx = 0;
     f.vy = 0;
   } else if (step.hack === "reappear") {
+    // back in view on a clear spot: he is hidden, so the move to it is not seen
+    f.x = reappearX(f);
+    const foeMid = f.foe ? f.foe.x + f.foe.w / 2 : f.x;
+    f.facing = foeMid < f.x + f.w / 2 ? -1 : 1;
     f.laser = { charges: 2 };
     f.ultBanner = { name: "LASER READY", t: 0 };
     smokePoof(f.x + f.w / 2, f.y + f.h / 2, 8, 1.1);
