@@ -6,7 +6,7 @@
 import { applyHit, rectsOverlap } from "./fighter";
 import { burstAt } from "./fx/particles";
 import { addTrauma } from "./fx/shake";
-import { ROOF_Y } from "./stages/Stage_16_TrainDowntown";
+import { ROOF_Y, SIGN_XS } from "./stages/Stage_16_TrainDowntown";
 import signArt from "../assets/stages/train-sign.webp";
 
 const FLOOR_TOP = ROOF_Y; // the roof the fighters stand on, shared with the stage
@@ -38,8 +38,8 @@ const STAND_TOP = 106;
 const PIVOT_Y = FLOOR_TOP - PANEL_BOTTOM - PANEL.y1;
 // how far the whole sign is pushed down while it is hidden: far enough that the top of the panel clears the roof
 const HIDDEN_DY = 180;
-// the sign comes up at these x positions (the pole's x); two screens apart
-export const SIGN_XS = [1536, 3584, 5632];
+// the sign comes up at these x positions (the pole's x), set by the stage: the middle of a car roof, never a gap
+export { SIGN_XS };
 // it starts when a fighter is this close to the panel, and is ready again once they are this far off
 const TRIGGER_DX = 620;
 const REARM_DX = 1100;

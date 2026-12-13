@@ -29,7 +29,7 @@ import { classStats, ultimateScale } from "../../game/classes";
 import { BACK_SPECIALS, COMBOS, JUMPINS, MOVE_NAMES, SPECIALS, getMove } from "../../game/moves";
 import { drawHairLashes, drawProjectiles, resetProjectiles, snapshotProjectiles, updateProjectiles } from "../../game/projectiles";
 import { getAnimState, preloadFighter, setAnimState } from "../../game/sprites/animator";
-import { PLATFORMS, WORLD, drawStage, drawStageFront, drawsOverFront } from "../../game/stages/current";
+import { PLATFORMS, WORLD, drawStage, drawStageFront, drawsOverFront, startFight } from "../../game/stages/current";
 import { floorLineY } from "../../game/stages/floorLine";
 import { selectStage } from "../../game/stages";
 import { drawSuperScene, endSuperScene, getSuperScene, isSuperSceneActive, resetSupers, snapshotSuperScene, tickSuperScene, tryFireSuper } from "../../game/supers";
@@ -350,6 +350,7 @@ export function GameCanvas({ p1Roster = ["JT", "Hew", "Donny"], p2Roster = ["Jac
       tickCamera(camera, [activeFighter(teamP1), activeFighter(teamP2)]);
       if (introN >= introPlan.end) {
         phase = "play";
+        startFight();
       }
     };
     let koSeq = null;

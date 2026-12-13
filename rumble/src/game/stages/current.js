@@ -3,7 +3,7 @@
 // (same array/object), so existing imports keep working.
 import { STAGE_H, STAGE_W } from "../types";
 
-export const WORLD = { id: "leftys", w: STAGE_W, h: STAGE_H, spawnP1: 220, spawnP2: STAGE_W - 264, spawnFeet: STAGE_H - 80, music: "leftys", edgeDrop: false, spriteDrop: 0 };
+export const WORLD = { id: "leftys", w: STAGE_W, h: STAGE_H, spawnP1: 220, spawnP2: STAGE_W - 264, spawnFeet: STAGE_H - 80, music: "leftys", edgeDrop: false, spriteDrop: 0, respawn: null };
 
 export const PLATFORMS = [];
 
@@ -14,6 +14,7 @@ export const CAMERA_BOUNDS = { minX: 0, minY: 0, maxX: STAGE_W, maxY: STAGE_H };
 let drawFn = null;
 let drawFrontFn = null;
 let overFrontFn = null;
+let fightStartFn = null;
 
 export function setStage(def) {
   WORLD.id = def.id;
@@ -30,6 +31,8 @@ export function setStage(def) {
   WORLD.edgeDrop = !!def.edgeDrop;
   // how far the fighter art sits below its hit box (the basement's floor needs the art pushed down onto it)
   WORLD.spriteDrop = def.spriteDrop ?? 0;
+  // where a fighter who fell off the stage comes back: the stage can pick the spot ({ x, feet }); null is the middle of the stage
+  WORLD.respawn = def.respawn ?? null;
   PLATFORMS.length = 0;
   PLATFORMS.push(...def.platforms);
   for (const k of Object.keys(PLATFORM_INDEX)) {
@@ -43,6 +46,13 @@ export function setStage(def) {
   drawFrontFn = def.drawFront ?? null;
   // optional per-fighter test: true when that fighter should draw over the front layer (off the ring, for example)
   overFrontFn = def.overFront ?? null;
+  // optional: called each time a round's fighting starts (after the intro), for stage clocks such as a storm
+  fightStartFn = def.onFightStart ?? null;
+}
+
+// the round's fighting has started (the intro is over)
+export function startFight() {
+  fightStartFn?.();
 }
 
 export function drawStage(ctx, camera) {

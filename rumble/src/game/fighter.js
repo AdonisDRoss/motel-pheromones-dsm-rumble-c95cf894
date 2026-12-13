@@ -705,9 +705,16 @@ export function updateFighter(f, input) {
     f.onGround = false;
   }
   if (f.y > STAGE_H + 200) {
-    const floorTop = floorLineY();
-    f.x = WORLD.w / 2 - f.w / 2;
-    f.y = floorTop - f.h;
+    if (WORLD.respawn) {
+      // the stage picks where they come back (the train: the roof of the nearest car)
+      const spot = WORLD.respawn(f);
+      f.x = spot.x;
+      f.y = spot.feet - f.h;
+    } else {
+      const floorTop = floorLineY();
+      f.x = WORLD.w / 2 - f.w / 2;
+      f.y = floorTop - f.h;
+    }
     f.vx = 0;
     f.vy = 0;
     f.onGround = true;
