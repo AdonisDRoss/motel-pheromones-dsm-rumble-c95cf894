@@ -999,14 +999,14 @@ const BUDDY_SHEETS = {
   crouchLight: { url: buddyCrouchLightImg, frames: 3, dur: 4, loop: false, w: 313, h: 229 },
   crouchHeavy: { url: buddyCrouchHeavyImg, frames: 3, dur: 5, loop: false, w: 387, h: 273 },
   lightAttack: { url: buddyLightAttackImg, frames: 4, dur: 4, loop: false, w: 283, h: 232 },
-  // lightAttack2 is three frames: the source's frame 3 had no guitar body, so it was dropped.
+  // lightAttack2 is three frames: the source's frame 3 had no guitar body, so it was dropped. Its swing fx were moved onto frame 2.
   lightAttack2: { url: buddyLightAttack2Img, frames: 3, dur: 4, loop: false, w: 269, h: 231 },
   lightAttack3: { url: buddyLightAttack3Img, frames: 5, dur: 4, loop: false, w: 298, h: 288 },
   heavyAttack: { url: buddyHeavyAttackImg, frames: 4, dur: 5, loop: false, w: 301, h: 264 },
   kick: { url: buddyKickImg, frames: 3, dur: 4, loop: false, w: 296, h: 232 },
   sweep: { url: buddySweepImg, frames: 3, dur: 4, loop: false, w: 355, h: 212 },
   jumpPunch: { url: buddyJumpPunchImg, frames: 3, dur: 4, loop: false, w: 280, h: 268 },
-  // jumpAttack is two frames: the source's middle frame had no guitar body, so it was dropped.
+  // jumpAttack is two frames: the source's middle frame had no guitar body, so it was dropped. Its swing fx were moved onto the landing frame.
   jumpAttack: { url: buddyJumpAttackImg, frames: 2, dur: 5, loop: false, w: 295, h: 288 },
 };
 
