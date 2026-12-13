@@ -5,7 +5,10 @@ import barBg from "../../assets/stages/indoor-bar-bg.webp";
 import barGirlArt from "../../assets/stages/bar-girl.webp";
 import crowdCups from "../../assets/stages/crowd-cups.webp";
 import crowdSmokers from "../../assets/stages/crowd-smokers.webp";
-import { ROOM_FLOOR_TOP, ROOM_W, ROOM_X0, drawRoom, drawRoomPart, roomPt } from "./roomPaint";
+import barDoorCracked from "../../assets/stages/bar-door-cracked.webp";
+import barDoorOpen from "../../assets/stages/bar-door-open.webp";
+import { drawDoorFx } from "../doorFx";
+import { ROOM_FLOOR_TOP, ROOM_S, ROOM_W, ROOM_X0, drawRoom, drawRoomPart, roomPt } from "./roomPaint";
 
 const loadImage = (src) => {
   const img = typeof Image !== "undefined" ? new Image() : null;
@@ -33,6 +36,25 @@ const GIRL_W = (354 / 543) * GIRL_H;
 const COUNTER = { x: 322, y: 372, w: 590, h: 106 };
 // the bar girl's spot behind the counter, in painting px (the middle of the counter)
 const GIRL_PT = { x: 617, y: 372 };
+
+// the left cage door: a breakout door in the left wall. The painting's own door is the shut state. The cracked and open
+// frames (bar-door-*.webp, 864 x 1152) are drawn over it, scaled so the frame's posts sit on the painting's door (top y 195,
+// base y 476). The sprite's content spans asset x 149..715 and y 51..1103; the painting door's centre is x 132.
+export const barDoor = { frame: 0 }; // 0 shut, 1 cracked, 2 open (breakout.js changes it)
+const BAR_DOOR = { x: 16.6, y: 181.4, s: 0.2671, w: 864, h: 1152 }; // painting px: the sprite's top-left, and px per asset px
+const doorFrames = [null, loadImage(barDoorCracked), loadImage(barDoorOpen)];
+// the door's right edge in world x (the breakout's trigger edge) and the point the smoke and sparks come from (the door's middle)
+export const BAR_DOOR_EDGE_X = roomPt(16.6 + 715 * 0.2671, 0).x;
+export const BAR_DOOR_BREAK = roomPt(132, 330);
+
+function drawDoor(ctx, frame) {
+  const d = doorFrames[frame];
+  if (!d || !d.ready.ok) {
+    return;
+  }
+  const p = roomPt(BAR_DOOR.x, BAR_DOOR.y);
+  ctx.drawImage(d.img, p.x, p.y, BAR_DOOR.w * BAR_DOOR.s * ROOM_S, BAR_DOOR.h * BAR_DOOR.s * ROOM_S);
+}
 
 // the party goers: each group's sheet holds four frames side by side, and one frame is drawn at a time.
 // The sheet is 128 px tall (fighter size); its feet sit on the floor line, 124 px down the cell.
@@ -92,6 +114,7 @@ function draw(ctx) {
     return;
   }
   drawRoom(ctx, bg.img, "#120a06");
+  drawDoor(ctx, barDoor.frame);
   const now = typeof performance !== "undefined" ? performance.now() : 0;
   // the bar girl stands behind the counter: her head shows above the counter top, the rest is hidden by the counter front
   if (girl.ready.ok) {
@@ -108,6 +131,8 @@ function draw(ctx) {
     const cw = cups.img.naturalWidth / CROWD_FRAMES;
     drawCrowd(ctx, cups.img, CROWD_FRAME_MS.cups, WALLS.r - cw - 6, now);
   }
+  // the smoke and sparks of a door that has just broken, over everything
+  drawDoorFx(ctx);
 }
 
 export const INDOOR_BAR_STAGE = {

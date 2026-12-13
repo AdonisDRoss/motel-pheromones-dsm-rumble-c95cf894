@@ -1,6 +1,8 @@
-// Two-part stages. A special, or a grab that throws or slams a fighter into the studio's door, breaks the door: it
-// cracks, then opens, and the fight moves to the church lot. A plain knock into a shut door does nothing. An open door
-// is a straight pass for any knock. A fighter who goes off the lot's left edge (knocked or walking) is sent back in.
+// Two-part stages. Any knockback that sends a fighter toward a shut door, and lands them in its zone, breaks the door:
+// it cracks, then opens, and the fight moves outside. The studio's door opens onto the church lot. Lefty's bar has a
+// cage door in its left wall: it breaks with smoke and sparks, then the open frame shows, and the fight moves to the
+// alley. An open door is a straight pass for any knock. A fighter who goes off the outside's left edge (knocked or
+// walking) is sent back in through the door.
 // The pawn shop and the apartment above it: a knock up into the shop's ceiling breaks the apartment floor once per match
 // (floorBreak.js), with the replay. After that the hole stays open for the match: a knock up through it takes a fighter up
 // into the apartment, and a knock down through it drops them back into the shop. Only fighters count: a hit or a projectile
@@ -15,11 +17,19 @@ import { PAWN_ROOM, roomPt } from "./stages/roomPaint";
 import { breakFloorAt, holeAt, resetHoles, tickHoles } from "./floorBreak";
 import { pickIntroLine } from "./introLines";
 import { floorLineY } from "./stages/floorLine";
+import { INDOOR_BAR_STAGE, barDoor, BAR_DOOR_EDGE_X, BAR_DOOR_BREAK } from "./stages/Stage_11_IndoorBar";
+import { LEFTYS_ALLEY_STAGE } from "./stages/Stage_14_LeftysAlley";
+import { burstDoorFx, clearDoorFx, tickDoorFx } from "./doorFx";
 
-const PAIRS = [{ inside: CRESTWOOD_STAGE, outside: CRESTWOOD_OUTSIDE_STAGE, door: crestwoodDoor, doorEdge: DOOR_EDGE_X }];
-// a break flies: the door cracks at once, opens DOOR_OPEN_AT frames in, and the fighter flies out through it at DOOR_SWITCH_AT
+// a break flies: the door cracks at once, opens openAt frames in, and the fighter flies out through it at switchAt.
+// hold: the fighter stays pinned against the door until the switch (the bar's door: the smoke and the cracked frame show first).
+// fx: where the smoke and sparks start on the break.
 const DOOR_OPEN_AT = 2;
 const DOOR_SWITCH_AT = 4;
+const PAIRS = [
+  { inside: CRESTWOOD_STAGE, outside: CRESTWOOD_OUTSIDE_STAGE, door: crestwoodDoor, doorEdge: DOOR_EDGE_X, openAt: DOOR_OPEN_AT, switchAt: DOOR_SWITCH_AT, hold: false },
+  { inside: INDOOR_BAR_STAGE, outside: LEFTYS_ALLEY_STAGE, door: barDoor, doorEdge: BAR_DOOR_EDGE_X, openAt: 24, switchAt: 30, hold: true, fx: BAR_DOOR_BREAK },
+];
 // the launch for a fighter who breaks a door or the floor, in px per frame (up is negative)
 const FLY_DOOR_VX = -14;
 const FLY_DOOR_VY = -6;
@@ -34,7 +44,7 @@ const FOLLOW_JUMP_VY = -13;
 const FOLLOW_JUMP_VX = 4;
 const FOLLOW_MAX = 240;
 
-let pending = null; // { pair, fighter, t }: a fighter has broken the closed door and is going through
+let pending = null; // { pair, fighter, t, x, y }: a fighter has broken the closed door and is going through
 let floorBroke = false; // the apartment floor has broken this match (there is one hole per match)
 let cool = 0;
 let brokeThisRound = false;
@@ -66,6 +76,7 @@ export function resetBreakout() {
   cool = 0;
   brokeThisRound = false;
   follow = null;
+  clearDoorFx();
   for (const pair of PAIRS) {
     pair.door.frame = 0;
     if (WORLD.id === pair.outside.id) {
@@ -162,20 +173,32 @@ function tickFollow() {
 export function tickBreakout(fighters, inputs) {
   lastFighters = fighters;
   tickHoles();
+  tickDoorFx();
   tickFollow();
   tickFlights(fighters);
   if (cool > 0) {
     cool--;
   }
   if (pending) {
+    const { pair, fighter: f } = pending;
     pending.t++;
-    if (pending.t === DOOR_OPEN_AT) {
-      pending.pair.door.frame = 2;
+    if (pair.hold) {
+      // the fighter stays against the door while it cracks and the smoke rises
+      f.x = pending.x;
+      f.y = pending.y;
+      f.vx = 0;
+      f.vy = 0;
     }
-    if (pending.t >= DOOR_SWITCH_AT) {
-      const f = pending.fighter;
+    if (pending.t === pair.openAt) {
+      pair.door.frame = 2;
+    }
+    if (pending.t >= pair.switchAt) {
       pending = null;
-      switchFlying(CRESTWOOD_OUTSIDE_STAGE, f);
+      if (pair.hold) {
+        f.vx = FLY_DOOR_VX;
+        f.vy = FLY_DOOR_VY;
+      }
+      switchFlying(pair.outside, f);
     }
     return null;
   }
@@ -222,20 +245,21 @@ export function tickBreakout(fighters, inputs) {
           switchTo(pair.outside, f, 150);
           return null;
         }
-        if (f.breakHit) {
-          // the door cracks now, and the fighter flies out through it
-          pending = { pair, fighter: f, t: 0 };
-          pair.door.frame = 1;
-          f.breakHit = false;
-          f.vx = Math.min(f.vx, FLY_DOOR_VX);
-          f.vy = Math.min(f.vy, FLY_DOOR_VY);
-          f.flying = true;
-          if (brokeThisRound) {
-            return null;
-          }
-          brokeThisRound = true;
-          return FIRST_BREAK;
+        // any knockback toward the shut door breaks it: the door cracks now, and the fighter flies out through it
+        pending = { pair, fighter: f, t: 0, x: f.x, y: f.y };
+        pair.door.frame = 1;
+        if (pair.fx) {
+          burstDoorFx(pair.fx.x, pair.fx.y);
         }
+        f.breakHit = false;
+        f.vx = Math.min(f.vx, FLY_DOOR_VX);
+        f.vy = Math.min(f.vy, FLY_DOOR_VY);
+        f.flying = true;
+        if (brokeThisRound) {
+          return null;
+        }
+        brokeThisRound = true;
+        return FIRST_BREAK;
       }
       if (WORLD.id === pair.outside.id && f.x <= 0 && !f.flying && (f.hitstun > 0 || pressingLeft)) {
         switchTo(pair.inside, f, 100, false);
