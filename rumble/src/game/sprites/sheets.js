@@ -604,6 +604,10 @@ import buddyBlastBeatImg from "../../assets/sprites/buddy/blastBeat.webp";
 import buddyFloorTomImg from "../../assets/sprites/buddy/floorTom.webp";
 import buddySpecial2Img from "../../assets/sprites/buddy/special2.webp";
 import buddyGrabImg from "../../assets/sprites/buddy/grab.webp";
+import buddyCarryImg from "../../assets/sprites/buddy/carry.webp";
+import buddyThrowImg from "../../assets/sprites/buddy/throw.webp";
+import buddySlamImg from "../../assets/sprites/buddy/slam.webp";
+import buddyHitLightImg from "../../assets/sprites/buddy/hitLight.webp";
 import birdOpenMicRunImg from "../../assets/sprites/bird/openMicRun.webp";
 import birdOpenMicCordWrapImg from "../../assets/sprites/bird/openMicCordWrap.webp";
 import birdOpenMicCordLiftImg from "../../assets/sprites/bird/openMicCordLift.webp";
@@ -1022,6 +1026,11 @@ const BUDDY_SHEETS = {
   // the Ultimate sheet (glitch takeover)
   special2: { url: buddySpecial2Img, frames: 6, dur: 5, loop: false, w: 172, h: 231 },
   grab: { url: buddyGrabImg, frames: 4, dur: 4, loop: false, w: 280, h: 230 },
+  // the next batch, in the order they are used: carry, throw, slam, hit light. Carry has no opponent drawn on his shoulder yet.
+  carry: { url: buddyCarryImg, frames: 4, dur: 8, loop: true, w: 171, h: 228 },
+  throw: { url: buddyThrowImg, frames: 4, dur: 4, loop: false, w: 200, h: 267 },
+  slam: { url: buddySlamImg, frames: 4, dur: 5, loop: false, w: 310, h: 308 },
+  hitLight: { url: buddyHitLightImg, frames: 2, dur: 6, loop: false, w: 223, h: 232 },
 };
 
 let spritesInstalled = false;
