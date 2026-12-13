@@ -19,8 +19,8 @@ export function makeRoom(S) {
 // Crestwood studio. Props that live in the painting shrink with it; the people (the owner, the bar girl, the party goers) keep their size.
 export const ROOM_S = 0.5;
 export const ROOM = makeRoom(ROOM_S);
-// the pawn level (the shop and the apartment above it) is drawn at 0.4: its counter, fridge and TVs read smaller beside the fighters
-export const PAWN_ROOM_S = 0.4;
+// the pawn level (the shop and the apartment above it) is drawn at 0.36: its counter, fridge and TVs read smaller beside the fighters
+export const PAWN_ROOM_S = 0.36;
 export const PAWN_ROOM = makeRoom(PAWN_ROOM_S);
 // the pawn level's floor: the painting's front floor (painting y 624) sits on the fighters' feet
 export const PAWN_FLOOR_Y = roomPt(0, 624, PAWN_ROOM).y;
