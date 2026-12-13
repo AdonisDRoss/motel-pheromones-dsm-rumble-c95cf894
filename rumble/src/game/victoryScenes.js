@@ -5,7 +5,7 @@
 // the horizon is HORIZON percent down the room. A person whose feet are on line F (percent down the room) is
 // PERSON_K * (F - HORIZON) percent of the room tall. Things further back have a larger F, so they draw smaller, the way
 // they would in a real room. Change HORIZON or PERSON_K and every scene moves together.
-import roomBirdNeon from "../assets/victory/room-bird-neon.webp";
+import roomBirdCoop from "../assets/victory/room-bird-coop.webp";
 import roomZachRain from "../assets/victory/room-zach-rain.webp";
 import roomHewRoad from "../assets/victory/room-hew-road.webp";
 import roomStanPawnshop from "../assets/victory/room-stan-pawnshop.webp";
@@ -19,9 +19,6 @@ import pawnbrokerStan from "../assets/victory/pawnbroker-stan.webp";
 import bartenderDonny from "../assets/victory/bartender-donny.webp";
 import arSuitJackson from "../assets/victory/ar-suit-jackson.webp";
 import arRedhairJackson from "../assets/victory/ar-redhair-jackson.webp";
-import patronSuit from "../assets/stages/leftys-patron-suit.webp";
-import patronRedpunk from "../assets/stages/leftys-patron-redpunk.webp";
-import patronCamo from "../assets/stages/leftys-patron-camo.webp";
 
 export const HORIZON = 50;
 export const PERSON_K = 1.8;
@@ -40,7 +37,6 @@ const HEAD_TO_WAIST = 0.44; // share of a standing person's height from the top 
 // Figures behind a counter are scaled up by this. Set it to 1 for strict perspective.
 const BEHIND_SCALE = 2;
 const BAR_SCALE = 1.6; // the bartender sits a little smaller than the pawnbroker's BEHIND_SCALE gives her
-const PATRON_SCALE = 0.6; // the thrown-out friends on Neon Street are drawn at 60% of a standing winner
 const ZACH_SCALE = 0.75; // Zach stands at 75% of a standing winner; the car is scaled with him (see below)
 const CAR_HEIGHT = 0.9; // an SUV is about 0.9 of a person's height (1.6 m against 1.8 m)
 const FLOOR_LINE = 95; // the LMNOP crew stand on the warehouse floor in front of the stage, not on the stage
@@ -105,14 +101,12 @@ const SCENES = {
     clip: { src: "clips/jackson-office.mp4" },
   },
   Bird: {
-    title: "NEON STREET",
-    room: { src: roomBirdNeon, w: 1200, h: 515 },
-    figures: [
-      { kind: "cycle", src: patronSuit, frames: 4, fw: 104, fh: 97, x: 12, bottom: STANDING_LINE, height: STANDING_HEIGHT * PATRON_SCALE, pixel: true },
-      { kind: "cycle", src: patronRedpunk, frames: 4, fw: 105, fh: 86, x: 76, bottom: STANDING_LINE, height: STANDING_HEIGHT * PATRON_SCALE, pixel: true },
-      { kind: "cycle", src: patronCamo, frames: 4, fw: 107, fh: 96, x: 90, bottom: STANDING_LINE, height: STANDING_HEIGHT * PATRON_SCALE, pixel: true },
-      { kind: "winner", x: 44 },
-    ],
+    title: "THE CHICKEN COOP",
+    room: { src: roomBirdCoop, w: 1010, h: 670 },
+    figures: [], // Bird is in the still itself: up on the half-pipe deck, so no sprite is drawn over it
+    // the coop show clip (docs/clips/bird-coop.mp4, silent, 3 s), after the still: Bird on the ramp in his shades with a beer
+    // and the money bag by his boot, the band playing and the crowd bobbing. The still is the clip's first frame.
+    clip: { src: "clips/bird-coop.mp4" },
   },
   Zach: {
     title: "ROAD TRIP",

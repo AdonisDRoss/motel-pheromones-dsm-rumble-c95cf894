@@ -9,7 +9,7 @@ const SCENE_LIST = [
   { id: "Donny", label: "Donny", room: "The bar" },
   { id: "Stan Lee", label: "Stan", room: "The pawn shop" },
   { id: "Jackson", label: "Jackson", room: "Indy hallway" },
-  { id: "Bird", label: "Bird", room: "Neon street" },
+  { id: "Bird", label: "Bird", room: "Chicken coop" },
   { id: "Zach", label: "Zach", room: "Road trip" },
   { id: "Greg", label: "LMNOP", room: "Greg, Amber and Johnny" },
   { id: "Dummy", label: "Dummy", room: "The dojo" },
