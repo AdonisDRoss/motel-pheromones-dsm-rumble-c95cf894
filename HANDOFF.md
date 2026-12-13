@@ -42,11 +42,12 @@ Branch: `standalone-jsx-build`. Game source: `rumble/`. Pages serves `docs/`.
 Still unwired for Buddy:
 - `JUMPINS` light and kick (only heavy is set), `COMBOS` text (Buddy has no entry yet)
 - Grab, carry, throw and slam sheets are not checked against the shared grab moves
-- Specials not yet assigned: Punk Rock 101 (`punkRock101`, ↓ → + A), Binary Time (`binaryTime`, the old ↓ → + X slot, now Spin Kick), Glitch Step (↓ ← + A)
+- Specials not yet assigned: Glitch Step (↓ ← + A, no art yet). Wired since: Punk Rock 101 (`punkRock101`, ↓ → + A, `BUDDY_SPECIALS.light`) and Binary Time (`binaryTime`, ↓ ← + A, `BACK_SPECIALS` light)
+- Crouch transition sheets `crouchEnter` and `crouchExit` (Buddy) are cut but not referenced by any move or stance
 - `ai.js` CPU style for Buddy
 - Done: HUD face for Buddy (`assets/portraits/buddy.jpg`, cropped from his card) and for the boss Halvorsen (`halvorsen.jpg`), both in `PORTRAIT_ART` (`game/sprites/manifest.js`)
 - Art: the digital wind-up, spin kick and uppercut sheets are cut and wired (from the sheets you sent).
-- Satellite Hijack (Q, `ULTIMATE_BY_FIGHTER` / `ULTIMATE_NAMES`): the first Q glitches him out (`hackVanish`, `idle` hidden step), he reappears at the wall farthest from the opponent (`hackReappear`) and the screen shows LASER READY. Then each Q press plays `watchPress` and fires a sky laser (`satellite.js`) at the opponent's position at that press, up to two shots, 12% of max HP each. The name shows on every Q press. The laser cannot be blocked. There is no timeout on the armed state.
+- Satellite Hijack (Q, `ULTIMATE_BY_FIGHTER` / `ULTIMATE_NAMES`): the first Q glitches him out (`hackVanish`, `idle` hidden step), he reappears (`hackReappear`) at the wall farthest from the opponent, or at the first spot along the floor that no hazard covers (`reappearX` in `fighter.js`; hazard floor spans are `markFootprint` in `hazardZones.js`, marked each tick in `hazards.js`), clamped to the stage walls. The screen then shows LASER READY. Then each Q press plays `watchPress` and fires a sky laser (`satellite.js`) at the opponent's position at that press, up to two shots, 12% of max HP each. The name shows on every Q press. The laser cannot be blocked. There is no timeout on the armed state.
 - Peggy Sue (Up + B) hangs at the top of the leap for `PEGGY_HANG` (75) frames: the move startup is 10 + 75 and `fighter.js` holds vy and vx at 0 inside that window. The strip plays slower across the longer move.
 - Art renamed for a non-drummer: `blastBeat` is now `punkRock101` (Punk Rock 101) and `floorTom` is now `binaryTime` (Binary Time). Stan Lee keeps his own drum sheets.
 - Idle: stray guitar headstock removed from idle frame 3 (a separate 348 px component).

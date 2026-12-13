@@ -1036,10 +1036,9 @@ const BUDDY_SHEETS = {
   // the next batch, cut from the green-screen sheets: each sheet is scaled from its own standing frames
   // jumpKick and slam had no standing frames to scale from, so they were too big; re-cut to the 219 px body of the idle
   jumpKick: { url: buddyJumpKickImg, frames: 3, dur: 4, loop: false, w: 253, h: 227 },
-  // the Special 1 sheet (punk rock power chord); its engine slot is still to confirm
-  // Punk Rock 101 (↓→A): Harley is not a drummer, so this is the guitar burst sheet, not a drum fill
+  // Punk Rock 101 (↓→ + A, moves.js): the guitar burst. Harley is not a drummer, so this is the power-chord sheet, not a drum fill.
   punkRock101: { url: buddyPunkRock101Img, frames: 5, dur: 5, loop: false, w: 261, h: 285 },
-  // Binary Time: binary tiles on the floor (engine slot still to confirm)
+  // Binary Time (↓← + A, moves.js): he kneels and slaps the floor, the binary tiles light up along it
   binaryTime: { url: buddyBinaryTimeImg, frames: 6, dur: 5, loop: false, w: 183, h: 232 },
   // the Ultimate sheet (glitch takeover)
   special2: { url: buddySpecial2Img, frames: 6, dur: 5, loop: false, w: 172, h: 231 },
