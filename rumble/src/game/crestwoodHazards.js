@@ -31,16 +31,19 @@ const ART = {
 };
 const ready = (im) => im && im.complete && im.naturalWidth;
 
-// world heights/widths of each prop (the sheet is cut at the sheet's own pixel size)
-const CYMBAL_W = 42; // a cymbal laid flat: about a third of a fighter across
+// world heights/widths of each prop (the sheet is cut at the sheet's own pixel size).
+// PLAYER_H is a standing fighter on screen, feet to top of head: Zach's idle figure (about 108 of its 128 sheet px,
+// drawn at 122 px) is about 104 px. The studio's props are sized against it.
+const PLAYER_H = 104;
+const CYMBAL_W = Math.round(PLAYER_H * 0.3); // a cymbal laid flat: about three tenths of a fighter across
 const CYMBAL_W_HIT = CYMBAL_W * 0.85; // its hitbox is a little tighter than the picture
-const MIC_H = 76; // mic stand, base to top: about six tenths of a fighter
+const MIC_H = Math.round(PLAYER_H * 0.6); // mic stand, base to top: a little under two thirds of a fighter
 // the art is a mic stand lying on its side at about 49 degrees (the base plate at the lower left, the mic at the top right).
 // It is turned upright about its base plate, so the stand stands before it tips over; the fall still goes to the right.
 const MIC_ART_LEAN = 0.85; // radians the art leans clockwise
 const MIC_PLATE = { x: 33, y: 201, r: 39 }; // the base plate's centre and half-height, in sheet px
 const MIC_BOOM = 289; // sheet px from the base plate's centre to the mic's top
-const CABLE_W = 80; // live cable coil: lies along the floor
+const CABLE_W = Math.round(PLAYER_H * 0.35); // live cable coil: lies along the floor, about a third of a fighter long
 const CAR_W = 170; // a car in side view: about one and a half fighters long
 const CAR_H = 76; // about six tenths of a fighter tall, wheels on the road
 
