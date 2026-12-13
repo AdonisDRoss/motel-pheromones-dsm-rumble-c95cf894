@@ -1,8 +1,8 @@
 // Two-part stages. Any knockback that sends a fighter toward a shut door, and lands them in its zone, breaks the door:
 // it cracks, then opens, and the fight moves outside. The studio's door opens onto the church lot. Lefty's bar has a
 // cage door in its left wall: it breaks with smoke and sparks, then the open frame shows, and the fight moves to the
-// alley. An open door is a straight pass for any knock. A fighter who goes off the outside's left edge (knocked or
-// walking) is sent back in through the door.
+// alley. An open door is a straight pass for any knock. At the outside's left edge a fighter who can act sees a prompt
+// (a flashing arrow and PRESS TAG); the tag button there changes screens, and they come back in on the inside's far edge.
 // The pawn shop and the apartment above it: a knock up into the shop's ceiling breaks the apartment floor once per match
 // (floorBreak.js), with the replay. After that the hole stays open for the match: a knock up through it takes a fighter up
 // into the apartment, and a knock down through it drops them back into the shop. Only fighters count: a hit or a projectile
@@ -43,6 +43,10 @@ const FOLLOW_SAY = 80;
 const FOLLOW_JUMP_VY = -13;
 const FOLLOW_JUMP_VX = 4;
 const FOLLOW_MAX = 240;
+// the screen change: a fighter this close to the outside's left edge (world px) is at the edge
+const EDGE_REACH = 0.5;
+// the gap between a fighter and the inside's right wall when they come back in through a screen change
+const ENTRY_GAP = 8;
 
 let pending = null; // { pair, fighter, t, x, y }: a fighter has broken the closed door and is going through
 let floorBroke = false; // the apartment floor has broken this match (there is one hole per match)
@@ -50,6 +54,8 @@ let cool = 0;
 let brokeThisRound = false;
 let follow = null; // { f, hero, t, line }: the other fighter, after a break
 let lastFighters = []; // the two active fighters, as of the last frame
+let promptFighter = null; // the fighter at a two-part stage's outside edge who can change screens now (the prompt shows over them)
+let promptT = 0; // frames that prompt has been up (it flashes)
 
 // tickBreakout's return value on the first door break of a round (the game plays its slow-motion replay then)
 export const FIRST_BREAK = "first-break";
@@ -76,6 +82,8 @@ export function resetBreakout() {
   cool = 0;
   brokeThisRound = false;
   follow = null;
+  promptFighter = null;
+  promptT = 0;
   clearDoorFx();
   clearDoorPieces();
   for (const pair of PAIRS) {
@@ -118,6 +126,38 @@ function switchFlying(def, f) {
   f.flying = true;
   f.invuln = Math.max(f.invuln, 20);
   startFollow(f);
+}
+
+// the two-part stage whose outside is the current stage (the lot or the alley), or null
+function pairForOutside() {
+  return PAIRS.find((p) => p.outside.id === WORLD.id) ?? null;
+}
+
+// a fighter standing at the outside's left edge who can act (not knocked, not flying, past the cool-down) can change screens
+export function edgeReady(f) {
+  if (!f || f.ko || f.carriedBy || f.slamBy || f.ballT > 0 || f.flying || f.hitstun > 0 || pending || cool > 0) {
+    return false;
+  }
+  return !!pairForOutside() && f.x <= WORLD.wallL + EDGE_REACH;
+}
+
+// a tag press while standing at that edge is a screen change, not a tag (GameCanvas skips the tag then)
+export function tagIsScreenChange(f, input) {
+  return !!input?.tagPressed && edgeReady(f);
+}
+
+// the prompt over the fighter who can change screens (its flashing arrow and PRESS TAG), or null
+export function currentScreenPrompt() {
+  return promptFighter ? { fighter: promptFighter, t: promptT } : null;
+}
+
+// back through the door: the fighter appears at the inside's far (right) edge and walks on; the other fighter keeps their place
+function switchBack(pair, f) {
+  setStage(pair.inside);
+  cool = COOL_FRAMES;
+  promptFighter = null;
+  promptT = 0;
+  place(f, WORLD.wallR - f.w - ENTRY_GAP);
 }
 
 // a flying fighter lands on the way down: until then the hole and the edges leave them be
@@ -173,6 +213,8 @@ function tickFollow() {
 // breaks (the replay plays then), otherwise null.
 export function tickBreakout(fighters, inputs) {
   lastFighters = fighters;
+  promptFighter = fighters.find((f) => edgeReady(f)) ?? null;
+  promptT = promptFighter ? promptT + 1 : 0;
   tickHoles();
   tickDoorFx();
   tickDoorPieces();
@@ -213,7 +255,6 @@ export function tickBreakout(fighters, inputs) {
     if (f.hitstun <= 0) {
       f.breakHit = false;
     }
-    const pressingLeft = !!inputs?.[i]?.left;
     // the pawn shop's ceiling: a knock up into it breaks the apartment floor, and the fighter flies up through the gap (the replay plays).
     // After that the hole is open: a knock up at its place flies up through it; a knock elsewhere does nothing.
     // Only a knock up over the apartment floor (between its walls) counts; the shop's ceiling past those walls is just a ceiling.
@@ -267,8 +308,9 @@ export function tickBreakout(fighters, inputs) {
         brokeThisRound = true;
         return FIRST_BREAK;
       }
-      if (WORLD.id === pair.outside.id && f.x <= 0 && !f.flying && (f.hitstun > 0 || pressingLeft)) {
-        switchTo(pair.inside, f, 100, false);
+      // the outside's left edge: standing there, the tag button changes screens back through the door
+      if (WORLD.id === pair.outside.id && inputs?.[i]?.tagPressed && edgeReady(f)) {
+        switchBack(pair, f);
         return null;
       }
     }

@@ -12,7 +12,8 @@ import { attachDebugHotkey, isDebug, onDebugChange, toggleDebug } from "../../ga
 import { clearAllHandlers, emitHit, onBounce, onHit, onJump, onLand, onMeterFull, onSwing, onTag, onUltimate } from "../../game/events";
 import { FIGHTER_COLORS, ULT_BANNER_FRAMES, applyHit, drawFighter, getActiveHitbox, getHurtbox, rectsOverlap, updateFighter } from "../../game/fighter";
 import { tickEgoDrain } from "../../game/egoDrain";
-import { FIRST_BREAK, FLOOR_BREAK, followBubble, resetBreakout, resetMatchBreaks, tickBreakout } from "../../game/breakout";
+import { FIRST_BREAK, FLOOR_BREAK, currentScreenPrompt, followBubble, resetBreakout, resetMatchBreaks, tagIsScreenChange, tickBreakout } from "../../game/breakout";
+import { drawScreenPrompt } from "../../game/screenPrompt";
 import { drawSpeechBubble } from "../../game/speechBubble";
 import { tickOpenMic } from "../../game/openMic";
 import { tickCrashTest } from "../../game/crashTest";
@@ -973,10 +974,11 @@ export function GameCanvas({ p1Roster = ["JT", "Hew", "Donny"], p2Roster = ["Jac
           }
         }
       }
-      if (i1.tagPressed && tryTag(teamP1)) {
+      // at a two-part stage's outside edge the tag button changes screens instead (breakout.js), so it doesn't tag
+      if (i1.tagPressed && !tagIsScreenChange(activeFighter(teamP1), i1) && tryTag(teamP1)) {
         onTagSwap(teamP1);
       }
-      if (i2.tagPressed && tryTag(teamP2)) {
+      if (i2.tagPressed && !tagIsScreenChange(activeFighter(teamP2), i2) && tryTag(teamP2)) {
         onTagSwap(teamP2);
       }
       tickTeam(teamP1);
@@ -1076,7 +1078,7 @@ export function GameCanvas({ p1Roster = ["JT", "Hew", "Donny"], p2Roster = ["Jac
         }
       }
       tickMeters([...teamP1.fighters, ...teamP2.fighters]);
-      // a special or a throw into the studio door breaks it, and the lot's left edge sends fighters back in (breakout.js)
+      // a special or a throw into the studio door breaks it, and the outside's left edge changes screens on a tag press (breakout.js)
       const breakEvent = tickBreakout([p1Active, p2Active], [i1, i2]);
       if (breakEvent === FIRST_BREAK) {
         sfxDoorBreak();
@@ -1184,6 +1186,11 @@ export function GameCanvas({ p1Roster = ["JT", "Hew", "Donny"], p2Roster = ["Jac
       const followed = w.live && !w.cine ? followBubble() : null;
       if (followed) {
         drawSpeechBubble(ctx, followed.fighter.x + followed.fighter.w / 2, followed.fighter.y - 8, followed.text, Math.min(1, followed.t / 8));
+      }
+      // at a two-part stage's outside edge: the flashing arrow and PRESS TAG over the fighter who can change screens
+      const screenPrompt = w.live && !w.cine ? currentScreenPrompt() : null;
+      if (screenPrompt) {
+        drawScreenPrompt(ctx, screenPrompt.fighter, screenPrompt.t);
       }
       if (training && TRAINING.lesson && !w.cine) {
         const teacher = w.fighters.find((f) => f.isDummy);
