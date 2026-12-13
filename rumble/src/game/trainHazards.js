@@ -6,7 +6,8 @@
 import { applyHit, rectsOverlap } from "./fighter";
 import { burstAt } from "./fx/particles";
 import { addTrauma } from "./fx/shake";
-import { ROOF_Y, SIGN_XS } from "./stages/Stage_16_TrainDowntown";
+import { CARS, ROOF_Y, SIGN_XS, STORM_AT, stormClock } from "./stages/Stage_16_TrainDowntown";
+import { STAGE_H } from "./types";
 import signArt from "../assets/stages/train-sign.webp";
 
 const FLOOR_TOP = ROOF_Y; // the roof the fighters stand on, shared with the stage
@@ -51,8 +52,181 @@ const SINK = 22; // frames to sink back behind the train
 
 const UP_HIT = { dmg: 10, kb: 5, down: false };
 
+// the lightning: a storm (from STORM_AT on) may bring lightning for the whole fight, decided once when the storm starts. Then every
+// so often there is a flash, and a flash is a real bolt about 4 times in 10. A bolt hits any fighter in its column, with damage and
+// knockback; if it lands on a car, that car is electric for half a second, and a fighter standing on it takes a shock unless they
+// jump clear.
+const LIGHTNING_CHANCE = 0.5; // the storm has lightning at all
+const FLASH_GAP = [6, 15]; // seconds between flashes
+const BOLT_CHANCE = 0.4; // a flash is a real bolt; the rest are visual only
+const FLASH_FRAMES = 12;
+const BOLT_FRAMES = 14;
+const BOLT_REACH = 520; // a bolt lands within this many px of the middle of the fighters
+const BOLT_HALF = 34; // half the width of the strike column
+const ELEC_SEC = 0.5; // how long a car stays electric
+const SHOCK_REACH = 16; // a fighter whose feet are this far above the roof or lower is still on the car
+const BOLT_HIT = { dmg: 8, kb: 4 };
+const SHOCK_HIT = { dmg: 6, kb: 3 };
+
+function makeLightning() {
+  return { kind: "lightning", stamp: undefined, on: null, nextAt: 0, flash: 0, bolt: null, elec: null };
+}
+
 export function makeTrainHazards() {
-  return SIGN_XS.map((x) => ({ kind: "train-sign", x, phase: "hidden", t: 0, armed: true, hit: [] }));
+  return [...SIGN_XS.map((x) => ({ kind: "train-sign", x, phase: "hidden", t: 0, armed: true, hit: [] })), makeLightning()];
+}
+
+// a fighter hit by lightning: damage and a knock back and up, away from where it struck
+function hitFighter(f, fromX, hit, out) {
+  const away = f.x + f.w / 2 >= fromX ? 1 : -1;
+  const angle = away > 0 ? -0.6 : Math.PI + 0.6;
+  const owner = { x: fromX - 15, y: f.y, w: 30, h: 40, facing: fromX < f.x ? 1 : -1, attackKind: "heavy", move: null };
+  applyHit(f, { x: f.x, y: f.y, w: f.w, h: f.h, damage: hit.dmg, knockback: hit.kb, angle, owner });
+  out.push({ x: f.x + f.w / 2, y: f.y + f.h / 2, fighter: f, kind: "lightning", weight: "heavy" });
+}
+
+// the bolt lands: any fighter in its column is hit, and if it lands on a car that car goes electric for a moment
+function strikeBolt(hz, fighters, out, sec) {
+  const live = fighters.filter((f) => !f.ko);
+  if (live.length === 0) {
+    return;
+  }
+  const mid = live.reduce((sum, f) => sum + f.x + f.w / 2, 0) / live.length;
+  const x = mid + (Math.random() * 2 - 1) * BOLT_REACH;
+  hz.bolt = { x, t: 0 };
+  for (const f of fighters) {
+    // the bolt comes down from the sky to the roof, so a fighter down on the track is out of its path
+    if (f.ko || f.invuln > 0 || f.y + f.h > FLOOR_TOP + 20) {
+      continue;
+    }
+    if (f.x + f.w < x - BOLT_HALF || f.x > x + BOLT_HALF) {
+      continue;
+    }
+    hitFighter(f, x, BOLT_HIT, out);
+  }
+  const car = CARS.find((c) => x >= c.x0 && x <= c.x1);
+  if (car) {
+    hz.elec = { x0: car.x0, x1: car.x1, until: sec + ELEC_SEC, hit: [] };
+  }
+}
+
+// a car that is electric: a fighter standing on it (or only just off its roof) takes one shock, once per electric spell
+function shockFighters(hz, fighters, out) {
+  const e = hz.elec;
+  for (const f of fighters) {
+    if (f.ko || f.invuln > 0 || e.hit.includes(f)) {
+      continue;
+    }
+    if (f.x + f.w < e.x0 || f.x > e.x1) {
+      continue;
+    }
+    if (f.y + f.h < FLOOR_TOP - SHOCK_REACH) {
+      continue;
+    }
+    e.hit.push(f);
+    hitFighter(f, (e.x0 + e.x1) / 2, SHOCK_HIT, out);
+  }
+}
+
+function tickLightning(hz, fighters, out) {
+  const { sec, stamp } = stormClock();
+  if (stamp !== hz.stamp) {
+    // a new fight: the storm rolls again
+    Object.assign(hz, { stamp, on: null, nextAt: 0, flash: 0, bolt: null, elec: null });
+  }
+  if (hz.flash > 0) {
+    hz.flash--;
+  }
+  if (hz.bolt) {
+    hz.bolt.t++;
+    if (hz.bolt.t >= BOLT_FRAMES) {
+      hz.bolt = null;
+    }
+  }
+  if (hz.elec) {
+    if (sec >= hz.elec.until) {
+      hz.elec = null;
+    } else {
+      shockFighters(hz, fighters, out);
+    }
+  }
+  if (stamp === null || sec < STORM_AT) {
+    return;
+  }
+  if (hz.on === null) {
+    hz.on = Math.random() < LIGHTNING_CHANCE;
+    hz.nextAt = sec + FLASH_GAP[0] + Math.random() * (FLASH_GAP[1] - FLASH_GAP[0]);
+  }
+  if (!hz.on || sec < hz.nextAt) {
+    return;
+  }
+  hz.nextAt = sec + FLASH_GAP[0] + Math.random() * (FLASH_GAP[1] - FLASH_GAP[0]);
+  hz.flash = FLASH_FRAMES;
+  if (Math.random() < BOLT_CHANCE) {
+    strikeBolt(hz, fighters, out, sec);
+  }
+}
+
+// the bolt: a jagged white core with a blue glow, from above the screen down to the roof, re-jittered each frame
+function drawBolt(ctx, bolt) {
+  const top = -400;
+  const n = 9;
+  const pts = [];
+  for (let i = 0; i <= n; i++) {
+    const y = top + ((FLOOR_TOP - top) * i) / n;
+    const jitter = i === 0 || i === n ? 0 : (Math.random() * 2 - 1) * 22;
+    pts.push([bolt.x + jitter, y]);
+  }
+  ctx.save();
+  ctx.lineJoin = "round";
+  for (const [width, colour] of [
+    [9, "rgba(120,170,255,0.45)"],
+    [2.5, "#ffffff"],
+  ]) {
+    ctx.strokeStyle = colour;
+    ctx.lineWidth = width;
+    ctx.beginPath();
+    pts.forEach(([x, y], i) => (i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y)));
+    ctx.stroke();
+  }
+  ctx.restore();
+}
+
+// the electric car: a blue wash over its roof with crackling arcs along the top, flickering while it lasts
+function drawShock(ctx, e) {
+  const a = 0.5 + 0.5 * Math.random();
+  ctx.save();
+  ctx.fillStyle = `rgba(120,190,255,${0.25 * a})`;
+  ctx.fillRect(e.x0, FLOOR_TOP - 14, e.x1 - e.x0, 14);
+  ctx.strokeStyle = `rgba(200,235,255,${a})`;
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  for (let x = e.x0; x <= e.x1; x += 18) {
+    const y = FLOOR_TOP - 4 - Math.random() * 10;
+    if (x === e.x0) {
+      ctx.moveTo(x, y);
+    } else {
+      ctx.lineTo(x, y);
+    }
+  }
+  ctx.stroke();
+  ctx.restore();
+}
+
+function drawLightning(ctx, hz) {
+  if (hz.flash > 0) {
+    // the whole run whitens for a moment: a wide rectangle over the stage, fading as the flash runs out
+    ctx.save();
+    ctx.fillStyle = `rgba(214,226,255,${(0.5 * hz.flash) / FLASH_FRAMES})`;
+    ctx.fillRect(-400, -400, 7000, STAGE_H + 800);
+    ctx.restore();
+  }
+  if (hz.elec) {
+    drawShock(ctx, hz.elec);
+  }
+  if (hz.bolt) {
+    drawBolt(ctx, hz.bolt);
+  }
 }
 
 // the panel while it stands: a fighter in the air whose body reaches into it is hit. One on the ground walks under it safely
@@ -189,6 +363,8 @@ export function tickTrainHazards(list, fighters) {
   for (const hz of list) {
     if (hz.kind === "train-sign") {
       tickSign(hz, fighters, out);
+    } else if (hz.kind === "lightning") {
+      tickLightning(hz, fighters, out);
     }
   }
   return out;
@@ -198,6 +374,8 @@ export function drawTrainHazards(ctx, list) {
   for (const hz of list) {
     if (hz.kind === "train-sign") {
       drawSign(ctx, hz);
+    } else if (hz.kind === "lightning") {
+      drawLightning(ctx, hz);
     }
   }
 }

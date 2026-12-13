@@ -96,7 +96,7 @@ const TIE_GAP = 40;
 const TIE_W = 14;
 
 // the storm: a minute into the fight the water turns to storm water over STORM_RAMP seconds, and the rain comes on over RAIN_RAMP
-const STORM_AT = 60;
+export const STORM_AT = 60;
 const STORM_RAMP = 8;
 const RAIN_RAMP = 6;
 
@@ -447,6 +447,12 @@ let fightT0 = null;
 const nowSec = () => (typeof performance !== "undefined" ? performance.now() : 0) / 1000;
 function fightSeconds() {
   return fightT0 === null ? 0 : nowSec() - fightT0;
+}
+
+// the storm clock, for the hazards that come with the storm (the lightning in trainHazards.js): the seconds into this fight, and a
+// stamp that changes each fight so a new fight can roll afresh
+export function stormClock() {
+  return { sec: fightSeconds(), stamp: fightT0 };
 }
 
 const ramp = (v) => Math.max(0, Math.min(1, v));
