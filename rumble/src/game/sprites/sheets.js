@@ -596,6 +596,10 @@ import philIdleImg from "../../assets/sprites/phil/idle.webp";
 import philWalkImg from "../../assets/sprites/phil/walk.webp";
 import philJumpAirImg from "../../assets/sprites/phil/jumpAir.webp";
 import philHitLightImg from "../../assets/sprites/phil/hitLight.webp";
+import philCrouchEnterImg from "../../assets/sprites/phil/crouchEnter.webp";
+import philCrouchIdleImg from "../../assets/sprites/phil/crouchIdle.webp";
+import philCrouchExitImg from "../../assets/sprites/phil/crouchExit.webp";
+import philCrouchLightImg from "../../assets/sprites/phil/crouchLight.webp";
 import buddyBlockImg from "../../assets/sprites/buddy/block.webp";
 import buddyCrouchImg from "../../assets/sprites/buddy/crouch.webp";
 import buddyCrouchEnterImg from "../../assets/sprites/buddy/crouchEnter.webp";
@@ -1094,15 +1098,20 @@ const BUDDY_SHEETS = {
   tagOut: { url: buddyTagOutImg, frames: 4, dur: 6, loop: false, w: 170, h: 229 },
 };
 
-// Phil (locked on the select screen for now). Each strip is cut to a 224 px standing figure, feet on the baseline in every
-// frame (tools/sprites/phil/cut.py). The jump strip has a taller cell (266) because its landing frame is taller than a
-// standing figure: the scale comes out the same, so no sheet scale is needed. The jump's height comes from physics.
+// Phil (locked on the select screen for now). Every strip is sized against the idle sprite: each source image was drawn at its
+// own scale, so each one is scaled so its head is the same size as idle's head (tools/sprites/phil/cut.py). The feet sit on
+// the baseline in every frame. A cell is taller than 232 when a frame is taller than the idle figure (jump, hurt, crouch).
+// The jump's height comes from physics, not from the art.
 const PHIL_SHEETS = {
   idle: { url: philIdleImg, frames: 4, dur: 10, loop: true, w: 147, h: 232 },
-  walk: { url: philWalkImg, frames: 6, dur: 6, loop: true, w: 142, h: 232 },
-  jumpAir: { url: philJumpAirImg, frames: 3, dur: 7, loop: true, w: 209, h: 266 },
-  jump: { url: philJumpAirImg, frames: 3, dur: 7, loop: true, w: 209, h: 266 },
-  hitLight: { url: philHitLightImg, frames: 2, dur: 6, loop: false, w: 189, h: 232 },
+  walk: { url: philWalkImg, frames: 6, dur: 6, loop: true, w: 144, h: 237 },
+  jumpAir: { url: philJumpAirImg, frames: 3, dur: 7, loop: true, w: 226, h: 288 },
+  jump: { url: philJumpAirImg, frames: 3, dur: 7, loop: true, w: 226, h: 288 },
+  hitLight: { url: philHitLightImg, frames: 2, dur: 6, loop: false, w: 216, h: 269 },
+  crouchEnter: { url: philCrouchEnterImg, frames: 2, dur: 4, loop: false, w: 251, h: 282 },
+  crouchIdle: { url: philCrouchIdleImg, frames: 2, dur: 12, loop: true, w: 268, h: 262 },
+  crouchExit: { url: philCrouchExitImg, frames: 2, dur: 4, loop: false, w: 194, h: 264 },
+  crouchLight: { url: philCrouchLightImg, frames: 3, dur: 4, loop: false, w: 299, h: 272 },
 };
 
 let spritesInstalled = false;

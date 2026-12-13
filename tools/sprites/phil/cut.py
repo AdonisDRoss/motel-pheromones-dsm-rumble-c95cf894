@@ -1,73 +1,46 @@
-# Phil strips: green-screen sheet -> 232 px cells, feet on BASE. Each strip is scaled from its own median figure height
-# (the uploads were drawn at different sizes), so a standing figure in each strip comes out FIG_H px.
-# Each frame's own feet sit on the baseline, like Buddy's jumpAir: the height of a jump comes from physics.
-from PIL import Image
+# Phil strips: green-screen sheet -> game strip, every strip sized against the idle sprite.
+# Each source image was drawn at its own scale, so a strip's scale comes from its head: the distance from the top of the
+# figure to the top of the black sleeveless shirt (the neck line). Idle's head is the reference: a standing idle figure is
+# 224 px in its strip (FIG_H / idle figure height), and every other strip is scaled so its head is the same size as idle's.
 import numpy as np
-from scipy import ndimage
+from PIL import Image
+import lib
 
-ATT = '/mnt/user-data/attachments/f001b8dd-ae3b-5f80-9cef-aef9218260a1/'
-OUT = '/tmp/claude-0/-home-claude/f001b8dd-ae3b-5f80-9cef-aef9218260a1/scratchpad/phil/out/'
 FIG_H = 224
-H = 232
-BASE = 228
 PAD = 6
+OUT = '/tmp/claude-0/-home-claude/f001b8dd-ae3b-5f80-9cef-aef9218260a1/scratchpad/phil/out/'
 
-def key(path):
-    im = np.array(Image.open(path).convert('RGB')).astype(np.float32)
-    R, G, B = im[..., 0], im[..., 1], im[..., 2]
-    mx = np.maximum(R, B)
-    alpha = np.clip(np.where(G - mx > 40, 1 - np.clip((G - mx - 40) / 189.0, 0, 1), 1.0), 0, 1)
-    G2 = np.where(alpha > 0, np.minimum(G, mx + 6), G)
-    return np.dstack([R, G2, B, alpha * 255]).clip(0, 255).astype(np.uint8)
+def shirt_top(f):
+    t, b = lib.extent(f)
+    rgb = f[..., :3].astype(int)
+    a = f[..., 3] >= 128
+    black = (rgb.max(axis=2) < 60) & a
+    for y in range(t, b + 1):
+        xs = np.where(black[y])[0]
+        if len(xs) >= 40:
+            runs = np.split(xs, np.where(np.diff(xs) > 1)[0] + 1)
+            if max(len(r) for r in runs) >= 40:
+                return y - t  # head height: top of figure to the shirt's top edge
+    return None
 
-def frames_from(rgba, n):
-    alpha = rgba[..., 3] / 255.0
-    lab, cnt = ndimage.label(alpha > 0.5, structure=np.ones((3, 3)))
-    objs = ndimage.find_objects(lab)
-    big = []
-    for i, sl in enumerate(objs):
-        if int((lab[sl] == i + 1).sum()) >= 5000:
-            big.append((sl[1].start, sl[1].stop, i + 1))
-    big.sort()
-    assert len(big) == n, ('found', len(big), 'expected', n, [(a, b) for a, b, _ in big])
-    spans = [(a, b) for a, b, _ in big]
-    frame_of = {lid: k for k, (_, _, lid) in enumerate(big)}
-    for i, sl in enumerate(objs):
-        lid = i + 1
-        if lid in frame_of or int((lab[sl] == lid).sum()) < 40:
-            continue
-        cx = (sl[1].start + sl[1].stop) / 2
-        for k, (a, b) in enumerate(spans):
-            if a - 20 <= cx <= b + 20:
-                frame_of[lid] = k
-                break
-    out = []
-    for k in range(n):
-        keep = np.isin(lab, [lid for lid, f in frame_of.items() if f == k])
-        out.append(np.dstack([rgba[..., 0], rgba[..., 1], rgba[..., 2], np.where(keep, rgba[..., 3], 0)]).astype(np.uint8))
-    return out
-
-def extent(f):
-    ys = np.where(f[..., 3] >= 128)[0]
-    return ys.min(), ys.max()
-
-def anchor(f, bot):
-    al = f[..., 3].astype(np.float32) / 255
-    sub = al[max(bot - 60, 0):bot + 1]
-    xs = np.arange(al.shape[1])[None, :]
-    return (sub * xs).sum() / max(sub.sum(), 1)
-
-def cut(name, src, n):
-    global H, BASE
-    frames = frames_from(key(ATT + src), n)
-    ext = [extent(f) for f in frames]
+def cut(name, src, n, head_ref, fig_ref):
+    frames = lib.frames_from(lib.key(lib.ATT + src), n)
+    ext = [lib.extent(f) for f in frames]
     heights = [b - t + 1 for t, b in ext]
-    S = FIG_H / float(np.median(heights))
-    # the tallest frame must fit in the cell: a strip whose frames are taller than a standing figure gets a taller cell
+    heads = [shirt_top(f) for f in frames]
+    head = float(np.median([h for h in heads if h is not None]))
+    S = fig_ref / 516.5 * head_ref / head   # fig_ref / 516.5 is the idle px-to-output scale
+    anchors = [lib.anchor(f, b) if False else None for f, (t, b) in zip(frames, ext)]
+    # feet anchor: centre of the lowest 60 rows (same as before)
+    anchors = []
+    for f, (t, b) in zip(frames, ext):
+        al = f[..., 3].astype(np.float32) / 255
+        sub = al[max(b - 60, 0):b + 1]
+        xs = np.arange(al.shape[1])[None, :]
+        anchors.append((sub * xs).sum() / max(sub.sum(), 1))
+    cols = [np.where(f[..., 3].max(axis=0) > 128)[0] for f in frames]
     tallest = max(heights) * S
     H, BASE = (232, 228) if tallest <= 228 else (int(np.ceil(tallest)) + 8, int(np.ceil(tallest)) + 4)
-    anchors = [anchor(f, b) for f, (t, b) in zip(frames, ext)]
-    cols = [np.where(f[..., 3].max(axis=0) > 128)[0] for f in frames]
     A = int(round(max((anchors[k] - cols[k].min()) * S for k in range(n)))) + PAD
     W = int(round(A + max((cols[k].max() - anchors[k]) * S for k in range(n)))) + PAD
     sheet = Image.new('RGBA', (W * n, H), (0, 0, 0, 0))
@@ -82,9 +55,22 @@ def cut(name, src, n):
     prev = Image.new('RGBA', sheet.size, (20, 249, 6, 255))
     prev.alpha_composite(sheet)
     prev.convert('RGB').save(OUT + name + '_preview.png')
-    print(name, 'src heights', heights, 'scale', round(S, 4), 'cell', W, H, 'base', BASE, 'frames', n, 'tallest', round(tallest, 1))
+    figs = [round(h * S) for h in heights]
+    print(f"{name:12s} head {head:6.1f} S {S:.4f} cell {W}x{H} frames {n} figure px in game {figs}")
+    return W, H
 
-cut('idle', '988af7c3-image.jpg', 4)
-cut('walk', '559da8fb-image.jpg', 6)
-cut('jumpAir', 'fadea158-image.jpg', 3)
-cut('hitLight', '95c7e6b1-image.jpg', 2)
+if __name__ == '__main__':
+    # idle first: its head sets the reference
+    idle_frames = lib.frames_from(lib.key(lib.ATT + '988af7c3-image.jpg'), 4)
+    head_ref = float(np.median([shirt_top(f) for f in idle_frames]))
+    print('idle head reference', head_ref)
+    res = {}
+    res['idle'] = cut('idle', '988af7c3-image.jpg', 4, head_ref, FIG_H)
+    res['walk'] = cut('walk', '559da8fb-image.jpg', 6, head_ref, FIG_H)
+    res['jumpAir'] = cut('jumpAir', 'fadea158-image.jpg', 3, head_ref, FIG_H)
+    res['hitLight'] = cut('hitLight', '95c7e6b1-image.jpg', 2, head_ref, FIG_H)
+    res['crouchEnter'] = cut('crouchEnter', '22925add-image.jpg', 2, head_ref, FIG_H)
+    res['crouchIdle'] = cut('crouchIdle', '5c03a269-image.jpg', 2, head_ref, FIG_H)
+    res['crouchExit'] = cut('crouchExit', 'c46c22e4-image.jpg', 2, head_ref, FIG_H)
+    res['crouchLight'] = cut('crouchLight', 'ad800b9c-image.jpg', 3, head_ref, FIG_H)
+    print(res)
