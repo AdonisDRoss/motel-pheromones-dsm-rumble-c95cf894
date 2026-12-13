@@ -608,6 +608,11 @@ import buddyCarryImg from "../../assets/sprites/buddy/carry.webp";
 import buddyThrowImg from "../../assets/sprites/buddy/throw.webp";
 import buddySlamImg from "../../assets/sprites/buddy/slam.webp";
 import buddyHitLightImg from "../../assets/sprites/buddy/hitLight.webp";
+import buddyHitHeavyImg from "../../assets/sprites/buddy/hitHeavy.webp";
+import buddyKnockdownImg from "../../assets/sprites/buddy/knockdown.webp";
+import buddyDownImg from "../../assets/sprites/buddy/down.webp";
+import buddyGetUpImg from "../../assets/sprites/buddy/getUp.webp";
+import buddyTauntImg from "../../assets/sprites/buddy/taunt.webp";
 import birdOpenMicRunImg from "../../assets/sprites/bird/openMicRun.webp";
 import birdOpenMicCordWrapImg from "../../assets/sprites/bird/openMicCordWrap.webp";
 import birdOpenMicCordLiftImg from "../../assets/sprites/bird/openMicCordLift.webp";
@@ -1031,6 +1036,12 @@ const BUDDY_SHEETS = {
   throw: { url: buddyThrowImg, frames: 4, dur: 4, loop: false, w: 200, h: 267 },
   slam: { url: buddySlamImg, frames: 4, dur: 5, loop: false, w: 310, h: 308 },
   hitLight: { url: buddyHitLightImg, frames: 2, dur: 6, loop: false, w: 223, h: 232 },
+  // the next batch: hit heavy, knock down, down, get up, taunt. The cream pickguard is filled with the body blue on every sheet that shows it.
+  hitHeavy: { url: buddyHitHeavyImg, frames: 3, dur: 8, loop: false, w: 221, h: 246 },
+  knockdown: { url: buddyKnockdownImg, frames: 2, dur: 6, loop: false, w: 471, h: 230 },
+  down: { url: buddyDownImg, frames: 2, dur: 10, loop: true, w: 408, h: 170 },
+  getUp: { url: buddyGetUpImg, frames: 4, dur: 7, loop: false, w: 234, h: 238 },
+  taunt: { url: buddyTauntImg, frames: 4, dur: 10, loop: true, w: 157, h: 228 },
 };
 
 let spritesInstalled = false;
