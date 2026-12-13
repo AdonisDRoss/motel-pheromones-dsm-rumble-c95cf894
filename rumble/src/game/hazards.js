@@ -10,6 +10,7 @@ import { drawLeftysHazards, makeAlleyHazards, makeLeftysHazards, tickLeftysHazar
 import { drawBasementHazards, makeBasementHazards, tickBasementHazards } from "./basementHazards";
 import { drawCrestwoodHazards, makeCrestwoodHazards, tickCrestwoodHazards } from "./crestwoodHazards";
 import { drawBarHazards, drawBarHazardsFront, makeBarHazards, tickBarHazards } from "./barHazards";
+import { drawSkywalkHazards, makeSkywalkHazards, tickSkywalkHazards } from "./skywalkHazards";
 import { drawPawnCounterFront } from "./stages/Stage_12_PawnShop";
 import { pace } from "./hazardPace";
 import { STAGE_H, STAGE_W } from "./types";
@@ -63,6 +64,9 @@ export function makeHazards() {
   // the gym ring has no hazards: falling off the ropes is the only way to drop. The dojo has none either.
   if (!stageHasHazards(WORLD.id)) {
     return [];
+  }
+  if (WORLD.id === "skywalk") {
+    return makeSkywalkHazards();
   }
   if (WORLD.id === "lmnop") {
     return makeLmnopHazards();
@@ -132,6 +136,9 @@ export function tickHazards(list, fighters) {
   }
   if (!stageHasHazards(WORLD.id)) {
     return [];
+  }
+  if (WORLD.id === "skywalk") {
+    return tickSkywalkHazards(list, fighters);
   }
   if (WORLD.id === "lmnop") {
     return tickLmnopHazards(list, fighters);
@@ -327,6 +334,10 @@ export function drawHazards(ctx, list) {
     return;
   }
   if (!stageHasHazards(WORLD.id)) {
+    return;
+  }
+  if (WORLD.id === "skywalk") {
+    drawSkywalkHazards(ctx, list);
     return;
   }
   if (WORLD.id === "lmnop") {

@@ -1,5 +1,5 @@
 // The Skywalk: an enclosed, climate-controlled walkway in downtown Des Moines at dusk, the city lit up through the glass.
-// Jackson's stage. No hazards.
+// Jackson's stage. Hazards live in skywalkHazards.js: a vending machine that spits out snacks and drinks (water heals), and an exposed ceiling wire that sparks at its tip.
 import { STAGE_H } from "../types";
 import skywalkBg from "../../assets/stages/skywalk-bg.webp";
 
