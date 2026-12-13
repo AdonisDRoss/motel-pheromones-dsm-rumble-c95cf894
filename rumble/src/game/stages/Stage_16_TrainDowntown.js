@@ -13,6 +13,7 @@ import freightUrl from "../../assets/stages/train-car-freight-graffiti.webp";
 import calmUrl from "../../assets/stages/train-water-calm.jpg";
 import stormUrl from "../../assets/stages/train-water-storm.jpg";
 import gravelUrl from "../../assets/stages/train-gravel.jpg";
+import skyUrl from "../../assets/stages/train-sky.jpg";
 
 // the run is six screens wide
 const TRAIN_W = 6144;
@@ -102,6 +103,12 @@ const RAIN_RAMP = 6;
 // the gravel photo is 704 x 384: a band of it, scaled down, makes the track bed
 const GRAVEL_TILE_W = 352;
 
+// the sky painting is 1600 x 560 and its edges meet, so it repeats across the run with no seam. It is drawn from the top of the
+// stage down to the roof line (so its dark ground strip sits under the river), and scrolls slowly: the far sky moves less than the city.
+const SKY_H = ROOF_Y;
+const SKY_TILE_W = Math.round((1600 * SKY_H) / 560);
+const SKY_SPEED = 6;
+
 // a seeded random, so the rain drops are the same every fight
 let seed = 7;
 const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
@@ -125,10 +132,11 @@ const cars = {
 };
 const WATER = { calm: loadImage(calmUrl), storm: loadImage(stormUrl) };
 const GRAVEL = loadImage(gravelUrl);
+const SKY = loadImage(skyUrl);
 
-// sky: the top colour and the colour at the city's base. The night layer gets a dark tint over the river.
-const DUSK = { city: loadImage(duskBgUrl), sky: ["#0b1030", "#03050f"], tint: null };
-const NIGHT = { city: loadImage(nightBgUrl), sky: ["#030511", "#010206"], tint: "rgba(2,6,20,0.5)" };
+// sky: the top colour and the colour at the city's base. The night layer gets a dark tint over the river, and a dark tint over the sky picture.
+const DUSK = { city: loadImage(duskBgUrl), sky: ["#0b1030", "#03050f"], tint: null, skyTint: null };
+const NIGHT = { city: loadImage(nightBgUrl), sky: ["#030511", "#010206"], tint: "rgba(2,6,20,0.5)", skyTint: "rgba(2,4,12,0.8)" };
 
 // a picture repeated across x0..x1 in tiles of width tileW (and height h at y), every other tile mirrored so the edges meet
 // without a seam. off scrolls it.
@@ -289,6 +297,65 @@ function withAlpha(hex, a) {
   return `rgba(${(n >> 16) & 255},${(n >> 8) & 255},${n & 255},${a})`;
 }
 
+// the sky painting repeated across x0..x1 with no mirroring: its edges meet, so the tiles join without a seam. Only the rows from
+// y0 to y1 are drawn (the whole sky by default).
+function drawSkyImage(ctx, img, x0, x1, off, y0 = 0, y1 = SKY_H) {
+  const iw = img.naturalWidth;
+  const ih = img.naturalHeight;
+  const sy = (y0 / SKY_H) * ih;
+  const sh = ((y1 - y0) / SKY_H) * ih;
+  for (let k = Math.floor((x0 - off) / SKY_TILE_W) - 1; k * SKY_TILE_W + off < x1; k++) {
+    const x = k * SKY_TILE_W + off;
+    if (x + SKY_TILE_W < x0) {
+      continue;
+    }
+    // one pixel of overlap so the tiles never leave a hairline between them
+    ctx.drawImage(img, 0, sy, iw, sh, x, y0, SKY_TILE_W + 1, y1 - y0);
+  }
+}
+
+// the top of the city painting feathers into the sky picture: the sky is drawn again over the first FEATHER rows of the city, fading
+// out towards the city. It is built on a separate canvas with one gradient mask, so there are no bands between steps.
+const FEATHER = 40;
+let featherCanvas = null;
+let featherCtx = null;
+function featherSkyOverCity(ctx, layer, off, x0, x1) {
+  const main = ctx.canvas;
+  if (!featherCanvas) {
+    featherCanvas = document.createElement("canvas");
+    featherCtx = featherCanvas.getContext("2d");
+  }
+  if (featherCanvas.width !== main.width || featherCanvas.height !== main.height) {
+    featherCanvas.width = main.width;
+    featherCanvas.height = main.height;
+  }
+  const f = featherCtx;
+  f.setTransform(1, 0, 0, 1, 0, 0);
+  f.clearRect(0, 0, featherCanvas.width, featherCanvas.height);
+  f.setTransform(ctx.getTransform());
+  f.save();
+  f.beginPath();
+  f.rect(x0, CITY_Y, x1 - x0, FEATHER);
+  f.clip();
+  drawSkyImage(f, SKY.img, x0, x1, off, CITY_Y, CITY_Y + FEATHER);
+  if (layer.skyTint) {
+    f.fillStyle = layer.skyTint;
+    f.fillRect(x0, CITY_Y, x1 - x0, FEATHER);
+  }
+  // keep the sky where the feather starts and fade it to nothing at the bottom of the band
+  f.globalCompositeOperation = "destination-in";
+  const mask = f.createLinearGradient(0, CITY_Y, 0, CITY_Y + FEATHER);
+  mask.addColorStop(0, "rgba(0,0,0,1)");
+  mask.addColorStop(1, "rgba(0,0,0,0)");
+  f.fillStyle = mask;
+  f.fillRect(x0, CITY_Y, x1 - x0, FEATHER);
+  f.restore();
+  ctx.save();
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.drawImage(featherCanvas, 0, 0);
+  ctx.restore();
+}
+
 // one sky, city and river layer (dusk or night) over the visible x range. storm is 0 to 1: how much storm water is over the calm.
 function paintLayer(ctx, layer, t, x0, x1, storm) {
   const sky = layer.sky;
@@ -301,14 +368,28 @@ function paintLayer(ctx, layer, t, x0, x1, storm) {
   ctx.fillStyle = skyGrad;
   ctx.fillRect(x0, -400, x1 - x0, WHEEL_TOP + 400);
 
+  // the sky painting goes over the colour gradient, with the layer's dark tint for night
+  const skyOff = (t * SKY_SPEED) % SKY_TILE_W;
+  if (SKY.ready) {
+    drawSkyImage(ctx, SKY.img, x0, x1, skyOff);
+    if (layer.skyTint) {
+      ctx.fillStyle = layer.skyTint;
+      ctx.fillRect(x0, 0, x1 - x0, SKY_H);
+    }
+  }
+
   if (layer.city.ready) {
     drawCity(ctx, layer.city, t * SPEED.city, x0, x1);
-    // the painting's top rows are not quite the sky colour: fade them into it so there is no seam
-    const fade = ctx.createLinearGradient(0, CITY_Y, 0, CITY_Y + 24);
-    fade.addColorStop(0, sky[1]);
-    fade.addColorStop(1, withAlpha(sky[1], 0));
-    ctx.fillStyle = fade;
-    ctx.fillRect(x0, CITY_Y, x1 - x0, 24);
+    if (SKY.ready) {
+      featherSkyOverCity(ctx, layer, skyOff, x0, x1);
+    } else {
+      // the painting's top rows are not quite the sky colour: fade them into it so there is no seam
+      const fade = ctx.createLinearGradient(0, CITY_Y, 0, CITY_Y + 24);
+      fade.addColorStop(0, sky[1]);
+      fade.addColorStop(1, withAlpha(sky[1], 0));
+      ctx.fillStyle = fade;
+      ctx.fillRect(x0, CITY_Y, x1 - x0, 24);
+    }
   }
 
   drawWater(ctx, t, x0, x1, storm);
