@@ -56,6 +56,9 @@ const SCENES = {
     title: "CRESTWOOD STUDIOS",
     room: { src: roomJtStudio, w: 1200, h: 675 },
     figures: [{ kind: "winner", x: 32 }],
+    // the drive clip (docs/clips/jt-drive.mp4, silent, 3 s), after his sprite in the studio: JT drives a white pickup through the
+    // wheat fields at sunset, tapping the wheel with his sticks. The clip is 1280x720 and covers the room.
+    clip: { src: "clips/jt-drive.mp4" },
   },
   Hew: {
     title: "OUT OF TOWN",

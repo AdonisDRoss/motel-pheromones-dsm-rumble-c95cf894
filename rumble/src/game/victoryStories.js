@@ -4,6 +4,7 @@ const STORIES = {
   JT: [
     "Three days after the tournament, JT was back behind the kit at Crestwood Studios. No speech, no parade. He counted the band in four times, the same way he counted every song.",
     "The first take was the keeper. The engineer asked what got into him. JT said faith over fear, and hit the kick hard enough to rattle the glass.",
+    "When the session wrapped, JT threw his sticks on the seat of a white pickup and drove out past the wheat fields with the window down, tapping the wheel the whole way.",
   ],
   Hew: [
     "Hew took the prize money and filled the bike's tank before the crowd had cleared out. He didn't stay for the photos.",
