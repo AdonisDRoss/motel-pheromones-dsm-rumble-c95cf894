@@ -145,8 +145,9 @@ const SCENES = {
     room: { src: roomHalvorsenOffice, w: 1280, h: 720 },
     // his sprite stands at the window first (the still is the office with no one in it), then the office clip
     // (docs/clips/halvorsen-office.mp4, silent, 3 s): the rain drifts past the glass, the neon outside flickers out, and the
-    // street shuffles on. The sprite is pixel art, so it is drawn without smoothing.
-    figures: [{ kind: "winner", x: 45, pixel: true }],
+    // street shuffles on. The sprite is pixel art, so it is drawn without smoothing. His feet (93) are on the carpet in front
+    // of the window sill, not on the glass, and he is drawn at 1.2 times a standing winner, the same as the boss in game.
+    figures: [{ kind: "winner", x: 42, bottom: 93, height: personPct(93), pixel: true }],
     clip: { src: "clips/halvorsen-office.mp4" },
   },
 };
