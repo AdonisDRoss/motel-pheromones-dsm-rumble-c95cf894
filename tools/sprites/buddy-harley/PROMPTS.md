@@ -143,3 +143,11 @@ The projectile attack. Proposed slot: ↓ ← + X (the back-kick slot, not used 
 **Flying cube (`rubiksCube`, the projectile itself).** No character, so the base look is not used.
 
 > Pixel art of a 3x3 Rubik's-style puzzle cube, three-quarter view, tumbling in flight. Solid flat #00FF00 green background. One horizontal row of 4 frames, side by side, with a clear green gap between frames. Each frame is the same cube turned a further 30 degrees on its vertical axis, so it spins across the four frames. Every sticker is plain light gray or white (shading from #E8E8E8 to #B8B8B8), with dark gray (#4A4A4A) plastic gaps between the cubies. No colour anywhere. Thin dark outline, a soft white highlight on the top-left edge. The cube is about 70 px across at this scale (a third of his standing height at 222 px), centred in each frame. No shadow, no text, no border. 4 frames.
+
+### Ice block (`iceCube`, 3 frames): requested
+
+The blue result of the Rubik's cube. It traps the opponent inside until Buddy hits them. The window in the middle is green so the figure shows through after the cut. The ice is opaque, so it does not need translucency.
+
+> Pixel-art ice block for a fighting game, side view. A solid rectangular block of ice standing upright on the floor, tall enough to enclose a full-size standing figure: about 250 px tall at this scale (the figure inside is about 222 px) and about 170 px wide, a little taller than the person. The ice is pale cyan (#A8E6F5) with white highlights on the top-left edges, a darker blue (#3A7FB0) bevelled edge, and a few thin white cracks and frost specks. The centre of the block is a clear window with no ice in it, filled with pure #00FF00 green, so the figure shows through once the green is cut. The top and bottom edges are solid ice, and the window fills the middle 60% of the block. Solid flat #00FF00 green background everywhere else. One horizontal row of 3 frames, side by side, with a clear green gap between frames. Frame 1: ice intact. Frame 2: a white frost glint moves across the top-left edge. Frame 3: frame 1 with one more crack. Same size and same baseline in every frame. No figure, no shadow, no text, no border. 3 frames.
+
+The shatter (ice breaking when Buddy hits them) is a separate 4-frame sheet, `iceBreak`, if you want one.
