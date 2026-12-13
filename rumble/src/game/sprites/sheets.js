@@ -592,6 +592,10 @@ import buddyDashImg from "../../assets/sprites/buddy/dash.webp";
 import buddyJumpStartImg from "../../assets/sprites/buddy/jumpStart.webp";
 import buddyJumpAirImg from "../../assets/sprites/buddy/jumpAir.webp";
 import buddyJumpLandImg from "../../assets/sprites/buddy/jumpLand.webp";
+import philIdleImg from "../../assets/sprites/phil/idle.webp";
+import philWalkImg from "../../assets/sprites/phil/walk.webp";
+import philJumpAirImg from "../../assets/sprites/phil/jumpAir.webp";
+import philHitLightImg from "../../assets/sprites/phil/hitLight.webp";
 import buddyBlockImg from "../../assets/sprites/buddy/block.webp";
 import buddyCrouchImg from "../../assets/sprites/buddy/crouch.webp";
 import buddyCrouchEnterImg from "../../assets/sprites/buddy/crouchEnter.webp";
@@ -1090,6 +1094,17 @@ const BUDDY_SHEETS = {
   tagOut: { url: buddyTagOutImg, frames: 4, dur: 6, loop: false, w: 170, h: 229 },
 };
 
+// Phil (locked on the select screen for now). Each strip is cut to a 224 px standing figure, feet on the baseline in every
+// frame (tools/sprites/phil/cut.py). The jump strip has a taller cell (266) because its landing frame is taller than a
+// standing figure: the scale comes out the same, so no sheet scale is needed. The jump's height comes from physics.
+const PHIL_SHEETS = {
+  idle: { url: philIdleImg, frames: 4, dur: 10, loop: true, w: 147, h: 232 },
+  walk: { url: philWalkImg, frames: 6, dur: 6, loop: true, w: 142, h: 232 },
+  jumpAir: { url: philJumpAirImg, frames: 3, dur: 7, loop: true, w: 209, h: 266 },
+  jump: { url: philJumpAirImg, frames: 3, dur: 7, loop: true, w: 209, h: 266 },
+  hitLight: { url: philHitLightImg, frames: 2, dur: 6, loop: false, w: 189, h: 232 },
+};
+
 let spritesInstalled = false;
 
 function installSprites() {
@@ -1107,9 +1122,10 @@ function installSprites() {
     FIGHTER_ANIMS["Stan Lee"] = SPRITE_SHEETS["Stan Lee"];
     FIGHTER_ANIMS.Bird = SPRITE_SHEETS.Bird;
     FIGHTER_ANIMS["Buddy Harley"] = BUDDY_SHEETS;
+    FIGHTER_ANIMS.Phil = PHIL_SHEETS;
     FIGHTER_ANIMS.Zach = SPRITE_SHEETS.Zach;
     FIGHTER_ANIMS.Halvorsen = HALVORSEN_SHEETS;
-    ["JT", "Hew", "Donny", "Dummy", "Jackson", "Greg", "Johnny", "Amber", "Stan Lee", "Bird", "Zach", "Buddy Harley"].forEach((id) => preloadFighter(id));
+    ["JT", "Hew", "Donny", "Dummy", "Jackson", "Greg", "Johnny", "Amber", "Stan Lee", "Bird", "Zach", "Buddy Harley", "Phil"].forEach((id) => preloadFighter(id));
   }
 }
 
