@@ -285,6 +285,24 @@ Design, suggested (numbers are placeholders, to be tuned by feel): the wheel tur
 
 Built: the stage file (`Stage_18_Riverboat.js`) and the hazard (`riverboatHazards.js`, like `trainHazards.js`). The stage draws the river from part 1, so no separate wheel-free background is needed. The hub (`WHEEL_X`, `WHEEL_Y`) and the waterline (`WATER_Y`) are set in the stage file; the timing and damage are at the top of `riverboatHazards.js`. The stage borrows the train's music until the level has its own track.
 
+## Riverboat hazard: the waiter and the spilled tray
+
+Design, as built (numbers are placeholders): a waiter comes out of the cabin door with a tray and walks right across the deck at about 78 px a second. A standing fighter who bumps him makes him stumble, and the tray falls: the spilled food is a slip patch on the planks for eight seconds. A fighter whose feet are in the spill slides along the way they were moving and falls. The waiter walks off the right edge, then the next one comes out of the door ten seconds later. He is drawn in front of the rail, and the spill on the planks, both in code until the art below is cut.
+
+Built: `riverboatHazards.js` (the waiter and spill logic and placeholder drawing), with the door position in `stages/riverboatLayout.js`. Until art exists, the waiter is drawn as a white shirt, a black vest and a tray.
+
+### Waiter, walk cycle (6 frames, the waiter)
+
+> One horizontal row of 6 frames on solid flat #00FF00 green, no ground, no shadow. A steamboat waiter seen from the side, walking to the right: a white shirt with the sleeves rolled, a black vest, black trousers, a black bow tie, and a white apron tied at the waist. His left arm is up at shoulder height, holding a round silver tray with two plates on it. His right arm swings at his side. The standing figure is 223 px tall with the feet on the baseline, centred in each 256 px cell. Frame 1 the right foot forward, the tray steady. Frame 2 the body lifted a little, the left foot passing. Frame 3 the left foot forward, the right arm swung back. Frame 4 the body lowest, the right foot passing. Frame 5 the right foot forward again, the tray steady. Frame 6 the left foot passing, the body lifted, and it leads back into frame 1, so it loops. Pixel art, the same pixel scale and palette as the riverboat stage: white, black, warm skin tones, wood brown on the tray. No text.
+
+*Wired:* the walk cycle is for the walking state. The stumble and the falling tray are drawn in code, so only the walk needs cutting. Frame 1 is the frame he starts on.
+
+### Spilled tray, the slip patch (1 frame)
+
+> One frame on solid flat #00FF00 green, no ground, no shadow. A small spill on a wooden deck, seen from the side and a little above, flat on the ground: a pale puddle of spilled drink, a smear of gravy, two plates lying on their sides, a scatter of food (a bread roll, a few peas, a slice of orange), and a bent silver tray half under them. Nothing stands up: it is all flat on the ground. About 230 px wide and 40 px tall, centred in a 256 px wide cell. Pixel art, the same pixel scale as the stage. No text.
+
+*Wired:* the spill is drawn in code until this is cut; its slip zone is 110 px wide on the planks, so the art can be a little wider than that.
+
 ## Redo: right hook, the second hit of the punch chain (`jedRightHook`, 3 frames)
 
 The Dec 14 redo still throws the punch with the skull and crossbones arm. The punching arm must be the one with the riverboat tattoo (the smokestacks). The skull arm stays in a guard.

@@ -59,8 +59,9 @@ export function drawStage(ctx, camera) {
   drawFn?.(ctx, camera);
 }
 
-export function drawStageFront(ctx, camera) {
-  drawFrontFn?.(ctx, camera);
+// hz is the live hazard list: a stage whose front layer has hazards on it (the riverboat's waiter) draws them here
+export function drawStageFront(ctx, camera, hz) {
+  drawFrontFn?.(ctx, camera, hz);
 }
 
 export function drawsOverFront(f) {

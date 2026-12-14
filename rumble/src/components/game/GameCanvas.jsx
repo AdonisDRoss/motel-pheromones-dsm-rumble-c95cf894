@@ -1212,7 +1212,7 @@ export function GameCanvas({ p1Roster = ["JT", "Hew", "Donny"], p2Roster = ["Jac
       for (const f of onstage) {
         if (!drawsOverFront(f) && !dummyHidden(f)) drawFighter(ctx, f);
       }
-      drawStageFront(ctx, w.cam);
+      drawStageFront(ctx, w.cam, w.hz);
       for (const f of onstage) {
         if (drawsOverFront(f) && !dummyHidden(f)) drawFighter(ctx, f);
       }

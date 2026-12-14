@@ -6,15 +6,12 @@
 import { STAGE_H, STAGE_W } from "../types";
 import riverboatBg from "../../assets/stages/riverboat-bg.webp";
 import riverboatDeck from "../../assets/stages/riverboat-deck.webp";
+import { drawRiverboatFront } from "../riverboatHazards";
+
+// the wheel's hub, the splash's baseline and the cabin door live in riverboatLayout.js, which the hazards read too
+export { DOOR_X, WATER_Y, WHEEL_X, WHEEL_Y } from "./riverboatLayout";
 
 const FLOOR_TOP = STAGE_H - 80;
-
-// the paddle wheel's hub: on the deck's top edge, bolted to the boat's side. The wheel is 340 px across, so it reaches
-// x 686 to 1026 and y 326 to 666. The deck covers its lower half.
-export const WHEEL_X = 856;
-export const WHEEL_Y = FLOOR_TOP;
-// the splash's baseline, under the planks (solid from y 516): the boat covers the bottom of the splash, and only the spray shows
-export const WATER_Y = 516;
 
 const load = (src) => {
   if (typeof Image === "undefined") {
@@ -34,11 +31,12 @@ function drawBack(ctx) {
   }
 }
 
-// the front layer: the deck and the rail, drawn over the wheel and the splash
-function drawFront(ctx) {
+// the front layer: the deck and the rail, drawn over the wheel and the splash, then the waiter and the spilled tray on the planks
+function drawFront(ctx, camera, hz) {
   if (deckImg && deckImg.complete && deckImg.naturalWidth) {
     ctx.drawImage(deckImg, 0, 0, STAGE_W, STAGE_H);
   }
+  drawRiverboatFront(ctx, hz);
 }
 
 export const RIVERBOAT_STAGE = {

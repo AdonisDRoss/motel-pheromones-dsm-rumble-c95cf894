@@ -8,7 +8,7 @@ import { applyHit, rectsOverlap } from "./fighter";
 import wheelArt from "../assets/stages/riverboat-paddle-wheel.webp";
 import splashArt from "../assets/stages/riverboat-splash.webp";
 import { markGround } from "./hazardZones";
-import { WATER_Y, WHEEL_X, WHEEL_Y } from "./stages/Stage_18_Riverboat";
+import { DOOR_X, FLOOR_TOP, WATER_Y, WHEEL_X, WHEEL_Y } from "./stages/riverboatLayout";
 
 const load = (src) => {
   if (typeof Image === "undefined") {
@@ -37,11 +37,30 @@ const SPLASH_LIFE = SPLASH_FRAMES * SPLASH_FRAME_TICKS;
 const SPLASH_PAD = 2;
 const SPLASH_GAP = 12; // the splash's right edge sits this far left of the paddle tip at the wheel's left reach
 
+// The waiter comes out of the cabin door with a tray and walks across the deck. A standing fighter who bumps him makes him
+// stumble, and the tray falls: the spilled food is a slip patch on the planks. Every number here is a placeholder.
+const WAITER_W = 44; // his box: 44 by 72, feet on the floor
+const WAITER_H = 72;
+const WAITER_SPEED = 1.3; // px a tick: about 78 px a second
+const WAITER_EXIT_X = 1060; // past the right edge: he is off the stage
+const WAITER_AWAY = 600; // ten seconds before the next one comes out of the door
+const WAITER_STUMBLE = 40; // ticks he stumbles after a bump; the tray falls in the first 20
+const SPILL_W = 110; // the spill's width on the planks
+const SPILL_LIFE = 480; // eight seconds, fading over the last one
+const SPILL_FADE = 60;
+const SPILL_DAMAGE = 3;
+const SPILL_KB = 7; // a slip knocks the fighter along the way it was moving: a slide, and a fall
+
 // who a paddle hit is credited to: a stand-in owner for applyHit, like the fire's owner in cumAndStayHazards.js
 const PADDLE_OWNER = { x: WHEEL_X, y: WHEEL_Y, w: 40, h: 40, facing: -1, attackKind: "heavy", move: null };
+// the same for the slip: the spill is nobody's attack
+const SPILL_OWNER = { x: DOOR_X, y: FLOOR_TOP, w: 40, h: 40, facing: 1, attackKind: "light", move: null };
 
 export function makeRiverboatHazards() {
-  return [{ kind: "wheel", stage: "riverboat", x: WHEEL_X, y: WHEEL_Y, t: 0, step: -1 }];
+  return [
+    { kind: "wheel", stage: "riverboat", x: WHEEL_X, y: WHEEL_Y, t: 0, step: -1 },
+    { kind: "waiter", stage: "riverboat", x: DOOR_X, state: "walk", timer: 0 },
+  ];
 }
 
 // which paddle step the wheel is on: it advances once each time a paddle passes the bottom of the turn
@@ -93,6 +112,65 @@ function tickSplash(hz, list) {
   }
 }
 
+// the waiter: walks from the door toward the right edge. A standing fighter he bumps makes him stumble and leaves a spill.
+// After the stumble he walks off without stopping for anyone, then waits off the stage before the next one comes out.
+function tickWaiter(hz, list, fighters) {
+  if (hz.state === "away") {
+    hz.timer--;
+    if (hz.timer <= 0) {
+      hz.x = DOOR_X;
+      hz.state = "walk";
+    }
+    return;
+  }
+  if (hz.state === "stumble") {
+    hz.timer--;
+    if (hz.timer <= 0) {
+      hz.state = "exit";
+    }
+    return;
+  }
+  if (hz.state === "walk") {
+    for (const f of fighters) {
+      if (f.onGround && !f.ko && rectsOverlap(hz.x - WAITER_W / 2, FLOOR_TOP - WAITER_H, WAITER_W, WAITER_H, f.x, f.y, f.w, f.h)) {
+        hz.state = "stumble";
+        hz.timer = WAITER_STUMBLE;
+        list.push({ kind: "spill", stage: "riverboat", x: hz.x, age: 0 });
+        return;
+      }
+    }
+  }
+  hz.x += WAITER_SPEED;
+  if (hz.x > WAITER_EXIT_X) {
+    hz.state = "away";
+    hz.timer = WAITER_AWAY;
+  }
+}
+
+// the spill: a slip patch on the planks. A standing fighter whose feet are in it slides along the way they were moving and falls.
+function tickSpill(hz, list, fighters, out) {
+  hz.age++;
+  if (hz.age >= SPILL_LIFE) {
+    list.splice(list.indexOf(hz), 1);
+    return;
+  }
+  const left = hz.x - SPILL_W / 2;
+  // the CPU keeps off the spill, the same as it keeps off the paddles
+  markGround(left, FLOOR_TOP - 12, SPILL_W, 20);
+  for (const f of fighters) {
+    if (!f.onGround || f.ko || f.invuln > 0 || f.hitstun > 0) {
+      continue;
+    }
+    if (!rectsOverlap(left, FLOOR_TOP - 12, SPILL_W, 20, f.x + 4, f.y + f.h - 10, f.w - 8, 10)) {
+      continue;
+    }
+    const side = f.vx !== 0 ? Math.sign(f.vx) : f.facing;
+    const angle = side > 0 ? -UPWARD : Math.PI + UPWARD; // the same lift as the paddles, so the fall reads
+    applyHit(f, { x: f.x, y: f.y, w: f.w, h: f.h, damage: SPILL_DAMAGE, knockback: SPILL_KB, angle, owner: SPILL_OWNER });
+    out.push({ x: f.x + f.w / 2, y: f.y + f.h / 2, fighter: f, kind: "spill", weight: 1 });
+  }
+}
+
 export function tickRiverboatHazards(list, fighters) {
   const out = [];
   for (const hz of [...list]) {
@@ -100,6 +178,10 @@ export function tickRiverboatHazards(list, fighters) {
       tickWheel(hz, list, fighters, out);
     } else if (hz.kind === "splash") {
       tickSplash(hz, list);
+    } else if (hz.kind === "waiter") {
+      tickWaiter(hz, list, fighters);
+    } else if (hz.kind === "spill") {
+      tickSpill(hz, list, fighters, out);
     }
   }
   return out;
@@ -139,12 +221,76 @@ function drawSplash(ctx, hz) {
   ctx.drawImage(splashImg, frame * cell, 0, cell, ch, x, y, cell, ch);
 }
 
+// the back layer: the wheel and the splash, drawn before the deck so the boat covers them
 export function drawRiverboatHazards(ctx, list) {
   for (const hz of list) {
     if (hz.kind === "wheel") {
       drawWheel(ctx, hz);
     } else if (hz.kind === "splash") {
       drawSplash(ctx, hz);
+    }
+  }
+}
+
+function drawSpill(ctx, hz) {
+  const alpha = hz.age > SPILL_LIFE - SPILL_FADE ? (SPILL_LIFE - hz.age) / SPILL_FADE : 1;
+  ctx.save();
+  ctx.globalAlpha = alpha;
+  // placeholder art, drawn in code until the spill is cut (PROMPTS.md): a pale puddle with a few bits of food
+  ctx.fillStyle = "rgba(255,236,190,0.8)";
+  ctx.beginPath();
+  ctx.ellipse(hz.x, FLOOR_TOP + 2, SPILL_W / 2, 6, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = "#e8742a";
+  for (const [dx, dy] of [[-30, 0], [10, -1], [32, 1]]) {
+    ctx.fillRect(hz.x + dx, FLOOR_TOP + dy, 6, 4);
+  }
+  ctx.restore();
+}
+
+// placeholder art, drawn in code until the waiter is cut (PROMPTS.md): a white-shirted waiter with a black vest, the tray up
+// on his hand while he walks, falling to the planks over the first twenty ticks of a stumble, then gone
+function drawWaiter(ctx, hz) {
+  if (hz.state === "away") {
+    return;
+  }
+  const x = hz.x;
+  const feet = FLOOR_TOP;
+  const walking = hz.state === "walk" || hz.state === "exit";
+  const swing = walking ? Math.sin(hz.x * 0.3) * 5 : 0;
+  ctx.fillStyle = "#1e1e28";
+  ctx.fillRect(x - 9 + swing, feet - 26, 7, 26);
+  ctx.fillRect(x + 2 - swing, feet - 26, 7, 26);
+  ctx.fillStyle = "#f2f2f2";
+  ctx.fillRect(x - 11, feet - 52, 22, 27);
+  ctx.fillStyle = "#1a1a1a";
+  ctx.fillRect(x - 11, feet - 46, 22, 14);
+  ctx.fillStyle = "#d9a27a";
+  ctx.beginPath();
+  ctx.arc(x, feet - 60, 7, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = "#8b5a2b";
+  if (hz.state === "walk") {
+    ctx.fillRect(x + 8, feet - 70, 26, 4);
+  } else if (hz.state === "stumble") {
+    const fall = Math.min(1, (WAITER_STUMBLE - hz.timer) / 20);
+    ctx.fillRect(x + 8, feet - 70 + fall * 64, 26, 4);
+  }
+}
+
+// the front layer: the spill and the waiter, drawn over the deck and under the fighters (the stage draws this after the deck)
+export function drawRiverboatFront(ctx, list) {
+  if (!list) {
+    return;
+  }
+  for (const hz of list) {
+    if (hz.kind === "spill") {
+      drawSpill(ctx, hz);
+    }
+  }
+  for (const hz of list) {
+    if (hz.kind === "waiter") {
+      drawWaiter(ctx, hz);
     }
   }
 }
