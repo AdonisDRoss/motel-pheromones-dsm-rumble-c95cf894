@@ -9,7 +9,8 @@
 #         is 340 px across (paddle tips included) in a 364 px cell. The hub is the cell's centre.
 # door:   six frames of the kitchen door swinging open, on green. Frame 1 is shut and is the doorway's width (63 px); the cells
 #         are bottom-left anchored, so the hinge stays on the left and the bottom on the floor. The game uses frames 1 to 5.
-# spill:  the spilled tray, one frame, 230 px wide. Its bottom sits on the fighter lane.
+# spill:  the spilled tray, one frame, 115 px wide. Its wooden board is moved to the colour of the deck's planks; the food,
+#         the plate and the cream are left as they are. Its bottom sits on the fighter lane.
 # walk:   the waiter's six-frame walk, on green. The standing figure is 118 px tall (about the fighters' size), the feet on the
 #         bottom row of each cell.
 # fall:   the waiter's six-frame fall and roll, scaled with the walk so the standing figure is the same 118 px.
@@ -152,7 +153,10 @@ def wheel():
 DOOR_SRC = 'riverboat-door-green.jpg'        # 2576 by 644 (shrunk by the sender's app): six door frames
 DOOR_SHUT_W = 63                             # the doorway's width on the stage; frame 1 (shut) is scaled to it
 TRAY_SRC = 'riverboat-spill-green.jpg'       # one frame: the spilled tray and its food
-TRAY_W = 230                                 # the spill on the planks, 230 px wide
+TRAY_W = 115                                 # the spill on the planks, 115 px wide (half the 230 before)
+TRAY_LOAF = (1170, 100)                      # a point on the loaf in the source frame: the loaf is not wood, so it keeps its colour
+TRAY_MIN_BOARD = 20                          # wood pieces smaller than this (source px) are dropped
+DECK_PLANKS = (450, 510, 700, 576)           # the stage's planks under the lane: the tray's board is matched to their colour
 WALK_SRC = 'riverboat-waiter-walk-green.png' # 4992 by 832: six walk frames
 FALL_SRC = 'riverboat-waiter-fall-green.jpg' # 2576 by 429 (shrunk by the sender's app): six fall frames
 WAITER_H = 118                               # the standing waiter, feet to the top of his head, on the stage
@@ -198,10 +202,41 @@ def door():
     print('door cells 6 cell', cw, 'x', ch, 'scale', round(s, 4), 'shut', frames[0].size)
 
 
+def tray_board(f):
+    # the wood on the tray: warm tan pixels, not the plate, the cream, the sauce or the food. The loaf is the same tan but
+    # is its own piece, so the piece it sits in is taken out.
+    hsv = np.asarray(f.convert('RGB').convert('HSV')).astype(float)
+    h, s, v = hsv[..., 0] * 360 / 255, hsv[..., 1] / 255, hsv[..., 2] / 255
+    opaque = np.asarray(f)[..., 3] > 127
+    cand = opaque & (h >= 15) & (h <= 45) & (s >= 0.30) & (s <= 0.75) & (v >= 0.45)
+    # the loaf touches the board in the mask: pull them apart by eroding, take the loaf's piece, grow it back inside the mask
+    core, n = ndi.label(ndi.binary_erosion(cand, iterations=3), structure=np.ones((3, 3)))
+    loaf_id = core[TRAY_LOAF[1], TRAY_LOAF[0]]
+    assert loaf_id, 'the loaf point is not on the tray mask'
+    loaf = ndi.binary_dilation(core == loaf_id, iterations=3) & cand
+    board = cand & ~loaf
+    lab, n = ndi.label(board, structure=np.ones((3, 3)))
+    sizes = ndi.sum(board, lab, range(1, n + 1))
+    keep = np.zeros(n + 1, bool)
+    keep[1:] = sizes >= TRAY_MIN_BOARD
+    return keep[lab]
+
+
+def match_planks(f):
+    # the board takes the planks' mean colour and their spread (the grain contrast); the food and the plate are not touched
+    planks = np.asarray(Image.open(OUT_DIR + 'riverboat-deck.webp').convert('RGB').crop(DECK_PLANKS)).reshape(-1, 3).astype(float)
+    a = np.asarray(f.convert('RGB')).astype(float)
+    board = tray_board(f)
+    wood = a[board]
+    out = a.copy()
+    out[board] = (wood - wood.mean(0)) * (planks.std(0) / wood.std(0)) + planks.mean(0)
+    return Image.fromarray(np.dstack([np.clip(out, 0, 255).astype(np.uint8), np.asarray(f)[..., 3]]), 'RGBA')
+
+
 def tray():
     frames = frames_of(TRAY_SRC)
     assert len(frames) == 1, len(frames)
-    f = frames[0]
+    f = match_planks(frames[0])
     s = TRAY_W / f.width
     f = scale_frames([f], s)[0]
     f.save(OUT_DIR + 'riverboat-spill.webp', 'WEBP', lossless=True)
