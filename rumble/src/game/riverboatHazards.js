@@ -52,6 +52,8 @@ const SPILL_DAMAGE = 3;
 const SPILL_KB = 7; // a slip knocks the fighter along the way it was moving: a slide, and a fall
 const DOOR_SWING = (75 * Math.PI) / 180; // the kitchen door turns 75 degrees toward the viewer when it is open
 const DOOR_SPEED = 0.07; // a fraction of the swing a tick: fully open in about fifteen ticks
+const DOOR_LEAD = 30; // the door starts to open this many ticks before a waiter who has been away comes out
+const WAITER_FIRST = 60; // the first waiter waits this long, so the door is open before he is in the doorway
 
 // who a paddle hit is credited to: a stand-in owner for applyHit, like the fire's owner in cumAndStayHazards.js
 const PADDLE_OWNER = { x: WHEEL_X, y: WHEEL_Y, w: 40, h: 40, facing: -1, attackKind: "heavy", move: null };
@@ -61,7 +63,7 @@ const SPILL_OWNER = { x: DOOR_X, y: FLOOR_TOP, w: 40, h: 40, facing: 1, attackKi
 export function makeRiverboatHazards() {
   return [
     { kind: "wheel", stage: "riverboat", x: WHEEL_X, y: WHEEL_Y, t: 0, step: -1 },
-    { kind: "waiter", stage: "riverboat", x: DOOR_X, state: "walk", timer: 0 },
+    { kind: "waiter", stage: "riverboat", x: DOOR_X, state: "away", timer: WAITER_FIRST },
     { kind: "door", stage: "riverboat", p: 0 },
   ];
 }
@@ -174,10 +176,18 @@ function tickSpill(hz, list, fighters, out) {
   }
 }
 
-// the kitchen door: opens while a waiter is in the doorway or walking out of it, and shuts again once he is past
+// the kitchen door: it opens DOOR_LEAD ticks before a waiter comes out, stays open while he is in the doorway or walking out
+// of it, and shuts again once he is past
+function doorOpenFor(w) {
+  if (w.state === "away") {
+    return w.timer <= DOOR_LEAD;
+  }
+  return (w.state === "walk" || w.state === "stumble" || w.state === "exit") && w.x < DOOR_X + 60;
+}
+
 function tickDoor(hz, list) {
-  const passing = list.some((h) => h.kind === "waiter" && (h.state === "walk" || h.state === "exit") && h.x < DOOR_X + 60);
-  hz.p = passing ? Math.min(1, hz.p + DOOR_SPEED) : Math.max(0, hz.p - DOOR_SPEED);
+  const open = list.some((h) => h.kind === "waiter" && doorOpenFor(h));
+  hz.p = open ? Math.min(1, hz.p + DOOR_SPEED) : Math.max(0, hz.p - DOOR_SPEED);
 }
 
 export function tickRiverboatHazards(list, fighters) {
