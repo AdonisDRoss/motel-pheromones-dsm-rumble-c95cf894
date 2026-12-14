@@ -106,7 +106,8 @@ const VOICES = {
 // every bounce and every hit of Rolling Ruin (sfxBell), so he has no sound on unleashing.
 const ULTS = { dummy: ultDummy, zach: ultZach, hew: ultHew, donny: ultDonny, jt: ultJt, jackson: ultJackson, greg: ultGreg, johnny: ultJohnny, amber: ultAmber, bird: ultBird, halvorsen: ultHalvorsen, bell: ultBell };
 // Buddy Harley's ultimate uses Jackson's echo-pedal clip, the most digital sound in the pack (shared with Jackson)
-const ULT_BY_FIGHTER = { Dummy: "dummy", Zach: "zach", Hew: "hew", Donny: "donny", JT: "jt", Jackson: "jackson", Greg: "greg", Johnny: "johnny", Amber: "amber", Bird: "bird", Halvorsen: "halvorsen", "Buddy Harley": "jackson" };
+// Phil's Arrow Retreat uses Zach's ultimate shout, the young, happy one (shared with Zach)
+const ULT_BY_FIGHTER = { Dummy: "dummy", Zach: "zach", Hew: "hew", Donny: "donny", JT: "jt", Jackson: "jackson", Greg: "greg", Johnny: "johnny", Amber: "amber", Bird: "bird", Halvorsen: "halvorsen", "Buddy Harley": "jackson", Phil: "zach" };
 // fighting sound effects (synthesised, see scratchpad/sfx/make_sfx.py): swings as an attack starts, impacts when it lands,
 // plus jumps, landings, grabs, throws, specials, supers and blocks. Each keeps its synth as the fallback
 const FX = { "swing-light": fxSwingLight, "swing-heavy": fxSwingHeavy, "swing-kick": fxSwingKick, "punch-light": fxPunchLight, "punch-heavy": fxPunchHeavy, kick: fxKick, grab: fxGrab, throw: fxThrow, special: fxSpecial, super: fxSuper, jump: fxJump, land: fxLand, block: fxBlock, "door-break": fxDoorBreak, giggle: fxGiggle };
