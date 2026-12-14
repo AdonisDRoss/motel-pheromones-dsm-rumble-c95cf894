@@ -56,6 +56,12 @@ const STORIES = {
     "He sat down on an old tire and picked out something slow, with a chorus everybody half-knew. The friends sang it back at him, a little off-key. Nobody asked about the tournament.",
     "Then a girl with curly hair and a red flannel shirt walked in from the dark and sat on the log beside him. Phil looked over and smiled, and kept playing. When the song ended he tipped his head back, and the city lights glowed at the edge of the sky.",
   ],
+
+  "Buddy Harley": [
+    "Buddy didn't wait around for the trophy. He pulled his trench coat tight, pushed his glasses up his nose, and headed for the diner on the edge of town with his guitar on his back.",
+    "He dropped a coin in the jukebox. The notes floated up over the counter, and the regulars turned around to listen. Buddy slid into the window booth and let the song play out.",
+    "Outside the glass, the city lit up at night, and the DINER sign buzzed over the parking lot. Buddy ordered a black coffee and sketched a line of code on a napkin, grinning at the bug he had finally found.",
+  ],
 };
 
 const DEFAULT_STORY = [
