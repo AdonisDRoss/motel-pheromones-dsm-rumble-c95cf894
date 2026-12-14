@@ -131,6 +131,22 @@ Standing figure about 222 px tall in a 232 px row. Each section gives the engine
 
 > Frames 1 to 4 in one row: a victory pose. A rock stance, the guitar raised over his head, a loud cheer and bob, ending on the guitar held high.
 
+## Heavy enders (combo sheets)
+
+Each one finishes a three-press combo. The heavy comes last, so these are not in the template.
+
+### Windmill, PKH heavy ender (`jedWindmill`, 4 frames, combo P, K, then H)
+
+> Frames 1 to 4 in one row: a guitar windmill. Frame 1 the guitar raised behind his head by the neck, body twisting to the back. Frame 2 the guitar swung level across the front of him, arms out. Frame 3 the guitar low at the bottom of a full circle, a burst of white sparks at the front of the swing. Frame 4 the guitar back up over his shoulder, recovering. The guitar stays whole in every frame.
+
+*Check:* the 4 frames and this look are my picks, since the earlier prompt is not on file. Say if it should differ.
+
+### Low slam, KKH heavy ender (`jedLowSlam`, 3 frames, combo K, K, then H)
+
+> Frames 1 to 3 in one row: a standing low slam. Frame 1 standing, the guitar held by the neck low at his side, knees bent. Frame 2 the guitar swept low across the floor in front of him, body leaning forward, the guitar head close to the floor. Frame 3 the guitar hits the floor, a burst of white sparks and a small tan dust puff at the strike, back upright. The guitar stays whole in every frame.
+
+*Check:* this is the standing version, since the low chop (`crouchHeavy`) already uses the crouch. The 3 frames are my pick, as above.
+
 ## Suggested rows (not in the template, the engine needs them)
 
 ### Down (`down`, 2 frames)
