@@ -667,6 +667,11 @@ import philBurningLogImg from "../../assets/sprites/phil/burningLog.webp";
 import philBonfireFireImg from "../../assets/sprites/phil/bonfireFire.webp";
 import philPhildozerImg from "../../assets/sprites/phil/phildozer.webp";
 import philKickImg from "../../assets/sprites/phil/kick.webp";
+import philKick2Img from "../../assets/sprites/phil/philKick2.webp";
+import philKick3Img from "../../assets/sprites/phil/philKick3.webp";
+import philHeadbuttImg from "../../assets/sprites/phil/philHeadbutt.webp";
+import philShoulderImg from "../../assets/sprites/phil/philShoulder.webp";
+import philHeelStompImg from "../../assets/sprites/phil/philHeelStomp.webp";
 import philJumpKickImg from "../../assets/sprites/phil/jumpKick.webp";
 import philBlockImg from "../../assets/sprites/phil/block.webp";
 import philRunImg from "../../assets/sprites/phil/run.webp";
@@ -1212,6 +1217,12 @@ const PHIL_SHEETS = {
   lightAttack2: { url: philLightAttack2Img, frames: 3, dur: 5, loop: false, w: 258, h: 264 },
   kick: { url: philKickImg, frames: 4, dur: 4, loop: false, w: 267, h: 232 }, // back kick, ground
   jumpKick: { url: philJumpKickImg, frames: 3, dur: 4, loop: false, w: 265, h: 237 }, // back kick, air (jump kick)
+  // Round 12 (the combo chain, PROMPTS.md Round 12). Cut at the standing 223 px, so no scale. The moves that play them come with Phil's combo pass
+  philKick2: { url: philKick2Img, frames: 3, dur: 4, loop: false, w: 268, h: 232 }, // second back kick (combo K, K): the back leg pulled in, kicked out behind him, back under him
+  philKick3: { url: philKick3Img, frames: 4, dur: 4, loop: false, w: 271, h: 232 }, // spinning back kick, third hit (combo K, K, K): the wind-up, the turn over the front leg, full extension with a spark
+  philHeadbutt: { url: philHeadbuttImg, frames: 4, dur: 4, loop: false, w: 193, h: 242 }, // headbutt heavy ender (combo P, P, H): head pulled back, the headbutt lands with a spark at the forehead
+  philShoulder: { url: philShoulderImg, frames: 3, dur: 4, loop: false, w: 284, h: 232 }, // shoulder charge heavy ender (combo P, K, H): crouched low, driving in shoulder first, a spark at the impact
+  philHeelStomp: { url: philHeelStompImg, frames: 3, dur: 5, loop: false, w: 223, h: 240 }, // heel stomp heavy ender (combo K, K, H): front leg lifted high, the heel driven down, dust on the floor
   phildoCrusher: { url: philPhildoCrusherImg, frames: 6, dur: 4, loop: false, w: 280, h: 274 },
   bonfire: { url: philBonfireImg, frames: 4, dur: 4, loop: false, w: 241, h: 277 },
   burningLog: { url: philBurningLogImg, frames: 1, dur: 1, loop: true, w: 374, h: 232 },
