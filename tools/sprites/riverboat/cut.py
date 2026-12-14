@@ -4,8 +4,8 @@
 # deck:   the steamboat deck and cabin on green, keyed to transparent, scaled to the 1024 stage width (0.381), then moved
 #         so the top of the planks sits on the floor line (y 496), the same floor as the other stages.
 # splash: four splash frames, keyed and cut so the widest is 200 px on the stage, bottoms on one baseline.
-# wheel:  six paddle-wheel frames, keyed and cut around the wheel's centre, scaled so the wheel is 240 px across
-#         (paddle tips included) in a 256 px cell.
+# wheel:  six paddle-wheel frames (the angled front view), keyed and cut around the wheel's centre, scaled so the wheel
+#         is 280 px across (paddle tips included) in a 304 px cell. The hub is the cell's centre.
 import sys
 import numpy as np
 from PIL import Image
@@ -18,8 +18,9 @@ W, H = 1024, 576            # the stage
 DECK_SCALE = 1024 / 2688    # the deck image is 2688 px wide: the stage's pixel scale (0.381)
 DECK_TOP = 496              # the floor line: the top edge of the planks
 SPLASH_WIDTH = 200          # the widest splash frame on the stage, about 200 px (the prompt)
-WHEEL_ACROSS = 240          # the wheel with its paddle tips, about 240 px across (the prompt)
-WHEEL_CELL = 256
+WHEEL_ACROSS = 280          # the wheel with its paddle tips, 280 px across (a bit bigger than the first wheel's 240)
+WHEEL_CELL = 304            # 12 px of margin each side of the wheel, so the paddle tips are never cut off
+WHEEL_SRC = 'riverboat-wheel-angled-green.png'
 MIN_AREA = 12               # keyed specks smaller than this are dropped
 
 
@@ -105,7 +106,7 @@ def splash():
 
 
 def wheel():
-    keyed, fg = load_keyed('riverboat-wheel-green.png')
+    keyed, fg = load_keyed(WHEEL_SRC)
     n = 6
     cw = keyed.shape[1] // n
     cells = [(keyed[:, i * cw:(i + 1) * cw], fg[:, i * cw:(i + 1) * cw]) for i in range(n)]

@@ -1,18 +1,20 @@
 // Riverboat: a steamboat deck on the Des Moines River at night, under the downtown skyline. J.E.D.'s home ground.
-// The background (riverboat-bg.webp, 1344 px wide) is drawn centred, so the 1024 px stage shows its middle. The deck and cabin
-// (riverboat-deck.webp) sit over it, with the planks starting on the floor line. The paddle wheel and its splash are hazards
-// (riverboatHazards.js); the hub and the waterline below are set here, and the hazard code reads them.
+// The background (riverboat-bg.webp, 1344 px wide) is drawn centred, so the 1024 px stage shows its middle. The paddle wheel and
+// its splash are hazards (riverboatHazards.js), drawn after the background and before the deck, so the boat covers the lower
+// half of the wheel and the bottom of the splash. The deck and cabin (riverboat-deck.webp) are the front layer, with the planks
+// starting on the floor line. The hub and the waterline below are set here, and the hazard code reads them.
 import { STAGE_H, STAGE_W } from "../types";
 import riverboatBg from "../../assets/stages/riverboat-bg.webp";
 import riverboatDeck from "../../assets/stages/riverboat-deck.webp";
 
 const FLOOR_TOP = STAGE_H - 80;
 
-// the paddle wheel's hub: above the rail, at the right edge (the wheel is 240 px across, so it reaches x 756 to 996)
+// the paddle wheel's hub: on the rail line, at the right edge. The wheel is 280 px across, so it reaches x 736 to 1016 and
+// y 296 to 576. The deck covers its lower half.
 export const WHEEL_X = 876;
-export const WHEEL_Y = 392;
-// the river surface behind the rail: the splash's baseline. It is above the deck, so the splash never sits on the planks.
-export const WATER_Y = 440;
+export const WHEEL_Y = 436;
+// the splash's baseline, under the planks (solid from y 516): the boat covers the bottom of the splash, and only the spray shows
+export const WATER_Y = 516;
 
 const load = (src) => {
   if (typeof Image === "undefined") {
@@ -25,10 +27,15 @@ const load = (src) => {
 const bgImg = load(riverboatBg);
 const deckImg = load(riverboatDeck);
 
-function draw(ctx) {
+// the back layer: the river and the skyline. The wheel and the splash are drawn after it, then the deck (drawFront)
+function drawBack(ctx) {
   if (bgImg && bgImg.complete && bgImg.naturalWidth) {
     ctx.drawImage(bgImg, -160, 0, 1344, 576);
   }
+}
+
+// the front layer: the deck and the rail, drawn over the wheel and the splash
+function drawFront(ctx) {
   if (deckImg && deckImg.complete && deckImg.naturalWidth) {
     ctx.drawImage(deckImg, 0, 0, STAGE_W, STAGE_H);
   }
@@ -38,11 +45,14 @@ export const RIVERBOAT_STAGE = {
   id: "riverboat",
   name: "RIVERBOAT",
   worldW: STAGE_W,
-  // the second fighter starts left of the wheel's reach (x 756 to 996), so nobody spawns under a paddle
+  // the second fighter starts left of the wheel's reach (x 736 to 1016), so nobody spawns under a paddle
   spawn: [220, 680],
   platforms: [{ x: 0, y: FLOOR_TOP, w: STAGE_W, h: 80, passThrough: false }],
   platformIndex: { floor: 0 },
-  draw,
+  draw: drawBack,
+  drawFront,
+  // every fighter draws over the deck, so they stand in front of the rail while the wheel stays behind it
+  overFront: () => true,
   // J.E.D.'s level: "Hiho Silver" (music.js, riverboat)
   music: "riverboat",
 };

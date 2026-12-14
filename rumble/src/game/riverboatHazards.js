@@ -1,6 +1,7 @@
-// Riverboat hazard: the paddle wheel at the right edge turns all the time and gives no warning. Its six paddles sweep the deck
-// in front of it. A paddle that touches a standing fighter hits them, knocking them toward the middle of the deck. Each time a
-// paddle reaches the bottom of the turn, a splash plays at the waterline under it. The splash is only a picture: it does not hit.
+// Riverboat hazard: the paddle wheel at the right edge turns all the time and gives no warning. It sits behind the boat, its hub
+// on the rail line, so the deck covers the lower half of it. Its paddles reach down past the rail: a paddle that touches a
+// standing fighter hits them, knocking them toward the middle of the deck. Each time a paddle reaches the bottom of the turn, a
+// splash plays between the wheel and the boat, its bottom hidden by the planks. The splash is only a picture: it does not hit.
 // Every number here is a placeholder, to be tuned by feel.
 import { applyHit, rectsOverlap } from "./fighter";
 import wheelArt from "../assets/stages/riverboat-paddle-wheel.webp";
@@ -20,9 +21,9 @@ const wheelImg = load(wheelArt);
 const splashImg = load(splashArt);
 
 const PADDLES = 6;
-const WHEEL_R = 120; // the paddle tips reach this far from the hub: the wheel is 240 px across
+const WHEEL_R = 140; // the paddle tips reach this far from the hub: the wheel is 280 px across
 const TURN_TICKS = 150; // one full turn, 2.5 seconds; each paddle reaches the bottom once per sixth of it
-const WHEEL_FRAMES = 6; // the wheel strip: one frame per paddle step
+const WHEEL_FRAMES = 6; // the wheel strip: one frame per 10 degrees, six frames to a paddle spacing (60 degrees)
 const TIP_HALF = 12; // a paddle's hit box half-size, placed at two points along its length
 const PADDLE_DAMAGE = 8;
 const PADDLE_KB = 6;
@@ -30,7 +31,7 @@ const UPWARD = 0.35;
 const SPLASH_FRAMES = 4;
 const SPLASH_FRAME_TICKS = 6;
 const SPLASH_LIFE = SPLASH_FRAMES * SPLASH_FRAME_TICKS;
-// the splash strip's baseline is its row 122 of 124 (riverboat-splash.webp), so that row sits on the waterline
+// the splash strip's baseline is its row 122 of 124 (riverboat-splash.webp), so that row sits on WATER_Y, under the planks
 const SPLASH_BASE = 122;
 
 // who a paddle hit is credited to: a stand-in owner for applyHit, like the fire's owner in cumAndStayHazards.js
@@ -101,13 +102,22 @@ export function tickRiverboatHazards(list, fighters) {
   return out;
 }
 
+// which frame of the wheel to show. The art turns 10 degrees a frame and repeats every 60 (one paddle spacing), and its paddles
+// sit at 30 degrees, 90, 150 and so on. The hits use the same angle (phase, plus 60 for each paddle), so the picture and the
+// hits turn together: at 30 degrees the art is at frame 1.
+function frameAt(t) {
+  const deg = ((360 * t) / TURN_TICKS) % 60;
+  const offset = (((deg - 30) % 60) + 60) % 60; // degrees past frame 1
+  return Math.round(offset / 10) % WHEEL_FRAMES;
+}
+
 function drawWheel(ctx, hz) {
   if (!wheelImg || !wheelImg.complete || !wheelImg.naturalWidth) {
     return;
   }
   const cell = wheelImg.naturalWidth / WHEEL_FRAMES;
   const size = wheelImg.naturalHeight;
-  const frame = ((stepAt(hz.t) % WHEEL_FRAMES) + WHEEL_FRAMES) % WHEEL_FRAMES;
+  const frame = frameAt(hz.t);
   // the cell's centre is the hub
   ctx.drawImage(wheelImg, frame * cell, 0, cell, size, hz.x - size / 2, hz.y - size / 2, size, size);
 }
