@@ -606,6 +606,11 @@ import jedSpinningBackhandImg from "../../assets/sprites/jed/spinningBackhand.we
 import jedMuddyRailsImg from "../../assets/sprites/jed/muddyRails.webp";
 import jedTauntImg from "../../assets/sprites/jed/taunt.webp";
 import jedTauntBImg from "../../assets/sprites/jed/tauntB.webp";
+import jedHitHeavyImg from "../../assets/sprites/jed/hitHeavy.webp";
+import jedGetUpImg from "../../assets/sprites/jed/getUp.webp";
+import jedVictoryImg from "../../assets/sprites/jed/victory.webp";
+import jedDownImg from "../../assets/sprites/jed/down.webp";
+import jedTurnImg from "../../assets/sprites/jed/turn.webp";
 import jedWalkImg from "../../assets/sprites/jed/walk.webp";
 import jedJumpAirImg from "../../assets/sprites/jed/jumpAir.webp";
 import jedHitLightImg from "../../assets/sprites/jed/hitLight.webp";
@@ -1271,6 +1276,14 @@ const JED_SHEETS = {
   muddyRails: { url: jedMuddyRailsImg, frames: 8, dur: 6, loop: false, w: 200, h: 232 }, // the Muddy Rails beer (↓← + X): drinks on frames 1 and 2, spits on frames 3 and 4 (the hit), can tossed on 5 and 6, puddle on 7 and 8 (baked in)
   taunt: { url: jedTauntImg, frames: 4, dur: 10, loop: true, w: 230, h: 232 }, // the taunt: a laugh, head back and mouth open, a small bob
   tauntB: { url: jedTauntBImg, frames: 4, dur: 10, loop: true, w: 243, h: 232 }, // the point taunt (groove): guitar in one hand, arm pointing out, chin up
+  hitHeavy: { url: jedHitHeavyImg, frames: 4, dur: 8, loop: false, w: 258, h: 232 }, // the knockback: arching back with the sunglasses flying, the furthest point, landing on the heels with a hand down
+  getUp: { url: jedGetUpImg, frames: 4, dur: 4, loop: false, w: 255, h: 232 }, // the get up: lying, rolling onto one side, on one knee, standing (the engine shows getUp for its last 16 ticks)
+  victory: { url: jedVictoryImg, frames: 4, dur: 14, loop: true, w: 192, h: 320 }, // the victory: rock stance, guitar raised overhead, a loud cheer (320 px cell for the raised guitar)
+  down: { url: jedDownImg, frames: 2, dur: 10, loop: true, w: 348, h: 232 }, // down: lying on his back, guitar beside him, a small shift
+  turn: { url: jedTurnImg, frames: 4, dur: 6, loop: false, w: 217, h: 232 }, // the turn around (fighter.js TURN_TICKS): the guitar swings across as he turns
+  // placeholders until their sheets are cut: the left hook plays the jab art, and the uppercut plays the overhead chop
+  jedLeftHook: { url: jedLightAttackImg, frames: 6, dur: 3, loop: false, w: 240, h: 232 },
+  lightAttack3: { url: jedHeavyAttackImg, frames: 3, dur: 5, loop: false, w: 346, h: 232 },
 };
 
 let spritesInstalled = false;

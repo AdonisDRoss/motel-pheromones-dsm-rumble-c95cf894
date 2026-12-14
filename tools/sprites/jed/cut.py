@@ -52,6 +52,17 @@ SOURCES = {
     # the taunts (Dec 14 uploads): taunt is the laugh, tauntB the point. Both stand at frame 1 (the default reference)
     'taunt': {'src': HERE + '/refs/jed-laugh-green.png', 'frames': 4, 'out': 'taunt'},
     'tauntB': {'src': HERE + '/refs/jed-point-green.png', 'frames': 4, 'out': 'tauntB'},
+    # the Dec 14 batch: knockback, get up, victory, down and turn around. Knockback has no upright frame (frame 1 is arched), so its 860 px
+    # frame 1 is scaled to the standing size of the laugh sheet (949 px at this image size = 223 px): stand 202 on frame 1
+    'hitHeavy': {'src': HERE + '/refs/jed-knockback-green.png', 'frames': 4, 'out': 'hitHeavy', 'stand': 202},
+    # get up: frame 4 is the standing figure (the reference). Frames 1 to 3 are lying, rolling and on one knee
+    'getUp': {'src': HERE + '/refs/jed-getup-green.png', 'frames': 4, 'out': 'getUp', 'ref': 3},
+    # victory: frame 1 is standing (the reference). The guitar held overhead in frames 2 to 4 is taller than 232 px, so the cell is 320 px
+    'victory': {'src': HERE + '/refs/jed-victory-green.png', 'frames': 4, 'out': 'victory', 'cell_h': 320},
+    # down: lying, so there is no standing figure. Scaled to the standing body size (the laugh sheet's scale, 114 px on the 485 px figure)
+    'down': {'src': HERE + '/refs/jed-down-green.png', 'frames': 2, 'out': 'down', 'stand': 114},
+    # turn around: frame 1 is standing (the reference), turning from facing right to facing left
+    'turn': {'src': HERE + '/refs/jed-turn-green.jpg', 'frames': 4, 'out': 'turn'},
 }
 SWARM_W = 90     # the swarm is about 90 px wide in every frame (the grasshopper prompt)
 
