@@ -1,7 +1,8 @@
 // Riverboat hazard: the paddle wheel at the right edge turns all the time and gives no warning. It sits behind the boat, its hub
 // on the deck's top edge, so the deck covers the lower half of it. Its paddles reach down past the rail: a paddle that touches a
 // standing fighter hits them, knocking them toward the middle of the deck. Each time a paddle reaches the bottom of the turn, a
-// splash plays between the wheel and the boat, its bottom hidden by the planks. The splash is only a picture: it does not hit.
+// splash plays just left of the wheel, a little way off the paddle tip, its bottom hidden by the planks. The splash is only a
+// picture: it does not hit.
 // Every number here is a placeholder, to be tuned by feel.
 import { applyHit, rectsOverlap } from "./fighter";
 import wheelArt from "../assets/stages/riverboat-paddle-wheel.webp";
@@ -31,8 +32,10 @@ const UPWARD = 0.35;
 const SPLASH_FRAMES = 4;
 const SPLASH_FRAME_TICKS = 6;
 const SPLASH_LIFE = SPLASH_FRAMES * SPLASH_FRAME_TICKS;
-// the splash strip's baseline is its row 122 of 124 (riverboat-splash.webp), so that row sits on WATER_Y, under the planks
-const SPLASH_BASE = 122;
+// the cut (tools/sprites/riverboat/cut.py) leaves SPLASH_PAD px around each splash frame, so the frames' bottom row is
+// SPLASH_PAD + 1 px above the strip's bottom edge
+const SPLASH_PAD = 2;
+const SPLASH_GAP = 12; // the splash's right edge sits this far left of the paddle tip at the wheel's left reach
 
 // who a paddle hit is credited to: a stand-in owner for applyHit, like the fire's owner in cumAndStayHazards.js
 const PADDLE_OWNER = { x: WHEEL_X, y: WHEEL_Y, w: 40, h: 40, facing: -1, attackKind: "heavy", move: null };
@@ -129,7 +132,11 @@ function drawSplash(ctx, hz) {
   const cell = splashImg.naturalWidth / SPLASH_FRAMES;
   const ch = splashImg.naturalHeight;
   const frame = Math.min(SPLASH_FRAMES - 1, Math.floor(hz.age / SPLASH_FRAME_TICKS));
-  ctx.drawImage(splashImg, frame * cell, 0, cell, ch, hz.x - cell / 2, WATER_Y - SPLASH_BASE, cell, ch);
+  // just left of the paddle tip at the wheel's left reach: the widest frame's right edge sits SPLASH_GAP left of the tip
+  const x = hz.x - WHEEL_R - SPLASH_GAP + SPLASH_PAD - cell;
+  // the frames' bottom row sits on WATER_Y, under the planks
+  const y = WATER_Y - (ch - SPLASH_PAD - 1);
+  ctx.drawImage(splashImg, frame * cell, 0, cell, ch, x, y, cell, ch);
 }
 
 export function drawRiverboatHazards(ctx, list) {

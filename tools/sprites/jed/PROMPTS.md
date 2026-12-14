@@ -273,7 +273,7 @@ Drawn on green so it can be keyed out and laid over the background.
 
 ### 4. Hazard: splash (`paddleSplash`, 4 frames)
 
-> One horizontal row of 4 frames on solid flat #00FF00 green, no wheel. White and pale-blue water splash at the waterline, spray flicking up and falling back, about 200 px wide by 90 px tall per frame, in the same pixel-art style. Frame 1 a low splash. Frame 2 the spray rising. Frame 3 the biggest spray, with droplets flying. Frame 4 the spray falling back. Frame 4 leads back into frame 1, so it loops.
+> One horizontal row of 4 frames on solid flat #00FF00 green, no wheel. White and pale-blue water splash at the waterline, spray flicking up and falling back, about 260 px wide by 160 px tall per frame, in the same pixel-art style. Frame 1 a low splash. Frame 2 the spray rising. Frame 3 the biggest spray, with droplets flying. Frame 4 the spray falling back. Frame 4 leads back into frame 1, so it loops.
 
 ## Wiring later
 

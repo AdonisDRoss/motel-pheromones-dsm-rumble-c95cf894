@@ -3,7 +3,7 @@
 # bg:     the Des Moines skyline and river, scaled to the stage height (576) and kept whole (the stage draws the middle).
 # deck:   the steamboat deck and cabin on green, keyed to transparent, scaled to the 1024 stage width (0.381), then moved
 #         so the top of the planks sits on the floor line (y 496), the same floor as the other stages.
-# splash: four splash frames, keyed and cut so the widest is 200 px on the stage, bottoms on one baseline.
+# splash: four splash frames, keyed and cut so the widest is 260 px on the stage, bottoms on one baseline.
 # wheel:  six paddle-wheel frames (the angled front view), keyed and cut around the wheel's centre, scaled so the wheel
 #         is 340 px across (paddle tips included) in a 364 px cell. The hub is the cell's centre.
 import sys
@@ -17,7 +17,7 @@ OUT_DIR = HERE + '/../../../rumble/src/assets/stages/'
 W, H = 1024, 576            # the stage
 DECK_SCALE = 1024 / 2688    # the deck image is 2688 px wide: the stage's pixel scale (0.381)
 DECK_TOP = 496              # the floor line: the top edge of the planks
-SPLASH_WIDTH = 200          # the widest splash frame on the stage, about 200 px (the prompt)
+SPLASH_WIDTH = 260          # the widest splash frame on the stage: 260 px (bigger than the 200 before)
 WHEEL_ACROSS = 340          # the wheel with its paddle tips, 340 px across (bigger than the 280 before)
 WHEEL_CELL = 364            # 12 px of margin each side of the wheel, so the paddle tips are never cut off
 WHEEL_SRC = 'riverboat-wheel-angled-green.png'
