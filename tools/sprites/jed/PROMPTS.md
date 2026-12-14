@@ -222,3 +222,11 @@ The Dec 14 redo still throws the punch with the skull and crossbones arm. The pu
 > Frames 1 to 3 in one row: J.E.D.'s right hook, the second hit after the left hook. The punch is thrown with the arm that has the riverboat tattoo, the smokestacks on the upper arm. The arm with the skull and crossbones stays bent in a guard in front of his chest in every frame. Frame 1 the riverboat arm cocked back by his shoulder, body turned away from the opponent, the skull arm guarding. Frame 2 the riverboat fist swinging round in a hook at head height across the front of him, body rotating into it. Frame 3 at full extension, the riverboat fist at the front, a small white impact spark at the knuckles, the skull arm still guarding. The guitar stays on its strap in every frame.
 
 *Check:* the redo is the only J.E.D. art still open. Use the base look and row rules at the top of this file with 3 frames.
+
+## Bottle toss wind-up (`jedBottleThrow`, 3 frames, the wind-up for ↓← + light)
+
+Replaces the jab art the bottle toss uses now. The bottle itself is the separate `bottleToss` flying sprite, so the bottle is in his hand only in frame 1 and 2.
+
+> Frames 1 to 3 in one row: J.E.D. throws a beer bottle, the wind-up before the bottle toss. Frame 1 a beer bottle held by the neck in his riverboat arm, down by his hip, the guitar on its strap across his chest. Frame 2 the riverboat arm cocked back over his shoulder, the bottle raised high behind his head, body turned back. Frame 3 the arm whipping forward and up, the bottle released, the hand open, a small trail of tan beer droplets at the fingers. The bottle is not in his hand in frame 3. The guitar stays on its strap in every frame.
+
+*Check:* 3 frames and the riverboat arm are my picks, matching the right hook fix. The name `jedBottleThrow` is a placeholder until it is wired.
