@@ -309,6 +309,12 @@ Built: `riverboatHazards.js` (the waiter and spill logic and placeholder drawing
 
 *Wired:* the spilled tray is the slip patch. It replaces the earlier spill prompt. Its slip zone is 110 px wide on the planks, so the art can be a little wider than that.
 
+### Kitchen door, closed over the cabin doorway (1 frame)
+
+> One frame on solid flat #00FF00 green, no figure, no shadow. A single swinging kitchen door seen straight on, closed, filling the whole frame: a cream painted wooden door made of two thin vertical planks, with a darker kick plate along the bottom 24 px. A small round black window with a light cream ring, placed near the top of the door at about the height of a man's eyes, its black glass flat and unshaded. Two small dark iron hinges on the left edge, and a plain round brass push plate on the right edge at waist height. The door is a flat panel with no frame around it and no perspective, shown closed, not swung open. About 63 px wide and 123 px tall, filling a 256 px wide cell, centred. Pixel art, the same pixel scale and palette as the stage: cream, pale wood, black, dark iron, brass. No text.
+
+*Wired:* the door is drawn in code as a placeholder (the cream panel and the black circle in `riverboatHazards.js`). Once cut, the code shrinks the panel's width as it swings open, so one closed frame is enough. The hinges are on the left, so the swing turns on them.
+
 ## Redo: right hook, the second hit of the punch chain (`jedRightHook`, 3 frames)
 
 The Dec 14 redo still throws the punch with the skull and crossbones arm. The punching arm must be the one with the riverboat tattoo (the smokestacks). The skull arm stays in a guard.
