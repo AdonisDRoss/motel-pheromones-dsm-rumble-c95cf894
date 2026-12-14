@@ -3,7 +3,8 @@
 # bg:     the Des Moines skyline and river, scaled to the stage height (576) and kept whole (the stage draws the middle).
 # deck:   the steamboat deck and cabin on green, keyed to transparent, scaled to the 1024 stage width (0.381), then moved
 #         so the top of the planks sits on the floor line (y 496), the same floor as the other stages.
-# splash: four splash frames, keyed and cut so the widest is 260 px on the stage, bottoms on one baseline.
+# splash: twelve frames from the splash sheet (refs/riverboat-splash-sheet.jpg): frames 1 to 8 are the drop and the spray,
+#         frames 9 to 12 the puddle it leaves. Keyed, cut so the widest is 260 px on the stage, bottoms on one baseline.
 # wheel:  six paddle-wheel frames (the angled front view), keyed and cut around the wheel's centre, scaled so the wheel
 #         is 340 px across (paddle tips included) in a 364 px cell. The hub is the cell's centre.
 import sys
@@ -21,6 +22,10 @@ SPLASH_WIDTH = 260          # the widest splash frame on the stage: 260 px (bigg
 WHEEL_ACROSS = 340          # the wheel with its paddle tips, 340 px across (bigger than the 280 before)
 WHEEL_CELL = 364            # 12 px of margin each side of the wheel, so the paddle tips are never cut off
 WHEEL_SRC = 'riverboat-wheel-angled-green.png'
+SHEET_SRC = 'riverboat-splash-sheet.jpg'   # 740 by 370, four columns and three rows of frames
+SHEET_BG = 31               # the ground's brightest channel (1, 19, 31): the key treats it as clear, with a soft edge above it
+SHEET_COL_EDGES = [0, 201, 378, 551, 740]  # cell edges, midway between the frames' centres
+SHEET_ROW_EDGES = [0, 130, 258, 370]
 MIN_AREA = 12               # keyed specks smaller than this are dropped
 
 
@@ -77,17 +82,22 @@ def deck():
 
 
 def splash():
-    keyed, fg = load_keyed('riverboat-splash-green.png')
-    n = 4
-    cw = keyed.shape[1] // n
+    # the sheet's ground is a flat night blue: its alpha ramps up from the ground's brightest channel, so the soft edges of the
+    # water keep their shading instead of a hard key
+    im = np.array(Image.open(REFS + SHEET_SRC).convert('RGB')).astype(float)
+    alpha = np.clip((im.max(axis=2) - SHEET_BG) / 40, 0, 1)
+    rgb8 = im.astype(np.uint8)
+    n = 12
     crops = []
-    for i in range(n):
-        x0, x1 = i * cw, (i + 1) * cw
-        m = fg[:, x0:x1]
-        ys, xs = np.where(m)
-        f = rgba(keyed[:, x0:x1], m)
-        crops.append(f.crop((xs.min(), ys.min(), xs.max() + 1, ys.max() + 1)))
-    # the widest frame is SPLASH_WIDTH px on the stage (the prompt: about 200 px); every frame uses that scale
+    for r in range(3):
+        for c in range(4):
+            x0, x1 = SHEET_COL_EDGES[c], SHEET_COL_EDGES[c + 1]
+            y0, y1 = SHEET_ROW_EDGES[r], SHEET_ROW_EDGES[r + 1]
+            a = alpha[y0:y1, x0:x1]
+            ys, xs = np.where(a > 0.5)
+            f = Image.fromarray(np.dstack([rgb8[y0:y1, x0:x1], (a * 255).astype(np.uint8)]), 'RGBA')
+            crops.append(f.crop((xs.min(), ys.min(), xs.max() + 1, ys.max() + 1)))
+    # the widest frame is SPLASH_WIDTH px on the stage (260 px); every frame uses that scale
     scale = SPLASH_WIDTH / max(c.width for c in crops)
     frames = []
     for i, c in enumerate(crops):

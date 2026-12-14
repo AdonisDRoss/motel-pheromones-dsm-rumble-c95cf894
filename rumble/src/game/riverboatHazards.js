@@ -1,14 +1,15 @@
 // Riverboat hazard: the paddle wheel at the right edge turns all the time and gives no warning. It sits behind the boat, its hub
 // on the deck's top edge, so the deck covers the lower half of it. Its paddles reach down past the rail: a paddle that touches a
 // standing fighter hits them, knocking them toward the middle of the deck. Each time a paddle reaches the bottom of the turn, a
-// splash plays on the fighter lane just left of the wheel, a little way off the paddle tip. The splash is only a picture: it does
-// not hit.
+// splash plays just left of the wheel, a little way off the paddle tip, its bottom hidden by the planks. The splash is only a
+// picture: it does not hit. Every twenty seconds the water it throws forms a puddle on the fighter lane, a slip patch like the
+// spilled tray.
 // Every number here is a placeholder, to be tuned by feel.
 import { applyHit, rectsOverlap } from "./fighter";
 import wheelArt from "../assets/stages/riverboat-paddle-wheel.webp";
 import splashArt from "../assets/stages/riverboat-splash.webp";
 import { markGround } from "./hazardZones";
-import { DOOR_LEFT, DOOR_RIGHT, DOOR_TOP, DOOR_X, FLOOR_TOP, LANE_Y, WHEEL_X, WHEEL_Y } from "./stages/riverboatLayout";
+import { DOOR_LEFT, DOOR_RIGHT, DOOR_TOP, DOOR_X, FLOOR_TOP, LANE_Y, WATER_Y, WHEEL_X, WHEEL_Y } from "./stages/riverboatLayout";
 
 const load = (src) => {
   if (typeof Image === "undefined") {
@@ -29,13 +30,24 @@ const TIP_HALF = 12; // a paddle's hit box half-size, placed at two points along
 const PADDLE_DAMAGE = 8;
 const PADDLE_KB = 6;
 const UPWARD = 0.35;
-const SPLASH_FRAMES = 4;
-const SPLASH_FRAME_TICKS = 6;
-const SPLASH_LIFE = SPLASH_FRAMES * SPLASH_FRAME_TICKS;
+// the water sheet (riverboat-splash.webp) has twelve cells: cells 1 to 8 are the spray the wheel throws, cells 9 to 12 are the
+// ripple of a puddle
+const SPLASH_CELLS = 12;
+const SPLASH_SPRAY = 8;
+const SPLASH_FRAME_TICKS = 4;
+const SPLASH_LIFE = SPLASH_SPRAY * SPLASH_FRAME_TICKS;
+const PUDDLE_FIRST = 8; // the first puddle cell in the sheet (cell 9)
+const PUDDLE_TICKS = 8; // each puddle cell shows this many ticks
+const PUDDLE_EVERY = 1200; // a puddle forms every twenty seconds of wheel turning
+const PUDDLE_LIFE = 480; // it stays eight seconds, fading over the last one
+const PUDDLE_FADE = 60;
+const PUDDLE_W = 140; // the puddle's slip zone on the planks
 // the cut (tools/sprites/riverboat/cut.py) leaves SPLASH_PAD px around each splash frame, so the frames' bottom row is
 // SPLASH_PAD + 1 px above the strip's bottom edge
 const SPLASH_PAD = 2;
 const SPLASH_GAP = 12; // the splash's right edge sits this far left of the paddle tip at the wheel's left reach
+// where the wheel's water lands: the middle of the splash cell (264 px wide), on the fighter lane
+const PUDDLE_X = WHEEL_X - WHEEL_R - SPLASH_GAP + SPLASH_PAD - 132;
 
 // The waiter comes out of the cabin door with a tray and walks across the deck. A standing fighter who bumps him makes him
 // stumble, and the tray falls: the spilled food is a slip patch on the planks. Every number here is a placeholder.
@@ -45,6 +57,7 @@ const WAITER_SPEED = 1.3; // px a tick: about 78 px a second
 const WAITER_EXIT_X = 1060; // past the right edge: he is off the stage
 const WAITER_AWAY = 600; // ten seconds before the next one comes out of the door
 const WAITER_STUMBLE = 40; // ticks he stumbles after a bump; the tray falls in the first 20
+const WAITER_DROP = 10; // he stands this far below the fighter lane, a bit nearer the viewer
 const SPILL_W = 110; // the spill's width on the planks
 const SPILL_LIFE = 480; // eight seconds, fading over the last one
 const SPILL_FADE = 60;
@@ -97,6 +110,10 @@ function tickWheel(hz, list, fighters, out) {
     hz.step = step;
     list.push({ kind: "splash", stage: "riverboat", x: hz.x, age: 0 });
   }
+  // every twenty seconds the water the wheel throws lands on the fighter lane and makes a puddle
+  if (hz.t % PUDDLE_EVERY === 0) {
+    addPuddle(list);
+  }
   const phase = (2 * Math.PI * hz.t) / TURN_TICKS;
   for (let k = 0; k < PADDLES; k++) {
     const a = phase + (k * Math.PI) / 3;
@@ -107,6 +124,16 @@ function tickWheel(hz, list, fighters, out) {
     for (const r of [WHEEL_R * 0.8, WHEEL_R]) {
       paddleHit(hz.x + r * Math.cos(a), hz.y + r * Math.sin(a), fighters, out);
     }
+  }
+}
+
+// a puddle forms where the water lands. If one is still there, it is topped up rather than a second one added.
+function addPuddle(list) {
+  const old = list.find((h) => h.kind === "puddle");
+  if (old) {
+    old.age = 0;
+  } else {
+    list.push({ kind: "puddle", stage: "riverboat", x: PUDDLE_X, age: 0 });
   }
 }
 
@@ -152,28 +179,42 @@ function tickWaiter(hz, list, fighters) {
   }
 }
 
-// the spill: a slip patch on the planks. A standing fighter whose feet are in it slides along the way they were moving and falls.
+// a slip patch on the planks: a standing fighter whose feet are in it slides along the way they were moving and falls
+function slipOn(left, width, fighters, out, kind) {
+  // the CPU keeps off the patch, the same as it keeps off the paddles
+  markGround(left, FLOOR_TOP - 12, width, 20);
+  for (const f of fighters) {
+    if (!f.onGround || f.ko || f.invuln > 0 || f.hitstun > 0) {
+      continue;
+    }
+    if (!rectsOverlap(left, FLOOR_TOP - 12, width, 20, f.x + 4, f.y + f.h - 10, f.w - 8, 10)) {
+      continue;
+    }
+    const side = f.vx !== 0 ? Math.sign(f.vx) : f.facing;
+    const angle = side > 0 ? -UPWARD : Math.PI + UPWARD; // the same lift as the paddles, so the fall reads
+    applyHit(f, { x: f.x, y: f.y, w: f.w, h: f.h, damage: SPILL_DAMAGE, knockback: SPILL_KB, angle, owner: SPILL_OWNER });
+    out.push({ x: f.x + f.w / 2, y: f.y + f.h / 2, fighter: f, kind, weight: 1 });
+  }
+}
+
+// the spill: the tray's food on the planks, for eight seconds
 function tickSpill(hz, list, fighters, out) {
   hz.age++;
   if (hz.age >= SPILL_LIFE) {
     list.splice(list.indexOf(hz), 1);
     return;
   }
-  const left = hz.x - SPILL_W / 2;
-  // the CPU keeps off the spill, the same as it keeps off the paddles
-  markGround(left, FLOOR_TOP - 12, SPILL_W, 20);
-  for (const f of fighters) {
-    if (!f.onGround || f.ko || f.invuln > 0 || f.hitstun > 0) {
-      continue;
-    }
-    if (!rectsOverlap(left, FLOOR_TOP - 12, SPILL_W, 20, f.x + 4, f.y + f.h - 10, f.w - 8, 10)) {
-      continue;
-    }
-    const side = f.vx !== 0 ? Math.sign(f.vx) : f.facing;
-    const angle = side > 0 ? -UPWARD : Math.PI + UPWARD; // the same lift as the paddles, so the fall reads
-    applyHit(f, { x: f.x, y: f.y, w: f.w, h: f.h, damage: SPILL_DAMAGE, knockback: SPILL_KB, angle, owner: SPILL_OWNER });
-    out.push({ x: f.x + f.w / 2, y: f.y + f.h / 2, fighter: f, kind: "spill", weight: 1 });
+  slipOn(hz.x - SPILL_W / 2, SPILL_W, fighters, out, "spill");
+}
+
+// the puddle: the water that lands on the fighter lane, the same slip for PUDDLE_LIFE ticks
+function tickPuddle(hz, list, fighters, out) {
+  hz.age++;
+  if (hz.age >= PUDDLE_LIFE) {
+    list.splice(list.indexOf(hz), 1);
+    return;
   }
+  slipOn(hz.x - PUDDLE_W / 2, PUDDLE_W, fighters, out, "puddle");
 }
 
 // the kitchen door: it opens DOOR_LEAD ticks before a waiter comes out, stays open while he is in the doorway or walking out
@@ -201,6 +242,8 @@ export function tickRiverboatHazards(list, fighters) {
       tickWaiter(hz, list, fighters);
     } else if (hz.kind === "spill") {
       tickSpill(hz, list, fighters, out);
+    } else if (hz.kind === "puddle") {
+      tickPuddle(hz, list, fighters, out);
     } else if (hz.kind === "door") {
       tickDoor(hz, list);
     }
@@ -232,21 +275,39 @@ function drawSplash(ctx, hz) {
   if (!splashImg || !splashImg.complete || !splashImg.naturalWidth) {
     return;
   }
-  const cell = splashImg.naturalWidth / SPLASH_FRAMES;
+  const cell = splashImg.naturalWidth / SPLASH_CELLS;
   const ch = splashImg.naturalHeight;
-  const frame = Math.min(SPLASH_FRAMES - 1, Math.floor(hz.age / SPLASH_FRAME_TICKS));
+  const frame = Math.min(SPLASH_SPRAY - 1, Math.floor(hz.age / SPLASH_FRAME_TICKS));
   // just left of the paddle tip at the wheel's left reach: the widest frame's right edge sits SPLASH_GAP left of the tip
   const x = hz.x - WHEEL_R - SPLASH_GAP + SPLASH_PAD - cell;
-  // the frames' bottom row sits on the fighter lane, where the fighters' feet are drawn
-  const y = LANE_Y - (ch - SPLASH_PAD - 1);
+  // the frames' bottom row sits on WATER_Y, under the planks, so the boat covers the bottom of the spray
+  const y = WATER_Y - (ch - SPLASH_PAD - 1);
   ctx.drawImage(splashImg, frame * cell, 0, cell, ch, x, y, cell, ch);
 }
 
-// the back layer: the wheel, drawn before the deck so the boat covers it
+// the puddle: cells 9 to 12 of the sheet, a ripple on the fighter lane that cycles while it lasts and fades out at the end
+function drawPuddle(ctx, hz) {
+  if (!splashImg || !splashImg.complete || !splashImg.naturalWidth) {
+    return;
+  }
+  const cell = splashImg.naturalWidth / SPLASH_CELLS;
+  const ch = splashImg.naturalHeight;
+  const frame = PUDDLE_FIRST + (Math.floor(hz.age / PUDDLE_TICKS) % (SPLASH_CELLS - PUDDLE_FIRST));
+  const alpha = hz.age > PUDDLE_LIFE - PUDDLE_FADE ? (PUDDLE_LIFE - hz.age) / PUDDLE_FADE : 1;
+  ctx.save();
+  ctx.globalAlpha = alpha;
+  // centred on the puddle's x, its bottom row on the fighter lane
+  ctx.drawImage(splashImg, frame * cell, 0, cell, ch, hz.x - cell / 2, LANE_Y - (ch - SPLASH_PAD - 1), cell, ch);
+  ctx.restore();
+}
+
+// the back layer: the wheel and its splash, drawn before the deck so the boat covers them
 export function drawRiverboatHazards(ctx, list) {
   for (const hz of list) {
     if (hz.kind === "wheel") {
       drawWheel(ctx, hz);
+    } else if (hz.kind === "splash") {
+      drawSplash(ctx, hz);
     }
   }
 }
@@ -275,7 +336,7 @@ function drawWaiter(ctx, hz) {
     return;
   }
   const x = hz.x;
-  const feet = LANE_Y;
+  const feet = LANE_Y + WAITER_DROP;
   const walking = hz.state === "walk" || hz.state === "exit";
   const swing = walking ? Math.sin(hz.x * 0.3) * 5 : 0;
   ctx.fillStyle = "#1e1e28";
@@ -330,7 +391,7 @@ function drawDoor(ctx, p) {
   }
 }
 
-// the front layer: the kitchen door, the splash, the spill and the waiter, drawn over the deck and under the fighters (the stage
+// the front layer: the kitchen door, the puddle, the spill and the waiter, drawn over the deck and under the fighters (the stage
 // draws this after the deck). With hazards off the list is empty, and the door stays shut.
 export function drawRiverboatFront(ctx, list) {
   const door = list ? list.find((h) => h.kind === "door") : null;
@@ -339,8 +400,8 @@ export function drawRiverboatFront(ctx, list) {
     return;
   }
   for (const hz of list) {
-    if (hz.kind === "splash") {
-      drawSplash(ctx, hz);
+    if (hz.kind === "puddle") {
+      drawPuddle(ctx, hz);
     }
   }
   for (const hz of list) {
