@@ -147,6 +147,32 @@ Each one finishes a three-press combo. The heavy comes last, so these are not in
 
 *Check:* this is the standing version, since the low chop (`crouchHeavy`) already uses the crouch. The 3 frames are my pick, as above.
 
+## Grabs (grab, carry, throw)
+
+The grab sheets were missing from the list. The engine already plays these names: the grab move (all three stances use one sheet), the carry while he walks with a foe, and the throw. Until they are cut, he shows his jab art for the grab and the throw, and the jab art again while carrying. The engine draws the foe, so these sheets show J.E.D. only.
+
+### Grab, all stances (`grab`, 3 frames)
+
+> Frames 1 to 3 in one row: J.E.D. grabs. Frame 1 the guitar swung round behind his back on its strap, both arms reaching forward, palms open. Frame 2 the hands closing on the foe's arms, body leaning in, knees bent. Frame 3 the hands locked, body dropped and pulling in, weight back. The guitar stays on its strap behind him in every frame.
+
+*Check:* the 3 frames are my pick. The guitar goes behind his back so both hands are free. This one sheet serves the standing, crouch and air grabs. Say if you want the guitar in his hands instead.
+
+### Carry (`carry`, 4 frames, loops while he walks with a foe)
+
+> Frames 1 to 4 in one row: J.E.D. walks with a foe slung over one shoulder, a walk cycle. Frame 1 the front leg forward, one arm bent up and holding the foe's legs at his hip, the guitar on its strap behind his back. Frame 2 the legs passing under him, body upright. Frame 3 the back leg forward, the arm still holding the foe's legs. Frame 4 the legs passing under him again, body upright. Keep the shoulder the foe sits on clear, since the game draws the foe there.
+
+*Check:* the game puts the foe over the shoulder by default, so the sheet leaves that shoulder open. The 4 frames loop, as Phil's and Stan's carries do.
+
+### Throw (`throw`, 4 frames)
+
+> Frames 1 to 4 in one row: J.E.D. throws the foe. Frame 1 the foe held in close, arms braced, knees bending. Frame 2 the body twisting to one side, the arms swinging up and back. Frame 3 the arms thrown forward at full reach, the release, a burst of white sparks at the hands. Frame 4 recovering, arms out in front, the guitar back on its strap. The guitar stays whole in every frame.
+
+*Check:* the 4 frames are my pick, with the release on frame 3. Say if the release should land on another frame.
+
+### Not written here: tag in (`tagIn`, 3 frames) and tag out (`tagOut`, 3 frames)
+
+The tag sheets are also missing, so during a tag he shows the idle art. Say "tags" and I will write them in the same format.
+
 ## Suggested rows (not in the template, the engine needs them)
 
 ### Down (`down`, 2 frames)
