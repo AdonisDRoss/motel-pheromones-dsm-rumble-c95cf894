@@ -214,3 +214,11 @@ J.E.D. is still locked on the select screen. Unlock him once the sheets are wire
 Design, suggested (numbers are placeholders, to be tuned by feel): the wheel turns all the time and gives no warning. It sits at the right edge, half in the river, its hub above the rail. Its paddles sweep the deck in front of it. A paddle that touches a standing fighter hits them with knockback toward the middle of the deck. The splash plays under the paddles at the waterline.
 
 Built: the stage file (`Stage_18_Riverboat.js`) and the hazard (`riverboatHazards.js`, like `trainHazards.js`). The stage draws the river from part 1, so no separate wheel-free background is needed. The hub (`WHEEL_X`, `WHEEL_Y`) and the waterline (`WATER_Y`) are set in the stage file; the timing and damage are at the top of `riverboatHazards.js`. The stage borrows the train's music until the level has its own track.
+
+## Redo: right hook, the second hit of the punch chain (`jedRightHook`, 3 frames)
+
+The Dec 14 redo still throws the punch with the skull and crossbones arm. The punching arm must be the one with the riverboat tattoo (the smokestacks). The skull arm stays in a guard.
+
+> Frames 1 to 3 in one row: J.E.D.'s right hook, the second hit after the left hook. The punch is thrown with the arm that has the riverboat tattoo, the smokestacks on the upper arm. The arm with the skull and crossbones stays bent in a guard in front of his chest in every frame. Frame 1 the riverboat arm cocked back by his shoulder, body turned away from the opponent, the skull arm guarding. Frame 2 the riverboat fist swinging round in a hook at head height across the front of him, body rotating into it. Frame 3 at full extension, the riverboat fist at the front, a small white impact spark at the knuckles, the skull arm still guarding. The guitar stays on its strap in every frame.
+
+*Check:* the redo is the only J.E.D. art still open. Use the base look and row rules at the top of this file with 3 frames.
