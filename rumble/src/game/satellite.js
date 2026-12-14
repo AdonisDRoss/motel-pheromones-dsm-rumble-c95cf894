@@ -8,7 +8,7 @@ import { floorLineY } from "./stages/floorLine";
 
 export const LASER_WINDUP = 28; // frames the reticle shows before the column falls
 export const LASER_FIRE = 14; // frames the column stays down
-// each shot takes one whole health bar colour: a layer is maxHp / hpLayers (a third of the bar, or a quarter for Halvorsen)
+// each shot is an instant kill: it takes the whole health bar (maxHp). The sky laser is unblockable (applyHit skips blocks for hb.sky)
 const COLUMN_HALF = 30; // half-width of the column's glow, in px
 
 // the strips are cut at the engine scale (buddy_cut, cut_all.py): cell width and height per frame, 4 frames in a row
@@ -59,7 +59,7 @@ export function updateSatellite(fighters, onHit, hurtboxOf) {
         const cx = hb.x + hb.w / 2;
         if (Math.abs(cx - s.x) < hb.w / 2 + COLUMN_HALF) {
           s.hit.add(f);
-          onHit(s.owner, f, { x: cx, y: floorLineY() - 20, w: 4, h: 4, damage: Math.round(f.maxHp / (f.hpLayers ?? 3)), knockback: 6, angle: Math.PI / 2, owner: s.owner, sky: true });
+          onHit(s.owner, f, { x: cx, y: floorLineY() - 20, w: 4, h: 4, damage: f.maxHp, knockback: 6, angle: Math.PI / 2, owner: s.owner, sky: true });
         }
       }
     }

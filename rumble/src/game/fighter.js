@@ -1286,7 +1286,7 @@ export function applyHit(target, hb) {
     return;
   }
   // an ultimate can't be blocked: it hits for full damage and plays out (its cinematic still runs)
-  if (target.blocking && facingAttacker && !isGrab && !hb.owner.move?.ultimate && !hb.sky) {
+  if (target.blocking && facingAttacker && !isGrab && !hb.owner.move?.ultimate && !hb.sky && !hb.spec?.unblockable) {
     const chip = hb.owner.move?.ultimate ? target.maxHp * 0.05 * ultimateScale(hb.owner.id) : dmg * 0.12;
     target.damage += chip;
     target.hp = Math.max(1, target.hp - chip);
