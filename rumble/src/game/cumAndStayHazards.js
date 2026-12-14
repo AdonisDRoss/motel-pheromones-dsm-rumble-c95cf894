@@ -20,7 +20,7 @@ const pumpImg = load(pumpArt);
 const fireImg = load(fireArt);
 
 const FLOOR_Y = STAGE_H - 80;
-const PUMP_X = 240; // left edge of the pump strip: the lot between the painted pumps and the store
+const PUMP_X = 0; // left edge of the pump strip: on the left edge of the screen
 const PUMP_BOTTOM = FLOOR_Y + 4; // the guy's feet sit on the floor line
 const PUMP_INTERVAL = 40 * 60; // 40 seconds at 60 ticks a second
 // the strip's timeline: [frame, ticks it holds]. The fireball leaves at the start of frame 2 (the cigarette falls).
