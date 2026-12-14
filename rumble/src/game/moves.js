@@ -108,6 +108,9 @@ BUDDY_MOVES.stand.kick = { ...makeMove("kickCombo", 6, 3, 3, 4, 5, 56, 44, 14, 0
 const PHIL_JUGGLE_PUNCH = { ...makeMove("lightAttack", 3, 4, 6, 5, 3, 52, 40, 12, 0.3), launch: 7, juggle: true };
 const PHIL_UPPERCUT = { ...makeMove("uppercut", 4, 4, 8, 9, 6.5, 50, 70, -6, 1.1), launch: 10, juggleStart: true, juggleAuto: 2, juggleFixed: true, juggleStep: PHIL_JUGGLE_PUNCH };
 const PHIL_JAB = { ...makeMove("lightAttack", 4, 4, 4, 5, 2.5, 46, 34, 18, 0.3), chain: [PHIL_UPPERCUT] };
+// Round 9: Phil's dash kick. Forward + X on the ground dashes and sweeps low on the sweep sheet (fighter.js dispatch).
+// Startup 12 so the leg reaches out (frame 2 of the sheet) on the first active frame; the hitbox is low, at the legs.
+export const PHIL_DASH_KICK = makeMove("sweep", 12, 4, 8, 8, 5, 62, 18, 52, 0.1);
 const PHIL_MOVES = {
   stand: { light: PHIL_JAB, heavy: makeMove("lightAttack2", 6, 4, 5, 10, 6, 60, 52, 12, 0.6), kick: makeMove("kick", 6, 4, 6, 9, 5.4, 56, 28, 30, 0.15), grab: GRAB },
   // Crouch + B: the Phildo Crusher. He headstomps up out of the crouch and spins across at them like a missile (vx, vy at the start).

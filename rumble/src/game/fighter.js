@@ -3,7 +3,7 @@ import { carryPoseFor, slamSeqFor } from "./grabPoses";
 import { spitAt } from "./fx/particles";
 import { spawnBeam } from "./beams";
 import { emitHit, emitJump, emitLand, emitSwing, emitUltimate } from "./events";
-import { BACK_SPECIALS, BUDDY_LASER_SHOT, GRAB_CARRY, GRAB_THROW, JT_BEAM, JUGGLE_HIT, JUMPINS, SPECIALS, ULTIMATE, ULTIMATE_BY_FIGHTER, ULTIMATE_NAMES, getMove, profileFor } from "./moves";
+import { BACK_SPECIALS, BUDDY_LASER_SHOT, GRAB_CARRY, GRAB_THROW, JT_BEAM, JUGGLE_HIT, JUMPINS, PHIL_DASH_KICK, SPECIALS, ULTIMATE, ULTIMATE_BY_FIGHTER, ULTIMATE_NAMES, getMove, profileFor } from "./moves";
 import { spawnSatellite } from "./satellite";
 import { drawIceBlock, drawThread, smokePoof, spawnBike, spawnProjectile } from "./projectiles";
 import { drawArrowUltHud, startArrowUlt, tickArrowUlt } from "./arrowUlt";
@@ -730,6 +730,10 @@ export function updateFighter(f, input) {
       // while digital, no attack, grab or special starts (walking and jumping still do)
       if (btn && !isDigital(f) && !(btn === "grab" && pos === "air")) {
         let m = getMove(f.id, pos, btn);
+        // Phil's dash kick: forward + X on the ground dashes and sweeps low (PHIL_DASH_KICK). The dash starts with the move (below).
+        if (f.id === "Phil" && btn === "kick" && pos === "stand" && f.dashTimer === 0 && (f.facing === 1 && input.right || f.facing === -1 && input.left)) {
+          m = PHIL_DASH_KICK;
+        }
         const special = SPECIALS[f.id]?.[btn];
         let rank = btn === "heavy" ? 3 : btn === "kick" ? 2 : btn === "light" ? 1 : 0;
         // Up + A / Up + X / Up + B: pressed together, or within the first few frames of the jump while still rising.
@@ -792,6 +796,11 @@ export function updateFighter(f, input) {
           }
           f.move = m;
           f.moveAnim = m.anim;
+          if (m === PHIL_DASH_KICK) {
+            // the dash that goes with the dash kick: the same dash as a forward dash below
+            f.dashTimer = 14;
+            f.vx += f.facing * 4;
+          }
           f.attackStartup = m.startup;
           f.attackActive = m.active;
           f.attackCooldown = m.startup + m.active + m.recovery;

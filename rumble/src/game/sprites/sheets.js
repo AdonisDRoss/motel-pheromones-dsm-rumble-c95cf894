@@ -619,6 +619,10 @@ import philBonfireFireImg from "../../assets/sprites/phil/bonfireFire.webp";
 import philPhildozerImg from "../../assets/sprites/phil/phildozer.webp";
 import philKickImg from "../../assets/sprites/phil/kick.webp";
 import philJumpKickImg from "../../assets/sprites/phil/jumpKick.webp";
+import philBlockImg from "../../assets/sprites/phil/block.webp";
+import philRunImg from "../../assets/sprites/phil/run.webp";
+import philJumpStartImg from "../../assets/sprites/phil/jumpStart.webp";
+import philSweepImg from "../../assets/sprites/phil/sweep.webp";
 import buddyBlockImg from "../../assets/sprites/buddy/block.webp";
 import buddyCrouchImg from "../../assets/sprites/buddy/crouch.webp";
 import buddyCrouchEnterImg from "../../assets/sprites/buddy/crouchEnter.webp";
@@ -1156,6 +1160,13 @@ const PHIL_SHEETS = {
   ultAim: { url: philUltAimImg, frames: 3, dur: 4, loop: false, w: 202, h: 286 },
   ultFire: { url: philUltFireImg, frames: 3, dur: 4, loop: false, w: 246, h: 277 },
   arrow: { url: philArrowImg, frames: 1, dur: 1, loop: true, w: 113, h: 21 },
+  // Round 9 (scratch cut_r8.py): block (guitar across the chest, 2 frames, looping shake), run (4 frames, body leaning, guitar bouncing),
+  // jumpStart (the rising strip: knees bent, then knees tucked with the feet off the floor; frame 2 sits 26 px above frame 1's
+  // floor line), sweep (the dash kick: a lean into the dash, then the leg sweeping flat to the floor). All sized to the standing 223 px.
+  block: { url: philBlockImg, frames: 2, dur: 8, loop: true, w: 229, h: 232 },
+  run: { url: philRunImg, frames: 4, dur: 4, loop: true, w: 329, h: 232 },
+  jumpStart: { url: philJumpStartImg, frames: 2, dur: 6, loop: false, w: 180, h: 243 },
+  sweep: { url: philSweepImg, frames: 2, dur: 4, loop: false, w: 313, h: 232 },
 };
 
 let spritesInstalled = false;
