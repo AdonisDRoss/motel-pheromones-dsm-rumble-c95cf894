@@ -59,7 +59,7 @@ function pickAnim(f) {
     if (f.moveAnim === "bassToss" && f.attackStartup <= 0) {
       return "tossEmpty";
     }
-    if (f.attackKind === "light" && f.onGround && !f.crouching) {
+    if (f.attackKind === "light" && f.onGround && !f.crouching && !f.move?.press) {
       if (f.lightChain >= 3) {
         return "lightAttack3";
       }

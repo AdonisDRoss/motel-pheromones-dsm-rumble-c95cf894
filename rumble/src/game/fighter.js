@@ -596,6 +596,14 @@ export function updateFighter(f, input) {
       f.lightChain = 0;
     }
   }
+  // a landed press step keeps its press open for 36 ticks; a press after that starts the chain over
+  if (f.pressT > 0) {
+    f.pressT--;
+    if (f.pressT === 0) {
+      f.pressLanded = false;
+      f.pressIdx = 0;
+    }
+  }
   if (f.tagRush > 0) {
     f.trail.push({ x: f.x + f.w / 2, y: f.y + f.h / 2, life: 12 });
     if (f.trail.length > 14) {
@@ -793,7 +801,15 @@ export function updateFighter(f, input) {
             rank = 4;
           }
         }
-        if (free || lateGrab && btn === "grab" || rank > 0 && f.lastRank > 0 && (rank > f.lastRank || rank === 1 && f.lastRank === 1 && f.lightChain < 3)) {
+        // press combos (a move with pressChain, a stand light, heavy or kick): once a step lands, the next press of the same button plays
+        // the next step, and the press after the last step plays the first again. A step that does not land starts the chain over
+        const pressBase = m?.pressChain && (btn === "light" || btn === "heavy" || btn === "kick") && pos === "stand" ? m : null;
+        const pressFollow = !!pressBase && f.pressBtn === btn && !!f.pressLanded && (f.pressT ?? 0) > 0;
+        const pressIdx = pressBase ? (pressFollow ? ((f.pressIdx ?? 0) + 1) % (pressBase.pressChain.length + 1) : 0) : -1;
+        if (pressBase) {
+          m = pressIdx === 0 ? pressBase : pressBase.pressChain[pressIdx - 1];
+        }
+        if (free || lateGrab && btn === "grab" || rank > 0 && f.lastRank > 0 && (rank > f.lastRank || rank === f.lastRank && (m?.press ? pressFollow : rank === 1 && f.lightChain < 3))) {
           if (ult) {
             // the name shows on every press, so Satellite Hijack's name is up from the first press, not only on a hit
             f.ultBanner = { name: ULTIMATE_NAMES[f.id] ?? "ULTIMATE", t: 0 };
@@ -848,6 +864,12 @@ export function updateFighter(f, input) {
             placeRampage(f, m);
           }
           f.lastRank = rank;
+          if (pressIdx >= 0) {
+            // the step starts: the next press of this button follows only once it lands
+            f.pressIdx = pressIdx;
+            f.pressBtn = btn;
+            f.pressLanded = false;
+          }
           f.cancelWindow = 0;
           if (btn === "light" && pos === "stand") {
             f.lightChain = f.lightChain % 3 + 1;
@@ -1374,6 +1396,16 @@ export function applyHit(target, hb) {
     // Binary Time: a clean hit slows them (updateFighter), and the attacker's cooldown then runs to 10 seconds after that slow
     target.slowT = Math.max(target.slowT ?? 0, hb.owner.move.slowFoe);
     hb.owner.slowCool = Math.max(hb.owner.slowCool ?? 0, target.slowT + SLOW_COOLDOWN);
+  }
+  // a press step that lands lets the next press of its button follow (pressFollow in updateFighter), for 36 ticks
+  if (hb.owner.move?.press) {
+    hb.owner.pressLanded = true;
+    hb.owner.pressT = 36;
+  }
+  // a knockdown step (the third hit of a press chain) knocks the foe flat: they lie on the floor until a press gets them up
+  // (waitingToGetUp: a floor timer between GET_UP_FRAMES and 300)
+  if (hb.owner.move?.knockdown) {
+    target.floorTimer = Math.max(target.floorTimer || 0, 200);
   }
   // a move with a stun (J.E.D.'s Profane Humor) stuns the foe for that many frames when it lands, longer than the usual hitstun
   if (hb.owner.move?.stun) {
