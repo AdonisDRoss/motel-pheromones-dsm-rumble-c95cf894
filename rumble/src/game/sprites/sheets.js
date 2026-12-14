@@ -595,6 +595,9 @@ import buddyJumpLandImg from "../../assets/sprites/buddy/jumpLand.webp";
 import philIdleImg from "../../assets/sprites/phil/idle.webp";
 import jedIdleImg from "../../assets/sprites/jed/idle.webp";
 import jedLightAttackImg from "../../assets/sprites/jed/lightAttack.webp";
+import jedWalkImg from "../../assets/sprites/jed/walk.webp";
+import jedJumpAirImg from "../../assets/sprites/jed/jumpAir.webp";
+import jedHitLightImg from "../../assets/sprites/jed/hitLight.webp";
 import philWalkImg from "../../assets/sprites/phil/walk.webp";
 import philJumpAirImg from "../../assets/sprites/phil/jumpAir.webp";
 import philHitLightImg from "../../assets/sprites/phil/hitLight.webp";
@@ -1225,9 +1228,13 @@ const PHIL_SHEETS = {
 };
 
 // J.E.D. (locked on the select screen for now). Cut by tools/sprites/jed/cut.py: each strip stands its figure 223 px tall,
-// feet on the baseline at y 227 in a 232 px cell. Only these two are wired so far; the other states show idle until they are.
+// feet on the baseline at y 227 in a 232 px cell. Other states show idle until they are wired.
+// crouchEnter is cut (cut.py) but not wired: it waits for the crouch set, or it would drop to a standing idle.
 const JED_SHEETS = {
   idle: { url: jedIdleImg, frames: 4, dur: 10, loop: true, w: 206, h: 232 },
+  walk: { url: jedWalkImg, frames: 6, dur: 6, loop: true, w: 208, h: 232 },
+  jumpAir: { url: jedJumpAirImg, frames: 3, dur: 7, loop: true, w: 251, h: 232 },
+  hitLight: { url: jedHitLightImg, frames: 2, dur: 6, loop: false, w: 230, h: 232 },
   lightAttack: { url: jedLightAttackImg, frames: 6, dur: 3, loop: false, w: 240, h: 232 }, // the jab with recovery; the guitar is on the strap in frame 3 only
 };
 
