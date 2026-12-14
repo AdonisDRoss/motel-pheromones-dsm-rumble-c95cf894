@@ -181,9 +181,21 @@ The grab sheets were missing from the list. The engine already plays these names
 
 *Check:* the foe lands just before frame 4 starts, so the sparks and dust belong in frame 4. The game draws the foe, so leave the space over his head and behind him clear.
 
-### Not written here: tag in (`tagIn`, 3 frames) and tag out (`tagOut`, 3 frames)
+## Tags (tag in, tag out)
 
-The tag sheets are also missing, so during a tag he shows the idle art. Say "tags" and I will write them in the same format.
+Until these are cut, a tag shows his idle art. The engine plays tag out for 18 ticks as he hops back to the bench, and tag in for the 14-tick run in from off-screen. Both sheets show J.E.D. only, as the other sheets do.
+
+### Tag in (`tagIn`, 3 frames)
+
+> Frames 1 to 3 in one row: J.E.D. runs in to take the fight. The sheet shows J.E.D. only. Frame 1 leaning forward mid-stride, the front leg reaching, the guitar swinging back on its strap. Frame 2 a full stride, arms pumping, the guitar bouncing on its strap. Frame 3 skidding to a stop in a fighting stance, knees bent, fists up, the guitar swung forward on its strap.
+
+*Check:* the engine draws a speed trail behind him during the run, so keep speed lines out of the art. He runs toward the right, so the figure faces right.
+
+### Tag out (`tagOut`, 3 frames)
+
+> Frames 1 to 3 in one row: J.E.D. hops back off the stage to his bench. The sheet shows J.E.D. only. Frame 1 knees bending for the push-off, arms swinging back. Frame 2 airborne at the top of the hop, body leaning back, arms out for balance, the guitar on its strap swinging up. Frame 3 landing back on his heels, knees bent, hands up in a guard, still facing the foe.
+
+*Check:* the engine does not turn him, so he keeps facing the foe while he goes out. The hop is one arc over the 18 ticks, with frame 2 at the top.
 
 ## Suggested rows (not in the template, the engine needs them)
 
