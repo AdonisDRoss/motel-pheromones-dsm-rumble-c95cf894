@@ -264,3 +264,9 @@ Not Phil, so do not use the base look. Use the row rules and this:
 ### Cum and Stay level, the background (not Phil)
 
 > Side-view pixel-art stage background, 1024 by 576 px, a gas station forecourt at night. A wide, open fight lane in the concrete lot in front of the store front, with no cars and nothing parked. On the right, the store front: a glass front with lit windows, shelves visible through the glass, and a red and white sign reading CUM AND STAY above the doors. On the left, two gas pump islands under a flat white canopy with fluorescent lights, pumps in fire-engine red with hoses hanging. The lot is concrete with one faint painted line. A dark sky with a few stars and a tall light pole. The bottom 80 px is the fight floor: the floor line sits at y 496, so the lot's near edge is there. Leave the middle of the lot open for fighting. Palette: night blues, sodium orange, fluorescent white, fire-engine red.
+
+### Air punch, air light alternative (`jumpPunch`, 3 frames, **new**)
+
+Use this instead of the strum if the air light should punch rather than strum. The engine has no `jumpPunch` wiring yet; it would replace the `jumpLight` art on the air light.
+
+> **Air punch** (`jumpPunch`, 3 frames): Frames 1 to 3 in one row. Phil in the air, knees tucked, feet off the floor, the guitar slung behind him on its strap. Frame 1 the right fist pulled back by his shoulder. Frame 2 the right fist punched straight out in front, arm fully extended, body leaning into it. Frame 3 the arm pulling back, the body still in the air. No sparks and no white speed lines: the loader drops near-white pixels.
