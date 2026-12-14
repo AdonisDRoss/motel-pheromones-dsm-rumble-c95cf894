@@ -1303,8 +1303,10 @@ export function drawProjectiles(ctx, list = projectiles) {
     const fw = Math.floor(img.width / anim.frames);
     const fh = img.height;
     const frame = Math.min(anim.frames - 1, Math.floor(p.age / 4));
-    const dh = 150 * Math.max(1, fh / 128);
-    const dw = dh * (fw / fh);
+    // a spec can ask for its own on-screen width (drawW, the grasshopper swarm); the frame keeps its shape at that width
+    const dhDefault = 150 * Math.max(1, fh / 128);
+    const dw = p.spec?.drawW ?? dhDefault * (fw / fh);
+    const dh = p.spec?.drawW ? dw * (fh / fw) : dhDefault;
     const cx = p.x + p.w / 2;
     const cy = p.y + p.h / 2;
     ctx.save();

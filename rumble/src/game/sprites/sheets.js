@@ -599,6 +599,7 @@ import jedLightAttack2Img from "../../assets/sprites/jed/lightAttack2.webp";
 import jedHeavyAttackImg from "../../assets/sprites/jed/heavyAttack.webp";
 import jedGuitarSmashImg from "../../assets/sprites/jed/guitarSmash.webp";
 import jedJumpAttackImg from "../../assets/sprites/jed/jumpAttack.webp";
+import jedGrasshopperImg from "../../assets/sprites/jed/grasshopper.webp";
 import jedWalkImg from "../../assets/sprites/jed/walk.webp";
 import jedJumpAirImg from "../../assets/sprites/jed/jumpAir.webp";
 import jedHitLightImg from "../../assets/sprites/jed/hitLight.webp";
@@ -1237,8 +1238,8 @@ const PHIL_SHEETS = {
 };
 
 // J.E.D. (locked on the select screen for now). Cut by tools/sprites/jed/cut.py: each strip stands its figure 223 px tall,
-// feet on the baseline at y 227 in a 232 px cell. The medium, heavy and air attacks are wired; guitarSmash is cut and waits for a move
-// that plays it (JED_MOVES, moves.js). The grasshopper projectile is cut as rumble/src/assets/sprites/jed/grasshopper.webp (not here).
+// feet on the baseline at y 227 in a 232 px cell. The medium, heavy, smash and air attacks are wired (JED_MOVES, moves.js), and so is
+// the grasshopper projectile below.
 // The crouch sheets are shrunk to 140 px (63% of standing, cut.py CROUCH_H): the crouch idle and crouch attack images have no standing figure.
 // The crouch exit keeps its own standing frame at full size. The engine plays only crouchIdle while he crouches (animator.js).
 const JED_SHEETS = {
@@ -1256,6 +1257,7 @@ const JED_SHEETS = {
   heavyAttack: { url: jedHeavyAttackImg, frames: 3, dur: 5, loop: false, w: 346, h: 232 }, // the overhead chop: guitar over the shoulder, down to a spark on the floor
   guitarSmash: { url: jedGuitarSmashImg, frames: 4, dur: 5, loop: false, w: 325, h: 232 }, // the big smash: raised high, driven down with sparks, lifted back up
   jumpAttack: { url: jedJumpAttackImg, frames: 3, dur: 5, loop: false, w: 282, h: 232 }, // the air swing: leap with the guitar up, swing down, land on the hit
+  grasshopper: { url: jedGrasshopperImg, frames: 4, dur: 4, loop: true, w: 102, h: 232 }, // the Grasshoppers projectile (↓← + B): a low swarm that hops. projectiles.js draws it from this sheet
 };
 
 let spritesInstalled = false;
