@@ -7,6 +7,7 @@ import { STAGE_H, STAGE_W } from "../types";
 import riverboatBg from "../../assets/stages/riverboat-bg.webp";
 import riverboatDeck from "../../assets/stages/riverboat-deck.webp";
 import { drawRiverboatFront } from "../riverboatHazards";
+import { FIGHTER_DROP } from "./riverboatLayout";
 
 // the wheel's hub, the splash's baseline and the cabin door live in riverboatLayout.js, which the hazards read too
 export { DOOR_X, WATER_Y, WHEEL_X, WHEEL_Y } from "./riverboatLayout";
@@ -49,7 +50,7 @@ export const RIVERBOAT_STAGE = {
   platformIndex: { floor: 0 },
   // the hit box stands on the rail's base, and the art is drawn this far lower, so the fighters stand on the planks in front of
   // the rail instead of on the rail's line (the same device the basement uses for its floor)
-  spriteDrop: 32,
+  spriteDrop: FIGHTER_DROP,
   draw: drawBack,
   drawFront,
   // every fighter draws over the deck, so they stand in front of the rail while the wheel stays behind it

@@ -1,14 +1,14 @@
 // Riverboat hazard: the paddle wheel at the right edge turns all the time and gives no warning. It sits behind the boat, its hub
 // on the deck's top edge, so the deck covers the lower half of it. Its paddles reach down past the rail: a paddle that touches a
 // standing fighter hits them, knocking them toward the middle of the deck. Each time a paddle reaches the bottom of the turn, a
-// splash plays just left of the wheel, a little way off the paddle tip, its bottom hidden by the planks. The splash is only a
-// picture: it does not hit.
+// splash plays on the fighter lane just left of the wheel, a little way off the paddle tip. The splash is only a picture: it does
+// not hit.
 // Every number here is a placeholder, to be tuned by feel.
 import { applyHit, rectsOverlap } from "./fighter";
 import wheelArt from "../assets/stages/riverboat-paddle-wheel.webp";
 import splashArt from "../assets/stages/riverboat-splash.webp";
 import { markGround } from "./hazardZones";
-import { DOOR_LEFT, DOOR_RIGHT, DOOR_TOP, DOOR_X, FLOOR_TOP, WATER_Y, WHEEL_X, WHEEL_Y } from "./stages/riverboatLayout";
+import { DOOR_LEFT, DOOR_RIGHT, DOOR_TOP, DOOR_X, FLOOR_TOP, LANE_Y, WHEEL_X, WHEEL_Y } from "./stages/riverboatLayout";
 
 const load = (src) => {
   if (typeof Image === "undefined") {
@@ -237,18 +237,16 @@ function drawSplash(ctx, hz) {
   const frame = Math.min(SPLASH_FRAMES - 1, Math.floor(hz.age / SPLASH_FRAME_TICKS));
   // just left of the paddle tip at the wheel's left reach: the widest frame's right edge sits SPLASH_GAP left of the tip
   const x = hz.x - WHEEL_R - SPLASH_GAP + SPLASH_PAD - cell;
-  // the frames' bottom row sits on WATER_Y, under the planks
-  const y = WATER_Y - (ch - SPLASH_PAD - 1);
+  // the frames' bottom row sits on the fighter lane, where the fighters' feet are drawn
+  const y = LANE_Y - (ch - SPLASH_PAD - 1);
   ctx.drawImage(splashImg, frame * cell, 0, cell, ch, x, y, cell, ch);
 }
 
-// the back layer: the wheel and the splash, drawn before the deck so the boat covers them
+// the back layer: the wheel, drawn before the deck so the boat covers it
 export function drawRiverboatHazards(ctx, list) {
   for (const hz of list) {
     if (hz.kind === "wheel") {
       drawWheel(ctx, hz);
-    } else if (hz.kind === "splash") {
-      drawSplash(ctx, hz);
     }
   }
 }
@@ -260,11 +258,12 @@ function drawSpill(ctx, hz) {
   // placeholder art, drawn in code until the spill is cut (PROMPTS.md): a pale puddle with a few bits of food
   ctx.fillStyle = "rgba(255,236,190,0.8)";
   ctx.beginPath();
-  ctx.ellipse(hz.x, FLOOR_TOP + 2, SPILL_W / 2, 6, 0, 0, Math.PI * 2);
+  // drawn on the fighter lane. The slip zone in tickSpill stays on the hit-box floor, which is the lane minus the art's drop
+  ctx.ellipse(hz.x, LANE_Y + 2, SPILL_W / 2, 6, 0, 0, Math.PI * 2);
   ctx.fill();
   ctx.fillStyle = "#e8742a";
   for (const [dx, dy] of [[-30, 0], [10, -1], [32, 1]]) {
-    ctx.fillRect(hz.x + dx, FLOOR_TOP + dy, 6, 4);
+    ctx.fillRect(hz.x + dx, LANE_Y + dy, 6, 4);
   }
   ctx.restore();
 }
@@ -276,7 +275,7 @@ function drawWaiter(ctx, hz) {
     return;
   }
   const x = hz.x;
-  const feet = FLOOR_TOP;
+  const feet = LANE_Y;
   const walking = hz.state === "walk" || hz.state === "exit";
   const swing = walking ? Math.sin(hz.x * 0.3) * 5 : 0;
   ctx.fillStyle = "#1e1e28";
@@ -331,13 +330,18 @@ function drawDoor(ctx, p) {
   }
 }
 
-// the front layer: the kitchen door, the spill and the waiter, drawn over the deck and under the fighters (the stage draws this
-// after the deck). With hazards off the list is empty, and the door stays shut.
+// the front layer: the kitchen door, the splash, the spill and the waiter, drawn over the deck and under the fighters (the stage
+// draws this after the deck). With hazards off the list is empty, and the door stays shut.
 export function drawRiverboatFront(ctx, list) {
   const door = list ? list.find((h) => h.kind === "door") : null;
   drawDoor(ctx, door ? door.p : 0);
   if (!list) {
     return;
+  }
+  for (const hz of list) {
+    if (hz.kind === "splash") {
+      drawSplash(ctx, hz);
+    }
   }
   for (const hz of list) {
     if (hz.kind === "spill") {
