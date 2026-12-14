@@ -169,6 +169,18 @@ The grab sheets were missing from the list. The engine already plays these names
 
 *Check:* the 4 frames are my pick, with the release on frame 3. Say if the release should land on another frame.
 
+### Guitar slam, B while carrying (`jedSlam`, 4 frames)
+
+> Frames 1 to 4 in one row: J.E.D. slams a foe he is carrying. Frame 1 the foe hoisted up onto his shoulder, knees bent, both arms gripping. Frame 2 the foe held overhead, arms straight, body braced. Frame 3 the foe driven down in front of him, body bending forward, arms swinging down, a burst of white sparks and a small tan dust puff at the floor. Frame 4 back upright, arms out, the guitar back on its strap. The guitar stays whole in every frame.
+
+*Check:* the impact lands on frame 3, when he drives the foe down. The game draws the foe, so leave the space over his shoulder and in front of him clear.
+
+### Back suplex, Y while carrying (`jedSupplex`, 4 frames)
+
+> Frames 1 to 4 in one row: J.E.D. suplexes a foe he is carrying. Frame 1 knees bent low, arms hooked under the foe's waist. Frame 2 standing up with the foe lifted at the waist, the back starting to arch. Frame 3 arched right back, the foe held up and over his head, arms straight. Frame 4 falling back onto the floor behind him, the body bent over, a burst of white sparks and a small tan dust puff at the landing spot. The guitar stays on its strap behind his back in every frame.
+
+*Check:* the foe lands just before frame 4 starts, so the sparks and dust belong in frame 4. The game draws the foe, so leave the space over his head and behind him clear.
+
 ### Not written here: tag in (`tagIn`, 3 frames) and tag out (`tagOut`, 3 frames)
 
 The tag sheets are also missing, so during a tag he shows the idle art. Say "tags" and I will write them in the same format.
