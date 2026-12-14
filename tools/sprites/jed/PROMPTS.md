@@ -1,6 +1,6 @@
 # J.E.D.: sprite prompts and the riverboat level
 
-J.E.D., "The Low End Legend" (The Slow Retreat faction). Groove fighter and lead guitarist. Straightforward and borderline rude; loud, laughs at his own jokes, and spills beer on you. Likes 90s punk, the kind of band that plays in a basement with a hand-painted sign. Winning quote: "Let me be free." Card tagline: "Raise hell. Spill beer. Smack gear." Locked "coming soon" on the select screen (`LOCKED_FIGHTERS` in `CharacterSelect.jsx`) until his sheets are wired. Row names, frame counts and move examples come from the J.E.D. sprite sheet template (attached 2026-12-14).
+J.E.D., "The Low End Legend" (The Slow Retreat faction). Groove fighter and lead guitarist. Straightforward and borderline rude; loud, laughs at his own jokes, and spills beer on you. Likes 90s punk, the kind of band that plays in a basement with a hand-painted sign. Winning quote: "Let me be free." Card tagline: "Raise hell. Spill beer. Smack gear." Unlocked on the select screen (`LOCKED_FIGHTERS` in `CharacterSelect.jsx`) once his sheets were wired (Dec 14). Row names, frame counts and move examples come from the J.E.D. sprite sheet template (attached 2026-12-14).
 
 ## Read first: where the sources disagree
 
@@ -113,19 +113,19 @@ Standing figure about 222 px tall in a 232 px row. Each section gives the engine
 
 > Frames 1 to 4 in one row: J.E.D. drinks a beer, then smashes the can on his own head. Frame 1 he lifts a silver beer can with a red label to his mouth in his right hand, the guitar on its strap across his chest. Frame 2 he tips his head back and drinks, the can tilted up, a little tan-brown foam at his lips. Frame 3 he flings the empty can up and raises that arm over his head, the can at the top of its arc. Frame 4 the can comes down hard on the top of his own head, a burst of tan-brown foam and white impact sparks around his head, his eyes squeezed shut and his face in a grin. The guitar stays on its strap in every frame.
 
-*Wiring later:* until this sheet is cut, the finisher plays his taunt pose (`ANIM_FALLBACK` in `moves.js`). The can is part of the figure's art, and the foam and sparks are drawn into the sheet.
+*Wired:* the finisher plays this sheet (`beerSmash`, 8 ticks a frame). The can is part of the figure's art, and the foam and sparks are drawn into the sheet.
 
 ### Yellow bolt, Southern Draw projectile (`southernBolt`, 3 frames, **new**)
 
 > One horizontal row of 3 frames on solid flat #00FF00 green, no figure. One jagged yellow lightning bolt, the kind of zigzag a guitar's feedback makes: a bright yellow bolt with a white-hot core and a thin gold glow, about 56 px wide and 44 px tall in every frame. Frame 1 the bolt in a tight zigzag. Frame 2 the same bolt re-jagged, a little longer, the tips split with small white sparks. Frame 3 a third zigzag, the glow brighter. The bolt is one shape, not a swarm. No ground, no shadow, no trail, no text. Frame 3 leads back into frame 1, so it flickers.
 
-*Wiring later:* each bolt is a separate projectile, not part of the figure. Until this sheet is cut, `drawSouthernBolt` in `projectiles.js` draws a placeholder bolt. The bolt's hitbox is 56 by 44.
+*Wired:* each bolt is a separate projectile, not part of the figure. It's the `southernBolt` sheet, turned to lie along its travel and drawn 96 px wide. The hitbox stays 56 by 44, and the sheet loops.
 
-### Psycho Driver, → → + B (`psychoDriver`, 5 frames, **new**)
+### Jedro Driver, → → + B (`psychoDriver`, 5 frames, wired)
 
 > Frames 1 to 5 in one row: J.E.D.'s psycho driver, a flying dive forward. Frame 1 a low crouch, the knees bent and the body coiled, the guitar swung back behind his shoulder on its strap. Frame 2 he launches forward, the body low and flat, the head and shoulder leading, the arms pulled in. Frame 3 mid-dive, the body almost horizontal and head first, the Les Paul swinging out to the side. Frame 4 the dive at its hardest, the head and shoulder driving through at the opponent's height, a small white impact spark at the front of the head. Frame 5 the landing, feet skidding, the body still low, the guitar across the chest.
 
-*Wiring later:* the dive is frames 2 to 4 (its hitbox is live from tick 6 to 15). The spark is the impact on frame 4. Until this sheet is cut, the dive plays his jump-swing pose (`jumpAttack`, via `ANIM_FALLBACK` in `moves.js`). The input is → → + B, the forward-forward slot that Feedback uses for K. Crouch + B stays the low chop.
+*Wired:* frame 3 turns him in toward the opponent, and the box goes live on the same tick (8 after the press, through frames 3 to 5). The spark on frame 4 is the hit. The input is → → + B, the forward-forward slot that Feedback uses for K. Crouch + B stays the low chop. The move is called the Jedro Driver; its code key stays `psychoDriver`.
 
 ### Spinning backhand (`spinningBackhand`, 6 frames, **new**, suggested input ↓↘→ + K)
 

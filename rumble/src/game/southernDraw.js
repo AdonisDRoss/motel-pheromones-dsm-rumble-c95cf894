@@ -52,7 +52,7 @@ export function tickSouthernDraw(cine) {
   }
   if (SD_BOLT_TICKS.includes(n)) {
     const dmg = Math.round(victim.maxHp * BOLT_PCT * ultimateScale(attacker.id));
-    spawnProjectile(attacker, { anim: "southernBolt", w: 56, h: 44, speed: BOLT_SPEED, yOff: -4, dmg, kb: BOLT_KB, life: BOLT_LIFE, noCine: true });
+    spawnProjectile(attacker, { anim: "southernBolt", w: 56, h: 44, speed: BOLT_SPEED, yOff: -4, dmg, kb: BOLT_KB, life: BOLT_LIFE, noCine: true, drawW: 96 });
   }
   if (n === SD_LAUNCH_TICK) {
     victim.kneelT = 0;

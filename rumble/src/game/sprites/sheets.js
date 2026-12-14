@@ -644,6 +644,9 @@ import jedSlamImg from "../../assets/sprites/jed/jedSlam.webp";
 import jedSupplexImg from "../../assets/sprites/jed/jedSupplex.webp";
 import jedTagInImg from "../../assets/sprites/jed/tagIn.webp";
 import jedTagOutImg from "../../assets/sprites/jed/tagOut.webp";
+import jedBeerSmashImg from "../../assets/sprites/jed/beerSmash.webp";
+import jedPsychoDriverImg from "../../assets/sprites/jed/psychoDriver.webp";
+import jedSouthernBoltImg from "../../assets/sprites/jed/southernBolt.webp";
 import philWalkImg from "../../assets/sprites/phil/walk.webp";
 import philJumpAirImg from "../../assets/sprites/phil/jumpAir.webp";
 import philHitLightImg from "../../assets/sprites/phil/hitLight.webp";
@@ -1349,6 +1352,12 @@ const JED_SHEETS = {
   tagIn: { url: jedTagInImg, frames: 3, dur: 5, loop: false, w: 292, h: 232 },
   // the tag out (tagOutTimer, 18 ticks): the push off, the hop back at the top of the arc, the landing with hands up
   tagOut: { url: jedTagOutImg, frames: 3, dur: 6, loop: false, w: 283, h: 232 },
+  // the Southern Draw finisher: he drinks the beer, raises the can and smashes it on his head. The module sets moveTotal to 0 here, so dur sets the pace (8 ticks a frame)
+  beerSmash: { url: jedBeerSmashImg, frames: 4, dur: 8, loop: false, w: 249, h: 280 },
+  // the Jedro Driver (→ → + B, a flying dive): frame 3 turns him in toward the opponent, and the box starts there (tick 8). The move sets the pace (4 ticks a frame)
+  psychoDriver: { url: jedPsychoDriverImg, frames: 5, dur: 4, loop: false, w: 398, h: 232 },
+  // the yellow bolt (Southern Draw): a projectile sheet that loops, drawn at spec.drawW (96 px) by the projectile draw
+  southernBolt: { url: jedSouthernBoltImg, frames: 3, dur: 4, loop: true, w: 100, h: 232 },
 };
 
 let spritesInstalled = false;

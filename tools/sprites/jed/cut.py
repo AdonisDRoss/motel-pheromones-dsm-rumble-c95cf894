@@ -108,6 +108,13 @@ SOURCES = {
     'jedSupplex': {'src': HERE + '/refs/jed-supplex-green.png', 'frames': 4, 'out': 'jedSupplex', 'cell_h': 280},
     'tagIn': {'src': HERE + '/refs/jed-tagin-green.png', 'frames': 3, 'out': 'tagIn', 'ref': 2},
     'tagOut': {'src': HERE + '/refs/jed-tagout-green.png', 'frames': 3, 'out': 'tagOut', 'ref': 2},
+    # Southern Draw's finisher: he drinks the beer, raises the can and smashes it on his head. Frame 1 is standing, so it is the scale reference.
+    # The raised can and arm go above the head, so the cell is 280 px like the other overhead sheets
+    'beerSmash': {'src': HERE + '/refs/jed-beer-smash-green.png', 'frames': 4, 'out': 'beerSmash', 'cell_h': 280},
+    # the Jedro Driver (→ → + B): frame 5 is standing and landed, so it is the scale reference
+    'psychoDriver': {'src': HERE + '/refs/jed-psycho-driver-green.png', 'frames': 5, 'out': 'psychoDriver', 'ref': 4},
+    # the yellow bolt (Southern Draw): a tall bolt in the art, turned to lie along its travel (rotate 90) and centred in its cell
+    'southernBolt': {'src': HERE + '/refs/jed-southern-bolt-green.png', 'frames': 3, 'out': 'southernBolt', 'projectile': True, 'proj_h': 88, 'rotate': 90},
 }
 SWARM_W = 90     # the swarm is about 90 px wide in every frame (the grasshopper prompt)
 
@@ -258,12 +265,16 @@ def cut_projectile(name):
         im = Image.fromarray(np.dstack([crop_rgb, crop_a]), 'RGBA').resize(
             (max(1, round((f['x1'] - f['x0']) * S)), max(1, round((f['y1'] - f['y0']) * S))), Image.LANCZOS)
         # the frame's lowest point sits this far above the baseline, as in the source
+        if cfg.get('rotate'):
+            # a tall art piece (the bolt) is turned to lie along its travel
+            im = im.rotate(cfg['rotate'], expand=True)
         frames.append({'im': im, 'top': round((f['y0'] - lowest) * S) + BASE, 'x': round(f['x0'] * S)})
     cell_w = int(np.ceil(max(fr['im'].width for fr in frames) + PAD * 2))
     sheet = Image.new('RGBA', (cell_w * len(frames), CELL_H), (0, 0, 0, 0))
     for i, fr in enumerate(frames):
         ox = i * cell_w + (cell_w - fr['im'].width) // 2
-        oy = fr['top']
+        # a rotated piece is centred in its cell, since its height changed with the turn
+        oy = (CELL_H - fr['im'].height) // 2 if cfg.get('rotate') else fr['top']
         _paste(sheet, fr['im'], ox, oy)
     out = f"{OUT_DIR}/{cfg['out']}.webp"
     sheet.save(out, 'WEBP', lossless=True)
