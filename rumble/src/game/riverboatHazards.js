@@ -1,5 +1,5 @@
 // Riverboat hazard: the paddle wheel at the right edge turns all the time and gives no warning. It sits behind the boat, its hub
-// on the rail line, so the deck covers the lower half of it. Its paddles reach down past the rail: a paddle that touches a
+// on the deck's top edge, so the deck covers the lower half of it. Its paddles reach down past the rail: a paddle that touches a
 // standing fighter hits them, knocking them toward the middle of the deck. Each time a paddle reaches the bottom of the turn, a
 // splash plays between the wheel and the boat, its bottom hidden by the planks. The splash is only a picture: it does not hit.
 // Every number here is a placeholder, to be tuned by feel.
@@ -21,7 +21,7 @@ const wheelImg = load(wheelArt);
 const splashImg = load(splashArt);
 
 const PADDLES = 6;
-const WHEEL_R = 140; // the paddle tips reach this far from the hub: the wheel is 280 px across
+const WHEEL_R = 170; // the paddle tips reach this far from the hub: the wheel is 340 px across
 const TURN_TICKS = 150; // one full turn, 2.5 seconds; each paddle reaches the bottom once per sixth of it
 const WHEEL_FRAMES = 6; // the wheel strip: one frame per 10 degrees, six frames to a paddle spacing (60 degrees)
 const TIP_HALF = 12; // a paddle's hit box half-size, placed at two points along its length

@@ -9,10 +9,10 @@ import riverboatDeck from "../../assets/stages/riverboat-deck.webp";
 
 const FLOOR_TOP = STAGE_H - 80;
 
-// the paddle wheel's hub: on the rail line, at the right edge. The wheel is 280 px across, so it reaches x 736 to 1016 and
-// y 296 to 576. The deck covers its lower half.
-export const WHEEL_X = 876;
-export const WHEEL_Y = 436;
+// the paddle wheel's hub: on the deck's top edge, bolted to the boat's side. The wheel is 340 px across, so it reaches
+// x 686 to 1026 and y 326 to 666. The deck covers its lower half.
+export const WHEEL_X = 856;
+export const WHEEL_Y = FLOOR_TOP;
 // the splash's baseline, under the planks (solid from y 516): the boat covers the bottom of the splash, and only the spray shows
 export const WATER_Y = 516;
 
@@ -45,8 +45,8 @@ export const RIVERBOAT_STAGE = {
   id: "riverboat",
   name: "RIVERBOAT",
   worldW: STAGE_W,
-  // the second fighter starts left of the wheel's reach (x 736 to 1016), so nobody spawns under a paddle
-  spawn: [220, 680],
+  // the second fighter starts left of the wheel's reach (x 686 to 1026), so nobody spawns under a paddle
+  spawn: [220, 640],
   platforms: [{ x: 0, y: FLOOR_TOP, w: STAGE_W, h: 80, passThrough: false }],
   platformIndex: { floor: 0 },
   draw: drawBack,
