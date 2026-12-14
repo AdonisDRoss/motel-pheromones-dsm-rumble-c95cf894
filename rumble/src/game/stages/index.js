@@ -10,6 +10,8 @@ import { INDOOR_BAR_STAGE } from "./Stage_11_IndoorBar";
 import { PAWN_SHOP_STAGE } from "./Stage_12_PawnShop";
 import { SKYWALK_STAGE } from "./Stage_15_Skywalk";
 import { TRAIN_STAGE } from "./Stage_16_TrainDowntown";
+import { CUM_AND_STAY_STAGE } from "./Stage_17_CumAndStay";
+import cumAndStayThumb from "../../assets/stages/cum-and-stay-thumb.jpg";
 import trainThumb from "../../assets/stages/train-thumb.jpg";
 import indoorBarThumb from "../../assets/stages/indoor-bar-thumb.jpg";
 import pawnShopThumb from "../../assets/stages/pawn-shop-thumb.jpg";
@@ -27,6 +29,7 @@ import lmnopThumb from "../../assets/stages/lmnop-thumb.jpg";
 export const STAGES = [
   { ...LEFTYS_STAGE, thumb: leftysThumb, blurb: "Out front of Lefty's Live Music. Falling sign, steam vent, live wire." },
   { ...LMNOP_STAGE, thumb: lmnopThumb, blurb: "DIY warehouse venue + print shop. Watch the carousel press and the flash dryer." },
+  { ...CUM_AND_STAY_STAGE, thumb: cumAndStayThumb, blurb: "Gas station forecourt at night, the lot in front of the store wide open. Every 40 seconds the pump guy drops his cigarette and a fireball rolls across the lot." },
   { ...COOP_STAGE, thumb: coopThumb, blurb: "Skate shed punk venue. Look out for the skater dropping in off the half pipe." },
   { ...ARENA_STAGE, thumb: arenaThumb, blurb: "Boxing gym ring. Start in the ring; get knocked off the ropes and you drop to the gym floor." },
   { ...BRIDGE_STAGE, thumb: bridgeThumb, blurb: "Rider Way Bridge over the river. Watch the cyclist come across the deck, and don't go over the rail." },

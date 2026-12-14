@@ -4,6 +4,7 @@ import { burstAt } from "./fx/particles";
 import { addTrauma } from "./fx/shake";
 import { PLATFORMS, PLATFORM_INDEX, WORLD } from "./stages/current";
 import { drawLmnopHazards, makeLmnopHazards, tickLmnopHazards } from "./lmnopHazards";
+import { drawCumAndStayHazards, makeCumAndStayHazards, tickCumAndStayHazards } from "./cumAndStayHazards";
 import { drawCoopHazards, makeCoopHazards, tickCoopHazards } from "./coopHazards";
 import { drawBridgeHazards, makeBridgeHazards, tickBridgeHazards } from "./bridgeHazards";
 import { drawLeftysHazards, makeAlleyHazards, makeLeftysHazards, tickLeftysHazards } from "./leftysHazards";
@@ -76,6 +77,9 @@ export function makeHazards() {
   }
   if (WORLD.id === "lmnop") {
     return makeLmnopHazards();
+  }
+  if (WORLD.id === "cum-and-stay") {
+    return makeCumAndStayHazards();
   }
   if (WORLD.id === "coop") {
     return makeCoopHazards();
@@ -167,6 +171,9 @@ export function tickHazards(list, fighters) {
   }
   if (WORLD.id === "lmnop") {
     return tickLmnopHazards(list, fighters);
+  }
+  if (WORLD.id === "cum-and-stay") {
+    return tickCumAndStayHazards(list, fighters);
   }
   if (WORLD.id === "coop") {
     return tickCoopHazards(list, fighters);
@@ -395,6 +402,10 @@ export function drawHazards(ctx, list) {
   }
   if (WORLD.id === "lmnop") {
     drawLmnopHazards(ctx, list);
+    return;
+  }
+  if (WORLD.id === "cum-and-stay") {
+    drawCumAndStayHazards(ctx, list);
     return;
   }
   if (WORLD.id === "coop") {

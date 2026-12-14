@@ -16,6 +16,7 @@ import chinatown from "../../assets/audio/chinatown.mp3";
 import crestwoodDowntown from "../../assets/audio/crestwood-downtown.mp3";
 import pawnChase from "../../assets/audio/pawn-chase.mp3";
 import trainBravado from "../../assets/audio/train-bravado.mp3";
+import cumAndStayTheme from "../../assets/audio/cum-and-stay.mp3";
 
 const TRACKS = {
   title: { url: titleTheme, volume: 0.55 },
@@ -33,6 +34,8 @@ const TRACKS = {
   boss: { url: jacksonBossfight, volume: 0.22 },
   // LMNOP warehouse ("One Final Hit", count-in trimmed off)
   lmnop: { url: oneFinalHit, volume: 0.42 },
+  // Cum and Stay (the gas station forecourt): the upbeat punk loop, 150 BPM
+  cumAndStay: { url: cumAndStayTheme, volume: 0.42 },
   coop: { url: skateShedSlam, volume: 0.42 },
   // The Gym Ring
   arena: { url: victoryAtDaybreak, volume: 0.42 },
