@@ -626,6 +626,11 @@ import philSweepImg from "../../assets/sprites/phil/sweep.webp";
 import philTagOutImg from "../../assets/sprites/phil/tagOut.webp";
 import philLightAttack3Img from "../../assets/sprites/phil/lightAttack3.webp";
 import philVictoryImg from "../../assets/sprites/phil/victory.webp";
+import philHitHeavyImg from "../../assets/sprites/phil/hitHeavy.webp";
+import philGetUpImg from "../../assets/sprites/phil/getUp.webp";
+import philDownImg from "../../assets/sprites/phil/down.webp";
+import philTauntImg from "../../assets/sprites/phil/taunt.webp";
+import philTauntBImg from "../../assets/sprites/phil/tauntB.webp";
 import buddyBlockImg from "../../assets/sprites/buddy/block.webp";
 import buddyCrouchImg from "../../assets/sprites/buddy/crouch.webp";
 import buddyCrouchEnterImg from "../../assets/sprites/buddy/crouchEnter.webp";
@@ -1176,6 +1181,14 @@ const PHIL_SHEETS = {
   tagIn: { url: philDashImg, frames: 6, dur: 4, loop: false, w: 170, h: 232 },
   lightAttack3: { url: philLightAttack3Img, frames: 3, dur: 4, loop: false, w: 207, h: 232 },
   victory: { url: philVictoryImg, frames: 4, dur: 8, loop: false, w: 184, h: 232 },
+  // Round 10 (scratch cut_r10.py): hitHeavy = the knockback (4 frames: stagger, lean back, fall, sitting; the frames share one floor line),
+  // getUp (4 frames: lying, sitting up, kneeling, standing; sized to the standing frame's 223 px; 4 x 4 ticks fits the floorTimer < 16 window),
+  // down = frame 1 of getUp (lying on the back, one frame, as asked), taunt = the laugh (4 frames, looping), tauntB = the point (4 frames, looping; grooveActive).
+  hitHeavy: { url: philHitHeavyImg, frames: 4, dur: 4, loop: false, w: 293, h: 235 },
+  getUp: { url: philGetUpImg, frames: 4, dur: 4, loop: false, w: 218, h: 238 },
+  down: { url: philDownImg, frames: 1, dur: 1, loop: true, w: 218, h: 238 },
+  taunt: { url: philTauntImg, frames: 4, dur: 8, loop: true, w: 171, h: 232 },
+  tauntB: { url: philTauntBImg, frames: 4, dur: 8, loop: true, w: 189, h: 232 },
 };
 
 let spritesInstalled = false;
