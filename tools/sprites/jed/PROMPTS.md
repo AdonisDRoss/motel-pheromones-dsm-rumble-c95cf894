@@ -147,34 +147,36 @@ Phil's kit also has a jab and uppercut combo, a head stomp and back kicks. J.E.D
 
 ## J.E.D. level: the riverboat deck
 
-Stage id `riverboat` (not built yet). The level is J.E.D.'s home ground: a steamboat deck on a night river, with the stencilled arrows of his shirt on the cabin wall and punk flyers on a post.
+Stage id `riverboat` (not built yet). The level is J.E.D.'s home ground: a steamboat deck on the Des Moines River at night, with the stencilled arrows of his shirt on the cabin wall and punk flyers on a post.
 
-### Riverboat deck, the background
+Built in three parts, in the same order as the train level: the city and the river first, then the boat (the stage), then the hazard assets. Each part is its own image, named like the train's files: `riverboat-bg.webp`, `riverboat-deck.webp`, `riverboat-paddle-wheel.webp` (6 frames) and `riverboat-splash.webp` (4 frames). Round 19 replaces the single painting from Round 17, which had the paddle wheel painted over the rail.
 
-> Side-view pixel-art stage background, 1024 by 576 px, the main deck of a steamboat on a wide river at night. The deck is wooden planks running across the whole width, worn and scuffed, with a dark metal rail along the back. On the left, the boat's white two-storey cabin with a row of lit windows and a striped awning over the doors. Stacked beer kegs and a coil of rope against the cabin wall. On the right, the big paddle wheel housing with its red-painted paddles half in the water, and a black smokestack trailing a thin grey plume. Behind the rail, the dark river with a moon-streaked surface, and a far shore of low trees with a few town lights. On the cabin wall, a large three-arrow stencil in white spray paint, all three arrows pointing up. On a support post, a couple of faded 90s punk flyers and stickers, with no text on them. Hanging lanterns with warm light. The bottom 80 px is the deck: the floor line sits at y 496, so the deck's near edge is there. Leave the middle of the deck open for fighting. No people in the scene. Palette: night blues, warm lantern orange, white cabin paint, red paddles, wood browns.
+### 1. Background: Des Moines and the river
 
-## Wiring later
+Attach the train's night painting (`rumble/src/assets/stages/train-bg-night.webp`) as the style reference, if the generator takes one.
 
-J.E.D. is still locked on the select screen. Unlock him once the sheets are wired, the same way Phil was (Round 9b in HANDOFF.md). His normals, specials and ultimate need `JED_MOVES` in `moves.js`, and the spinning backhand needs a hitbox on frames 3 and 4. The riverboat needs its background art and a stage file.
+> Side-view pixel-art stage background, 1024 by 576 px, night on the Des Moines River. Across the back, the downtown Des Moines skyline on the far bank: a row of glass office towers with rows of lit windows, one tall tower at the centre with a gold-lit top, a few building sides lit in purple and magenta, and low dark trees along the base of the skyline. A dark blue night sky with a few clouds above the skyline. In front of the skyline, the river fills the lower half of the picture: calm dark water with the city lights stretched down across it in soft rippling bands and a faint moon path. The river runs to the bottom edge of the picture. No boat, no deck, no railings, no people, no signs or readable text. Palette: night blues and purples, warm window orange, magenta neon accents, a gold tower top.
 
-## Riverboat hazard: the spinning paddle wheel
+### 2. The boat (the stage)
 
-The approved riverboat background (attached 2026-12-14) has the paddle wheel painted in. It sits over the rail and the water, so it cannot be cut out cleanly. The wheel needs its own sprite, drawn over a background with the wheel removed.
+Drawn on green so it can be keyed out and laid over the background.
 
-Design, suggested (numbers are placeholders, to be tuned by feel): the wheel turns all the time and gives no warning. Its paddles sweep the deck in front of the wheel. A paddle that touches a standing fighter hits them with knockback toward the middle of the deck. The splash plays under the paddles at the waterline.
+> One horizontal stage piece on solid flat #00FF00 green, 1024 by 576 px: the deck and cabin of a steamboat, drawn as a layer over the river background (no sky, no water, no city; the green is keyed out later). The bottom 80 px is the deck: wooden planks running across the full width, worn and scuffed, with the top of the planks at y 496 (the floor line), so the deck's near edge is at the bottom of the picture. Along the back of the deck, a dark metal rail on posts at about y 430 to 470, running the full width. On the left, the boat's white two-storey cabin standing on the deck, a row of lit windows, and a striped awning over the doors. Stacked beer kegs and a coil of rope against the cabin wall. A three-arrow stencil in white spray paint on the cabin wall, all three arrows pointing up. On a support post on the right, a couple of faded 90s punk flyers and stickers, no text on them. Hanging lanterns with warm light under the cabin roof. Leave the middle of the deck open for fighting: above the planks, between x 320 and x 900, nothing but the rail. No paddle wheel, no people. Palette: white cabin paint, wood browns, dark metal, warm lantern orange, white stencil.
 
-### Paddle wheel, spinning (`paddleWheel`, 6 frames, **new**)
+### 3. Hazard: paddle wheel (`paddleWheel`, 6 frames)
 
-> One horizontal row of 6 frames on solid flat #00FF00 green, no ground, no shadow. A riverboat paddle wheel seen from the side, face-on: an iron rim with rust spots, six flat red wooden paddle boards, each one sticking straight out past the rim like a paddle, spaced evenly around it, and a grey hub at the centre. No spokes, no wheel handles, no knobs on the rim: this is a paddle wheel, not a ship's helm. The same wheel as the approved riverboat background: rust-spotted grey housing, red paddle boards. Each frame is the same wheel turned a further 10 degrees clockwise than the frame before: frame 1 at 0 degrees, frame 2 at 10, frame 3 at 20, frame 4 at 30, frame 5 at 40, frame 6 at 50. Frame 6 leads back into frame 1, because 60 degrees is one paddle spacing, so the loop is seamless. The wheel is the same size in every frame, centred in a 256 px cell, about 240 px across. Pixel art, the same pixel scale as the stage. No water, no splash, no deck, no text.
+> One horizontal row of 6 frames on solid flat #00FF00 green, no ground, no shadow. A riverboat paddle wheel seen from the side, face-on: an iron rim with rust spots, six flat red wooden paddle boards, each one sticking straight out past the rim like a paddle, spaced evenly around it, and a grey hub at the centre. No spokes, no wheel handles, no knobs on the rim: this is a paddle wheel, not a ship's helm. Each frame is the same wheel turned a further 10 degrees clockwise than the frame before: frame 1 at 0 degrees, frame 2 at 10, frame 3 at 20, frame 4 at 30, frame 5 at 40, frame 6 at 50. Frame 6 leads back into frame 1, because 60 degrees is one paddle spacing, so the loop is seamless. The wheel is the same size in every frame, centred in a 256 px cell, about 240 px across. Pixel art, the same pixel scale as the stage. No water, no splash, no deck, no text.
 
-### Splash at the paddles' waterline (`paddleSplash`, 4 frames, **new**)
+### 4. Hazard: splash (`paddleSplash`, 4 frames)
 
 > One horizontal row of 4 frames on solid flat #00FF00 green, no wheel. White and pale-blue water splash at the waterline, spray flicking up and falling back, about 200 px wide by 90 px tall per frame, in the same pixel-art style. Frame 1 a low splash. Frame 2 the spray rising. Frame 3 the biggest spray, with droplets flying. Frame 4 the spray falling back. Frame 4 leads back into frame 1, so it loops.
 
-### Riverboat deck, the background without the wheel
+## Wiring later
 
-The approved background with the paddle wheel and its splash removed. Everything else stays the same.
+J.E.D. is still locked on the select screen. Unlock him once the sheets are wired, the same way Phil was (Round 9b in HANDOFF.md). His normals, specials and ultimate need `JED_MOVES` in `moves.js`, and the spinning backhand needs a hitbox on frames 3 and 4. The riverboat needs its three art parts and a stage file (see below).
 
-> Side-view pixel-art stage background, 1024 by 576 px, the main deck of a steamboat on a wide river at night. The deck is wooden planks running across the whole width, worn and scuffed, with a dark metal rail along the back. On the left, the boat's white two-storey cabin with a row of lit windows and a striped awning over the doors. Stacked beer kegs and a coil of rope against the cabin wall. On the right, the open river behind the rail, the rail continuing to the right edge of the stage, and a far shore of low trees with a few town lights. The space where a paddle wheel would sit is empty water and open river: no wheel, no splash. On the cabin wall, a large three-arrow stencil in white spray paint, all three arrows pointing up. On a support post, a couple of faded 90s punk flyers and stickers, with no text on them. Hanging lanterns with warm light. The bottom 80 px is the deck: the floor line sits at y 496. Leave the middle of the deck open for fighting. No people in the scene. Palette: night blues, warm lantern orange, white cabin paint, red and grey metal, wood browns.
+## Riverboat hazard: the spinning paddle wheel
 
-*Wiring later:* the wheel is drawn over the deck at its own place, and the splash is drawn under the paddles. The stage needs its hazard code (the spin and the paddle hit) and the wheel-free background, after the art is in.
+Design, suggested (numbers are placeholders, to be tuned by feel): the wheel turns all the time and gives no warning. It sits at the right edge, half in the river, its hub above the rail. Its paddles sweep the deck in front of it. A paddle that touches a standing fighter hits them with knockback toward the middle of the deck. The splash plays under the paddles at the waterline.
+
+The stage file and the hazard code (`riverboatHazards.js`, like `trainHazards.js`) come after the three parts are in. The stage draws the river from part 1, so no separate wheel-free background is needed.
