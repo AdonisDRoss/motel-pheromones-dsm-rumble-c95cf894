@@ -41,7 +41,7 @@ export const BODY_SCALE = { Dummy: 1, Zach: 1, Hew: 0.595, Donny: 0.585, JT: 0.8
 export const FIGHTER_COLORS = { Johnny: "hsl(110, 90%, 50%)", Greg: "hsl(210, 90%, 60%)", Dummy: "hsl(48, 100%, 55%)", JT: "hsl(330, 95%, 58%)", Bird: "hsl(200, 90%, 60%)", Hew: "hsl(90, 80%, 55%)", Amber: "hsl(35, 100%, 58%)", Donny: "hsl(280, 70%, 60%)", Jackson: "hsl(4, 85%, 58%)", "Stan Lee": "hsl(0, 85%, 58%)" };
 
 export function makeFighter(id, x, y, facing = 1) {
-  return { id, color: FIGHTER_COLORS[id], x, y, vx: 0, vy: 0, w: 44, h: 72, facing, onGround: false, jumpsLeft: 1, crouching: false, downHold: 0, aimDx: 1, aimDy: 0, jumpBuf: 0, jumpAge: 99, cancelWindow: 0, lastRank: 0, carriedBy: null, carrying: null, carryTimer: 0, cineBy: null, foe: null, blockstun: 0, dirHist: [], techAge: 99, attackStartup: 0, moveAnim: "", moveTotal: 0, move: null, damage: 0, hitstun: 0, attackCooldown: 0, attackActive: 0, dropThrough: 0, hp: maxHpFor(id), maxHp: maxHpFor(id), hpLayers: hpLayersFor(id), invuln: 0, ko: false, tagRush: 0, trail: [], meterKind: METER_KIND_BY_FIGHTER[id], meter: 0, meterFull: false, idleFrames: 0, comboCount: 0, comboTimer: 0, glowPhase: 0, attackKind: "none", blocking: false, dashTimer: 0, tauntTimer: 0, grooveActive: 0, damageOverlay: 0, flashTimer: 0, flashStage: "none", lightChain: 0, lightChainTimer: 0, landTimer: 0, tagOutTimer: 0 };
+  return { id, color: FIGHTER_COLORS[id], x, y, vx: 0, vy: 0, w: 44, h: 72, facing, onGround: false, jumpsLeft: 1, crouching: false, downHold: 0, aimDx: 1, aimDy: 0, jumpBuf: 0, jumpAge: 99, cancelWindow: 0, lastRank: 0, carriedBy: null, carrying: null, carryTimer: 0, cineBy: null, foe: null, blockstun: 0, dirHist: [], techAge: 99, attackStartup: 0, moveAnim: "", moveTotal: 0, move: null, damage: 0, hitstun: 0, attackCooldown: 0, attackActive: 0, dropThrough: 0, hp: maxHpFor(id), maxHp: maxHpFor(id), hpLayers: hpLayersFor(id), invuln: 0, ko: false, tagRush: 0, trail: [], meterKind: METER_KIND_BY_FIGHTER[id], meter: 0, meterFull: false, idleFrames: 0, comboCount: 0, comboTimer: 0, glowPhase: 0, attackKind: "none", blocking: false, dashTimer: 0, tauntTimer: 0, turnTimer: 0, grooveActive: 0, damageOverlay: 0, flashTimer: 0, flashStage: "none", lightChain: 0, lightChainTimer: 0, landTimer: 0, tagOutTimer: 0 };
 }
 
 // What happens when a carried fighter is released. dmg = damage, vx/vy = launch, stun = hitstun frames.
@@ -273,6 +273,9 @@ function jumpUpFromFloor(f) {
   f.crouching = false;
   emitJump();
 }
+
+// a turn (a grounded facing flip) plays the fighter's turn sheet for this many ticks: the turn sheets are 4 frames at 6 ticks
+const TURN_TICKS = 24;
 
 export function updateFighter(f, input) {
   f.rvClock = (f.rvClock ?? 0) + 1;
@@ -546,6 +549,18 @@ export function updateFighter(f, input) {
   f.jumpAge = f.onGround ? 99 : Math.min(99, f.jumpAge + 1);
   if (f.tauntTimer > 0) {
     f.tauntTimer--;
+  }
+  // a grounded fighter who turns to face the other way plays his turn sheet, if he has one (animator.js pickAnim).
+  // A hit, an attack, a jump or a block ends it
+  if (f.seenFacing !== undefined && f.seenFacing !== f.facing && f.onGround && !f.floorTimer && !f.ko && !f.pose && !f.blocking && !f.carriedBy && !f.carrying && !f.arrowUlt && f.attackKind === "none" && f.hitstun === 0) {
+    f.turnTimer = TURN_TICKS;
+  }
+  f.seenFacing = f.facing;
+  if (f.hitstun > 0 || f.attackKind !== "none" || !f.onGround || f.blocking) {
+    f.turnTimer = 0;
+  }
+  if (f.turnTimer > 0) {
+    f.turnTimer--;
   }
   if (f.grooveActive > 0) {
     f.grooveActive--;
@@ -1570,7 +1585,8 @@ export function drawFighter(ctx, f) {
     tint.height = Math.max(1, Math.ceil(drawH));
     const tctx = tint.getContext("2d");
     tctx.save();
-    if (f.facing === -1) {
+    // a turn is mirrored only when he turns to the right: the turn art starts facing right (J.E.D.'s profile turn and Phil's turn)
+    if (frame.key === "turn" ? f.facing === 1 : f.facing === -1) {
       tctx.translate(tint.width, 0);
       tctx.scale(-1, 1);
     }

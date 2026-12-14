@@ -96,6 +96,10 @@ function pickAnim(f) {
   if (f.dashTimer > 0) {
     return "dash";
   }
+  // a turn (fighter.js: turnTimer) shows his turn sheet, for a fighter who has one
+  if (f.turnTimer > 0 && FIGHTER_ANIMS[f.id]?.turn) {
+    return "turn";
+  }
   const speed = Math.abs(f.vx);
   // normal forward walking (up to ~1.05x WALK_MAX) uses the walk cycle; run is for faster movement (tag rushes etc.)
   const still = speed > WALK_MAX * 1.15 ? "run" : speed > 0.6 ? "walk" : "idle";
