@@ -295,13 +295,19 @@ Built: `riverboatHazards.js` (the waiter and spill logic and placeholder drawing
 
 > One horizontal row of 6 frames on solid flat #00FF00 green, no ground, no shadow. A steamboat waiter seen from the side, walking to the right: a white shirt with the sleeves rolled, a black vest, black trousers, a black bow tie, and a white apron tied at the waist. His left arm is up at shoulder height, holding a round silver tray with two plates on it. His right arm swings at his side. The standing figure is 223 px tall with the feet on the baseline, centred in each 256 px cell. Frame 1 the right foot forward, the tray steady. Frame 2 the body lifted a little, the left foot passing. Frame 3 the left foot forward, the right arm swung back. Frame 4 the body lowest, the right foot passing. Frame 5 the right foot forward again, the tray steady. Frame 6 the left foot passing, the body lifted, and it leads back into frame 1, so it loops. Pixel art, the same pixel scale and palette as the riverboat stage: white, black, warm skin tones, wood brown on the tray. No text.
 
-*Wired:* the walk cycle is for the walking state. The stumble and the falling tray are drawn in code, so only the walk needs cutting. Frame 1 is the frame he starts on.
+*Wired:* the walk cycle is for the walking state (the sheet is saved as `refs/waiter-walk-green.png`). Frame 1 is the frame he starts on.
+
+### Waiter, falling and dropping the tray (6 frames)
+
+> One horizontal row of 6 frames on solid flat #00FF00 green, no ground, no shadow. The same steamboat waiter as the walk cycle, seen from the side, facing right, with the tray in his left hand at the start. Frame 1 a jolt: he is walking, his front foot catches and his body jerks back, the tray tipping up off his palm and his right arm flung out for balance. Frame 2 the front foot slides out from under him, the body leaning far back, the tray leaving his hand and flying up and to the right, two plates still on it. Frame 3 mid-fall: the body nearly horizontal and tilting backward, the legs in the air, the arms out, the tray tumbling above him. Frame 4 he lands on his back on the planks, the legs up, one arm across his chest, dazed. Frame 5 he rolls onto one hand and lifts his shoulders, one knee bent. Frame 6 he is up on his feet again, shaking his head, brushing down the apron, with nothing in his hands. The standing figure is 223 px tall with the feet on the baseline, centred in each 256 px cell; in frames 3 and 4 he is lower and wider, still inside the cell. The tray is in the air in frames 2 and 3 only. Pixel art, the same pixel scale and palette as the walk cycle. No text.
+
+*Wired:* the stumble plays this sheet, and the tray is drawn in the air by the sheet, not by code. Once it lands, the spilled tray below takes over.
 
 ### Spilled tray, the slip patch (1 frame)
 
-> One frame on solid flat #00FF00 green, no ground, no shadow. A small spill on a wooden deck, seen from the side and a little above, flat on the ground: a pale puddle of spilled drink, a smear of gravy, two plates lying on their sides, a scatter of food (a bread roll, a few peas, a slice of orange), and a bent silver tray half under them. Nothing stands up: it is all flat on the ground. About 230 px wide and 40 px tall, centred in a 256 px wide cell. Pixel art, the same pixel scale as the stage. No text.
+> One frame on solid flat #00FF00 green, no figure, no shadow. A round silver serving tray lying flat on a wooden deck, seen from the side and a little above, tipped a little on its rim and empty of plates. Spilled on it and around it: a pale puddle of drink spreading across the planks, a few splashes of gravy, a bread roll and a slice of orange rolled off, and a scatter of peas and a fork. Everything lies flat on the ground: nothing stands up and nothing is in the air. About 230 px wide and 50 px tall, centred in a 256 px wide cell. Pixel art, the same pixel scale and palette as the stage: silver, white, wood brown, pale drink, orange. No text.
 
-*Wired:* the spill is drawn in code until this is cut; its slip zone is 110 px wide on the planks, so the art can be a little wider than that.
+*Wired:* the spilled tray is the slip patch. It replaces the earlier spill prompt. Its slip zone is 110 px wide on the planks, so the art can be a little wider than that.
 
 ## Redo: right hook, the second hit of the punch chain (`jedRightHook`, 3 frames)
 
