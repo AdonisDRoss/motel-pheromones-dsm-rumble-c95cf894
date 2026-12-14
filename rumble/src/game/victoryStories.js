@@ -50,6 +50,12 @@ const STORIES = {
     "Everyone else went out to celebrate. Dummy went back to the dojo, turned on the lights over the tatami, and ran the drills once more.",
     "He didn't need a crowd. Through the garden window a red inflatable from the car lot across the road was waving at him in the wind. Dummy bowed. The inflatable bowed back, and he kept bowing until the lights clicked off.",
   ],
+
+  Phil: [
+    "Phil didn't go back to the warehouse after the tournament. He drove out to a gravel lot past the edge of town, where some friends had already built a fire and dragged over a couple of coolers.",
+    "He sat down on an old tire and picked out something slow, with a chorus everybody half-knew. The friends sang it back at him, a little off-key. Nobody asked about the tournament.",
+    "Then a girl with curly hair and a red flannel shirt walked in from the dark and sat on the log beside him. Phil looked over and smiled, and kept playing. When the song ended he tipped his head back, and the city lights glowed at the edge of the sky.",
+  ],
 };
 
 const DEFAULT_STORY = [
