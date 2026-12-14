@@ -84,3 +84,6 @@ Still unwired for Buddy:
 - Art renamed for a non-drummer: `blastBeat` is now `punkRock101` (Punk Rock 101) and `floorTom` is now `binaryTime` (Binary Time). Stan Lee keeps his own drum sheets.
 - Idle: stray guitar headstock removed from idle frame 3 (a separate 348 px component).
 - Format C (↓← + B, digital invulnerability): 10 second cooldown (`DIGITAL_COOLDOWN` = 600 frames in fighter.js) that starts when he is vulnerable again. During it the back special is skipped and the press falls through to the ordinary move (↓ held makes it the crouch heavy). No HUD timer yet.
+- Round 14 damage: Buddy's laser (`satellite.js`) takes one health layer per shot, `maxHp / hpLayers` (40 of 120; a quarter for Halvorsen). Phil's Arrow Retreat (`arrowUlt.js`, `ARROW_DMG_FRAC` 0.75) takes 75% of the target's full bar; projectiles with `dmgFrac` resolve it on the target's `maxHp` at hit time (`hitDamage` in `projectiles.js`).
+- Round 14 Cum and Stay: the traffic cars draw in the stage's `drawFront` hook, so they pass in front of the fighters.
+- Round 14 CPU Buddy: while the satellite laser is armed the CPU backs off to `LASER_ROOM` (200 px) unless cornered, then fires (`ai.js`).
