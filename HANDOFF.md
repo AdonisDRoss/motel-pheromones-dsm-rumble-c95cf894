@@ -87,3 +87,4 @@ Still unwired for Buddy:
 - Round 14 damage: Buddy's laser (`satellite.js`) takes one health layer per shot, `maxHp / hpLayers` (40 of 120; a quarter for Halvorsen). Phil's Arrow Retreat (`arrowUlt.js`, `ARROW_DMG_FRAC` 0.75) takes 75% of the target's full bar; projectiles with `dmgFrac` resolve it on the target's `maxHp` at hit time (`hitDamage` in `projectiles.js`).
 - Round 14 Cum and Stay: the traffic cars draw in the stage's `drawFront` hook, so they pass in front of the fighters.
 - Round 14 CPU Buddy: while the satellite laser is armed the CPU backs off to `LASER_ROOM` (200 px) unless cornered, then fires (`ai.js`).
+- Round 14 block groove: a blocked hit builds groove for the blocker (`BLOCK_GROOVE` 0.5 of the damage, times the class gain, in `meters.js`); the attacker still gets none for a blocked move. The target's "full" splash says FULL GROOVE for groove fighters (it said FULL RAGE before).

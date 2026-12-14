@@ -14,6 +14,9 @@ function addMeter(f, amount) {
   }
 }
 
+// a blocked hit builds some groove for the blocker: this share of the damage (a landed hit fills the attacker at 1.4x)
+const BLOCK_GROOVE = 0.5;
+
 export function onHitLanded(attacker, target, damage, blocked = false) {
   attacker.comboCount += 1;
   attacker.comboTimer = COMBO_WINDOW_FRAMES;
@@ -30,6 +33,9 @@ export function onHitLanded(attacker, target, damage, blocked = false) {
   if (target.meterKind === "rage" && !target.ko) {
     addMeter(target, damage * 1.2);
     target.idleFrames = 0;
+  }
+  if (blocked && target.meterKind === "groove" && !target.ko) {
+    addMeter(target, damage * BLOCK_GROOVE * meterGainOf(target.id));
   }
 }
 

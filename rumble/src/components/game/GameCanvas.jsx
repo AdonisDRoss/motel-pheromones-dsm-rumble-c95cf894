@@ -1096,7 +1096,7 @@ export function GameCanvas({ p1Roster = ["JT", "Hew", "Donny"], p2Roster = ["Jac
                 splashAt(attacker.x + attacker.w / 2, attacker.y - 50, "super", attacker.meterKind === "rage" ? "FULL RAGE!" : "FULL GROOVE!");
               }
               if (!targetFullBefore && target.meterFull) {
-                splashAt(target.x + target.w / 2, target.y - 50, "super", "FULL RAGE!");
+                splashAt(target.x + target.w / 2, target.y - 50, "super", target.meterKind === "rage" ? "FULL RAGE!" : "FULL GROOVE!");
               }
               attacker.attackActive = 0;
               break;
