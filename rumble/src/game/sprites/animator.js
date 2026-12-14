@@ -27,6 +27,10 @@ function pickAnim(f) {
   if (f.pose) {
     return f.pose.anim;
   }
+  // knocked to their knees by Southern Draw's scream (southernDraw.js): they stay kneeling through the solo, until the last bolt launches them
+  if (f.kneelT > 0) {
+    return "crouchIdle";
+  }
   // knocked flat by a slam or throw: falling, lying there, then getting up
   if (f.floorTimer > 0) {
     return f.onGround ? f.floorTimer < 16 ? "getUp" : "down" : "knockdown";

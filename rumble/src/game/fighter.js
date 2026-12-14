@@ -1326,6 +1326,15 @@ export function applyHit(target, hb) {
     target.attackActive = 0;
     target.chain = [];
   }
+  // Southern Draw is cancelled by a hit on J.E.D. before its scream connects (moveHit is set once the scream lands). After that it plays out
+  if (target.move?.southernDraw && !target.moveHit && target.attackKind !== "none") {
+    target.move = null;
+    target.moveAnim = "";
+    target.attackKind = "none";
+    target.attackStartup = 0;
+    target.attackActive = 0;
+    target.attackCooldown = 0;
+  }
   // an ultimate can't be interrupted: its frames play out start to finish
   if (target.attackKind !== "none" && target.attackCooldown > 0 && (target.move?.ultimate || target.move?.beam || target.move?.rampage)) {
     return;
@@ -1373,7 +1382,8 @@ export function applyHit(target, hb) {
     }
     return "blocked";
   }
-  if (hb.owner.move?.ultimate) {
+  // a Southern Draw bolt (noCine) hits like any projectile: it doesn't start a cinematic again
+  if (hb.owner.move?.ultimate && !hb.spec?.noCine) {
     hb.owner.moveHit = true;
     target.cineBy = hb.owner;
     // an ultimate's melee box just starts the cinematic; Zach's ring (a projectile) also hits for damage

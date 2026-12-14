@@ -8,7 +8,7 @@ J.E.D., "The Low End Legend" (The Slow Retreat faction). Groove fighter and lead
 - **Look source.** The full-body reference sprite is the look: outfit, hair, glasses, beard, shoes and palette. The sheet's move examples are for poses and effects only.
 - **Guitar.** The weapon is the gold Les Paul Custom, in every frame of every sheet. The sheet template shows a gold-top Les Paul, and the card says Les Paul; the Custom spec is from the user.
 - **Frame counts.** A few template rows show more thumbnails than their labels. These prompts use the labels.
-- **Ultimate input.** The template's text for Southern Draw is hard to read. It is written here as ← ← ↓ ↓ ↓ ↘ → → + P + K. Confirm it.
+- **Ultimate input.** The template's text for Southern Draw is hard to read. The game fires Southern Draw on Q with a full meter, so no input is written into the art.
 - **Spinning backhand.** Not in the template. Asked for in chat: a spinning back hand. Its input is a suggestion (↓↘→ + K), since J.E.D.'s other specials use ↓↘→ + P and ↓↙← + K.
 
 ## Base look (goes at the top of every prompt)
@@ -103,11 +103,23 @@ Standing figure about 222 px tall in a 232 px row. Each section gives the engine
 
 *Wiring later:* the puddle is a separate effect, not part of the figure, and it lasts 5 seconds. A fighter who touches it is knocked back.
 
-### Ultimate: Southern Draw (`southernDraw`, template row 19, 10 frames, ← ← ↓ ↓ ↓ ↘ → → + P + K)
+### Ultimate: Southern Draw (`southernDraw`, template row 19, 10 frames, ultimate on Q with a full meter)
 
 > Frames 1 to 10 in one row: J.E.D. screams at the opponent, then swings his guitar and bonks them. Frames 1 to 3 he leans in, mouth wide, screaming, with thin red sonic rings spreading out from his mouth. Frames 4 to 6 he swings the Les Paul back over his shoulder, feet planted. Frames 7 to 8 the guitar swung through. Frames 9 to 10 the guitar hits, a burst of red and white impact at the guitar head.
 
-*Wiring later:* the sonic rings and the impact burst are separate effects. The scream stuns, and the swing knocks back hard.
+*Wiring (built):* the scream is frames 1 to 3. Its hit lands as frame 4 starts (tick 18) and drops the foe to their knees. The cinematic then holds him on frame 4 for a moment, and the solo uses the tauntB pose. Frames 5 to 10 are not shown in the new flow; keep them or trim them later. The sonic rings and the impact burst are separate effects, and they are not built.
+
+### Beer smash, Southern Draw finisher (`beerSmash`, 4 frames, **new**)
+
+> Frames 1 to 4 in one row: J.E.D. drinks a beer, then smashes the can on his own head. Frame 1 he lifts a silver beer can with a red label to his mouth in his right hand, the guitar on its strap across his chest. Frame 2 he tips his head back and drinks, the can tilted up, a little tan-brown foam at his lips. Frame 3 he flings the empty can up and raises that arm over his head, the can at the top of its arc. Frame 4 the can comes down hard on the top of his own head, a burst of tan-brown foam and white impact sparks around his head, his eyes squeezed shut and his face in a grin. The guitar stays on its strap in every frame.
+
+*Wiring later:* until this sheet is cut, the finisher plays his taunt pose (`ANIM_FALLBACK` in `moves.js`). The can is part of the figure's art, and the foam and sparks are drawn into the sheet.
+
+### Yellow bolt, Southern Draw projectile (`southernBolt`, 3 frames, **new**)
+
+> One horizontal row of 3 frames on solid flat #00FF00 green, no figure. One jagged yellow lightning bolt, the kind of zigzag a guitar's feedback makes: a bright yellow bolt with a white-hot core and a thin gold glow, about 56 px wide and 44 px tall in every frame. Frame 1 the bolt in a tight zigzag. Frame 2 the same bolt re-jagged, a little longer, the tips split with small white sparks. Frame 3 a third zigzag, the glow brighter. The bolt is one shape, not a swarm. No ground, no shadow, no trail, no text. Frame 3 leads back into frame 1, so it flickers.
+
+*Wiring later:* each bolt is a separate projectile, not part of the figure. Until this sheet is cut, `drawSouthernBolt` in `projectiles.js` draws a placeholder bolt. The bolt's hitbox is 56 by 44.
 
 ### Spinning backhand (`spinningBackhand`, 6 frames, **new**, suggested input ↓↘→ + K)
 

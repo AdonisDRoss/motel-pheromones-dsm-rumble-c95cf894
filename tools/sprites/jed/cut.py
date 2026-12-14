@@ -100,6 +100,14 @@ SOURCES = {
     'grab': {'src': HERE + '/refs/jed-grab-green.png', 'frames': 3, 'out': 'grab'},
     'carry': {'src': HERE + '/refs/jed-carry-green.png', 'frames': 4, 'out': 'carry'},
     'throw': {'src': HERE + '/refs/jed-throw-green.png', 'frames': 4, 'out': 'throw'},
+    # the slam, supplex, tag in and tag out (Dec 14 uploads, 2986 px). The slam's reference is frame 4 (upright; frame 1 is crouched).
+    # The supplex is standing in frame 1. The tag sheets: the tag in is leaning in frame 1, so its reference is frame 3 (stopped); the
+    # tag out is crouched in frame 1, so its reference is frame 3 (standing, landed)
+    'jedSlam': {'src': HERE + '/refs/jed-slam-green.png', 'frames': 4, 'out': 'jedSlam', 'ref': 3},
+    # the supplex's frame 3 has the arms straight up over the head, taller than 232 px, so this cell is 280 px (like the other overhead sheets)
+    'jedSupplex': {'src': HERE + '/refs/jed-supplex-green.png', 'frames': 4, 'out': 'jedSupplex', 'cell_h': 280},
+    'tagIn': {'src': HERE + '/refs/jed-tagin-green.png', 'frames': 3, 'out': 'tagIn', 'ref': 2},
+    'tagOut': {'src': HERE + '/refs/jed-tagout-green.png', 'frames': 3, 'out': 'tagOut', 'ref': 2},
 }
 SWARM_W = 90     # the swarm is about 90 px wide in every frame (the grasshopper prompt)
 

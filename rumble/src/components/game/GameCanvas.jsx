@@ -19,6 +19,7 @@ import { drawScreenPrompt } from "../../game/screenPrompt";
 import { drawSpeechBubble } from "../../game/speechBubble";
 import { tickOpenMic } from "../../game/openMic";
 import { tickCrashTest } from "../../game/crashTest";
+import { tickSouthernDraw } from "../../game/southernDraw";
 import { consumeHitstop, freeze, resetHitstop } from "../../game/fx/hitstop";
 import { slowmoScale, slowmoTick } from "../../game/fx/slowmo";
 import { getProjectiles } from "../../game/projectiles";
@@ -868,6 +869,11 @@ export function GameCanvas({ p1Roster = ["JT", "Hew", "Donny"], p2Roster = ["Jac
           if (tickOpenMic(cine)) {
             cine = null;
           }
+        } else if (attacker.move?.southernDraw) {
+          // J.E.D.'s Southern Draw (southernDraw.js): the kneel, the solo's three bolts, the launch and the beer
+          if (tickSouthernDraw(cine)) {
+            cine = null;
+          }
         } else {
           if (cine.n % 16 === 8 && cine.n < 90) {
             const tick = victim.maxHp * 0.4 / 5 * ultimateScale(attacker.id);
@@ -892,7 +898,8 @@ export function GameCanvas({ p1Roster = ["JT", "Hew", "Donny"], p2Roster = ["Jac
             cine = null;
           }
         }
-        // projectiles keep flying through the ultimate: Zach's sound ring can still hit the victim during the cinematic
+        // projectiles keep flying through the ultimate: Zach's sound ring and Southern Draw's bolts still hit the victim during the cinematic.
+        // This is the only projectile update while a cinematic runs: the main loop below returns before it gets here
         updateProjectiles([victim], (owner, target, hb) => {
           applyHit(target, hb);
           emitHit({ x: hb.x, y: hb.y, weight: "special", victim: target.id });
@@ -1359,7 +1366,7 @@ export function GameCanvas({ p1Roster = ["JT", "Hew", "Donny"], p2Roster = ["Jac
         ctx.font = "bold 64px Bangers, Impact, sans-serif";
         ctx.lineWidth = 8;
         ctx.strokeStyle = "#000";
-        const cineTitle = cine.a.move?.egoDrain ? "EGO DRAIN!" : cine.a.move?.openMic ? "OPEN MIC!" : cine.a.move?.crashTest ? "CRASH TEST!" : "ULTIMATE!";
+        const cineTitle = cine.a.move?.egoDrain ? "EGO DRAIN!" : cine.a.move?.openMic ? "OPEN MIC!" : cine.a.move?.crashTest ? "CRASH TEST!" : cine.a.move?.southernDraw ? "SOUTHERN DRAW!" : "ULTIMATE!";
         const wobble = Math.sin(cine.n / 3) * 4;
         ctx.strokeText(cineTitle, STAGE_W / 2 + wobble, STAGE_H / 2 - 80);
         ctx.fillStyle = cine.n % 6 < 3 ? "hsl(48,100%,60%)" : "hsl(26,100%,58%)";

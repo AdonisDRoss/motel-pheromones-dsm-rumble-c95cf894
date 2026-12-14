@@ -1002,6 +1002,43 @@ function drawMusicNote(ctx, p) {
   ctx.restore();
 }
 
+// Southern Draw's bolts (southernDraw.js): a yellow lightning strike with a white core, flipped to the way it flies. Drawn in code
+// until the bolt sheet is cut (then replace this branch with the sheet draw)
+function drawSouthernBolt(ctx, p) {
+  const flip = p.vx < 0 ? -1 : 1;
+  const flick = (p.age % 4) < 2 ? 1 : 0.85;
+  const zig = [[-0.5, -0.5], [-0.15, -0.12], [-0.3, 0.1], [0.08, 0.05], [-0.05, 0.32], [0.32, -0.1], [0.06, -0.02], [0.5, 0.05]];
+  const path = () => {
+    ctx.beginPath();
+    zig.forEach(([x, y], i) => {
+      const px = x * p.w * flick;
+      const py = y * p.h;
+      if (i === 0) {
+        ctx.moveTo(px, py);
+      } else {
+        ctx.lineTo(px, py);
+      }
+    });
+  };
+  ctx.save();
+  ctx.translate(p.x + p.w / 2, p.y + p.h / 2);
+  ctx.scale(flip, 1);
+  ctx.lineJoin = "round";
+  ctx.lineCap = "round";
+  ctx.shadowColor = "hsl(52,100%,60%)";
+  ctx.shadowBlur = 16;
+  ctx.strokeStyle = "hsl(50,100%,55%)";
+  ctx.lineWidth = 9;
+  path();
+  ctx.stroke();
+  ctx.shadowBlur = 0;
+  ctx.strokeStyle = "hsl(55,100%,92%)";
+  ctx.lineWidth = 3;
+  path();
+  ctx.stroke();
+  ctx.restore();
+}
+
 export function drawProjectiles(ctx, list = projectiles) {
   if (list === projectiles) {
     drawPuffs(ctx);
@@ -1009,6 +1046,10 @@ export function drawProjectiles(ctx, list = projectiles) {
   }
   for (const p of list) {
     if (p.delay > 0) {
+      continue;
+    }
+    if (p.anim === "southernBolt") {
+      drawSouthernBolt(ctx, p);
       continue;
     }
     if (p.anim === "arrow") {

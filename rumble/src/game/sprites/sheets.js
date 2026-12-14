@@ -640,6 +640,10 @@ import jedDashImg from "../../assets/sprites/jed/dash.webp";
 import jedGrabImg from "../../assets/sprites/jed/grab.webp";
 import jedCarryImg from "../../assets/sprites/jed/carry.webp";
 import jedThrowImg from "../../assets/sprites/jed/throw.webp";
+import jedSlamImg from "../../assets/sprites/jed/jedSlam.webp";
+import jedSupplexImg from "../../assets/sprites/jed/jedSupplex.webp";
+import jedTagInImg from "../../assets/sprites/jed/tagIn.webp";
+import jedTagOutImg from "../../assets/sprites/jed/tagOut.webp";
 import philWalkImg from "../../assets/sprites/phil/walk.webp";
 import philJumpAirImg from "../../assets/sprites/phil/jumpAir.webp";
 import philHitLightImg from "../../assets/sprites/phil/hitLight.webp";
@@ -1337,6 +1341,14 @@ const JED_SHEETS = {
   carry: { url: jedCarryImg, frames: 4, dur: 8, loop: true, w: 166, h: 232 },
   // the throw (the shove on A, and the behind toss for other fighters): braced with the foe, arm swung up, the arm thrown forward with a spark at the hands on frame 3, then recovery
   throw: { url: jedThrowImg, frames: 4, dur: 4, loop: false, w: 321, h: 232 },
+  // the guitar slam (B while carrying, jedSlam): hoisted over the shoulder, driven down in front on frame 3. The carrier's pace is the slam's cd (28 ticks)
+  jedSlam: { url: jedSlamImg, frames: 4, dur: 7, loop: false, w: 270, h: 232 },
+  // the back suplex (Y while carrying, jedSupplex): lifted, arched over the head on frame 3, dropped behind him on frame 4. A 280 px cell for the raised arms
+  jedSupplex: { url: jedSupplexImg, frames: 4, dur: 7, loop: false, w: 334, h: 280 },
+  // the tag in (tagRush, a 14-tick run in from off-screen): the stride, then the stop in a fighting stance
+  tagIn: { url: jedTagInImg, frames: 3, dur: 5, loop: false, w: 292, h: 232 },
+  // the tag out (tagOutTimer, 18 ticks): the push off, the hop back at the top of the arc, the landing with hands up
+  tagOut: { url: jedTagOutImg, frames: 3, dur: 6, loop: false, w: 283, h: 232 },
 };
 
 let spritesInstalled = false;
