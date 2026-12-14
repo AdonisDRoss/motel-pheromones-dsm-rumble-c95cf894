@@ -600,6 +600,9 @@ import jedJumpAirImg from "../../assets/sprites/jed/jumpAir.webp";
 import jedHitLightImg from "../../assets/sprites/jed/hitLight.webp";
 import jedCrouchEnterImg from "../../assets/sprites/jed/crouchEnter.webp";
 import jedCrouchIdleImg from "../../assets/sprites/jed/crouchIdle.webp";
+import jedCrouchExitImg from "../../assets/sprites/jed/crouchExit.webp";
+import jedCrouchLightImg from "../../assets/sprites/jed/crouchLight.webp";
+import jedDashImg from "../../assets/sprites/jed/dash.webp";
 import philWalkImg from "../../assets/sprites/phil/walk.webp";
 import philJumpAirImg from "../../assets/sprites/phil/jumpAir.webp";
 import philHitLightImg from "../../assets/sprites/phil/hitLight.webp";
@@ -1231,15 +1234,18 @@ const PHIL_SHEETS = {
 
 // J.E.D. (locked on the select screen for now). Cut by tools/sprites/jed/cut.py: each strip stands its figure 223 px tall,
 // feet on the baseline at y 227 in a 232 px cell. Other states show idle until they are wired.
-// The engine only plays crouchIdle while he crouches (animator.js), so crouchIdle is a stand-in: the low frame of the crouch-enter strip,
-// held (jed/crouchIdle.webp, both cells the same pose). Replace it with the real crouch-idle sheet when it is cut.
+// The crouch sheets are shrunk to 140 px (63% of standing, cut.py CROUCH_H): the crouch idle and crouch attack images have no standing figure.
+// The crouch exit keeps its own standing frame at full size. The engine plays only crouchIdle while he crouches (animator.js).
 const JED_SHEETS = {
   idle: { url: jedIdleImg, frames: 4, dur: 10, loop: true, w: 206, h: 232 },
   walk: { url: jedWalkImg, frames: 6, dur: 6, loop: true, w: 208, h: 232 },
   jumpAir: { url: jedJumpAirImg, frames: 3, dur: 7, loop: true, w: 251, h: 232 },
   hitLight: { url: jedHitLightImg, frames: 2, dur: 6, loop: false, w: 230, h: 232 },
   crouchEnter: { url: jedCrouchEnterImg, frames: 2, dur: 4, loop: false, w: 255, h: 232 },
-  crouchIdle: { url: jedCrouchIdleImg, frames: 2, dur: 12, loop: true, w: 255, h: 232 }, // stand-in, see above
+  crouchIdle: { url: jedCrouchIdleImg, frames: 2, dur: 12, loop: true, w: 226, h: 232 },
+  crouchExit: { url: jedCrouchExitImg, frames: 2, dur: 4, loop: false, w: 274, h: 232 },
+  crouchLight: { url: jedCrouchLightImg, frames: 3, dur: 3, loop: false, w: 226, h: 232 },
+  dash: { url: jedDashImg, frames: 6, dur: 4, loop: false, w: 295, h: 232 },
   lightAttack: { url: jedLightAttackImg, frames: 6, dur: 3, loop: false, w: 240, h: 232 }, // the jab with recovery; the guitar is on the strap in frame 3 only
 };
 
