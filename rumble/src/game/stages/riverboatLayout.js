@@ -11,5 +11,9 @@ export const WHEEL_Y = FLOOR_TOP;
 // the splash's baseline, under the planks (solid from y 516): the boat covers the bottom of the splash
 export const WATER_Y = 516;
 
-// the cabin door the waiter comes out of, at the left of the deck
-export const DOOR_X = 150;
+// the cabin doorway the waiter comes out of, and the kitchen door that covers it. The opening spans x 129 to 192, from y 373
+// down to the floor. DOOR_X is its middle, where the waiter starts.
+export const DOOR_X = 160;
+export const DOOR_LEFT = 129;
+export const DOOR_RIGHT = 192;
+export const DOOR_TOP = 373;

@@ -8,7 +8,7 @@ import { applyHit, rectsOverlap } from "./fighter";
 import wheelArt from "../assets/stages/riverboat-paddle-wheel.webp";
 import splashArt from "../assets/stages/riverboat-splash.webp";
 import { markGround } from "./hazardZones";
-import { DOOR_X, FLOOR_TOP, WATER_Y, WHEEL_X, WHEEL_Y } from "./stages/riverboatLayout";
+import { DOOR_LEFT, DOOR_RIGHT, DOOR_TOP, DOOR_X, FLOOR_TOP, WATER_Y, WHEEL_X, WHEEL_Y } from "./stages/riverboatLayout";
 
 const load = (src) => {
   if (typeof Image === "undefined") {
@@ -50,6 +50,8 @@ const SPILL_LIFE = 480; // eight seconds, fading over the last one
 const SPILL_FADE = 60;
 const SPILL_DAMAGE = 3;
 const SPILL_KB = 7; // a slip knocks the fighter along the way it was moving: a slide, and a fall
+const DOOR_SWING = (75 * Math.PI) / 180; // the kitchen door turns 75 degrees toward the viewer when it is open
+const DOOR_SPEED = 0.07; // a fraction of the swing a tick: fully open in about fifteen ticks
 
 // who a paddle hit is credited to: a stand-in owner for applyHit, like the fire's owner in cumAndStayHazards.js
 const PADDLE_OWNER = { x: WHEEL_X, y: WHEEL_Y, w: 40, h: 40, facing: -1, attackKind: "heavy", move: null };
@@ -60,6 +62,7 @@ export function makeRiverboatHazards() {
   return [
     { kind: "wheel", stage: "riverboat", x: WHEEL_X, y: WHEEL_Y, t: 0, step: -1 },
     { kind: "waiter", stage: "riverboat", x: DOOR_X, state: "walk", timer: 0 },
+    { kind: "door", stage: "riverboat", p: 0 },
   ];
 }
 
@@ -171,6 +174,12 @@ function tickSpill(hz, list, fighters, out) {
   }
 }
 
+// the kitchen door: opens while a waiter is in the doorway or walking out of it, and shuts again once he is past
+function tickDoor(hz, list) {
+  const passing = list.some((h) => h.kind === "waiter" && (h.state === "walk" || h.state === "exit") && h.x < DOOR_X + 60);
+  hz.p = passing ? Math.min(1, hz.p + DOOR_SPEED) : Math.max(0, hz.p - DOOR_SPEED);
+}
+
 export function tickRiverboatHazards(list, fighters) {
   const out = [];
   for (const hz of [...list]) {
@@ -182,6 +191,8 @@ export function tickRiverboatHazards(list, fighters) {
       tickWaiter(hz, list, fighters);
     } else if (hz.kind === "spill") {
       tickSpill(hz, list, fighters, out);
+    } else if (hz.kind === "door") {
+      tickDoor(hz, list);
     }
   }
   return out;
@@ -278,8 +289,43 @@ function drawWaiter(ctx, hz) {
   }
 }
 
-// the front layer: the spill and the waiter, drawn over the deck and under the fighters (the stage draws this after the deck)
+// placeholder art, drawn in code until the door is cut: a cream kitchen door on a left hinge, with a black round window. Closed,
+// it covers the cabin's doorway. It swings toward the viewer as the waiter comes through, and the dark room shows behind it.
+function drawDoor(ctx, p) {
+  const w = DOOR_RIGHT - DOOR_LEFT;
+  const h = FLOOR_TOP - DOOR_TOP;
+  // the room behind the doorway, so the opening is never see-through to the deck art's old open door
+  ctx.fillStyle = "#2a1a10";
+  ctx.fillRect(DOOR_LEFT, DOOR_TOP, w, h);
+  // the panel swings on the left hinge: its width shrinks as it turns toward the viewer
+  const open = Math.max(0, Math.min(1, p));
+  const pw = Math.max(4, w * Math.cos(open * DOOR_SWING));
+  ctx.fillStyle = "#efe6d0";
+  ctx.fillRect(DOOR_LEFT, DOOR_TOP, pw, h);
+  // the kick plate along the bottom, a little darker
+  ctx.fillStyle = "#c9bfa6";
+  ctx.fillRect(DOOR_LEFT, FLOOR_TOP - 24, pw, 24);
+  // the round window: a black circle with a light ring
+  if (pw > 14) {
+    const cx = DOOR_LEFT + pw / 2;
+    const cy = DOOR_TOP + 34;
+    const r = Math.min(9, pw * 0.3);
+    ctx.fillStyle = "#c9bfa6";
+    ctx.beginPath();
+    ctx.ellipse(cx, cy, r + 2, r + 2, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = "#000";
+    ctx.beginPath();
+    ctx.ellipse(cx, cy, r, r, 0, 0, Math.PI * 2);
+    ctx.fill();
+  }
+}
+
+// the front layer: the kitchen door, the spill and the waiter, drawn over the deck and under the fighters (the stage draws this
+// after the deck). With hazards off the list is empty, and the door stays shut.
 export function drawRiverboatFront(ctx, list) {
+  const door = list ? list.find((h) => h.kind === "door") : null;
+  drawDoor(ctx, door ? door.p : 0);
   if (!list) {
     return;
   }
