@@ -90,6 +90,14 @@ export const VICTORY_LINES = {
     "Peggy Sue got her revenge, and you never even saw the patch notes.",
     "Real swell fight, pal. Next time bring a better program.",
   ],
+  // early 2000s punk: nice, loves a party, a loyal friend, giggles ("heh heh")
+  Phil: [
+    "Heh heh, dude, that was sick! Anybody got a beer for the winner?",
+    "Aw, sorry, pal! Heh. We're still cool, right? Let's grab pizza after.",
+    "Ha, you fought hard! That's what I like. Rock on, buddy.",
+    "Whoa, total mosh pit in here! Heh heh, everybody good?",
+    "Don't sweat it. I've got your back, always. Now let's party!",
+  ],
 };
 
 const FALLBACK = ["Who's next?", "That's how we do it at Lefty's.", "Stay down."];

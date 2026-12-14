@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import "../../game/sprites/sheets"; // fills FIGHTER_ANIMS with each fighter's victory strip
 import { FIGHTER_ANIMS, PORTRAIT_ART } from "../../game/sprites/manifest";
+import { sfxGiggle } from "../../game/audio/sfx";
 import { pickVictoryLine } from "../../game/victoryLines";
 import { storyFor } from "../../game/victoryStories";
 import { SIGN_TEXT, STANDING_HEIGHT, STANDING_LINE, sceneFor } from "../../game/victoryScenes";
@@ -221,6 +222,12 @@ export function VictoryScene({ player, onDone, doneLabel = "BACK TO TITLE" }) {
   const scene = sceneFor(player);
   const { room, clip, ride } = scene;
   const [line] = useState(() => pickVictoryLine(player));
+  // Phil giggles when his win line comes up
+  useEffect(() => {
+    if (player === "Phil") {
+      sfxGiggle();
+    }
+  }, []);
   const [ready, setReady] = useState(false);
   // a scene can have a short silent clip (clips/<name>.mp4, see victoryScenes.js). The still holds first: the clip loads from
   // the start but stays hidden until CLIP_DELAY_MS, then starts, and covers the room only once its first frame is playing.

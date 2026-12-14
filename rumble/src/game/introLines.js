@@ -73,6 +73,14 @@ export const INTRO_LINES = {
     "I coded every move I've got. Ones and zeros, cat. It's the bee's knees.",
     "Keen. Let's run this round and see if you throw any bugs.",
   ],
+  // early 2000s punk: nice, loves a party, a loyal friend, giggles ("heh heh")
+  Phil: [
+    "Heh heh, hey! Phil's here, dude. Let's party!",
+    "Sup, my dude! Ha, I'm so stoked, let's rock this place!",
+    "We're cool, right? Heh heh. Just don't touch my guitar, okay?",
+    "Yo! Nobody's leaving this show till the amps blow. Let's go!",
+    "I've got your back, always. Heh. Now let's get this party started!",
+  ],
 };
 
 const FALLBACK = ["Let's go.", "Round one, let's get it."];

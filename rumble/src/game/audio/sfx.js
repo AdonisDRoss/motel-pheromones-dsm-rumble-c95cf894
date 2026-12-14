@@ -71,6 +71,7 @@ import fxJump from "../../assets/audio/fx/jump.mp3";
 import fxLand from "../../assets/audio/fx/land.mp3";
 import fxBlock from "../../assets/audio/fx/block.mp3";
 import fxDoorBreak from "../../assets/audio/fx/door-break.mp3";
+import fxGiggle from "../../assets/audio/fx/giggle.mp3";
 
 // Sound effects and announcer, played by a Web Audio engine running at 44.1 kHz (the rate
 // every clip and song is at) next to the music's own <audio> element.
@@ -96,6 +97,8 @@ const VOICES = {
   Bird: ["01", "19"],
   Zach: ["07", "20"],
   Amber: ["f01", "f02", "f03", "f04", "f05", "f06", "f07"],
+  // Phil: the two short, bright male clips (0.37 and 0.41 s, about 300 Hz), a young punk voice. They are shared with Jackson and Greg.
+  Phil: ["16", "17"],
   // Buddy Harley: the two short, bright male clips (0.33 to 0.35 s, 260 to 300 Hz) for a quick, light fighter. They are shared with Stan and Hew.
   "Buddy Harley": ["12", "13"],
 };
@@ -106,7 +109,7 @@ const ULTS = { dummy: ultDummy, zach: ultZach, hew: ultHew, donny: ultDonny, jt:
 const ULT_BY_FIGHTER = { Dummy: "dummy", Zach: "zach", Hew: "hew", Donny: "donny", JT: "jt", Jackson: "jackson", Greg: "greg", Johnny: "johnny", Amber: "amber", Bird: "bird", Halvorsen: "halvorsen", "Buddy Harley": "jackson" };
 // fighting sound effects (synthesised, see scratchpad/sfx/make_sfx.py): swings as an attack starts, impacts when it lands,
 // plus jumps, landings, grabs, throws, specials, supers and blocks. Each keeps its synth as the fallback
-const FX = { "swing-light": fxSwingLight, "swing-heavy": fxSwingHeavy, "swing-kick": fxSwingKick, "punch-light": fxPunchLight, "punch-heavy": fxPunchHeavy, kick: fxKick, grab: fxGrab, throw: fxThrow, special: fxSpecial, super: fxSuper, jump: fxJump, land: fxLand, block: fxBlock, "door-break": fxDoorBreak };
+const FX = { "swing-light": fxSwingLight, "swing-heavy": fxSwingHeavy, "swing-kick": fxSwingKick, "punch-light": fxPunchLight, "punch-heavy": fxPunchHeavy, kick: fxKick, grab: fxGrab, throw: fxThrow, special: fxSpecial, super: fxSuper, jump: fxJump, land: fxLand, block: fxBlock, "door-break": fxDoorBreak, giggle: fxGiggle };
 // recorded clips: name -> [url, gain]
 const CLIPS = { ko: [koSample, 1.4], ...Object.fromEntries(Object.entries(ROUND).map(([n, u]) => ["round" + n, [u, 1.3]])), ...Object.fromEntries(Object.entries(ANNOUNCER).map(([n, u]) => ["ann:" + n, [u, 1.6]])), ...Object.fromEntries(Object.entries(GRUNTS).map(([n, u]) => ["grunt:" + n, [u, 1]])), ...Object.fromEntries(Object.entries(ULTS).map(([n, u]) => ["ult:" + n, [u, 1]])), ...Object.fromEntries(Object.entries(FX).map(([n, u]) => ["fx:" + n, [u, 1]])) };
 
@@ -406,6 +409,8 @@ export const sfxKO = () => playClip("ko", "koSynth");
 export const sfxAnnounce = (name) => playClip("ann:" + name);
 // a studio door splintering (the wood break)
 export const sfxDoorBreak = () => playClip("fx:door-break");
+// Phil's giggle (a synthesized "heh heh heh", assets/audio/fx/giggle.mp3): played when he taunts and when his win line comes up
+export const sfxGiggle = () => playClip("fx:giggle");
 // round number 1..3; round 3 doubles as the final round until a "final round" clip exists
 export const sfxRoundCall = (n) => playClip("round" + Math.min(3, n));
 

@@ -1,5 +1,6 @@
 import { useEffect, useRef } from "react";
 import { playMusic } from "../../game/audio/music";
+import { sfxGiggle } from "../../game/audio/sfx";
 import { BODY_SCALE, drawFighter, makeFighter } from "../../game/fighter";
 import { burstAt, drawParticles, resetParticles, tickParticles } from "../../game/fx/particles";
 import { pickIntroLine } from "../../game/introLines";
@@ -77,6 +78,9 @@ function step(s) {
         // P1 taunts with A, P2 with B (groove sheet)
         side.tauntOn = true;
         f.tauntTimer = TAUNT_LEN;
+        if (side.id === "Phil") {
+          sfxGiggle();
+        }
         f.grooveActive = side.index;
       }
       if (f.tauntTimer > 0) {
