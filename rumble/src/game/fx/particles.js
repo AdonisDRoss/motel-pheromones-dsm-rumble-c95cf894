@@ -58,13 +58,34 @@ export function burstAt(x, y, intensity = 1) {
   }
 }
 
+// Donny's Rock It Fuel: a few white droplets of spit fly out of his mouth ahead of the flame. Visual only, no hit.
+export function spitAt(x, y, dir) {
+  for (let i = 0; i < 2; i++) {
+    const p = spawn();
+    if (!p) {
+      break;
+    }
+    p.active = true;
+    p.kind = "spit";
+    p.x = x + (Math.random() - 0.5) * 4;
+    p.y = y + (Math.random() - 0.5) * 4;
+    p.vx = dir * (2 + Math.random() * 2.5);
+    p.vy = -(1 + Math.random() * 2);
+    p.maxLife = 12 + Math.floor(Math.random() * 7);
+    p.life = p.maxLife;
+    p.size = 1.6 + Math.random() * 1.2;
+    p.rot = 0;
+    p.color = "hsl(0, 0%, 100%)";
+  }
+}
+
 export function tickParticles() {
   for (const p of pool) {
     if (p.active) {
       p.x += p.vx;
       p.y += p.vy;
       p.vx *= 0.9;
-      p.vy = p.vy * 0.9 + (p.kind === "spark" ? 0.25 : 0);
+      p.vy = p.vy * 0.9 + (p.kind === "spark" ? 0.25 : p.kind === "spit" ? 0.3 : 0);
       p.life--;
       if (p.life <= 0) {
         p.active = false;
@@ -85,7 +106,11 @@ export function drawParticles(ctx, list = pool) {
     ctx.globalAlpha = Math.max(0, t);
     ctx.fillStyle = p.color;
     ctx.strokeStyle = p.color;
-    if (p.kind === "spark") {
+    if (p.kind === "spit") {
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.size * (0.6 + t * 0.4), 0, Math.PI * 2);
+      ctx.fill();
+    } else if (p.kind === "spark") {
       ctx.translate(p.x, p.y);
       ctx.rotate(p.rot);
       const s = p.size * (0.4 + t * 0.6);

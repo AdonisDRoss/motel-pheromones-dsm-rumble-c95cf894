@@ -1,5 +1,6 @@
 import { classDamage, classStats, ultimateScale } from "./classes";
 import { carryPoseFor, slamSeqFor } from "./grabPoses";
+import { spitAt } from "./fx/particles";
 import { spawnBeam } from "./beams";
 import { emitHit, emitJump, emitLand, emitSwing, emitUltimate } from "./events";
 import { BACK_SPECIALS, BUDDY_LASER_SHOT, GRAB_CARRY, GRAB_THROW, JT_BEAM, JUGGLE_HIT, JUMPINS, SPECIALS, ULTIMATE, ULTIMATE_BY_FIGHTER, ULTIMATE_NAMES, getMove, profileFor } from "./moves";
@@ -520,6 +521,10 @@ export function updateFighter(f, input) {
     f.attackStartup--;
     if (f.attackStartup === 0 && f.move?.proj) {
       spawnProjectile(f, f.move.proj);
+    }
+    // Donny's spit: droplets out of his mouth in the ticks just before the flame (the move's spit window, moves.js)
+    if (f.move?.spit && f.attackStartup <= f.move.spit.from && f.attackStartup >= f.move.spit.to) {
+      spitAt(f.facing === 1 ? f.x + f.w : f.x, f.y - 5, f.facing);
     }
     if (f.attackStartup === 0 && f.move?.beam) {
       spawnBeam(f, f.aimDx, f.aimDy);
