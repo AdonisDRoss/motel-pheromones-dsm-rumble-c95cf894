@@ -76,7 +76,7 @@ function pickAnim(f) {
     return f.moveAnim;
   }
   if (!f.onGround) {
-    return f.attackKind === "kick" ? "jumpKick" : f.attackKind === "light" || f.attackKind === "heavy" ? "jumpAttack" : f.vy < -2 ? "jumpStart" : "jumpAir";
+    return f.attackKind === "kick" ? "jumpKick" : f.attackKind === "light" && f.moveAnim === "jumpLight" ? "jumpLight" : f.attackKind === "light" || f.attackKind === "heavy" ? "jumpAttack" : f.vy < -2 ? "jumpStart" : "jumpAir";
   }
   if (f.landTimer > 0) {
     return "jumpLand";

@@ -87,6 +87,15 @@ export function spawnProjectile(owner, spec) {
     spawnEchoVolley(owner, spec);
     return;
   }
+  if (spec.coins) {
+    // Round 11: Unemployed's coin volley. Each coin is its own projectile, released one after another (delay) across the screen, and hits once.
+    const dir = owner.facing;
+    const c = spec.coins;
+    for (let i = 0; i < c.n; i++) {
+      projectiles.push({ x: dir === 1 ? owner.x + owner.w : owner.x - c.w, y: owner.y + owner.h * 0.35, w: c.w, h: c.w, vx: dir * c.speed, vy: -c.lift, grav: c.grav, floorY: 1e9, damage: spec.dmg, knockback: spec.kb, life: c.life, age: 0, owner, spec: {}, anim: "coin", delay: i * c.gap });
+    }
+    return;
+  }
   if (spec.ball) {
     spawnBall(owner, spec);
     return;
@@ -952,6 +961,41 @@ function drawArrowShot(ctx, p) {
   ctx.restore();
 }
 
+// Round 11: a coin from Unemployed's volley. It spins as it flies (the width squashes). Drawn here: the coins on the coinPunch sheet are only a few pixels.
+function drawCoin(ctx, p) {
+  const r = p.w / 2;
+  ctx.save();
+  ctx.translate(p.x + r, p.y + r);
+  ctx.scale(Math.max(0.25, Math.abs(Math.cos(p.age * 0.4))), 1);
+  ctx.beginPath();
+  ctx.arc(0, 0, r, 0, Math.PI * 2);
+  ctx.fillStyle = "#e8b423";
+  ctx.fill();
+  ctx.lineWidth = 2;
+  ctx.strokeStyle = "#8a5a0b";
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.arc(-r * 0.35, -r * 0.35, r * 0.28, 0, Math.PI * 2);
+  ctx.fillStyle = "#fff3b0";
+  ctx.fill();
+  ctx.restore();
+}
+
+// Round 11: Phil's air light fires a music note that bobs as it flies (a glyph with a dark outline).
+function drawMusicNote(ctx, p) {
+  ctx.save();
+  ctx.translate(p.x + p.w / 2, p.y + p.h / 2 + Math.sin(p.age * 0.3) * 3);
+  ctx.font = "bold 30px serif";
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.lineWidth = 4;
+  ctx.strokeStyle = "#1a0b2e";
+  ctx.strokeText("♪", 0, 0);
+  ctx.fillStyle = "#ff5fd2";
+  ctx.fillText("♪", 0, 0);
+  ctx.restore();
+}
+
 export function drawProjectiles(ctx, list = projectiles) {
   if (list === projectiles) {
     drawPuffs(ctx);
@@ -963,6 +1007,14 @@ export function drawProjectiles(ctx, list = projectiles) {
     }
     if (p.anim === "arrow") {
       drawArrowShot(ctx, p);
+      continue;
+    }
+    if (p.anim === "coin") {
+      drawCoin(ctx, p);
+      continue;
+    }
+    if (p.anim === "musicNote") {
+      drawMusicNote(ctx, p);
       continue;
     }
     if (p.snare) {

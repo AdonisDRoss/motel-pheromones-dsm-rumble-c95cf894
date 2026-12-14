@@ -111,11 +111,15 @@ const PHIL_JAB = { ...makeMove("lightAttack", 4, 4, 4, 5, 2.5, 46, 34, 18, 0.3),
 // Round 9: Phil's dash kick. Forward + X on the ground dashes and sweeps low on the sweep sheet (fighter.js dispatch).
 // Startup 12 so the leg reaches out (frame 2 of the sheet) on the first active frame; the hitbox is low, at the legs.
 export const PHIL_DASH_KICK = makeMove("sweep", 12, 4, 8, 8, 5, 62, 18, 52, 0.1);
+// Round 11: Phil's air light (the old crouch art, "jumpLight") fires a music note from the hit. sideProj: it spawns beside the melee box (proj would turn the melee off).
+const PHIL_NOTE = { w: 26, h: 30, speed: 6.5, dmg: 3, kb: 2, life: 80, anim: "musicNote", yOff: 16, grav: 0 };
+// Round 11: Unemployed (↓← X) throws a volley of coins across the screen (the coins branch of spawnProjectile). It is a projectile, so no melee box.
+export const PHIL_COINS = { dmg: 3, kb: 2, coins: { n: 5, gap: 5, w: 14, speed: 9, lift: 1, grav: 0.03, life: 90 } };
 const PHIL_MOVES = {
   stand: { light: PHIL_JAB, heavy: makeMove("lightAttack2", 6, 4, 5, 10, 6, 60, 52, 12, 0.6), kick: makeMove("kick", 6, 4, 6, 9, 5.4, 56, 28, 30, 0.15), grab: GRAB },
   // Crouch + B: the Phildo Crusher. He headstomps up out of the crouch and spins across at them like a missile (vx, vy at the start).
   crouch: { light: makeMove("crouchLight", 4, 3, 5, 5, 3, 44, 26, 44, 0.3), heavy: { ...makeMove("phildoCrusher", 8, 10, 6, 13, 8, 70, 60, -10, 0.9), vx: 7.5, vy: -10.5 }, kick: makeMove("kick", 7, 4, 12, 8, 4.5, 52, 18, 50, 0.1), grab: GRAB },
-  air: { light: makeMove("jumpAttack", 3, 6, 6, 6, 3.8, 44, 40, 14, 0.3), heavy: makeMove("jumpAttack", 7, 6, 8, 13, 7, 60, 46, 10, 0.2), kick: makeMove("jumpKick", 5, 6, 6, 9, 5.4, 54, 30, 34, 0.1), grab: GRAB },
+  air: { light: { ...makeMove("jumpLight", 3, 6, 6, 6, 3.8, 44, 40, 14, 0.3), sideProj: PHIL_NOTE }, heavy: makeMove("jumpAttack", 7, 6, 8, 13, 7, 60, 46, 10, 0.2), kick: makeMove("jumpKick", 5, 6, 6, 9, 5.4, 54, 30, 34, 0.1), grab: GRAB },
 };
 
 const MOVES = { Phil: PHIL_MOVES, Halvorsen: HALVORSEN_MOVES, Zach: ZACH_MOVES, Bird: BIRD_MOVES, "Stan Lee": STAN_MOVES, Amber: AMBER_MOVES, Donny: DONNY_MOVES, Dummy: DUMMY_MOVES, Hew: HEW_MOVES, JT: JT_MOVES, Jackson: JACKSON_MOVES, Greg: GREG_MOVES, Johnny: JOHNNY_MOVES, "Buddy Harley": BUDDY_MOVES };
@@ -167,8 +171,8 @@ const DUMMY_ULTIMATE = { ...makeMove("crashTestRoll", 16, 4, 6, 0, 0, 60, 46, 18
 const BINARY_SLOW_FRAMES = 300;
 
 export const BACK_SPECIALS = {
-  // Phil: Unemployed (↓← + X): a coin punch on the way back (the coinPunch sheet)
-  Phil: { kick: makeMove("coinPunch", 6, 3, 16, 6, 4, 56, 40, 14, 0.2) },
+  // Phil: Unemployed (↓← + X): a volley of coins across the screen (PHIL_COINS), on the coin spray frames of the coinPunch sheet (coinThrow)
+  Phil: { kick: { ...makeMove("coinThrow", 6, 3, 16, 6, 4, 56, 40, 14, 0.2), proj: PHIL_COINS } },
   Dummy: DUMMY_BACK_SPECIALS,
   // Zach: Backstrum Hop: hops back while swinging the guitar down (down-back + A)
   Zach: { light: { ...makeMove("backstrumHop", 6, 12, 22, 9, 6, 50, 60, 12, 0.5), vx: -2.8, vy: -9.5 } },

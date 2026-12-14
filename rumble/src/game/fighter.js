@@ -523,6 +523,10 @@ export function updateFighter(f, input) {
     if (f.attackStartup === 0 && f.move?.proj) {
       spawnProjectile(f, f.move.proj);
     }
+    // Round 11: a side projectile spawns beside the melee box (Phil's air light music note, moves.js PHIL_NOTE)
+    if (f.attackStartup === 0 && f.move?.sideProj) {
+      spawnProjectile(f, f.move.sideProj);
+    }
     // Donny's spit: droplets out of his mouth in the ticks just before the flame (the move's spit window, moves.js)
     if (f.move?.spit && f.attackStartup <= f.move.spit.from && f.attackStartup >= f.move.spit.to) {
       spitAt(f.facing === 1 ? f.x + f.w : f.x, f.y - 5, f.facing);

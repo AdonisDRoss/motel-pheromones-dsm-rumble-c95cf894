@@ -631,6 +631,10 @@ import philGetUpImg from "../../assets/sprites/phil/getUp.webp";
 import philDownImg from "../../assets/sprites/phil/down.webp";
 import philTauntImg from "../../assets/sprites/phil/taunt.webp";
 import philTauntBImg from "../../assets/sprites/phil/tauntB.webp";
+import philJumpAttackImg from "../../assets/sprites/phil/jumpAttack.webp";
+import philGuitarSmashImg from "../../assets/sprites/phil/guitarSmash.webp";
+import philSlamPowerbombImg from "../../assets/sprites/phil/slamPowerbomb.webp";
+import philCoinThrowImg from "../../assets/sprites/phil/coinThrow.webp";
 import buddyBlockImg from "../../assets/sprites/buddy/block.webp";
 import buddyCrouchImg from "../../assets/sprites/buddy/crouch.webp";
 import buddyCrouchEnterImg from "../../assets/sprites/buddy/crouchEnter.webp";
@@ -1189,6 +1193,18 @@ const PHIL_SHEETS = {
   down: { url: philDownImg, frames: 1, dur: 1, loop: true, w: 218, h: 238 },
   taunt: { url: philTauntImg, frames: 4, dur: 8, loop: true, w: 171, h: 232 },
   tauntB: { url: philTauntBImg, frames: 4, dur: 8, loop: true, w: 189, h: 232 },
+  // Round 11 (scratch cut_r11.py): jumpAttack = the air attack (3 frames: guitar raised in the air, swing, landing smash; the frames share the landing's floor line;
+  // the raised guitar makes frame 1 taller than 223, the body is standing size). guitarSmash = the guitar smash (4 frames; not bound to a move yet).
+  jumpAttack: { url: philJumpAttackImg, frames: 3, dur: 5, loop: false, w: 353, h: 344 },
+  guitarSmash: { url: philGuitarSmashImg, frames: 4, dur: 4, loop: false, w: 244, h: 289 },
+  // Round 11: the powerbomb (slamPowerbomb, 4 frames: crouch, arms up, arms overhead, bent forward; standing 223 px). Also the carry (loops) and grab art.
+  slamPowerbomb: { url: philSlamPowerbombImg, frames: 4, dur: 6, loop: false, w: 153, h: 232 },
+  carry: { url: philSlamPowerbombImg, frames: 4, dur: 6, loop: true, w: 153, h: 232 },
+  grab: { url: philSlamPowerbombImg, frames: 4, dur: 6, loop: false, w: 153, h: 232 },
+  // Round 11: jumpLight = the old crouch sheet (the crouchIdle art, reused) for Phil's air light, which fires music notes (moves.js PHIL_NOTE).
+  jumpLight: { url: philCrouchIdleImg, frames: 2, dur: 3, loop: true, w: 170, h: 232 }, // dur 3: the two poses flick fast, a strum-like flutter (a real strum needs arm frames)
+  // Round 11: coinThrow = frames 3 to 6 of the Unemployed sheet (coinPunch), the coin spray. The coins fly as projectiles (moves.js PHIL_COINS).
+  coinThrow: { url: philCoinThrowImg, frames: 4, dur: 4, loop: false, w: 211, h: 232 },
 };
 
 let spritesInstalled = false;
