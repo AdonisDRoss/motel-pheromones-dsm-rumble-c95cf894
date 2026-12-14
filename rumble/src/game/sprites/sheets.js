@@ -614,6 +614,9 @@ import jedTurnImg from "../../assets/sprites/jed/turn.webp";
 import jedKnockdownImg from "../../assets/sprites/jed/knockdown.webp";
 import jedLeftHookImg from "../../assets/sprites/jed/jedLeftHook.webp";
 import jedRightHookImg from "../../assets/sprites/jed/jedRightHook.webp";
+import jedKneeImg from "../../assets/sprites/jed/jedKnee.webp";
+import jedBootStompImg from "../../assets/sprites/jed/jedBootStomp.webp";
+import jedHeadstockBashImg from "../../assets/sprites/jed/jedHeadstockBash.webp";
 import jedLightAttack3Img from "../../assets/sprites/jed/lightAttack3.webp";
 import jedGrasshopperShotImg from "../../assets/sprites/jed/grasshopperShot.webp";
 import jedWalkImg from "../../assets/sprites/jed/walk.webp";
@@ -1288,7 +1291,10 @@ const JED_SHEETS = {
   turn: { url: jedTurnImg, frames: 4, dur: 6, loop: false, w: 217, h: 232 }, // the turn around (fighter.js TURN_TICKS): the guitar swings across as he turns
   knockdown: { url: jedKnockdownImg, frames: 2, dur: 6, loop: false, w: 331, h: 280 }, // the knockdown: falling backward with the guitar flying up, then lying flat (the down sheet takes over)
   jedLeftHook: { url: jedLeftHookImg, frames: 3, dur: 3, loop: false, w: 275, h: 232 }, // the left hook (combo step 1): fist cocked by the chin, the far fist swinging across, a spark at the fist
-  jedRightHook: { url: jedRightHookImg, frames: 3, dur: 4, loop: false, w: 282, h: 232 }, // the right hook (combo step 2): near fist cocked back, swinging round, a spark at the fist
+  jedRightHook: { url: jedRightHookImg, frames: 3, dur: 4, loop: false, w: 244, h: 232 }, // the right hook (combo step 2), the Dec 14 redo: near fist cocked back, swinging round, a spark at the fist
+  jedKnee: { url: jedKneeImg, frames: 3, dur: 4, loop: false, w: 244, h: 232 }, // the knee (combo kick step 2, PK and KK): the front knee driving up into the body, a spark at the knee
+  jedBootStomp: { url: jedBootStompImg, frames: 4, dur: 5, loop: false, w: 255, h: 232 }, // the boot stomp (kick ender, PPK, PKK, KKK): the leg snapping out, the boot driven down, sparks and dust at the floor
+  jedHeadstockBash: { url: jedHeadstockBashImg, frames: 4, dur: 4, loop: false, w: 302, h: 232 }, // the headstock bash (punch heavy ender, PPH): the guitar swung round at head height, a spark and gold rings at the headstock
   lightAttack3: { url: jedLightAttack3Img, frames: 3, dur: 5, loop: false, w: 292, h: 340 }, // the uppercut (combo step 3): knees bent, fist driving up, a spark at full height (340 px cell for the raised fist)
   grasshopperShot: { url: jedGrasshopperShotImg, frames: 3, dur: 9, loop: false, w: 252, h: 232 }, // the Grasshoppers wind-up (↓← + B): fist cocked, the strum sweep, then the strum hit with sparks at the bridge (the swarm is the grasshopper sheet)
 };

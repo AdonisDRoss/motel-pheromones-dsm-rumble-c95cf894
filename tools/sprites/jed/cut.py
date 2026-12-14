@@ -68,7 +68,13 @@ SOURCES = {
     # uppercut stand at frame 1 (the default). The uppercut's raised fist in frame 3 is taller than 232 px, so its cell is 340 px
     'knockdown': {'src': HERE + '/refs/jed-knockdown-green.png', 'frames': 2, 'out': 'knockdown', 'ref': 1, 'stand': 114, 'cell_h': 280},
     'jedLeftHook': {'src': HERE + '/refs/jed-lefthook-green.png', 'frames': 3, 'out': 'jedLeftHook'},
-    'jedRightHook': {'src': HERE + '/refs/jed-righthook-green.png', 'frames': 3, 'out': 'jedRightHook'},
+    # the right hook redo (Dec 14 upload, 1493 px): near fist cocked by the chin, the hook across, a spark at the fist. Frame 1 is the reference
+    'jedRightHook': {'src': HERE + '/refs/jed-righthook-v2-green.jpg', 'frames': 3, 'out': 'jedRightHook'},
+    # J.E.D.'s new combo sheets (Dec 14 uploads, 1493 px). The knee is K2 (the second kick of PK and KK), the boot stomp is K3 (the kick
+    # ender), the headstock bash is the punch heavy ender (PPH). Frame 1 is the standing reference in all three
+    'jedKnee': {'src': HERE + '/refs/jed-knee-green.jpg', 'frames': 3, 'out': 'jedKnee'},
+    'jedBootStomp': {'src': HERE + '/refs/jed-bootstomp-green.jpg', 'frames': 4, 'out': 'jedBootStomp'},
+    'jedHeadstockBash': {'src': HERE + '/refs/jed-headstock-green.jpg', 'frames': 4, 'out': 'jedHeadstockBash'},
     'lightAttack3': {'src': HERE + '/refs/jed-uppercut-green.png', 'frames': 3, 'out': 'lightAttack3', 'cell_h': 340},
     # the grasshopper wind-up (Dec 14 upload, the back special ↓← + B): fist cocked by the shoulder, the strum sweep, then the strum hit with
     # sparks at the bridge. Frame 1 is the standing reference (the tallest figure: the head, with the fist below it)
