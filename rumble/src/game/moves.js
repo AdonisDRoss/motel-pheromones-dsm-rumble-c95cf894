@@ -118,7 +118,9 @@ const PHIL_NOTE = { w: 26, h: 30, speed: 6.5, dmg: 3, kb: 2, life: 80, anim: "mu
 // Round 11: Unemployed (↓← X) throws a volley of coins across the screen (the coins branch of spawnProjectile). It is a projectile, so no melee box.
 export const PHIL_COINS = { dmg: 3, kb: 2, coins: { n: 5, gap: 5, w: 14, speed: 9, lift: 1, grav: 0.03, life: 90 } };
 const PHIL_MOVES = {
-  stand: { light: PHIL_JAB, heavy: makeMove("heavyAttack", 6, 4, 5, 10, 6, 60, 52, 12, 0.6), kick: makeMove("kick", 6, 4, 6, 9, 5.4, 56, 28, 30, 0.15), grab: GRAB },
+  // balance pass: Phil's heavy was the lightest heavy in the roster (10) and the fastest (15 frames). Now 15 damage over 29 frames,
+  // and his kick is 9 over 23 frames, so his damage per frame sits near the mid class (the light jab is left alone, it chains into the uppercut)
+  stand: { light: PHIL_JAB, heavy: makeMove("heavyAttack", 6, 4, 19, 15, 6, 60, 52, 12, 0.6), kick: makeMove("kick", 6, 4, 13, 9, 5.4, 56, 28, 30, 0.15), grab: GRAB },
   // Crouch + X: a low sweep on the sweep sheet (the same art as the dash kick).
   // Crouch + B: the Phildo Crusher. He headstomps up out of the crouch and spins across at them like a missile (vx, vy at the start).
   crouch: { light: makeMove("crouchLight", 4, 3, 5, 5, 3, 44, 26, 44, 0.3), heavy: { ...makeMove("phildoCrusher", 8, 10, 6, 13, 8, 70, 60, -10, 0.9), vx: 7.5, vy: -10.5 }, kick: makeMove("sweep", 7, 4, 12, 8, 4.5, 52, 18, 50, 0.1), grab: GRAB },
