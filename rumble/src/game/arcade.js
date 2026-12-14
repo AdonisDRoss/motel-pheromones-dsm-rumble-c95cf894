@@ -12,6 +12,12 @@ export const VENUES = [
   { id: "gym", name: "The Gym Ring", stage: "arena", x: 48, y: 41 },
   { id: "lmnop", name: "LMNOP (Clive)", stage: "lmnop", x: 13, y: 36 },
   { id: "coop", name: "Chicken Coop", stage: "coop", x: 92, y: 49 },
+  // Crestwood Studios is the Crestwood Baptist Church spot, 3717 Forest Avenue, on the east bank just south of the river
+  { id: "crestwood", name: "Crestwood Studios", stage: "crestwood", x: 57, y: 52 },
+  // the pawn shop is in the south-side blocks at lower left
+  { id: "pawn", name: "The Pawn Shop", stage: "pawn-shop", x: 26, y: 66 },
+  // the train on the rail line along the bottom of the map
+  { id: "train", name: "Downtown Train", stage: "train", x: 78, y: 92 },
 ];
 
 // the final fight: Halvorsen, on the Rider Way bridge. Beating him is what ends the run (the victory scene plays after it)
@@ -62,13 +68,5 @@ export function buildLadder(player) {
   return fights;
 }
 
-// venues drawn on the map but not in the ladder yet (their stages are still being built, so the ladder keeps cycling VENUES):
-// Crestwood Studios is the Crestwood Baptist Church spot, 3717 Forest Avenue, on the east bank just south of the river;
-// the pawn shop is in the south-side blocks at lower left
-export const MAP_ONLY_VENUES = [
-  { id: "crestwood", name: "Crestwood Studios", stage: "crestwood", x: 57, y: 52 },
-  { id: "pawn", name: "The Pawn Shop", stage: "pawn", x: 26, y: 66 },
-];
-
 // every venue the map draws, the bridge included
-export const MAP_VENUES = [...VENUES, ...MAP_ONLY_VENUES, BOSS_VENUE];
+export const MAP_VENUES = [...VENUES, BOSS_VENUE];
