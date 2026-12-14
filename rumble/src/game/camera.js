@@ -12,6 +12,10 @@ const PAD_Y = 130;
 
 const SMOOTH = 0.12;
 
+// a stage with a painting top (cameraTop) lets the view rise this far above it, so a high jump (Phil's jump attack's raised guitar)
+// stays on screen instead of being cut off at the top of the canvas. The sky above the painting is the stage's own dark fill.
+const CAMERA_HEADROOM = 110;
+
 export function tickCamera(cam, fighters) {
   // a fighter off the stage (Hew's finale) isn't framed until he's back in view
   const visible = fighters.filter((f) => !f.ko && !f.offstage);
@@ -49,7 +53,8 @@ export function focusCamera(cam, targetCx, targetCy, targetZoom, smooth = SMOOTH
   const halfH = STAGE_H / (2 * cam.zoom);
   const minCx = CAMERA_BOUNDS.minX + halfW;
   const maxCx = CAMERA_BOUNDS.maxX - halfW;
-  const minCy = CAMERA_BOUNDS.minY + halfH;
+  const headroom = CAMERA_BOUNDS.minY > 0 ? CAMERA_HEADROOM : 0;
+  const minCy = CAMERA_BOUNDS.minY - headroom + halfH;
   const maxCy = CAMERA_BOUNDS.maxY - halfH;
   cam.cx = Math.max(minCx, Math.min(maxCx, cam.cx));
   cam.cy = Math.max(minCy, Math.min(maxCy, cam.cy));
