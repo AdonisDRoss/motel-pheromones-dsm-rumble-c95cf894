@@ -47,6 +47,9 @@ export const RIVERBOAT_STAGE = {
   spawn: [220, 640],
   platforms: [{ x: 0, y: FLOOR_TOP, w: STAGE_W, h: 80, passThrough: false }],
   platformIndex: { floor: 0 },
+  // the hit box stands on the rail's base, and the art is drawn this far lower, so the fighters stand on the planks in front of
+  // the rail instead of on the rail's line (the same device the basement uses for its floor)
+  spriteDrop: 32,
   draw: drawBack,
   drawFront,
   // every fighter draws over the deck, so they stand in front of the rail while the wheel stays behind it
