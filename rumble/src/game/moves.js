@@ -235,11 +235,11 @@ const BINARY_SLOW_FRAMES = 300;
 
 // J.E.D.'s down-back specials. Grasshoppers (↓← + B): a volley of emery grasshoppers flies low across the screen (the grasshopper
 // projectile, drawn from its own sheet). Muddy Rails (↓← + X): he spits low at their feet (a low hit: the spit is out on frames 3 and 4,
-// which is the 12-tick active window; the puddle on frames 7 and 8 is baked into the sheet). Down-back + A stays empty until his Bottle Toss sheet is cut.
+// which is the 12-tick active window; the puddle on frames 7 and 8 is baked into the sheet). Down-back + A is the bottle toss (its wind-up sheet is jedBottleThrow).
 const JED_BACK_SPECIALS = {
   // Bottle toss (↓← + A): the bottle flies at head height. The cell is drawn centred on the hitbox and the bottle sits low in its cell,
-  // so yOff puts the hitbox 49 px above his top and drawW 40 scales the bottle to about 30 px tall. The wind-up uses the jab art until a throw is drawn
-  light: { ...makeMove("lightAttack", 8, 2, 18, 0, 0, 0, 0, 0, 0), proj: { anim: "bottleToss", speed: 8, dmg: 5, kb: 2, life: 90, w: 20, h: 20, yOff: -49, drawW: 40 } },
+  // so yOff puts the hitbox 49 px above his top and drawW 40 scales the bottle to about 30 px tall. The wind-up is jedBottleThrow (3 frames). The bottle leaves when startup ends, so startup 18 (frames 1 and 2 of the wind-up) puts the release on frame 3; the total stays 28 ticks
+  light: { ...makeMove("jedBottleThrow", 18, 2, 8, 0, 0, 0, 0, 0, 0), proj: { anim: "bottleToss", speed: 8, dmg: 5, kb: 2, life: 90, w: 20, h: 20, yOff: -49, drawW: 40 } },
   heavy: { ...makeMove("grasshopperShot", 8, 2, 18, 0, 0, 0, 0, 0, 0), proj: { anim: "grasshopper", speed: 7, dmg: 6, kb: 3, life: 120, w: 56, h: 30, yOff: 40, drawW: 60 } },
   kick: makeMove("muddyRails", 12, 12, 24, 4, 3, 46, 30, 40, 0.1),
 };
