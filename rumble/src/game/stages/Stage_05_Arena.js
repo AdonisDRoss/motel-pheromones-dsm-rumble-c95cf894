@@ -36,8 +36,8 @@ if (bgImg) {
 const PLATFORMS = [
   // the gym floor, full width
   { x: 0, y: FLOOR_TOP, w: ARENA_W, h: STAGE_H - FLOOR_TOP, passThrough: false },
-  // the ring canvas: fighters stand and fight on it; walking off the edge drops them to the floor
-  { x: RING_LEFT, y: RING_TOP, w: RING_RIGHT - RING_LEFT, h: 16, passThrough: false },
+  // the ring canvas: fighters stand and fight on it; walking off the edge drops them to the floor, and hold down to drop through it
+  { x: RING_LEFT, y: RING_TOP, w: RING_RIGHT - RING_LEFT, h: 16, passThrough: true },
 ];
 
 function draw(ctx) {

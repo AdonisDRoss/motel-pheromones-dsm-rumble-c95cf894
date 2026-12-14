@@ -46,10 +46,10 @@ if (bgImg) {
 const PLATFORMS = [
   // the basement floor, full width
   { x: 0, y: FLOOR_TOP, w: BASEMENT_W, h: STAGE_H - FLOOR_TOP, passThrough: false },
-  // the landing halfway up the stairs
-  { x: STAIR_LEFT, y: STAIR_Y, w: STAIR_W, h: 12, passThrough: false },
-  // the backyard deck: fighters can fight up here
-  { x: DECK_LEFT, y: DECK_TOP, w: BASEMENT_W - DECK_LEFT, h: 16, passThrough: false },
+  // the landing halfway up the stairs (pass-through: hold down to drop to the floor)
+  { x: STAIR_LEFT, y: STAIR_Y, w: STAIR_W, h: 12, passThrough: true },
+  // the backyard deck: fighters can fight up here (pass-through: hold down to drop to the floor)
+  { x: DECK_LEFT, y: DECK_TOP, w: BASEMENT_W - DECK_LEFT, h: 16, passThrough: true },
 ];
 
 // the DJ table: the crate stack and the wire basket in the painting (painting x 1668 to 1820, y 425 to 543). It is
