@@ -43,6 +43,6 @@ export const RIVERBOAT_STAGE = {
   platforms: [{ x: 0, y: FLOOR_TOP, w: STAGE_W, h: 80, passThrough: false }],
   platformIndex: { floor: 0 },
   draw,
-  // no riverboat track yet: this borrows the train's, to be swapped when the level has its own
-  music: "trainDowntown",
+  // J.E.D.'s level: "Hiho Silver" (music.js, riverboat)
+  music: "riverboat",
 };
