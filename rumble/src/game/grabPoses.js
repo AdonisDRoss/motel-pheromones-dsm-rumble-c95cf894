@@ -86,6 +86,22 @@ export const SLAM_SEQ = {
       { rot: -90, x: 0, y: -94 },
     ],
   },
+  // Phil, driver slam (B): hoisted flat over his guitar head, then driven down in front (the guitarStrike sheet)
+  "Phil:guitarStrike": {
+    impact: 3, land: 26, keys: [
+      { rot: -90, x: 0, y: -84 },
+      { rot: -90, x: 0, y: -96 },
+      { rot: -90, x: 4, y: -78 },
+    ],
+  },
+  // Phil, powerbomb (X): hooked at the waist, lifted, held upside down overhead, dropped flat in front (the bonfire sheet)
+  "Phil:bonfire": {
+    impact: 3, land: 30, keys: [
+      { rot: 0, x: 14, y: -40 },
+      { rot: -60, x: 6, y: -72 },
+      { rot: -90, x: 0, y: -92 },
+    ],
+  },
   // Halvorsen, jumping slam: held flat over the tablet at head height as he jumps up, then driven down in front
   Halvorsen: {
     impact: 3, land: 26, keys: [

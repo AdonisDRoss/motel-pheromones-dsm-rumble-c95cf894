@@ -201,6 +201,44 @@ Only these three still need art. Use the base look and row rules at the top of t
 
 > **Crouch attack** (`crouchLight`, 3 frames): Frames 1 to 3 in one row, matching the crouch idle. Frame 1 the full crouch, guitar across the thighs. Frame 2 a low guitar swing from the crouch, the guitar head swept low across the body. Frame 3 the swing finished, a small white impact spark at the end of the swing, still in the low crouch.
 
+## Round 6: slams, jump-ins and the missing states
+
+Wired this round with existing art (no new sheets): back special ↓← X = `coinPunch` (Unemployed); special ↓→ X = `guitarStrike`; jump-ins ↑ A = `uppercut`, ↑ B = `lightAttack2`, ↑ X = `jumpKick`; grab then B = driver slam (`guitarStrike` art); grab then X = powerbomb (`bonfire` art). The two slams use stand-in art until their own sheets below are drawn.
+
+Only Phil is in these frames: the victim is drawn by the slam pose table, so keep Phil alone.
+
+> **Powerbomb** (`slamPowerbomb`, 4 frames): Frames 1 to 4 in one row. Frame 1 squatted low, arms open as if hooking someone. Frame 2 standing up, arms lifting. Frame 3 arms straight up overhead, the guitar hanging on its strap behind him. Frame 4 bent forward, arms swinging down in front.
+
+> **Driver slam** (`slamDriver`, 3 frames): Frames 1 to 3 in one row. Frame 1 the guitar held overhead in both hands. Frame 2 the guitar at full height. Frame 3 the guitar driven down in front, knees bent.
+
+The ultimate (Arrows) is rebuilt to this spec, so these four replace the old 14-frame Arrows row:
+
+> **Lock-in** (`ultLock`, 2 frames): Frames 1 to 2 in one row. Frame 1 the back dash finishing, feet planted, a pink-red energy bow appearing in his left hand. Frame 2 standing locked in place, bow held level, guitar slung back on his shoulder.
+
+> **Aim** (`ultAim`, 3 frames): Frames 1 to 3 in one row, the same stance as lock-in, the pink-red energy bow raised. Frame 1 aiming low, bow angled toward the floor. Frame 2 aiming mid, bow level. Frame 3 aiming high, bow tilted up.
+
+> **Fire** (`ultFire`, 3 frames): Frames 1 to 3 in one row. Frame 1 the bow string drawn back, a pink-red glow along the bow. Frame 2 the arrow leaving, the bow snapped forward. Frame 3 recoil, bow lowered, the glow fading.
+
+> **Arrow** (`arrow`, 1 frame): A single pink-red energy arrow pointing right, a glowing shaft with a bright head and a faint white core, about 80 px long, on the green background. The engine rotates it to the aim, so draw it level.
+
+Missing states the engine asks for that have no sheet yet (each one shows the idle pose until drawn):
+
+> **Block** (`block`, 2 frames): Frames 1 to 2 in one row. Guitar held up across the chest like a shield, both arms braced, knees slightly bent. Frame 2 the same with a small shake.
+
+> **Run** (`run`, 4 frames): Frames 1 to 4 in one row. A run, body leaning forward, guitar bouncing on its strap, feet on one baseline.
+
+> **Rising** (`jumpStart`, 2 frames): Frames 1 to 2 in one row. Rising fast off the ground, knees tucked, guitar on its strap behind him.
+
+> **Dash kick** (`sweep`, 2 frames): Frames 1 to 2 in one row. Frame 1 leaning into a dash, one leg sweeping low. Frame 2 full extension, low and flat to the floor.
+
+> **Third jab** (`lightAttack3`, 3 frames): Frames 1 to 3 in one row. Frame 1 ready, guitar held by the neck. Frame 2 a quick jab out. Frame 3 full extension, a small white spark at the guitar head.
+
+> **Tag out** (`tagOut`, 2 frames): Frames 1 to 2 in one row. Phil jogs back toward the bench, guitar on the strap, looking back over his shoulder.
+
+> **Tag in** (`tagIn`, 2 frames): Frames 1 to 2 in one row. Phil runs in, guitar swinging on its strap, ending in a stance.
+
+Already in this file: down, knockdown, getUp, victory, taunt, tauntB, heavyAttack, hitHeavy (knockback), jumpAttack (air attack), guitar smash and turn around.
+
 ## Wiring later
 
-Phil is still locked on the select screen. The normals and specials are bound in `moves.js` (`PHIL_MOVES`, `PHIL_SPECIALS`). Not drawn yet: taunts, turn around, guitar smash, the ultimate (Arrows), and the down and knockdown rows.
+Phil is still locked on the select screen. The normals, specials, back special, jump-ins and slams are bound in `moves.js` (`PHIL_MOVES`, `PHIL_SPECIALS`, `BACK_SPECIALS`, `PHIL_JUMPINS`) and `fighter.js` (the carry menu). Not drawn yet: the sheets above, the old ultimate row (replaced by the four ultimate rows), and the down and knockdown rows.

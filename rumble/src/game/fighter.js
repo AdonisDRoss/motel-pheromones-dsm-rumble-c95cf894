@@ -49,6 +49,9 @@ const TOSSES = {
   // Zach's other two slams: A = bear hug body slam, X = waist lift backdrop
   slamBearHug: { anim: "slamBearHug", dmg: 16, vx: 3, vy: -13, stun: 40, heavy: true, cd: 30 },
   slamBackdrop: { anim: "slamBackdrop", dmg: 16, vx: 3, vy: -13, stun: 40, heavy: true, cd: 30 },
+  // Phil's two slams: B = driver slam (the guitar strike sheet), X = powerbomb (the bonfire sheet). ride: the slam frames play on any sheet
+  slamPhil: { anim: "guitarStrike", dmg: 16, vx: 3, vy: -13, stun: 40, heavy: true, cd: 30, ride: true },
+  slamPowerbomb: { anim: "bonfire", dmg: 18, vx: 3, vy: -13, stun: 44, heavy: true, cd: 34, ride: true },
   punt: { anim: "kick", dmg: 12, vx: 12.5, vy: -7, stun: 34, heavy: true },
   behind: { anim: "throw", dmg: 12, vx: 8.5, vy: -9, stun: 32, behind: true, heavy: true },
   auto: { anim: "throw", dmg: 10, vx: 8.5, vy: -9, stun: 32 },
@@ -311,7 +314,7 @@ export function updateFighter(f, input) {
     const seq = slamSeqFor(carrier.id, carrier.moveAnim);
     const k = Math.floor((f.slamT ?? 0) / 5);
     f.slamT = (f.slamT ?? 0) + 1;
-    if (k < seq.impact && !carrier.ko && String(carrier.moveAnim).startsWith("slam")) {
+    if (k < seq.impact && !carrier.ko && (String(carrier.moveAnim).startsWith("slam") || carrier.slamRide)) {
       placeHeld(f, carrier, seq.keys[Math.min(k, seq.keys.length - 1)]);
       return;
     }
@@ -349,6 +352,7 @@ export function updateFighter(f, input) {
         carrier.attackKind = "grab";
         carrier.move = GRAB_THROW;
         carrier.moveAnim = toss.anim;
+        carrier.slamRide = !!toss.ride;
         carrier.attackStartup = 0;
         carrier.attackActive = 0;
         // each fighter's own slam sheet runs longer than a quick toss
@@ -689,7 +693,8 @@ export function updateFighter(f, input) {
       //   A = quick shove, B = power slam, X = punt (kick them away), Y = toss behind you
       const zachSlams = f.id === "Zach";
       const pickBtn = input.lightPressed ? "light" : input.heavyPressed ? "heavy" : input.kickPressed ? "kick" : GRAB_EDGES.some((k) => input[k]) ? "grab" : null;
-      const pick = pickBtn === null ? null : { light: zachSlams ? "slamBearHug" : "shove", heavy: "slam", kick: zachSlams ? "slamBackdrop" : "punt", grab: "behind" }[pickBtn];
+      const philSlams = f.id === "Phil";
+      const pick = pickBtn === null ? null : { light: zachSlams ? "slamBearHug" : "shove", heavy: philSlams ? "slamPhil" : "slam", kick: zachSlams ? "slamBackdrop" : philSlams ? "slamPowerbomb" : "punt", grab: "behind" }[pickBtn];
       if (pick && f.carrying.carryTimer > 1) {
         // armed: the victim has COUNTER_WINDOW frames to press the same button and block the toss (carriedEscape)
         f.carrying.tossKind = pick;
