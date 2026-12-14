@@ -30,7 +30,17 @@ SOURCES = {
     'crouchExit': {'src': HERE + '/refs/jed-crouch-exit-green.png', 'frames': 2, 'out': 'crouchExit', 'ref': 1},
     'crouchLight': {'src': HERE + '/refs/jed-crouch-attack-green.png', 'frames': 3, 'out': 'crouchLight', 'stand': CROUCH_H},
     'dash': {'src': HERE + '/refs/jed-dash-green.png', 'frames': 6, 'out': 'dash'},
+    # the medium attack, heavy attack, guitar smash and air attack: each sheet is scaled so its reference frame's body is STAND
+    # px tall. The heavy and air sheets start with the guitar over the head, so their reference is a frame without it
+    # (heavy frame 2, the guitar coming down; air frame 2, the swing mid-air). The smash's reference is frame 4, the recovery.
+    'lightAttack2': {'src': HERE + '/refs/jed-medium-green.png', 'frames': 3, 'out': 'lightAttack2'},
+    'heavyAttack': {'src': HERE + '/refs/jed-heavy-green.png', 'frames': 3, 'out': 'heavyAttack', 'ref': 1},
+    'guitarSmash': {'src': HERE + '/refs/jed-smash-green.png', 'frames': 4, 'out': 'guitarSmash', 'ref': 3},
+    'jumpAttack': {'src': HERE + '/refs/jed-jump-attack-green.png', 'frames': 3, 'out': 'jumpAttack', 'ref': 1},
+    # the grasshopper swarm is a projectile, not a figure: it is cut at SWARM_W px wide and keeps its hop (see cut_projectile)
+    'grasshopper': {'src': HERE + '/refs/jed-grasshopper-green.png', 'frames': 4, 'out': 'grasshopper', 'projectile': True},
 }
+SWARM_W = 90     # the swarm is about 90 px wide in every frame (the grasshopper prompt)
 
 
 def key(rgb):
@@ -125,6 +135,36 @@ def _paste(sheet, im, ox, oy):
     sheet.alpha_composite(im2, (cx0, cy0))
 
 
+def cut_projectile(name):
+    # a projectile strip: every frame at one scale (the swarm is SWARM_W px wide at its widest), with the frames placed on a
+    # shared baseline, so the hop shows (a bottom-aligned cut would flatten the frames to one height)
+    cfg = SOURCES[name]
+    rgb = np.array(Image.open(cfg['src']).convert('RGB'))
+    keyed, fg = key(rgb)
+    figs, _ = clusters(fg, cfg['frames'])
+    if len(figs) != cfg['frames']:
+        raise SystemExit(f'{name}: found {len(figs)} figures, expected {cfg["frames"]}')
+    S = SWARM_W / max(f['x1'] - f['x0'] for f in figs)
+    lowest = max(f['y1'] for f in figs)
+    frames = []
+    for f in figs:
+        crop_rgb = keyed[f['y0']:f['y1'], f['x0']:f['x1']]
+        crop_a = (f['mask'][f['y0']:f['y1'], f['x0']:f['x1']] * 255).astype(np.uint8)
+        im = Image.fromarray(np.dstack([crop_rgb, crop_a]), 'RGBA').resize(
+            (max(1, round((f['x1'] - f['x0']) * S)), max(1, round((f['y1'] - f['y0']) * S))), Image.LANCZOS)
+        # the frame's lowest point sits this far above the baseline, as in the source
+        frames.append({'im': im, 'top': round((f['y0'] - lowest) * S) + BASE, 'x': round(f['x0'] * S)})
+    cell_w = int(np.ceil(max(fr['im'].width for fr in frames) + PAD * 2))
+    sheet = Image.new('RGBA', (cell_w * len(frames), CELL_H), (0, 0, 0, 0))
+    for i, fr in enumerate(frames):
+        ox = i * cell_w + (cell_w - fr['im'].width) // 2
+        oy = fr['top']
+        _paste(sheet, fr['im'], ox, oy)
+    out = f"{OUT_DIR}/{cfg['out']}.webp"
+    sheet.save(out, 'WEBP', lossless=True)
+    print(name, 'frames', len(frames), 'cell', cell_w, 'x', CELL_H, 'scale', round(S, 4), 'swarm widths', [fr['im'].width for fr in frames], '->', out)
+
+
 if __name__ == '__main__':
     for n in sys.argv[1:] or SOURCES:
-        cut(n)
+        cut_projectile(n) if SOURCES[n].get('projectile') else cut(n)
