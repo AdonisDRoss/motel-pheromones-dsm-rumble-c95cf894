@@ -111,6 +111,8 @@ const PHIL_JAB = { ...makeMove("lightAttack", 4, 4, 4, 5, 2.5, 46, 34, 18, 0.3),
 // Round 9: Phil's dash kick. Forward + X on the ground dashes and sweeps low on the sweep sheet (fighter.js dispatch).
 // Startup 12 so the leg reaches out (frame 2 of the sheet) on the first active frame; the hitbox is low, at the legs.
 export const PHIL_DASH_KICK = makeMove("sweep", 12, 4, 8, 8, 5, 62, 18, 52, 0.1);
+// Round 13: forward + heavy on the ground dashes and smashes the guitar down (the guitarSmash sheet, 4 frames x 4 ticks = 16 ticks)
+export const PHIL_DASH_SMASH = makeMove("guitarSmash", 6, 4, 6, 10, 6, 62, 56, 10, 0.3);
 // Round 11: Phil's air light (the old crouch art, "jumpLight") fires a music note from the hit. sideProj: it spawns beside the melee box (proj would turn the melee off).
 const PHIL_NOTE = { w: 26, h: 30, speed: 6.5, dmg: 3, kb: 2, life: 80, anim: "musicNote", yOff: 16, grav: 0 };
 // Round 11: Unemployed (↓← X) throws a volley of coins across the screen (the coins branch of spawnProjectile). It is a projectile, so no melee box.

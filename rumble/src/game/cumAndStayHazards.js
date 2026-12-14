@@ -2,7 +2,7 @@
 // the background prop: it holds on frame 0 (watching him fill the car), and on a drop plays frames 0 to 3 once. The fireball
 // leaves on frame 2, the cigarette falling, and rolls down the lot to the right, hitting any fighter in its path.
 import { applyHit } from "./fighter";
-import pumpArt from "../assets/stages/cum-and-stay-pump.webp";
+import pumpArt from "../assets/stages/cum-and-stay-guycar.webp";
 import fireArt from "../assets/stages/cum-and-stay-fireball.webp";
 import { markGround } from "./hazardZones";
 import { CUM_W } from "./stages/Stage_17_CumAndStay";
@@ -20,8 +20,8 @@ const pumpImg = load(pumpArt);
 const fireImg = load(fireArt);
 
 const FLOOR_Y = STAGE_H - 80;
-const PUMP_X = 0; // left edge of the pump strip: on the left edge of the screen
-const PUMP_BOTTOM = FLOOR_Y + 4; // the guy's feet sit on the floor line
+const PUMP_X = 392; // left edge of the guy-and-car sheet, between the painted pumps
+const PUMP_BOTTOM = 474; // the painted pump base: the guy and his car stand on it
 const PUMP_INTERVAL = 40 * 60; // 40 seconds at 60 ticks a second
 // the strip's timeline: [frame, ticks it holds]. The fireball leaves at the start of frame 2 (the cigarette falls).
 const PUMP_TIMELINE = [
@@ -32,6 +32,7 @@ const PUMP_TIMELINE = [
 ];
 const PUMP_LEN = PUMP_TIMELINE.reduce((n, [, t]) => n + t, 0);
 const FIRE_FRAME_AT = PUMP_TIMELINE[0][1] + PUMP_TIMELINE[1][1]; // tick 66: start of frame 2
+const FIRE_X = 354; // the first painted pump, centre: the fireball leaves its nozzle
 const FIRE_SPEED = 6;
 const FIRE_LIFE = 150;
 const FIRE_HALF = 28; // hit half-size, in px
@@ -57,8 +58,7 @@ function frameAt(t) {
 }
 
 function spawnFire(list) {
-  const fw = pumpImg && pumpImg.naturalWidth ? pumpImg.naturalWidth / 4 : 139;
-  list.push({ kind: "fire", stage: "cum", x: PUMP_X + fw * 0.5, y: FLOOR_Y - 34, vx: FIRE_SPEED, age: 0, life: FIRE_LIFE, hit: [] });
+  list.push({ kind: "fire", stage: "cum", x: FIRE_X, y: FLOOR_Y - 34, vx: FIRE_SPEED, age: 0, life: FIRE_LIFE, hit: [] });
 }
 
 function tickPump(hz, list) {
