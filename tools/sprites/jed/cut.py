@@ -1,0 +1,118 @@
+# J.E.D. strips: green-screen sheet -> game strip. Usage: python3 cut.py <name>   (names in SOURCES below)
+# Each source row is cut into frames (connected figures, with small effects such as sparks joined to the nearest figure).
+# Every strip uses one scale: frame 1 (a standing figure) is scaled to STAND px tall, feet on the baseline at BASE.
+# Output: rumble/src/assets/sprites/jed/<out>.webp, one cell per frame, CELL_H tall, the cell width printed for sheets.js.
+import sys
+import numpy as np
+from PIL import Image
+from scipy import ndimage as ndi
+
+HERE = __file__.rsplit('/', 1)[0]
+OUT_DIR = HERE + '/../../../rumble/src/assets/sprites/jed'
+STAND = 223      # standing figure height in the strip (matches the other 223 px fighters)
+CELL_H = 232
+BASE = 227       # feet line in the cell (Phil's idle sits its feet at 227)
+PAD = 6          # horizontal padding either side of each figure
+MIN_AREA = 30    # smallest component kept (after keying); small ones join a figure only if near it
+NEAR = 40        # a spark or small part joins the figure it is within this many px of
+
+SOURCES = {
+    'idle': {'src': HERE + '/refs/jed-idle-green.jpg', 'frames': 4, 'out': 'idle'},
+    'lightAttack': {'src': HERE + '/refs/jed-punch-green.jpg', 'frames': 6, 'out': 'lightAttack'},
+}
+
+
+def key(rgb):
+    a = rgb.astype(int)
+    r, g, b = a[..., 0], a[..., 1], a[..., 2]
+    fg = ~((g > r + 50) & (g > b + 50))
+    # despill: green-tinted edge pixels take the average of red and blue
+    spill = fg & (g > r + 12) & (g > b + 12)
+    out = rgb.copy().astype(np.float32)
+    out[..., 1] = np.where(spill, np.maximum(r, b) + 4, g)
+    return np.clip(out, 0, 255).astype(np.uint8), fg
+
+
+def clusters(fg, n):
+    # join the parts of each figure with a small dilation, then group boxes by horizontal overlap
+    joined = ndi.binary_dilation(fg, iterations=1)
+    lab, count = ndi.label(joined)
+    sizes = ndi.sum(fg, lab, range(1, count + 1))
+    boxes = []
+    for i, sl in enumerate(ndi.find_objects(lab)):
+        if sizes[i] >= MIN_AREA:
+            boxes.append((sl[1].start, sl[1].stop, sl[0].start, sl[0].stop, i + 1))
+    boxes.sort()
+    # the figures are the n widest-by-area boxes; any smaller box (a spark) joins the figure nearest in x
+    big = sorted(boxes, key=lambda bx: -sizes[bx[4] - 1])[:n]
+    big.sort()
+    groups = {bx[4]: [] for bx in big}
+    for bx in boxes:
+        if bx[4] in groups:
+            continue
+        # the nearest figure by gap between boxes; a part farther than NEAR px from every figure is dropped
+        gap = lambda g: max(0, max(g[0] - bx[1], bx[0] - g[1])) + max(0, max(g[2] - bx[3], bx[2] - g[3]))
+        nearest = min(big, key=gap)
+        if gap(nearest) <= NEAR:
+            groups[nearest[4]].append(bx[4])
+    result = []
+    for bx in big:
+        labels = [bx[4]] + groups[bx[4]]
+        m = np.isin(lab, labels) & fg
+        ys, xs = np.where(m)
+        result.append({'mask': m, 'x0': xs.min(), 'x1': xs.max() + 1, 'y0': ys.min(), 'y1': ys.max() + 1,
+                       'main': bx[4]})
+    return result, lab
+
+
+def feet_x(mask, y1):
+    # horizontal centre of the feet: the lowest 40 rows of the figure, weighted by pixels
+    sub = mask[max(y1 - 40, 0):y1]
+    xs = np.arange(mask.shape[1])[None, :]
+    w = sub.astype(np.float32)
+    return float((w * xs).sum() / max(w.sum(), 1))
+
+
+def cut(name):
+    cfg = SOURCES[name]
+    rgb = np.array(Image.open(cfg['src']).convert('RGB'))
+    keyed, fg = key(rgb)
+    figs, _ = clusters(fg, cfg['frames'])
+    if len(figs) != cfg['frames']:
+        raise SystemExit(f'{name}: found {len(figs)} figures, expected {cfg["frames"]}')
+    # one scale for the whole strip: frame 1's standing height
+    h1 = figs[0]['y1'] - figs[0]['y0']
+    S = STAND / h1
+    frames = []
+    for f in figs:
+        crop_rgb = keyed[f['y0']:f['y1'], f['x0']:f['x1']]
+        crop_a = (f['mask'][f['y0']:f['y1'], f['x0']:f['x1']] * 255).astype(np.uint8)
+        im = Image.fromarray(np.dstack([crop_rgb, crop_a]), 'RGBA')
+        w = max(1, round(im.width * S))
+        h = max(1, round(im.height * S))
+        im = im.resize((w, h), Image.LANCZOS)
+        fx = feet_x(f['mask'][f['y0']:f['y1'], f['x0']:f['x1']], f['y1'] - f['y0'])
+        frames.append({'im': im, 'fx': fx * S, 'bottom': h})
+    # the cell is wide enough for the widest frame, centred on the feet
+    half = max(max(fr['fx'], fr['im'].width - fr['fx']) for fr in frames)
+    cell_w = int(np.ceil(half * 2 + PAD * 2))
+    sheet = Image.new('RGBA', (cell_w * len(frames), CELL_H), (0, 0, 0, 0))
+    for i, fr in enumerate(frames):
+        ox = i * cell_w + int(round(cell_w / 2 - fr['fx']))
+        oy = BASE - fr['bottom']
+        sheet.alpha_composite(fr['im'], (ox, oy)) if ox >= 0 and oy >= 0 else _paste(sheet, fr['im'], ox, oy)
+    out = f"{OUT_DIR}/{cfg['out']}.webp"
+    sheet.save(out, 'WEBP', lossless=True)
+    print(name, 'frames', len(frames), 'cell', cell_w, 'x', CELL_H, 'scale', round(S, 4), 'h1', h1, '->', out)
+
+
+def _paste(sheet, im, ox, oy):
+    # a frame that would start left of or above the cell is cropped to fit
+    cx0, cy0 = max(ox, 0), max(oy, 0)
+    im2 = im.crop((cx0 - ox, cy0 - oy, im.width, im.height))
+    sheet.alpha_composite(im2, (cx0, cy0))
+
+
+if __name__ == '__main__':
+    for n in sys.argv[1:] or SOURCES:
+        cut(n)
