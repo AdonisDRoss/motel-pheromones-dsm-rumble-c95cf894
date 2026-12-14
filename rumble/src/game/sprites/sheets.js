@@ -620,6 +620,10 @@ import jedHeadstockBashImg from "../../assets/sprites/jed/jedHeadstockBash.webp"
 import jedAirKickImg from "../../assets/sprites/jed/jedAirKick.webp";
 import jedFeedbackImg from "../../assets/sprites/jed/feedback.webp";
 import jedBottleTossImg from "../../assets/sprites/jed/bottleToss.webp";
+import jedKickImg from "../../assets/sprites/jed/kick.webp";
+import jedCrouchKickImg from "../../assets/sprites/jed/jedCrouchKick.webp";
+import jedCrouchHeavyImg from "../../assets/sprites/jed/crouchHeavy.webp";
+import jedJumpKickImg from "../../assets/sprites/jed/jedJumpKick.webp";
 import jedLightAttack3Img from "../../assets/sprites/jed/lightAttack3.webp";
 import jedGrasshopperShotImg from "../../assets/sprites/jed/grasshopperShot.webp";
 import jedWalkImg from "../../assets/sprites/jed/walk.webp";
@@ -1301,6 +1305,10 @@ const JED_SHEETS = {
   jedAirKick: { url: jedAirKickImg, frames: 3, dur: 5, loop: false, w: 287, h: 232 }, // the air kick (kick in the air): the leg kicked out level mid-air, a spark at the boot, then the landing legs
   feedback: { url: jedFeedbackImg, frames: 4, dur: 4, loop: true, w: 132, h: 232 }, // the feedback wave projectile (→ → + K): the red and white sonic rings grow across the screen, a spark at the front. Not hooked to a move yet (the projectile hit, speed and stun are not built)
   bottleToss: { url: jedBottleTossImg, frames: 3, dur: 5, loop: true, w: 53, h: 232 }, // the bottle toss projectile (↓↙← + P): the beer bottle spins end over end with tan droplets. Not hooked to a move yet (the projectile hit, speed and stun are not built)
+  kick: { url: jedKickImg, frames: 3, dur: 5, loop: false, w: 320, h: 232 }, // the standing kick (X): a front kick from the stance, the leg snapping out, a spark at the boot
+  jedCrouchKick: { url: jedCrouchKickImg, frames: 3, dur: 5, loop: false, w: 187, h: 232 }, // the low kick (Crouch + X): from the crouch, the leg sweeps out low along the floor, a spark at the foot
+  crouchHeavy: { url: jedCrouchHeavyImg, frames: 3, dur: 5, loop: false, w: 235, h: 232 }, // the low chop (Crouch + B): from the crouch, the guitar swung down low, a spark and dust where it hits the floor
+  jedJumpKick: { url: jedJumpKickImg, frames: 3, dur: 5, loop: false, w: 311, h: 232 }, // the jump kick (Up + X): a jump-in from the stance, the leg kicked out in the air, landing legs
   lightAttack3: { url: jedLightAttack3Img, frames: 3, dur: 5, loop: false, w: 292, h: 340 }, // the uppercut (combo step 3): knees bent, fist driving up, a spark at full height (340 px cell for the raised fist)
   grasshopperShot: { url: jedGrasshopperShotImg, frames: 3, dur: 9, loop: false, w: 252, h: 232 }, // the Grasshoppers wind-up (↓← + B): fist cocked, the strum sweep, then the strum hit with sparks at the bridge (the swarm is the grasshopper sheet)
 };

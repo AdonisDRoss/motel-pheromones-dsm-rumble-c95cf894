@@ -85,6 +85,13 @@ SOURCES = {
     'feedback': {'src': HERE + '/refs/jed-feedback-green.jpg', 'frames': 4, 'out': 'feedback', 'projectile': True, 'proj_w': 120, 'strips': True},
     # the bottle toss (Dec 14 upload, ↓↙← + P): a spinning beer bottle with tan droplets, 40 px tall at its tallest
     'bottleToss': {'src': HERE + '/refs/jed-bottle-green.jpg', 'frames': 3, 'out': 'bottleToss', 'projectile': True, 'proj_h': 40},
+    # the Dec 14 kick batch. The standing kick (X) is a front kick from the stance: frame 1 is standing (the reference)
+    'kick': {'src': HERE + '/refs/jed-standingkick-green.jpg', 'frames': 3, 'out': 'kick'},
+    # the low kick (Crouch + X) and low chop (Crouch + B) are crouches, so frame 1 (the crouch) is scaled to the crouch height (CROUCH_H)
+    'jedCrouchKick': {'src': HERE + '/refs/jed-lowkick-green.jpg', 'frames': 3, 'out': 'jedCrouchKick', 'stand': CROUCH_H},
+    'crouchHeavy': {'src': HERE + '/refs/jed-lowchop-green.jpg', 'frames': 3, 'out': 'crouchHeavy', 'stand': CROUCH_H},
+    # the jump kick (Up + X): frame 1 is the standing jump-in, frames 2 and 3 are in the air (bottom-aligned, like the other air sheets)
+    'jedJumpKick': {'src': HERE + '/refs/jed-jumpkick-green.jpg', 'frames': 3, 'out': 'jedJumpKick'},
 }
 SWARM_W = 90     # the swarm is about 90 px wide in every frame (the grasshopper prompt)
 
