@@ -10,6 +10,7 @@ from scipy import ndimage as ndi
 HERE = __file__.rsplit('/', 1)[0]
 OUT_DIR = HERE + '/../../../rumble/src/assets/sprites/jed'
 STAND = 223      # standing figure height in the strip (matches the other 223 px fighters)
+CROUCH_H = 140   # crouch height in the strip: 63% of STAND (the crouch prompt asks for 60 to 65%)
 CELL_H = 232
 BASE = 227       # feet line in the cell (Phil's idle sits its feet at 227)
 PAD = 6          # horizontal padding either side of each figure
@@ -23,6 +24,12 @@ SOURCES = {
     'jumpAir': {'src': HERE + '/refs/jed-jump-green.jpg', 'frames': 3, 'out': 'jumpAir'},
     'hitLight': {'src': HERE + '/refs/jed-hurt-green.jpg', 'frames': 2, 'out': 'hitLight'},
     'crouchEnter': {'src': HERE + '/refs/jed-crouch-enter-green.jpg', 'frames': 2, 'out': 'crouchEnter'},
+    # the crouch idle and crouch attack images have no standing figure, so their reference frame is set to a crouch
+    # height of CROUCH_H (63% of the standing figure, inside the prompt's 60 to 65%)
+    'crouchIdle': {'src': HERE + '/refs/jed-crouch-idle-green.png', 'frames': 2, 'out': 'crouchIdle', 'stand': CROUCH_H},
+    'crouchExit': {'src': HERE + '/refs/jed-crouch-exit-green.png', 'frames': 2, 'out': 'crouchExit', 'ref': 1},
+    'crouchLight': {'src': HERE + '/refs/jed-crouch-attack-green.png', 'frames': 3, 'out': 'crouchLight', 'stand': CROUCH_H},
+    'dash': {'src': HERE + '/refs/jed-dash-green.png', 'frames': 6, 'out': 'dash'},
 }
 
 
@@ -84,9 +91,10 @@ def cut(name):
     figs, _ = clusters(fg, cfg['frames'])
     if len(figs) != cfg['frames']:
         raise SystemExit(f'{name}: found {len(figs)} figures, expected {cfg["frames"]}')
-    # one scale for the whole strip: frame 1's standing height
-    h1 = figs[0]['y1'] - figs[0]['y0']
-    S = STAND / h1
+    # one scale for the whole strip: the reference frame (frame 1 unless the source says otherwise) is set to 'stand' px
+    ref = cfg.get('ref', 0)
+    h1 = figs[ref]['y1'] - figs[ref]['y0']
+    S = cfg.get('stand', STAND) / h1
     frames = []
     for f in figs:
         crop_rgb = keyed[f['y0']:f['y1'], f['x0']:f['x1']]
