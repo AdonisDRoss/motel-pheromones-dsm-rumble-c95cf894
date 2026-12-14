@@ -165,7 +165,7 @@ J.E.D.'s projectiles. The low one is Grasshoppers: he strums and a swarm of emer
 
 ## J.E.D. level: the riverboat deck
 
-Stage id `riverboat` (not built yet). The level is J.E.D.'s home ground: a steamboat deck on the Des Moines River at night, with the stencilled arrows of his shirt on the cabin wall and punk flyers on a post.
+Stage id `riverboat` (built: `rumble/src/game/stages/Stage_18_Riverboat.js`, hazard in `riverboatHazards.js`). The level is J.E.D.'s home ground: a steamboat deck on the Des Moines River at night, with the stencilled arrows of his shirt on the cabin wall and punk flyers on a post.
 
 Built in three parts, in the same order as the train level: the city and the river first, then the boat (the stage), then the hazard assets. Each part is its own image, named like the train's files: `riverboat-bg.webp`, `riverboat-deck.webp`, `riverboat-paddle-wheel.webp` (6 frames) and `riverboat-splash.webp` (4 frames). Round 19 replaces the single painting from Round 17, which had the paddle wheel painted over the rail.
 
@@ -197,4 +197,4 @@ J.E.D. is still locked on the select screen. Unlock him once the sheets are wire
 
 Design, suggested (numbers are placeholders, to be tuned by feel): the wheel turns all the time and gives no warning. It sits at the right edge, half in the river, its hub above the rail. Its paddles sweep the deck in front of it. A paddle that touches a standing fighter hits them with knockback toward the middle of the deck. The splash plays under the paddles at the waterline.
 
-The stage file and the hazard code (`riverboatHazards.js`, like `trainHazards.js`) come after the three parts are in. The stage draws the river from part 1, so no separate wheel-free background is needed.
+Built: the stage file (`Stage_18_Riverboat.js`) and the hazard (`riverboatHazards.js`, like `trainHazards.js`). The stage draws the river from part 1, so no separate wheel-free background is needed. The hub (`WHEEL_X`, `WHEEL_Y`) and the waterline (`WATER_Y`) are set in the stage file; the timing and damage are at the top of `riverboatHazards.js`. The stage borrows the train's music until the level has its own track.

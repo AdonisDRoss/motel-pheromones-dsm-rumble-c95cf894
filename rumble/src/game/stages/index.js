@@ -11,8 +11,10 @@ import { PAWN_SHOP_STAGE } from "./Stage_12_PawnShop";
 import { SKYWALK_STAGE } from "./Stage_15_Skywalk";
 import { TRAIN_STAGE } from "./Stage_16_TrainDowntown";
 import { CUM_AND_STAY_STAGE } from "./Stage_17_CumAndStay";
+import { RIVERBOAT_STAGE } from "./Stage_18_Riverboat";
 import cumAndStayThumb from "../../assets/stages/cum-and-stay-thumb.jpg";
 import trainThumb from "../../assets/stages/train-thumb.jpg";
+import riverboatThumb from "../../assets/stages/riverboat-thumb.jpg";
 import indoorBarThumb from "../../assets/stages/indoor-bar-thumb.jpg";
 import pawnShopThumb from "../../assets/stages/pawn-shop-thumb.jpg";
 import skywalkThumb from "../../assets/stages/skywalk-thumb.jpg";
@@ -40,6 +42,7 @@ export const STAGES = [
   { ...PAWN_SHOP_STAGE, thumb: pawnShopThumb, blurb: "The pawn shop: Stan behind the sales counter, guitars and TVs on the walls. The fridge door swings out. Knock someone up into the ceiling and they break through the floor into the apartment above, where sludge drips from the beams." },
   { ...SKYWALK_STAGE, thumb: skywalkThumb, blurb: "Des Moines skywalk at dusk, the city lit up through the glass. Jackson's stage. Watch the vending machine and the sparking ceiling wire." },
   { ...TRAIN_STAGE, thumb: trainThumb, blurb: "On the roof of a train running through downtown Des Moines, over a river, from dusk into the night. Neon warning signs rise above the roof every few screens: don't jump as one comes up. Mind the gaps between the cars. A storm rolls in about a minute into each round." },
+  { ...RIVERBOAT_STAGE, thumb: riverboatThumb, blurb: "A steamboat deck on the Des Moines River at night, under the downtown skyline. The paddle wheel at the right edge never stops and gives no warning: stay off the deck in front of it, or a paddle will knock you toward the middle." },
 ];
 
 export function selectStage(id) {
