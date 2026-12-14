@@ -3,7 +3,7 @@
 // (same array/object), so existing imports keep working.
 import { STAGE_H, STAGE_W } from "../types";
 
-export const WORLD = { id: "leftys", w: STAGE_W, h: STAGE_H, spawnP1: 220, spawnP2: STAGE_W - 264, spawnFeet: STAGE_H - 80, music: "leftys", edgeDrop: false, spriteDrop: 0, respawn: null };
+export const WORLD = { id: "leftys", w: STAGE_W, h: STAGE_H, spawnP1: 220, spawnP2: STAGE_W - 264, spawnFeet: STAGE_H - 80, music: "leftys", edgeDrop: false, spriteDrop: 0, spriteScale: 1, respawn: null };
 
 export const PLATFORMS = [];
 
@@ -31,6 +31,8 @@ export function setStage(def) {
   WORLD.edgeDrop = !!def.edgeDrop;
   // how far the fighter art sits below its hit box (the basement's floor needs the art pushed down onto it)
   WORLD.spriteDrop = def.spriteDrop ?? 0;
+  // how much bigger the stage draws every fighter (the riverboat's are a little bigger); the hit boxes do not change
+  WORLD.spriteScale = def.spriteScale ?? 1;
   // where a fighter who fell off the stage comes back: the stage can pick the spot ({ x, feet }); null is the middle of the stage
   WORLD.respawn = def.respawn ?? null;
   PLATFORMS.length = 0;

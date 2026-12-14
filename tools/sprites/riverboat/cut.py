@@ -7,6 +7,12 @@
 #         frames 9 to 12 the puddle it leaves. Keyed, cut so the widest is 260 px on the stage, bottoms on one baseline.
 # wheel:  six paddle-wheel frames (the angled front view), keyed and cut around the wheel's centre, scaled so the wheel
 #         is 340 px across (paddle tips included) in a 364 px cell. The hub is the cell's centre.
+# door:   six frames of the kitchen door swinging open, on green. Frame 1 is shut and is the doorway's width (63 px); the cells
+#         are bottom-left anchored, so the hinge stays on the left and the bottom on the floor. The game uses frames 1 to 5.
+# spill:  the spilled tray, one frame, 230 px wide. Its bottom sits on the fighter lane.
+# walk:   the waiter's six-frame walk, on green. The standing figure is 118 px tall (about the fighters' size), the feet on the
+#         bottom row of each cell.
+# fall:   the waiter's six-frame fall and roll, scaled with the walk so the standing figure is the same 118 px.
 import sys
 import numpy as np
 from PIL import Image
@@ -143,7 +149,91 @@ def wheel():
     print('wheel cells', n, 'cell', WHEEL_CELL)
 
 
+DOOR_SRC = 'riverboat-door-green.jpg'        # 2576 by 644 (shrunk by the sender's app): six door frames
+DOOR_SHUT_W = 63                             # the doorway's width on the stage; frame 1 (shut) is scaled to it
+TRAY_SRC = 'riverboat-spill-green.jpg'       # one frame: the spilled tray and its food
+TRAY_W = 230                                 # the spill on the planks, 230 px wide
+WALK_SRC = 'riverboat-waiter-walk-green.png' # 4992 by 832: six walk frames
+FALL_SRC = 'riverboat-waiter-fall-green.jpg' # 2576 by 429 (shrunk by the sender's app): six fall frames
+WAITER_H = 118                               # the standing waiter, feet to the top of his head, on the stage
+
+
+def frames_of(name):
+    # each frame is a run of columns with art in it, separated by at least 12 clear columns, cut to its own box
+    keyed, fg = load_keyed(name)
+    xs = np.flatnonzero(fg.any(axis=0))
+    runs = []
+    start = prev = xs[0]
+    for x in xs[1:]:
+        if x - prev > 12:
+            runs.append((start, prev))
+            start = x
+        prev = x
+    runs.append((start, prev))
+    out = []
+    for x0, x1 in runs:
+        sub = fg[:, x0:x1 + 1]
+        ys = np.flatnonzero(sub.any(axis=1))
+        y0, y1 = ys[0], ys[-1]
+        out.append(rgba(keyed[y0:y1 + 1, x0:x1 + 1], sub[y0:y1 + 1]))
+    return out
+
+
+def scale_frames(frames, s):
+    return [f.resize((max(1, round(f.width * s)), max(1, round(f.height * s))), Image.LANCZOS) for f in frames]
+
+
+def door():
+    frames = frames_of(DOOR_SRC)
+    assert len(frames) == 6, len(frames)
+    s = DOOR_SHUT_W / frames[0].width
+    frames = scale_frames(frames, s)
+    cw = max(f.width for f in frames)
+    ch = max(f.height for f in frames)
+    sheet = Image.new('RGBA', (cw * 6, ch), (0, 0, 0, 0))
+    for i, f in enumerate(frames):
+        # bottom-left anchored: the hinge side at the cell's left edge, the bottom on the cell's bottom row
+        sheet.paste(f, (i * cw, ch - f.height))
+    sheet.save(OUT_DIR + 'riverboat-door.webp', 'WEBP', lossless=True)
+    print('door cells 6 cell', cw, 'x', ch, 'scale', round(s, 4), 'shut', frames[0].size)
+
+
+def tray():
+    frames = frames_of(TRAY_SRC)
+    assert len(frames) == 1, len(frames)
+    f = frames[0]
+    s = TRAY_W / f.width
+    f = scale_frames([f], s)[0]
+    f.save(OUT_DIR + 'riverboat-spill.webp', 'WEBP', lossless=True)
+    print('spill', f.size, 'scale', round(s, 4))
+
+
+def waiter_sheet(src, out, standing):
+    frames = frames_of(src)
+    assert len(frames) == 6, (src, len(frames))
+    s = WAITER_H / standing(frames)
+    frames = scale_frames(frames, s)
+    cw = max(f.width for f in frames) + 2
+    ch = max(f.height for f in frames) + 2
+    sheet = Image.new('RGBA', (cw * 6, ch), (0, 0, 0, 0))
+    for i, f in enumerate(frames):
+        # centred in its cell, the feet on the cell's bottom row
+        sheet.paste(f, (i * cw + (cw - f.width) // 2, ch - 1 - f.height))
+    sheet.save(OUT_DIR + out, 'WEBP', lossless=True)
+    print(out, 'cells 6 cell', cw, 'x', ch, 'scale', round(s, 4))
+
+
+def walk():
+    # the walk's standing figure is the median frame height (the arm and tray change a few frames' box)
+    waiter_sheet(WALK_SRC, 'riverboat-waiter-walk.webp', lambda fr: float(np.median([f.height for f in fr])))
+
+
+def fall():
+    # frame 1 is standing, the same height as the walk, so the fall is scaled by the same figure height
+    waiter_sheet(FALL_SRC, 'riverboat-waiter-fall.webp', lambda fr: fr[0].height)
+
+
 if __name__ == '__main__':
-    steps = {'bg': background, 'deck': deck, 'splash': splash, 'wheel': wheel}
+    steps = {'bg': background, 'deck': deck, 'splash': splash, 'wheel': wheel, 'door': door, 'spill': tray, 'walk': walk, 'fall': fall}
     for name in sys.argv[1:] or steps:
         steps[name]()

@@ -1631,7 +1631,8 @@ export function drawFighter(ctx, f) {
   const frame = getSpriteFrame(f);
   let dy = f.y;
   if (frame) {
-    const drawH = (f.h + 28) * 1.22 * Math.max(1, frame.sh / 128) * (BODY_SCALE[f.id] ?? 1) * frame.scale * (f.shrink ?? 1);
+    // the stage can draw every fighter bigger (the riverboat's are a little bigger); the hit boxes do not change
+    const drawH = (f.h + 28) * 1.22 * Math.max(1, frame.sh / 128) * (BODY_SCALE[f.id] ?? 1) * frame.scale * (f.shrink ?? 1) * (WORLD.spriteScale ?? 1);
     f.drawnH = drawH; // the height this frame was drawn at (tests check the size holds through a special)
     const drawW = drawH * (frame.sw / frame.sh);
     const drawX = f.x + f.w / 2 - drawW / 2;

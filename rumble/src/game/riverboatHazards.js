@@ -8,6 +8,11 @@
 import { applyHit, rectsOverlap } from "./fighter";
 import wheelArt from "../assets/stages/riverboat-paddle-wheel.webp";
 import splashArt from "../assets/stages/riverboat-splash.webp";
+import doorArt from "../assets/stages/riverboat-door.webp";
+import spillArt from "../assets/stages/riverboat-spill.webp";
+import waiterWalkArt from "../assets/stages/riverboat-waiter-walk.webp";
+import waiterFallArt from "../assets/stages/riverboat-waiter-fall.webp";
+import { STAGE_W } from "./types";
 import { markGround } from "./hazardZones";
 import { DOOR_LEFT, DOOR_RIGHT, DOOR_TOP, DOOR_X, FLOOR_TOP, LANE_Y, WATER_Y, WHEEL_X, WHEEL_Y } from "./stages/riverboatLayout";
 
@@ -21,6 +26,10 @@ const load = (src) => {
 };
 const wheelImg = load(wheelArt);
 const splashImg = load(splashArt);
+const doorImg = load(doorArt);
+const spillImg = load(spillArt);
+const waiterWalkImg = load(waiterWalkArt);
+const waiterFallImg = load(waiterFallArt);
 
 const PADDLES = 6;
 const WHEEL_R = 170; // the paddle tips reach this far from the hub: the wheel is 340 px across
@@ -54,10 +63,14 @@ const PUDDLE_X = WHEEL_X - WHEEL_R - SPLASH_GAP + SPLASH_PAD - 132;
 const WAITER_W = 44; // his box: 44 by 72, feet on the floor
 const WAITER_H = 72;
 const WAITER_SPEED = 1.3; // px a tick: about 78 px a second
-const WAITER_EXIT_X = 1060; // past the right edge: he is off the stage
+const WAITER_EXIT_X = STAGE_W + 80; // past the right edge by more than his width, so he is fully off the stage
 const WAITER_AWAY = 600; // ten seconds before the next one comes out of the door
 const WAITER_STUMBLE = 40; // ticks he stumbles after a bump; the tray falls in the first 20
 const WAITER_DROP = 10; // he stands this far below the fighter lane, a bit nearer the viewer
+const WAITER_LAND = 18; // the tray lands this many ticks into the stumble, when he hits the planks: the spill starts then
+const WAITER_WALK_TICKS = 8; // each walk frame shows this many ticks
+const FALL_TICKS = [6, 12, 18, 26, 33]; // the fall art's frames change at these ticks of the stumble
+const DOOR_FRAMES_OPEN = 5; // the door art's frames 1 to 5 swing it from shut to open; frame 6 is the swing back, not used
 const SPILL_W = 110; // the spill's width on the planks
 const SPILL_LIFE = 480; // eight seconds, fading over the last one
 const SPILL_FADE = 60;
@@ -157,6 +170,11 @@ function tickWaiter(hz, list, fighters) {
   }
   if (hz.state === "stumble") {
     hz.timer--;
+    // the tray lands on the planks when he does: that is when the spill starts
+    if (!hz.dropped && WAITER_STUMBLE - hz.timer >= WAITER_LAND) {
+      hz.dropped = true;
+      list.push({ kind: "spill", stage: "riverboat", x: hz.x, age: 0 });
+    }
     if (hz.timer <= 0) {
       hz.state = "exit";
     }
@@ -167,12 +185,13 @@ function tickWaiter(hz, list, fighters) {
       if (f.onGround && !f.ko && rectsOverlap(hz.x - WAITER_W / 2, FLOOR_TOP - WAITER_H, WAITER_W, WAITER_H, f.x, f.y, f.w, f.h)) {
         hz.state = "stumble";
         hz.timer = WAITER_STUMBLE;
-        list.push({ kind: "spill", stage: "riverboat", x: hz.x, age: 0 });
+        hz.dropped = false;
         return;
       }
     }
   }
   hz.x += WAITER_SPEED;
+  hz.anim = (hz.anim ?? 0) + 1; // the walk cycle's clock
   if (hz.x > WAITER_EXIT_X) {
     hz.state = "away";
     hz.timer = WAITER_AWAY;
@@ -316,6 +335,12 @@ function drawSpill(ctx, hz) {
   const alpha = hz.age > SPILL_LIFE - SPILL_FADE ? (SPILL_LIFE - hz.age) / SPILL_FADE : 1;
   ctx.save();
   ctx.globalAlpha = alpha;
+  if (spillImg && spillImg.complete && spillImg.naturalWidth) {
+    // the cut tray: centred on the spill's x, its bottom on the fighter lane
+    ctx.drawImage(spillImg, hz.x - spillImg.naturalWidth / 2, LANE_Y - spillImg.naturalHeight);
+    ctx.restore();
+    return;
+  }
   // placeholder art, drawn in code until the spill is cut (PROMPTS.md): a pale puddle with a few bits of food
   ctx.fillStyle = "rgba(255,236,190,0.8)";
   ctx.beginPath();
@@ -329,6 +354,21 @@ function drawSpill(ctx, hz) {
   ctx.restore();
 }
 
+// which cut waiter frame to show: the walk cycle while he walks out, the fall while he stumbles. Null until the art has loaded.
+function waiterArt(hz) {
+  if (hz.state === "stumble") {
+    if (!waiterFallImg || !waiterFallImg.complete || !waiterFallImg.naturalWidth) {
+      return null;
+    }
+    const elapsed = WAITER_STUMBLE - hz.timer;
+    return { img: waiterFallImg, frame: FALL_TICKS.filter((t) => elapsed >= t).length, cw: waiterFallImg.naturalWidth / 6, ch: waiterFallImg.naturalHeight };
+  }
+  if (!waiterWalkImg || !waiterWalkImg.complete || !waiterWalkImg.naturalWidth) {
+    return null;
+  }
+  return { img: waiterWalkImg, frame: Math.floor((hz.anim ?? 0) / WAITER_WALK_TICKS) % 6, cw: waiterWalkImg.naturalWidth / 6, ch: waiterWalkImg.naturalHeight };
+}
+
 // placeholder art, drawn in code until the waiter is cut (PROMPTS.md): a white-shirted waiter with a black vest, the tray up
 // on his hand while he walks, falling to the planks over the first twenty ticks of a stumble, then gone
 function drawWaiter(ctx, hz) {
@@ -337,6 +377,12 @@ function drawWaiter(ctx, hz) {
   }
   const x = hz.x;
   const feet = LANE_Y + WAITER_DROP;
+  const art = waiterArt(hz);
+  if (art) {
+    // the cut frame, centred on his x with its feet on his line on the lane
+    ctx.drawImage(art.img, art.frame * art.cw, 0, art.cw, art.ch, x - art.cw / 2, feet - art.ch, art.cw, art.ch);
+    return;
+  }
   const walking = hz.state === "walk" || hz.state === "exit";
   const swing = walking ? Math.sin(hz.x * 0.3) * 5 : 0;
   ctx.fillStyle = "#1e1e28";
@@ -367,6 +413,14 @@ function drawDoor(ctx, p) {
   // the room behind the doorway, so the opening is never see-through to the deck art's old open door
   ctx.fillStyle = "#2a1a10";
   ctx.fillRect(DOOR_LEFT, DOOR_TOP, w, h);
+  // the cut door: frames 1 to 5 swing it from shut to open, its bottom on the floor
+  if (doorImg && doorImg.complete && doorImg.naturalWidth) {
+    const cw = doorImg.naturalWidth / 6;
+    const ch = doorImg.naturalHeight;
+    const frame = Math.round(Math.max(0, Math.min(1, p)) * (DOOR_FRAMES_OPEN - 1));
+    ctx.drawImage(doorImg, frame * cw, 0, cw, ch, DOOR_LEFT, FLOOR_TOP - ch, cw, ch);
+    return;
+  }
   // the panel swings on the left hinge: its width shrinks as it turns toward the viewer
   const open = Math.max(0, Math.min(1, p));
   const pw = Math.max(4, w * Math.cos(open * DOOR_SWING));
