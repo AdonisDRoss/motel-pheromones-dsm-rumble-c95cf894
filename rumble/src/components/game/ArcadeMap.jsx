@@ -2,6 +2,24 @@ import { useEffect, useState } from "react";
 import { MAP_VENUES, VENUES } from "../../game/arcade";
 import { PORTRAIT_ART } from "../../game/sprites/manifest";
 import mapArt from "../../assets/stages/arcade-map.jpg";
+import skywalkIcon from "../../assets/venues/skywalk.webp";
+import cumIcon from "../../assets/venues/cum-and-stay.webp";
+import houseIcon from "../../assets/venues/house-party.webp";
+import dojoIcon from "../../assets/venues/dojo.webp";
+import barIcon from "../../assets/venues/lefty-inside.webp";
+import churchIcon from "../../assets/venues/crestwood-outside.webp";
+import alleyIcon from "../../assets/venues/lefty-alley.webp";
+
+// venue icons, by venue id. A venue without one keeps its dot.
+const VENUE_ICONS = {
+  skywalk: skywalkIcon,
+  cum: cumIcon,
+  basement: houseIcon,
+  dojo: dojoIcon,
+  bar: barIcon,
+  "crestwood-outside": churchIcon,
+  alley: alleyIcon,
+};
 
 // The arcade map: the player's trail across Des Moines, one venue per fight.
 // Each venue holds the next opponent's face square, waiting. The player's face square travels to that venue, and FIGHT
@@ -110,9 +128,14 @@ export function ArcadeMap({ player, ladder, index, status, onFight, onQuit }) {
 
         {MAP_VENUES.map((v) => {
           const here = v.id === venueNow.id;
+          const icon = VENUE_ICONS[v.id];
           return (
             <div key={v.id} className="absolute -translate-x-1/2 -translate-y-1/2 text-center" style={{ left: `${v.x}%`, top: `${v.y}%` }}>
-              <div className={`mx-auto w-4 h-4 rounded-full border-2 ${here ? "bg-hot-pink border-paper animate-pulse" : "bg-ink border-paper/60"}`} />
+              {icon ? (
+                <img src={icon} alt="" draggable={false} className={`mx-auto w-10 h-10 rounded border-2 object-cover ${here ? "border-hot-pink animate-pulse" : "border-paper/70"}`} />
+              ) : (
+                <div className={`mx-auto w-4 h-4 rounded-full border-2 ${here ? "bg-hot-pink border-paper animate-pulse" : "bg-ink border-paper/60"}`} />
+              )}
               <div className={`font-display text-[11px] sm:text-xs whitespace-nowrap px-1 ${here ? "text-electric-yellow" : "text-paper/70"}`}>{v.name}</div>
             </div>
           );
