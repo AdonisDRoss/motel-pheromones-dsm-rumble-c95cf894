@@ -189,6 +189,18 @@ The crouch art so far is not low enough: the figure stands about as tall as idle
 
 > **Crouch attack** (`crouchLight`, 3 frames): Frames 1 to 3 in one row: a low guitar attack from the crouch. Frame 1 the full crouch, guitar held across the thighs. Frame 2 the guitar swung low across in front of him, still crouched. Frame 3 full extension in the crouch, arms straight, a small white impact spark at the guitar. The head stays low in every frame.
 
+## Round 5: the last three crouch sheets
+
+Done: the jab (`lightAttack`, 3 frames), the uppercut (`uppercut`, 4 frames) and the low crouch idle (`crouchIdle`, 2 frames). The crouch idle is the reference for the three sheets still to redraw: the same low crouch, hips at knee height, the head the same small size as idle.
+
+Only these three still need art. Use the base look and row rules at the top of this file.
+
+> **Crouch enter** (`crouchEnter`, 2 frames): Frames 1 to 2 in one row, matching the crouch idle. Frame 1 a half squat, hips about halfway down, the guitar still held at the chest. Frame 2 the full low crouch exactly as the crouch idle: hips at knee height, guitar across the thighs, the head at the same low height.
+
+> **Crouch exit** (`crouchExit`, 2 frames): Frames 1 to 2 in one row, matching the crouch idle. Frame 1 the full crouch pushing up, hips rising to a half squat, guitar still across the thighs. Frame 2 back to standing, the guitar swinging back to the chest.
+
+> **Crouch attack** (`crouchLight`, 3 frames): Frames 1 to 3 in one row, matching the crouch idle. Frame 1 the full crouch, guitar across the thighs. Frame 2 a low guitar swing from the crouch, the guitar head swept low across the body. Frame 3 the swing finished, a small white impact spark at the end of the swing, still in the low crouch.
+
 ## Wiring later
 
-Phil is still locked on the select screen. The engine needs sheets for every row above. The `down` and `knockdown` rows are not in the template and are suggested. New moves (`backDash`, `guitarSmash`, `turn`, `philDozer`, `unemployed`, `bonfire`, `arrows`) need entries in `moves.js` and `sheets.js` before they show in game.
+Phil is still locked on the select screen. The normals and specials are bound in `moves.js` (`PHIL_MOVES`, `PHIL_SPECIALS`). Not drawn yet: taunts, turn around, guitar smash, the ultimate (Arrows), and the down and knockdown rows.

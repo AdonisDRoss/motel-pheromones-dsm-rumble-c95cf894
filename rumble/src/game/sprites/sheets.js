@@ -603,6 +603,8 @@ import philCrouchLightImg from "../../assets/sprites/phil/crouchLight.webp";
 import philDashImg from "../../assets/sprites/phil/dash.webp";
 import philBackDashImg from "../../assets/sprites/phil/backDash.webp";
 import philLightAttackImg from "../../assets/sprites/phil/lightAttack.webp";
+import philCoinPunchImg from "../../assets/sprites/phil/coinPunch.webp";
+import philUppercutImg from "../../assets/sprites/phil/uppercut.webp";
 import philGuitarStrikeImg from "../../assets/sprites/phil/guitarStrike.webp";
 import philLightAttack2Img from "../../assets/sprites/phil/lightAttack2.webp";
 import philJumpLandImg from "../../assets/sprites/phil/jumpLand.webp";
@@ -1132,7 +1134,9 @@ const PHIL_SHEETS = {
   crouchLight: { url: philCrouchLightImg, frames: 3, dur: 4, loop: false, w: 299, h: 272 },
   dash: { url: philDashImg, frames: 6, dur: 4, loop: false, w: 170, h: 232 },
   backDash: { url: philBackDashImg, frames: 6, dur: 4, loop: false, w: 148, h: 232 },
-  lightAttack: { url: philLightAttackImg, frames: 7, dur: 4, loop: false, w: 211, h: 232 }, // jab (replaces the guitar strike)
+  lightAttack: { url: philLightAttackImg, frames: 3, dur: 4, loop: false, w: 208, h: 232 }, // jab (3 frames), then the uppercut
+  uppercut: { url: philUppercutImg, frames: 4, dur: 4, loop: false, w: 161, h: 269 }, // the second hit of the jab combo
+  coinPunch: { url: philCoinPunchImg, frames: 7, dur: 4, loop: false, w: 211, h: 232 }, // round 4's 7-frame coin punch, not wired to a move yet
   guitarStrike: { url: philGuitarStrikeImg, frames: 3, dur: 4, loop: false, w: 225, h: 307 },
   lightAttack2: { url: philLightAttack2Img, frames: 3, dur: 5, loop: false, w: 258, h: 264 },
   kick: { url: philKickImg, frames: 4, dur: 4, loop: false, w: 267, h: 232 }, // back kick, ground
