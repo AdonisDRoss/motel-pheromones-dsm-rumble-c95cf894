@@ -121,6 +121,12 @@ Standing figure about 222 px tall in a 232 px row. Each section gives the engine
 
 *Wiring later:* each bolt is a separate projectile, not part of the figure. Until this sheet is cut, `drawSouthernBolt` in `projectiles.js` draws a placeholder bolt. The bolt's hitbox is 56 by 44.
 
+### Psycho Driver, → → + B (`psychoDriver`, 5 frames, **new**)
+
+> Frames 1 to 5 in one row: J.E.D.'s psycho driver, a flying dive forward. Frame 1 a low crouch, the knees bent and the body coiled, the guitar swung back behind his shoulder on its strap. Frame 2 he launches forward, the body low and flat, the head and shoulder leading, the arms pulled in. Frame 3 mid-dive, the body almost horizontal and head first, the Les Paul swinging out to the side. Frame 4 the dive at its hardest, the head and shoulder driving through at the opponent's height, a small white impact spark at the front of the head. Frame 5 the landing, feet skidding, the body still low, the guitar across the chest.
+
+*Wiring later:* the dive is frames 2 to 4 (its hitbox is live from tick 6 to 15). The spark is the impact on frame 4. Until this sheet is cut, the dive plays his jump-swing pose (`jumpAttack`, via `ANIM_FALLBACK` in `moves.js`). The input is → → + B, the forward-forward slot that Feedback uses for K. Crouch + B stays the low chop.
+
 ### Spinning backhand (`spinningBackhand`, 6 frames, **new**, suggested input ↓↘→ + K)
 
 > Frames 1 to 6 in one row: J.E.D.'s spinning backhand. Frame 1 a wind-up, body turned away from the opponent, the right arm drawn back across the chest, the guitar on its strap behind him. Frame 2 the spin starting, hips turning, the right arm starting to swing out. Frame 3 mid-spin, his back half turned to the camera, the right arm out flat at head height with the back of the hand leading. Frame 4 completing the spin, the arm sweeping through at chest height, a small white impact spark on the back of the hand. Frame 5 landed after the spin, arm extended, feet planted. Frame 6 recovering to a stance. The guitar stays on its strap in every frame.
