@@ -623,6 +623,9 @@ import philBlockImg from "../../assets/sprites/phil/block.webp";
 import philRunImg from "../../assets/sprites/phil/run.webp";
 import philJumpStartImg from "../../assets/sprites/phil/jumpStart.webp";
 import philSweepImg from "../../assets/sprites/phil/sweep.webp";
+import philTagOutImg from "../../assets/sprites/phil/tagOut.webp";
+import philLightAttack3Img from "../../assets/sprites/phil/lightAttack3.webp";
+import philVictoryImg from "../../assets/sprites/phil/victory.webp";
 import buddyBlockImg from "../../assets/sprites/buddy/block.webp";
 import buddyCrouchImg from "../../assets/sprites/buddy/crouch.webp";
 import buddyCrouchEnterImg from "../../assets/sprites/buddy/crouchEnter.webp";
@@ -1167,6 +1170,12 @@ const PHIL_SHEETS = {
   run: { url: philRunImg, frames: 4, dur: 4, loop: true, w: 329, h: 232 },
   jumpStart: { url: philJumpStartImg, frames: 2, dur: 6, loop: false, w: 180, h: 243 },
   sweep: { url: philSweepImg, frames: 2, dur: 4, loop: false, w: 313, h: 232 },
+  // Round 9: tagOut (the jog back to the bench, 2 frames, looping while the tag runs), tagIn = the dash sheet (as asked),
+  // lightAttack3 (the third jab, 3 frames; a third light press asks for it), victory (4 frames, kneeling, arms up; sized to the jab's scale).
+  tagOut: { url: philTagOutImg, frames: 2, dur: 6, loop: true, w: 215, h: 232 },
+  tagIn: { url: philDashImg, frames: 6, dur: 4, loop: false, w: 170, h: 232 },
+  lightAttack3: { url: philLightAttack3Img, frames: 3, dur: 4, loop: false, w: 207, h: 232 },
+  victory: { url: philVictoryImg, frames: 4, dur: 8, loop: false, w: 184, h: 232 },
 };
 
 let spritesInstalled = false;

@@ -34,7 +34,7 @@ import factionLM from "../../assets/factions/lmnop.jpg";
 export const CARD_ART = { JT: jtCard, Donny: donnyCard, Hew: hewCard, Jackson: jacksonCard, Greg: gregCard, Johnny: johnnyCard, Dummy: dummyCard, Zach: zachCard, Phil: philCard, "J.E.D.": jedCard, Trent: trentCard, Sam: samCard, "Buddy Harley": buddyCard, Bird: birdCard, Amber: amberCard, "Stan Lee": stanCard, Halvorsen: halvorsenCard };
 
 // square face crops from the cards, drawn next to the health bars
-export const PORTRAIT_ART = { JT: jtFace, Donny: donnyFace, Hew: hewFace, Jackson: jacksonFace, Greg: gregFace, Johnny: johnnyFace, Amber: amberFace, "Stan Lee": stanFace, Bird: birdFace, Dummy: dummyFace, Zach: zachFace, "Buddy Harley": buddyFace, Halvorsen: halvorsenFace };
+export const PORTRAIT_ART = { Phil: philCard, JT: jtFace,Donny: donnyFace, Hew: hewFace, Jackson: jacksonFace, Greg: gregFace, Johnny: johnnyFace, Amber: amberFace, "Stan Lee": stanFace, Bird: birdFace, Dummy: dummyFace, Zach: zachFace, "Buddy Harley": buddyFace, Halvorsen: halvorsenFace };
 
 export const FIGHTER_ANIMS = { JT: {}, Donny: {}, Hew: {}, Jackson: {}, Greg: {}, Johnny: {}, Bird: {}, Amber: {}, "Stan Lee": {}, Zach: {} };
 
