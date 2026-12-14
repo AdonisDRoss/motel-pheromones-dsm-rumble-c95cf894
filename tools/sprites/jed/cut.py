@@ -79,6 +79,12 @@ SOURCES = {
     # the grasshopper wind-up (Dec 14 upload, the back special ↓← + B): fist cocked by the shoulder, the strum sweep, then the strum hit with
     # sparks at the bridge. Frame 1 is the standing reference (the tallest figure: the head, with the fist below it)
     'grasshopperShot': {'src': HERE + '/refs/jed-grasshopper-windup-green.png', 'frames': 3, 'out': 'grasshopperShot'},
+    # the air kick (Dec 14 upload): a flying leg kick in the air, so every frame sits on the shared baseline like the other air sheets
+    'jedAirKick': {'src': HERE + '/refs/jed-airkick-green.jpg', 'frames': 3, 'out': 'jedAirKick'},
+    # the feedback wave (Dec 14 upload, ↓ + K style projectile, input → → + K): a red and white sonic ring fan that grows, 120 px wide at its widest
+    'feedback': {'src': HERE + '/refs/jed-feedback-green.jpg', 'frames': 4, 'out': 'feedback', 'projectile': True, 'proj_w': 120, 'strips': True},
+    # the bottle toss (Dec 14 upload, ↓↙← + P): a spinning beer bottle with tan droplets, 40 px tall at its tallest
+    'bottleToss': {'src': HERE + '/refs/jed-bottle-green.jpg', 'frames': 3, 'out': 'bottleToss', 'projectile': True, 'proj_h': 40},
 }
 SWARM_W = 90     # the swarm is about 90 px wide in every frame (the grasshopper prompt)
 
@@ -189,16 +195,38 @@ def _paste(sheet, im, ox, oy):
     sheet.alpha_composite(im2, (cx0, cy0))
 
 
+def strip_figs(fg, n):
+    # one figure per equal vertical strip of the sheet, for a sheet whose frames sit one per quarter. The ring arcs break into many
+    # pieces when keyed, so the components cannot be counted: small pieces are dropped, then each strip's pixels are its frame
+    lab, count = ndi.label(ndi.binary_dilation(fg, iterations=1))
+    sizes = ndi.sum(fg, lab, range(1, count + 1))
+    keep = np.isin(lab, np.where(sizes >= MIN_AREA)[0] + 1) & fg
+    W = fg.shape[1]
+    figs = []
+    for i in range(n):
+        x0, x1 = i * W // n, (i + 1) * W // n
+        m = np.zeros_like(keep)
+        m[:, x0:x1] = keep[:, x0:x1]
+        ys, xs = np.where(m)
+        figs.append({'mask': m, 'x0': xs.min(), 'x1': xs.max() + 1, 'y0': ys.min(), 'y1': ys.max() + 1})
+    return figs
+
+
 def cut_projectile(name):
     # a projectile strip: every frame at one scale (the swarm is SWARM_W px wide at its widest), with the frames placed on a
     # shared baseline, so the hop shows (a bottom-aligned cut would flatten the frames to one height)
     cfg = SOURCES[name]
     rgb = np.array(Image.open(cfg['src']).convert('RGB'))
     keyed, fg = key(rgb)
-    figs, _ = clusters(fg, cfg['frames'])
+    figs = strip_figs(fg, cfg['frames']) if cfg.get('strips') else clusters(fg, cfg['frames'])[0]
     if len(figs) != cfg['frames']:
         raise SystemExit(f'{name}: found {len(figs)} figures, expected {cfg["frames"]}')
-    S = SWARM_W / max(f['x1'] - f['x0'] for f in figs)
+    # a projectile is scaled to 'proj_h' px tall at its tallest (the bottle), or to 'proj_w' px wide at its widest (the feedback ring),
+    # and defaults to the swarm's width (the grasshoppers)
+    if 'proj_h' in cfg:
+        S = cfg['proj_h'] / max(f['y1'] - f['y0'] for f in figs)
+    else:
+        S = cfg.get('proj_w', SWARM_W) / max(f['x1'] - f['x0'] for f in figs)
     lowest = max(f['y1'] for f in figs)
     frames = []
     for f in figs:
