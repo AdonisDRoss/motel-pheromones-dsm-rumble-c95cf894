@@ -122,8 +122,35 @@ function getDef(f, key) {
   return (k ? set[k] : null) ?? set.idle ?? null;
 }
 
+// stand-to-crouch and crouch-to-stand: crouchEnter plays once as he drops, crouchExit once as he rises.
+// Only a fighter who has the sheet gets it (getDef would fall back to idle, a standing pose);
+// everyone else goes straight to crouchIdle as before. Holds are tracked by the playing sheet.
+const lastDesired = new WeakMap();
+const STANDING_ANIMS = ["idle", "walk", "run"];
+
+function crouchTransition(f, desired) {
+  if (f.pose) {
+    return desired;
+  }
+  const set = FIGHTER_ANIMS[f.id];
+  const cur = states.get(f);
+  const prev = lastDesired.get(f);
+  lastDesired.set(f, desired);
+  if (desired === "crouchIdle") {
+    // dropping from standing into the crouch (not after a crouch attack, which ends in crouch)
+    const dropping = STANDING_ANIMS.includes(prev) || cur?.key === "crouchEnter" && !cur.done;
+    return dropping && set?.crouchEnter ? "crouchEnter" : desired;
+  }
+  // rising out of the crouch into a standing pose; a hit or attack during the crouch keeps its own sheet
+  const rising = prev === "crouchIdle" || cur?.key === "crouchExit" && !cur.done;
+  if (rising && STANDING_ANIMS.includes(desired) && set?.crouchExit) {
+    return "crouchExit";
+  }
+  return desired;
+}
+
 export function tickAnimator(f) {
-  const desired = pickAnim(f);
+  const desired = crouchTransition(f, pickAnim(f));
   let s = states.get(f);
   const def = getDef(f, desired) ?? getDef(f, "idle");
   if (!def) {
