@@ -87,7 +87,7 @@ export function ArcadeMap({ player, ladder, index, status, onFight, onQuit }) {
   const banner = {
     win: `VICTORY. Next stop: ${venueNow.name}`,
     lose: "GAME OVER. Try the same fight again",
-    clear: `ARCADE CLEAR. ${player} beat the whole roster`,
+    clear: `ARCADE CLEAR. ${player} beat the ladder`,
   }[status];
 
   return (

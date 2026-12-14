@@ -1,4 +1,4 @@
-// Arcade (single-player) ladder: pick a fighter, then beat every other fighter in roster order.
+// Arcade (single-player) ladder: pick a fighter, beat ARCADE_FIGHTS of the others in that fighter's own order, then the boss.
 // Each fight happens at the next venue on the map, cycling through the venues.
 import { BUILTIN_FIGHTERS, LOCKED_FIGHTERS } from "../components/game/CharacterSelect";
 import { BOSS_FIGHTERS } from "./bosses";
@@ -19,10 +19,40 @@ export const VENUES = [
 export const BOSS_OPPONENT = "Halvorsen";
 export const BOSS_VENUE = { id: "bridge", name: "Rider Way Bridge", stage: "bridge", x: 67, y: 70 };
 
-// every playable fighter except the player's own, in roster order; each fight takes the next venue. The boss comes last.
+// regular fights before the boss
+export const ARCADE_FIGHTS = 10;
+
+// the playable roster: no locked fighters, no bosses (bosses only come at the end, below)
+const LADDER_POOL = BUILTIN_FIGHTERS.filter((id) => !LOCKED_FIGHTERS.has(id) && !BOSS_FIGHTERS.includes(id));
+
+// small seeded random number source (mulberry32), so the same name always gives the same numbers
+function seededRandom(seed) {
+  let s = 0;
+  for (const ch of seed) s = (Math.imul(s, 31) + ch.charCodeAt(0)) | 0;
+  return () => {
+    s = (s + 0x6d2b79f5) | 0;
+    let t = Math.imul(s ^ (s >>> 15), 1 | s);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+// a Fisher-Yates shuffle seeded by the player's name: each fighter gets its own order, and it is the same every run
+function orderFor(player, pool) {
+  const rand = seededRandom(player);
+  const order = [...pool];
+  for (let i = order.length - 1; i > 0; i--) {
+    const j = Math.floor(rand() * (i + 1));
+    [order[i], order[j]] = [order[j], order[i]];
+  }
+  return order;
+}
+
+// the player's path: ARCADE_FIGHTS fights against other playable fighters in that player's order, each at the next venue,
+// then the boss. Every playable fighter is on at least one other fighter's path (checked when these orders were set).
 export function buildLadder(player) {
-  // bosses are not regular ladder fights: they only come at the end (below)
-  const fights = BUILTIN_FIGHTERS.filter((id) => id !== player && !LOCKED_FIGHTERS.has(id) && !BOSS_FIGHTERS.includes(id)).map((opponent, i) => ({
+  const pool = LADDER_POOL.filter((id) => id !== player);
+  const fights = orderFor(player, pool).slice(0, ARCADE_FIGHTS).map((opponent, i) => ({
     opponent,
     venue: VENUES[i % VENUES.length],
   }));
