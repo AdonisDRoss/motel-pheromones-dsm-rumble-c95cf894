@@ -49,16 +49,16 @@ const cups = loadImage(crowdCups);
 let smokersCut = null;
 
 // Traffic: a jeep or a Tesla drives by on the road below the curb every so often. It is scenery only (no hits), drawn under the
-// fighters. Each strip holds the car's frames side by side (the Jeep's cut-off fourth frame is left out), drawn at 0.7 of its size.
-const CAR_SCALE = 0.7;
+// fighters. Each strip holds the car's frames side by side (the Jeep's cut-off fourth frame is left out). Each car is scaled to player
+// height: the Jeep about as tall as a fighter, the Tesla a little shorter, as a sedan is.
 const CAR_GROUND_Y = 566; // the wheels sit on this line, on the road
 const CAR_SPEED = 0.27; // px per ms (about 4.5 px a tick)
 const CAR_GAP_MIN = 9000; // ms between cars
 const CAR_GAP_RANGE = 6000;
 const CAR_FRAME_MS = 70;
 const CAR_MODELS = [
-  { left: loadImage(carJeepLeft), right: loadImage(carJeepRight), n: 3 },
-  { left: loadImage(carTeslaLeft), right: loadImage(carTeslaRight), n: 4 },
+  { left: loadImage(carJeepLeft), right: loadImage(carJeepRight), n: 3, scale: 1.3 },
+  { left: loadImage(carTeslaLeft), right: loadImage(carTeslaRight), n: 4, scale: 1.25 },
 ];
 const traffic = { nextAt: null, cars: [] };
 
@@ -72,8 +72,8 @@ function drawTraffic(ctx, now) {
     traffic.cars.push({ model, dir, t0: now });
     traffic.nextAt = now + CAR_GAP_MIN + Math.random() * CAR_GAP_RANGE;
   }
-  // a car is gone once it has travelled past the far side (the widest car is under 200 px at this scale)
-  const lifeMs = (STAGE_W + 200) / CAR_SPEED;
+  // a car is gone once it has travelled past the far side (the widest car is under 320 px at this scale)
+  const lifeMs = (STAGE_W + 320) / CAR_SPEED;
   traffic.cars = traffic.cars.filter((c) => now - c.t0 < lifeMs);
   for (const c of traffic.cars) {
     const side = c.dir > 0 ? c.model.right : c.model.left;
@@ -82,8 +82,8 @@ function drawTraffic(ctx, now) {
     }
     const cw = side.img.naturalWidth / c.model.n;
     const ch = side.img.naturalHeight;
-    const dw = cw * CAR_SCALE;
-    const dh = ch * CAR_SCALE;
+    const dw = cw * c.model.scale;
+    const dh = ch * c.model.scale;
     const travel = (now - c.t0) * CAR_SPEED;
     const x = c.dir > 0 ? -dw + travel : STAGE_W - travel;
     const frame = Math.floor((now - c.t0) / CAR_FRAME_MS) % c.model.n;
