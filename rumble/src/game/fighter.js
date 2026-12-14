@@ -693,7 +693,8 @@ export function updateFighter(f, input) {
         emitJump();
       }
     }
-    if (f.downHold === 16 && f.onGround) {
+    // hold down this many frames on a pass-through platform to drop through it
+    if (f.downHold === 10 && f.onGround) {
       f.dropThrough = 12;
     }
     const free = f.attackCooldown === 0 && f.attackActive === 0 && f.tauntTimer === 0;
