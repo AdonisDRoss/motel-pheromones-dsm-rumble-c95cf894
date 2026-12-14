@@ -86,8 +86,8 @@ export const SLAM_SEQ = {
       { rot: -90, x: 0, y: -94 },
     ],
   },
-  // Phil, driver slam (B): hoisted flat over his guitar head, then driven down in front (the guitarStrike sheet)
-  "Phil:guitarStrike": {
+  // Phil, driver slam (B): hoisted flat over his guitar head, then driven down in front (the slamDriver sheet)
+  "Phil:slamDriver": {
     impact: 3, land: 26, keys: [
       { rot: -90, x: 0, y: -84 },
       { rot: -90, x: 0, y: -96 },

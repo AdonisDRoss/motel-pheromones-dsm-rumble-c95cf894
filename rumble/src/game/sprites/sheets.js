@@ -613,6 +613,11 @@ import philGuitarStrikeImg from "../../assets/sprites/phil/guitarStrike.webp";
 import philLightAttack2Img from "../../assets/sprites/phil/lightAttack2.webp";
 import philJumpLandImg from "../../assets/sprites/phil/jumpLand.webp";
 import philPhildoCrusherImg from "../../assets/sprites/phil/phildoCrusher.webp";
+import philHeavyAttackImg from "../../assets/sprites/phil/heavyAttack.webp";
+import philKnockdownImg from "../../assets/sprites/phil/knockdown.webp";
+import philSlamDriverImg from "../../assets/sprites/phil/slamDriver.webp";
+import philTurnImg from "../../assets/sprites/phil/turn.webp";
+import philStrumImg from "../../assets/sprites/phil/strum.webp";
 import philBonfireImg from "../../assets/sprites/phil/bonfire.webp";
 import philBurningLogImg from "../../assets/sprites/phil/burningLog.webp";
 import philBonfireFireImg from "../../assets/sprites/phil/bonfireFire.webp";
@@ -1201,8 +1206,16 @@ const PHIL_SHEETS = {
   slamPowerbomb: { url: philSlamPowerbombImg, frames: 4, dur: 6, loop: false, w: 153, h: 232 },
   carry: { url: philSlamPowerbombImg, frames: 4, dur: 6, loop: true, w: 153, h: 232 },
   grab: { url: philSlamPowerbombImg, frames: 4, dur: 6, loop: false, w: 153, h: 232 },
-  // Round 11: jumpLight = the old crouch sheet (the crouchIdle art, reused) for Phil's air light, which fires music notes (moves.js PHIL_NOTE).
-  jumpLight: { url: philCrouchIdleImg, frames: 2, dur: 3, loop: true, w: 170, h: 232 }, // dur 3: the two poses flick fast, a strum-like flutter (a real strum needs arm frames)
+  // Round 12: jumpLight = the strum sheet (3 frames, arm moving), Phil's air light, which fires music notes (moves.js PHIL_NOTE). The old crouchIdle art is still in the folder, unused.
+  jumpLight: { url: philStrumImg, frames: 3, dur: 3, loop: true, w: 190, h: 241 },
+  // Round 12: heavyAttack = the overhead smash to the floor (3 frames, dust at impact). Phil's ground heavy (moves.js).
+  heavyAttack: { url: philHeavyAttackImg, frames: 3, dur: 5, loop: false, w: 296, h: 289 },
+  // Round 12: knockdown = falls back, then lies flat. Shown while airborne after a launch with floorTimer (animator.js).
+  knockdown: { url: philKnockdownImg, frames: 2, dur: 6, loop: false, w: 321, h: 286 },
+  // Round 12: slamDriver = the driver slam (carry B): hoisted over the head, then driven down in front. Replaces guitarStrike for slamPhil only.
+  slamDriver: { url: philSlamDriverImg, frames: 3, dur: 4, loop: false, w: 199, h: 387 },
+  // Round 12: turn = a turn-around (4 frames, last frame back view). Not triggered yet; the engine has no turn state.
+  turn: { url: philTurnImg, frames: 4, dur: 6, loop: true, w: 184, h: 237 },
   // Round 11: coinThrow = frames 3 to 6 of the Unemployed sheet (coinPunch), the coin spray. The coins fly as projectiles (moves.js PHIL_COINS).
   coinThrow: { url: philCoinThrowImg, frames: 4, dur: 4, loop: false, w: 211, h: 232 },
 };

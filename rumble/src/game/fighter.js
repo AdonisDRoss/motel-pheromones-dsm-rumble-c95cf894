@@ -52,7 +52,7 @@ const TOSSES = {
   slamBearHug: { anim: "slamBearHug", dmg: 16, vx: 3, vy: -13, stun: 40, heavy: true, cd: 30 },
   slamBackdrop: { anim: "slamBackdrop", dmg: 16, vx: 3, vy: -13, stun: 40, heavy: true, cd: 30 },
   // Phil's two slams: B = driver slam (the guitar strike sheet), X = powerbomb (the bonfire sheet). ride: the slam frames play on any sheet
-  slamPhil: { anim: "guitarStrike", dmg: 16, vx: 3, vy: -13, stun: 40, heavy: true, cd: 30, ride: true },
+  slamPhil: { anim: "slamDriver", dmg: 16, vx: 3, vy: -13, stun: 40, heavy: true, cd: 30, ride: true },
   slamPowerbomb: { anim: "bonfire", dmg: 18, vx: 3, vy: -13, stun: 44, heavy: true, cd: 34, ride: true },
   punt: { anim: "kick", dmg: 12, vx: 12.5, vy: -7, stun: 34, heavy: true },
   behind: { anim: "throw", dmg: 12, vx: 8.5, vy: -9, stun: 32, behind: true, heavy: true },

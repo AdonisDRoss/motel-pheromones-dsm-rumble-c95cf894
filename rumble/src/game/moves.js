@@ -116,7 +116,7 @@ const PHIL_NOTE = { w: 26, h: 30, speed: 6.5, dmg: 3, kb: 2, life: 80, anim: "mu
 // Round 11: Unemployed (↓← X) throws a volley of coins across the screen (the coins branch of spawnProjectile). It is a projectile, so no melee box.
 export const PHIL_COINS = { dmg: 3, kb: 2, coins: { n: 5, gap: 5, w: 14, speed: 9, lift: 1, grav: 0.03, life: 90 } };
 const PHIL_MOVES = {
-  stand: { light: PHIL_JAB, heavy: makeMove("lightAttack2", 6, 4, 5, 10, 6, 60, 52, 12, 0.6), kick: makeMove("kick", 6, 4, 6, 9, 5.4, 56, 28, 30, 0.15), grab: GRAB },
+  stand: { light: PHIL_JAB, heavy: makeMove("heavyAttack", 6, 4, 5, 10, 6, 60, 52, 12, 0.6), kick: makeMove("kick", 6, 4, 6, 9, 5.4, 56, 28, 30, 0.15), grab: GRAB },
   // Crouch + B: the Phildo Crusher. He headstomps up out of the crouch and spins across at them like a missile (vx, vy at the start).
   crouch: { light: makeMove("crouchLight", 4, 3, 5, 5, 3, 44, 26, 44, 0.3), heavy: { ...makeMove("phildoCrusher", 8, 10, 6, 13, 8, 70, 60, -10, 0.9), vx: 7.5, vy: -10.5 }, kick: makeMove("kick", 7, 4, 12, 8, 4.5, 52, 18, 50, 0.1), grab: GRAB },
   air: { light: { ...makeMove("jumpLight", 3, 6, 6, 6, 3.8, 44, 40, 14, 0.3), sideProj: PHIL_NOTE }, heavy: makeMove("jumpAttack", 7, 6, 8, 13, 7, 60, 46, 10, 0.2), kick: makeMove("jumpKick", 5, 6, 6, 9, 5.4, 54, 30, 34, 0.1), grab: GRAB },
