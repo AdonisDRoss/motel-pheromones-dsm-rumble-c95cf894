@@ -119,6 +119,9 @@ const ULT_WALK_IN = 0.5;
 const HEAL_FRAMES = HEAL_HOLD + 5;
 // a hurt CPU heals only with this much room (px centre to centre); closer than that it backs off first
 const HEAL_SPACE = 120;
+// Buddy's satellite laser is armed after his hijack (satellite.js). A CPU with it armed backs off until it has this much room
+// (centre to centre) unless it is cornered, then fires; the column falls where you stand at the press
+const LASER_ROOM = 200;
 
 const DEFAULT_STYLE = {
   range: 100, patience: 16, block: 0.4, antiAir: 0.35, punish: 0.6, aggro: 0.5,
@@ -628,6 +631,8 @@ function tickAiPlan(brain, selfTeam, enemyTeam, into) {
   const away = dx >= 0 ? "left" : "right";
   // the red third of its health bar
   const hurt = me.hp <= me.maxHp * HURT_FRAC;
+  // the satellite laser is armed (charges left): the CPU fires it rather than waiting (see the laser branch below)
+  const laserArmed = (me.laser?.charges ?? 0) > 0;
   // the boss reads the fight (see the notes above habitShare)
   const smart = !!diff.smart;
 
@@ -708,7 +713,7 @@ function tickAiPlan(brain, selfTeam, enemyTeam, into) {
   }
 
   if (brain.plan.length === 0) {
-    if (brain.wait > 0) {
+    if (brain.wait > 0 && !laserArmed) {
       brain.wait--;
       // drift toward its preferred spacing while thinking. A hurt CPU with a full groove keeps the room it backed into for the heal.
       const keepingRoom = hurt && me.meterFull;
@@ -728,7 +733,10 @@ function tickAiPlan(brain, selfTeam, enemyTeam, into) {
     }
     const ultRange = me.id === "JT" ? JT_ULT_RANGE : ULT_RANGE;
     const cornered = (away === "left" && me.x <= 4) || (away === "right" && me.x + me.w >= WORLD.w - 4);
-    if (hurt && me.meterFull) {
+    if (laserArmed) {
+      // the laser is armed: make room first, then fire it (the ultimate button fires a shot while it is armed, fighter.js)
+      choice = adx < LASER_ROOM && !cornered ? "backOff" : "ultimate";
+    } else if (hurt && me.meterFull) {
       // hurt with a full groove: heal before anything else. It backs off until it has the room, then holds the ultimate button
       // (a hit cancels the hold, see fighter.js). Backed into a corner with the foe in range, it spends the groove instead.
       if (cornered && adx < ultRange) {
@@ -765,7 +773,7 @@ function tickAiPlan(brain, selfTeam, enemyTeam, into) {
       choice = cornered ? "wait" : "backOff";
     }
     // don't spam the exact same plan back to back
-    if (choice === brain.lastPlan && choice !== "walkIn" && choice !== "heal" && !(hurt && choice === "backOff") && Math.random() < 0.6) {
+    if (choice === brain.lastPlan && choice !== "walkIn" && choice !== "heal" && !(hurt && choice === "backOff") && !laserArmed && Math.random() < 0.6) {
       choice = adx < 70 ? "backOff" : "wait";
     }
     brain.lastPlan = choice;
