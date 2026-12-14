@@ -102,7 +102,11 @@ BUDDY_MOVES.stand.kick = { ...makeMove("kickCombo", 6, 3, 3, 4, 5, 56, 44, 14, 0
 
 // Phil (the guitar bruiser): his normals and specials, on his own sheets (sheets.js). Positions are stand, crouch and air.
 // Jab (A, stand): a three-frame jab that always runs into the uppercut, the second hit of the combo (like Buddy's jab into cross).
-const PHIL_UPPERCUT = makeMove("uppercut", 4, 4, 8, 9, 6.5, 50, 70, -6, 1.1);
+// The juggle: the uppercut launches them up (launch, as Greg's juggle does), then two punches come on their own. It is a
+// fixed juggle (juggleFixed, like Buddy's kick and Hew's punch): the foe stays open for the punches, so they land, and
+// presses add no more. juggleStep is the punch it plays.
+const PHIL_JUGGLE_PUNCH = { ...makeMove("lightAttack", 3, 4, 6, 5, 3, 52, 40, 12, 0.3), launch: 7, juggle: true };
+const PHIL_UPPERCUT = { ...makeMove("uppercut", 4, 4, 8, 9, 6.5, 50, 70, -6, 1.1), launch: 10, juggleStart: true, juggleAuto: 2, juggleFixed: true, juggleStep: PHIL_JUGGLE_PUNCH };
 const PHIL_JAB = { ...makeMove("lightAttack", 4, 4, 4, 5, 2.5, 46, 34, 18, 0.3), chain: [PHIL_UPPERCUT] };
 const PHIL_MOVES = {
   stand: { light: PHIL_JAB, heavy: makeMove("lightAttack2", 6, 4, 5, 10, 6, 60, 52, 12, 0.6), kick: makeMove("kick", 6, 4, 6, 9, 5.4, 56, 28, 30, 0.15), grab: GRAB },
@@ -349,7 +353,7 @@ export const BUDDY_LASER_SHOT = { ...LASER_PRESS, chain: [LASER_FIRE] };
 
 // ultimates that throw a projectile instead of a plain melee box; everyone else uses ULTIMATE
 // the name shown when an ultimate starts (fighter.js sets f.ultBanner; GameCanvas draws it, whether it hits, is blocked or misses)
-export const ULTIMATE_NAMES = { Halvorsen: "Final Notice", Zach: "Ego Drain", Bird: "Open Mic", "Stan Lee": "Rolling Ruin", Donny: "Rock It Fuel", JT: "Holy Light", Johnny: "Rampage", Greg: "Spray and Pray", Amber: "Best in Show", Jackson: "Echo Pedal", Hew: "Sold-Out Tour", Dummy: "Crash Test", "Buddy Harley": "Satellite Hijack" };
+export const ULTIMATE_NAMES = { Halvorsen: "Final Notice", Zach: "Ego Drain", Bird: "Open Mic", "Stan Lee": "Rolling Ruin", Donny: "Rock It Fuel", JT: "Holy Light", Johnny: "Rampage", Greg: "Spray and Pray", Amber: "Best in Show", Jackson: "Echo Pedal", Hew: "Sold-Out Tour", Dummy: "Crash Test", "Buddy Harley": "Satellite Hijack", Phil: "Arrow Retreat" };
 
 export const ULTIMATE_BY_FIGHTER = { Zach: ZACH_ULTIMATE, Bird: BIRD_ULTIMATE, Dummy: DUMMY_ULTIMATE,"Stan Lee": STAN_ULTIMATE,Donny: DONNY_ULTIMATE, Johnny: JOHNNY_ULTIMATE, Greg: GREG_ULTIMATE, Amber: AMBER_ULTIMATE, Jackson: JACKSON_ULTIMATE, Hew: HEW_ULTIMATE, "Buddy Harley": BUDDY_ULTIMATE };
 

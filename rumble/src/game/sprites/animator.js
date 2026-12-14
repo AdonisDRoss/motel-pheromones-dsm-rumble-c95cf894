@@ -3,6 +3,7 @@ import { getKeyedSprite, loadKeyedSprite } from "./loader";
 import { FIGHTER_ANIMS } from "./manifest";
 import { WALK_MAX } from "../types";
 import { hasProjectile } from "../projectiles";
+import { arrowUltAnim } from "../arrowUlt";
 
 const states = /* @__PURE__ */ new WeakMap();
 
@@ -41,6 +42,10 @@ function pickAnim(f) {
   }
   if (f.hitstun > 0) {
     return f.hitstun > 14 ? "hitHeavy" : "hitLight";
+  }
+  // Phil's Arrow Retreat (arrowUlt.js): back dash, bow lock-in, aim and fire
+  if (f.arrowUlt) {
+    return arrowUltAnim(f);
   }
   if (f.tauntTimer > 0) {
     return f.grooveActive > 0 ? "tauntB" : "taunt";
@@ -172,6 +177,10 @@ export function getSpriteFrame(f) {
   let img = getKeyedSprite(def.url);
   let frame = s.frame;
   let key = s.key;
+  // the aim sheet shows the frame the player is aiming with (0 low, 1 mid, 2 high), not the playhead
+  if (f.arrowUlt?.phase === "aim" && key === "ultAim") {
+    frame = f.arrowUlt.aim;
+  }
   if (!img || img.width === 0) {
     const idleDef = getDef(f, "idle");
     if (!idleDef) {

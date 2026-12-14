@@ -605,6 +605,10 @@ import philBackDashImg from "../../assets/sprites/phil/backDash.webp";
 import philLightAttackImg from "../../assets/sprites/phil/lightAttack.webp";
 import philCoinPunchImg from "../../assets/sprites/phil/coinPunch.webp";
 import philUppercutImg from "../../assets/sprites/phil/uppercut.webp";
+import philUltLockImg from "../../assets/sprites/phil/ultLock.webp";
+import philUltAimImg from "../../assets/sprites/phil/ultAim.webp";
+import philUltFireImg from "../../assets/sprites/phil/ultFire.webp";
+import philArrowImg from "../../assets/sprites/phil/arrow.webp";
 import philGuitarStrikeImg from "../../assets/sprites/phil/guitarStrike.webp";
 import philLightAttack2Img from "../../assets/sprites/phil/lightAttack2.webp";
 import philJumpLandImg from "../../assets/sprites/phil/jumpLand.webp";
@@ -1146,6 +1150,12 @@ const PHIL_SHEETS = {
   burningLog: { url: philBurningLogImg, frames: 1, dur: 1, loop: true, w: 374, h: 232 },
   bonfireFire: { url: philBonfireFireImg, frames: 2, dur: 6, loop: true, w: 193, h: 232 },
   phildozer: { url: philPhildozerImg, frames: 9, dur: 4, loop: false, w: 404, h: 241 },
+  // Arrow Retreat (arrowUlt.js): lock-in (2 frames), aim low/mid/high (3, the frame is picked by the aim), fire (3).
+  // Cut to the standing figure's 223 px (cut_ult.py). The arrow is one frame, drawn at the figures' scale (projectiles.js).
+  ultLock: { url: philUltLockImg, frames: 2, dur: 10, loop: false, w: 190, h: 261 },
+  ultAim: { url: philUltAimImg, frames: 3, dur: 4, loop: false, w: 202, h: 286 },
+  ultFire: { url: philUltFireImg, frames: 3, dur: 4, loop: false, w: 246, h: 277 },
+  arrow: { url: philArrowImg, frames: 1, dur: 1, loop: true, w: 113, h: 21 },
 };
 
 let spritesInstalled = false;

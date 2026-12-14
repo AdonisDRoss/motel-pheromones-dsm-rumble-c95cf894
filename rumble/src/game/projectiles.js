@@ -114,7 +114,8 @@ export function spawnProjectile(owner, spec) {
     const cy = owner.y + owner.h / 2;
     projectiles.push({ x: cx - r, y: cy - r, w: r * 2, h: r * 2, vx: 0, vy: 0, grav: 0, floorY: 1e9, damage: spec.push.dmg ?? 0, knockback: spec.push.kb, life: 5, age: 0, owner, spec, anim: "punkBurst", pierce: true, radial: true });
   }
-  projectiles.push({ x: dir === 1 ? owner.x + owner.w : owner.x - spec.w, y: spec.floor ? floorY - spec.h : owner.y + spec.yOff, w: spec.w, h: spec.h, vx: dir * spec.speed, vy: spec.vy ?? 0, grav: spec.grav ?? 0, floorY, damage: spec.dmg, knockback: spec.kb, life: spec.life, age: 0, owner, spec, anim: spec.anim, ink: spec.ink, stitch: spec.stitch, snare: spec.snare, hue: spec.hue, fx: spec.fx, pierce: spec.pierce, grow: spec.grow, ice: spec.ice });
+  // spec.angle (radians, up from flat) aims the shot: speed splits into vx and vy (Phil's high arrow, arrowUlt.js)
+  projectiles.push({ x: dir === 1 ? owner.x + owner.w : owner.x - spec.w, y: spec.floor ? floorY - spec.h : owner.y + spec.yOff, w: spec.w, h: spec.h, vx: dir * spec.speed * Math.cos(spec.angle ?? 0), vy: spec.angle !== undefined ? -spec.speed * Math.sin(spec.angle) : (spec.vy ?? 0), grav: spec.grav ?? 0, floorY, damage: spec.dmg, knockback: spec.kb, life: spec.life, age: 0, owner, spec, anim: spec.anim, ink: spec.ink, stitch: spec.stitch, snare: spec.snare, hue: spec.hue, fx: spec.fx, pierce: spec.pierce, grow: spec.grow, ice: spec.ice });
 }
 
 // Hew's finale bike (moves.js FINALE_BIKE): it rides in from the far side at floor level, toward the edge `dir` points at.
@@ -926,6 +927,31 @@ function drawPunkRing(ctx, p) {
   ctx.restore();
 }
 
+// read-only view for tests and debugging (window.__mpr.arrows in GameCanvas)
+export const getProjectiles = () => projectiles;
+
+// Phil's Arrow Retreat arrow (arrowUlt.js): the arrow sheet at the figures' scale, turned to the way it is flying
+// (a high shot's arc turns it as it falls). Flipped for a shot to the left, like the other sheet shots.
+function drawArrowShot(ctx, p) {
+  const anim = FIGHTER_ANIMS[p.owner.id]?.arrow;
+  const img = anim ? getKeyedSprite(anim.url) : null;
+  if (!img || !img.width) {
+    if (anim) {
+      loadKeyedSprite(anim.url).catch(() => {});
+    }
+    return;
+  }
+  const dir = p.vx < 0 ? -1 : 1;
+  const dw = img.width * ECHO_WORLD;
+  const dh = img.height * ECHO_WORLD;
+  ctx.save();
+  ctx.translate(p.x + p.w / 2, p.y + p.h / 2);
+  ctx.scale(dir, 1);
+  ctx.rotate(Math.atan2(p.vy, Math.abs(p.vx)));
+  ctx.drawImage(img, -dw / 2, -dh / 2, dw, dh);
+  ctx.restore();
+}
+
 export function drawProjectiles(ctx, list = projectiles) {
   if (list === projectiles) {
     drawPuffs(ctx);
@@ -933,6 +959,10 @@ export function drawProjectiles(ctx, list = projectiles) {
   }
   for (const p of list) {
     if (p.delay > 0) {
+      continue;
+    }
+    if (p.anim === "arrow") {
+      drawArrowShot(ctx, p);
       continue;
     }
     if (p.snare) {

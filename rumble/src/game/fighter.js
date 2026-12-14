@@ -6,6 +6,7 @@ import { emitHit, emitJump, emitLand, emitSwing, emitUltimate } from "./events";
 import { BACK_SPECIALS, BUDDY_LASER_SHOT, GRAB_CARRY, GRAB_THROW, JT_BEAM, JUGGLE_HIT, JUMPINS, SPECIALS, ULTIMATE, ULTIMATE_BY_FIGHTER, ULTIMATE_NAMES, getMove, profileFor } from "./moves";
 import { spawnSatellite } from "./satellite";
 import { drawIceBlock, drawThread, smokePoof, spawnBike, spawnProjectile } from "./projectiles";
+import { drawArrowUltHud, startArrowUlt, tickArrowUlt } from "./arrowUlt";
 
 // Buddy's Rubik's ice: a fighter frozen by his cube can't act until a Buddy hit breaks the ice. This is the longest it
 // holds without one (about 8 seconds), so a frozen fighter is never stuck for good.
@@ -641,7 +642,18 @@ export function updateFighter(f, input) {
   if (canAct && input && f.onGround && f.attackCooldown === 0 && (f.facing === 1 && input.left || f.facing === -1 && input.right) && input.kickHeld && !input.up && !backKickSpecial) {
     f.blocking = true;
   }
-  if (canAct && input && f.tauntTimer === 0 && !f.blocking) {
+  // Phil's Arrow Retreat (arrowUlt.js): a full-meter Q tap starts it. While it runs it owns movement and buttons, so the input block below is skipped.
+  if (f.id === "Phil" && input && ultTap && f.meterFull && canAct && f.onGround && !f.arrowUlt && !f.carrying && !f.carriedBy && !f.slamBy && !f.pose) {
+    f.meterFull = false;
+    f.meter = 0;
+    f.ultBanner = { name: ULTIMATE_NAMES[f.id] ?? "ULTIMATE", t: 0 };
+    emitUltimate(f.id);
+    startArrowUlt(f);
+  }
+  if (f.arrowUlt && input) {
+    tickArrowUlt(f, input);
+  }
+  if (canAct && input && f.tauntTimer === 0 && !f.blocking && !f.arrowUlt) {
     const prof = profileFor(f.id);
     const locked = f.onGround && f.attackCooldown > 0;
     f.crouching = f.onGround && input.down && !locked ? true : f.onGround && input.down && f.crouching;
@@ -1690,6 +1702,7 @@ export function drawFighter(ctx, f) {
     }
   }
   ctx.restore();
+  drawArrowUltHud(ctx, f);
   if (f.noLabel) {
     return; // victory screen: the speech bubble replaces the name tag
   }

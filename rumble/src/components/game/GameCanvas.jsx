@@ -20,6 +20,8 @@ import { drawSpeechBubble } from "../../game/speechBubble";
 import { tickOpenMic } from "../../game/openMic";
 import { tickCrashTest } from "../../game/crashTest";
 import { consumeHitstop, freeze, resetHitstop } from "../../game/fx/hitstop";
+import { slowmoScale, slowmoTick } from "../../game/fx/slowmo";
+import { getProjectiles } from "../../game/projectiles";
 import { burstAt, drawParticles, resetParticles, snapshotParticles, tickParticles } from "../../game/fx/particles";
 import { addTrauma, getShakeOffset, resetShake, tickShake } from "../../game/fx/shake";
 import { drawSplashes, resetSplashes, snapshotSplashes, splashAt, tickSplashes } from "../../game/fx/splashes";
@@ -246,7 +248,9 @@ export function GameCanvas({ p1Roster = ["JT", "Hew", "Donny"], p2Roster = ["Jac
     const teamP1 = makeTeam("P1", p1Roster);
     const teamP2 = makeTeam("P2", p2Roster);
     // debug handle for automated tests / console tinkering: window.__mpr.teamP1.fighters[0].x = 400
-    window.__mpr = { teamP1, teamP2, get hazards() {
+    window.__mpr = { teamP1, teamP2, get arrows() {
+      return getProjectiles().filter((p) => p.anim === "arrow");
+    }, get hazards() {
       return hazards;
     }, get phase() {
       return phase;
@@ -1378,7 +1382,8 @@ export function GameCanvas({ p1Roster = ["JT", "Hew", "Donny"], p2Roster = ["Jac
       }
       const elapsed = now - last;
       last = now;
-      acc += elapsed * timeScale; // < 1 during the KO slow-motion
+      acc += elapsed * timeScale * slowmoScale(); // < 1 during the KO slow-motion and Arrow Retreat's aim
+      slowmoTick(elapsed);
       if (acc > 250) {
         acc = 250;
       }
