@@ -9,8 +9,16 @@ import dojoIcon from "../../assets/venues/dojo.webp";
 import barIcon from "../../assets/venues/lefty-inside.webp";
 import churchIcon from "../../assets/venues/crestwood-outside.webp";
 import alleyIcon from "../../assets/venues/lefty-alley.webp";
+import liveIcon from "../../assets/venues/lefty-live.webp";
+import gymIcon from "../../assets/venues/gym.webp";
+import lmnopIcon from "../../assets/venues/lmnop.webp";
+import coopIcon from "../../assets/venues/coop.webp";
+import studioIcon from "../../assets/venues/crestwood-studio.webp";
+import pawnIcon from "../../assets/venues/pawn-shop.webp";
+import trainIcon from "../../assets/venues/train.webp";
+import bridgeIcon from "../../assets/venues/bridge.webp";
 
-// venue icons, by venue id. A venue without one keeps its dot.
+// venue icons, by venue id. Every venue has one now; a venue without one would keep its dot.
 const VENUE_ICONS = {
   skywalk: skywalkIcon,
   cum: cumIcon,
@@ -19,6 +27,14 @@ const VENUE_ICONS = {
   bar: barIcon,
   "crestwood-outside": churchIcon,
   alley: alleyIcon,
+  leftys: liveIcon,
+  gym: gymIcon,
+  lmnop: lmnopIcon,
+  coop: coopIcon,
+  crestwood: studioIcon,
+  pawn: pawnIcon,
+  train: trainIcon,
+  bridge: bridgeIcon,
 };
 
 // The arcade map: the player's trail across Des Moines, one venue per fight.
@@ -132,7 +148,7 @@ export function ArcadeMap({ player, ladder, index, status, onFight, onQuit }) {
           return (
             <div key={v.id} className="absolute -translate-x-1/2 -translate-y-1/2 text-center" style={{ left: `${v.x}%`, top: `${v.y}%` }}>
               {icon ? (
-                <img src={icon} alt="" draggable={false} className={`mx-auto w-10 h-10 rounded border-2 object-cover ${here ? "border-hot-pink animate-pulse" : "border-paper/70"}`} />
+                <img src={icon} alt="" draggable={false} className={`mx-auto ${here ? "animate-pulse" : ""}`} style={{ width: "clamp(26px, 2.6vw, 34px)", height: "auto", filter: here ? `drop-shadow(0 0 2px rgba(0,0,0,0.9)) drop-shadow(0 0 5px ${PINK})` : "drop-shadow(0 0 2px rgba(0,0,0,0.9))" }} />
               ) : (
                 <div className={`mx-auto w-4 h-4 rounded-full border-2 ${here ? "bg-hot-pink border-paper animate-pulse" : "bg-ink border-paper/60"}`} />
               )}
