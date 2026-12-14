@@ -145,6 +145,24 @@ Standing figure about 222 px tall in a 232 px row. Each section gives the engine
 
 Phil's kit also has a jab and uppercut combo, a head stomp and back kicks. J.E.D.'s moves are similar in shape, but these are not written. Say if you want them.
 
+## Projectiles
+
+J.E.D.'s projectiles. The low one is Grasshoppers: he strums and a swarm of emery grasshoppers hops along the floor toward the opponent. "Emery" is read as the grit of an emery board: the grasshoppers' bodies are dusted with sandpaper specks. The other two are made up for this file (names and inputs are placeholders to change). The projectile hookup (the hit, the speed, the stun) is not built yet.
+
+### Grasshoppers, low projectile (`grasshopper`, 4 frames, suggested input ↓ ↓ + P)
+
+> One horizontal row of 4 frames on solid flat #00FF00 green, no figure. A small swarm of three grasshoppers hopping together, drawn facing right, each about 30 px long, green-gold bodies covered in grit like an emery board: a fine sparkle of sand-coloured specks on each body. Wings flicking, legs tucked. Frame 1 the swarm low, wings up. Frame 2 the swarm higher, mid-hop. Frame 3 the swarm at the top of the hop, wings spread. Frame 4 the swarm coming down, wings folded. The swarm is about 90 px wide in every frame. Frame 4 leads back into frame 1, so it loops. No ground, no shadow, no trail, no text.
+
+### Feedback wave, mid projectile (`feedback`, 4 frames, suggested input → → + K)
+
+> One horizontal row of 4 frames on solid flat #00FF00 green, no figure. A feedback wave from an electric guitar, drawn facing right: a fan of thin red and white concentric sonic rings sweeping right from a single point on the left, the rings thickening and fading from frame to frame. Frame 1 a small ring at the source. Frame 2 two rings. Frame 3 three wider rings. Frame 4 the rings at full width with a gold spark at the front. About 120 px wide and 90 px tall in every frame. Frame 4 leads back into frame 1, so it loops.
+
+### Bottle toss, high projectile (`bottleToss`, 3 frames, suggested input ↓↙← + P)
+
+> One horizontal row of 3 frames on solid flat #00FF00 green, no figure. A beer bottle spinning end over end, brown glass, a gold-foil cap and a white label, with a short trail of tan beer droplets. Frame 1 the bottle at the top of its arc, neck down. Frame 2 the bottle turned sideways. Frame 3 the bottle neck up on the way down. The bottle stays whole in every frame; any shatter is a separate effect. About 40 px tall. Frame 3 leads back into frame 1, so the spin loops. No ground, no shadow, no text.
+
+*Wiring later:* each projectile is a separate sprite that travels, not part of the figure, and each needs its own hitbox, speed and stun. Phil's projectiles are a separate to-do.
+
 ## J.E.D. level: the riverboat deck
 
 Stage id `riverboat` (not built yet). The level is J.E.D.'s home ground: a steamboat deck on the Des Moines River at night, with the stencilled arrows of his shirt on the cabin wall and punk flyers on a post.
