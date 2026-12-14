@@ -6,13 +6,14 @@ J.E.D., "The Low End Legend" (The Slow Retreat faction). Groove fighter and lead
 
 - **Frame size.** The template says 128×128 per frame with a bottom-centre anchor. The working pipeline (HANDOFF.md) uses one green-screen row per animation, cut by `scut.py`, with a standing fighter about 222 px tall in a 232 px row. These prompts follow the pipeline, as Phil's and Buddy's do. Tell me if you want 128 px frames instead.
 - **Look source.** The full-body reference sprite is the look: outfit, hair, glasses, beard, shoes and palette. The sheet's move examples are for poses and effects only.
+- **Guitar.** The weapon is the gold Les Paul Custom, in every frame of every sheet. The sheet template shows a gold-top Les Paul, and the card says Les Paul; the Custom spec is from the user.
 - **Frame counts.** A few template rows show more thumbnails than their labels. These prompts use the labels.
 - **Ultimate input.** The template's text for Southern Draw is hard to read. It is written here as ← ← ↓ ↓ ↓ ↘ → → + P + K. Confirm it.
 - **Spinning backhand.** Not in the template. Asked for in chat: a spinning back hand. Its input is a suggestion (↓↘→ + K), since J.E.D.'s other specials use ↓↘→ + P and ↓↙← + K.
 
 ## Base look (goes at the top of every prompt)
 
-> Pixel-art fighting-game character, full body, side view facing right, matching the J.E.D. full-body reference sprite and the J.E.D. sprite sheet template. J.E.D.: a heavy, broad-shouldered rocker with short red-brown hair, a full ginger beard and a scowl. Silver-framed sunglasses with dark lenses. Sleeveless black shirt with three white up-arrows printed on the front. Frayed denim cutoff shorts with a short silver chain hanging from one front pocket. Black high-top canvas sneakers with white toes and white soles. Tattoos on both upper arms: a riverboat with smokestacks on one arm and a skull and crossbones on the other, and a small anchor on one forearm. Black studded wristbands. Tan skin with a red sunburn tone on the arms and face. A gold-top Les Paul electric guitar on a black strap across the chest. Palette: black, denim blue, ginger red, tan skin, gold guitar, silver frames, white arrow prints. Effects in red (the scream and the sonic rings), tan-brown (the beer puddle), gold (the stun stars) and white (impact sparks).
+> Pixel-art fighting-game character, full body, side view facing right, matching the J.E.D. full-body reference sprite and the J.E.D. sprite sheet template. J.E.D.: a heavy, broad-shouldered rocker with short red-brown hair, a full ginger beard and a scowl. Silver-framed sunglasses with dark lenses. Sleeveless black shirt with three white up-arrows printed on the front. Frayed denim cutoff shorts with a short silver chain hanging from one front pocket. Black high-top canvas sneakers with white toes and white soles. Tattoos on both upper arms: a riverboat with smokestacks on one arm and a skull and crossbones on the other, and a small anchor on one forearm. Black studded wristbands. Tan skin with a red sunburn tone on the arms and face. A gold Les Paul Custom electric guitar on a black strap across the chest: gold finish, gold hardware, black-white-black multi-ply binding on the body and neck, and crown inlays on the ebony fretboard. The same guitar in every frame. Palette: black, denim blue, ginger red, tan skin, gold guitar, silver frames, white arrow prints. Effects in red (the scream and the sonic rings), tan-brown (the beer puddle), gold (the stun stars) and white (impact sparks).
 
 ## Row rules (goes after the base look in every prompt)
 
@@ -24,7 +25,7 @@ Standing figure about 222 px tall in a 232 px row. Each section gives the engine
 
 ### Idle (`idle`, template row 01, 4 frames)
 
-> Frames 1 to 4 in one row: a loose, cocky stance, weight on one leg, the Les Paul held low in both hands, a slight bob and strum. 4 frames that loop cleanly.
+> Frames 1 to 4 in one row: a loose, cocky stance, weight on one leg. The gold Les Paul Custom held low across his body in both hands, the neck pointing forward to the right, the body at his hip. A slight bob and strum: the strumming hand stays at the bridge, and only the body bobs. 4 frames that loop cleanly.
 
 ### Walk (`walk`, template row 02, 6 frames)
 
