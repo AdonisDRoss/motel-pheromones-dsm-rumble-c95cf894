@@ -179,6 +179,10 @@ const LMNOP_CLIP = {
   Amber: { src: "clips/amber-plane.mp4" },
   Johnny: { src: "clips/johnny-leave.mp4" },
   Greg: { src: "clips/greg-band.mp4" },
+  // Phil's ending clip (docs/clips/phil-ending.mp4, silent, 9 s): the bonfire at the lot, the girl walks up and sits beside him,
+  // he smiles, and the camera tilts up into the night sky over the city. He is not in the crew, so the figure is drawn small and
+  // hidden under the clip once it starts.
+  Phil: { src: "clips/phil-ending.mp4" },
 };
 
 // the LMNOP crew all stand on the floor, evenly spaced. A winner from outside the crew (a fighter with no room of their own) stands with them.
