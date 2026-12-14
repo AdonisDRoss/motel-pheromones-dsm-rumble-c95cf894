@@ -54,6 +54,12 @@ const TOSSES = {
   // Phil's two slams: B = driver slam (the guitar strike sheet), X = powerbomb (the bonfire sheet). ride: the slam frames play on any sheet
   slamPhil: { anim: "slamDriver", dmg: 16, vx: 3, vy: -13, stun: 40, heavy: true, cd: 30, ride: true },
   slamPowerbomb: { anim: "bonfire", dmg: 18, vx: 3, vy: -13, stun: 44, heavy: true, cd: 34, ride: true },
+  // J.E.D.'s two carry slams: B = guitar slam (the jedSlam sheet), Y = back suplex (the jedSupplex sheet), in place of the plain behind throw.
+  // Both names start with "slam", so they take the slam path: the victim rides the carrier's frames, then lands from SLAM_SEQ["J.E.D.:<anim>"]
+  // cd sets the carrier's pace: cd / 4 frames = 7 ticks a frame. The victim lands at impact x 5 ticks:
+  // guitar tick 15 (frame 3 starts at 14), supplex tick 20 (frame 4 starts at 21).
+  slamGuitar: { anim: "jedSlam", dmg: 16, vx: 3, vy: -13, stun: 40, heavy: true, cd: 28, ride: true },
+  slamSupplex: { anim: "jedSupplex", dmg: 16, vx: 3, vy: -13, stun: 40, heavy: true, cd: 28, ride: true },
   punt: { anim: "kick", dmg: 12, vx: 12.5, vy: -7, stun: 34, heavy: true },
   behind: { anim: "throw", dmg: 12, vx: 8.5, vy: -9, stun: 32, behind: true, heavy: true },
   auto: { anim: "throw", dmg: 10, vx: 8.5, vy: -9, stun: 32 },
@@ -740,7 +746,9 @@ export function updateFighter(f, input) {
       const zachSlams = f.id === "Zach";
       const pickBtn = input.lightPressed ? "light" : input.heavyPressed ? "heavy" : input.kickPressed ? "kick" : GRAB_EDGES.some((k) => input[k]) ? "grab" : null;
       const philSlams = f.id === "Phil";
-      const pick = pickBtn === null ? null : { light: zachSlams ? "slamBearHug" : "shove", heavy: philSlams ? "slamPhil" : "slam", kick: zachSlams ? "slamBackdrop" : philSlams ? "slamPowerbomb" : "punt", grab: "behind" }[pickBtn];
+      // J.E.D.: B = guitar slam, Y = back suplex (a suplex drops the foe behind him, the behind toss's place); A and X are unchanged
+      const jedSlams = f.id === "J.E.D.";
+      const pick = pickBtn === null ? null : { light: zachSlams ? "slamBearHug" : "shove", heavy: philSlams ? "slamPhil" : jedSlams ? "slamGuitar" : "slam", kick: zachSlams ? "slamBackdrop" : philSlams ? "slamPowerbomb" : "punt", grab: jedSlams ? "slamSupplex" : "behind" }[pickBtn];
       if (pick && f.carrying.carryTimer > 1) {
         // armed: the victim has COUNTER_WINDOW frames to press the same button and block the toss (carriedEscape)
         f.carrying.tossKind = pick;

@@ -102,6 +102,23 @@ export const SLAM_SEQ = {
       { rot: -90, x: 0, y: -92 },
     ],
   },
+  // J.E.D., guitar slam (B): hoisted up over his shoulder, held overhead, then driven down in front (the jedSlam sheet)
+  "J.E.D.:jedSlam": {
+    impact: 3, land: 26, keys: [
+      { rot: -90, x: -2, y: -64 },
+      { rot: -90, x: 0, y: -88 },
+      { rot: -80, x: 6, y: -70 },
+    ],
+  },
+  // J.E.D., back suplex (Y): lifted from the waist, arched over his head, dropped behind him (the jedSupplex sheet)
+  "J.E.D.:jedSupplex": {
+    impact: 4, land: -38, keys: [
+      { rot: 0, x: 14, y: -40 },
+      { rot: -60, x: 4, y: -72 },
+      { rot: -100, x: -3, y: -80 },
+      { rot: -160, x: -28, y: -46 },
+    ],
+  },
   // Halvorsen, jumping slam: held flat over the tablet at head height as he jumps up, then driven down in front
   Halvorsen: {
     impact: 3, land: 26, keys: [
