@@ -13,6 +13,7 @@ import { drawCrestwoodHazards, makeCrestwoodHazards, tickCrestwoodHazards } from
 import { drawBarHazards, drawBarHazardsFront, makeBarHazards, tickBarHazards } from "./barHazards";
 import { drawSkywalkHazards, makeSkywalkHazards, tickSkywalkHazards } from "./skywalkHazards";
 import { drawTrainHazards, makeTrainHazards, tickTrainHazards } from "./trainHazards";
+import { drawRiverboatHazards, makeRiverboatHazards, tickRiverboatHazards } from "./riverboatHazards";
 import { drawPawnCounterFront } from "./stages/Stage_12_PawnShop";
 import { pace } from "./hazardPace";
 import { beginZones, markFootprint, markGround, markOverhead } from "./hazardZones";
@@ -80,6 +81,9 @@ export function makeHazards() {
   }
   if (WORLD.id === "cum-and-stay") {
     return makeCumAndStayHazards();
+  }
+  if (WORLD.id === "riverboat") {
+    return makeRiverboatHazards();
   }
   if (WORLD.id === "coop") {
     return makeCoopHazards();
@@ -174,6 +178,9 @@ export function tickHazards(list, fighters) {
   }
   if (WORLD.id === "cum-and-stay") {
     return tickCumAndStayHazards(list, fighters);
+  }
+  if (WORLD.id === "riverboat") {
+    return tickRiverboatHazards(list, fighters);
   }
   if (WORLD.id === "coop") {
     return tickCoopHazards(list, fighters);
@@ -406,6 +413,10 @@ export function drawHazards(ctx, list) {
   }
   if (WORLD.id === "cum-and-stay") {
     drawCumAndStayHazards(ctx, list);
+    return;
+  }
+  if (WORLD.id === "riverboat") {
+    drawRiverboatHazards(ctx, list);
     return;
   }
   if (WORLD.id === "coop") {
