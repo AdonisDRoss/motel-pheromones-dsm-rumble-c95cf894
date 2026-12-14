@@ -242,3 +242,25 @@ Already in this file: down, knockdown, getUp, victory, taunt, tauntB, heavyAttac
 ## Wiring later
 
 Phil is still locked on the select screen. The normals, specials, back special, jump-ins and slams are bound in `moves.js` (`PHIL_MOVES`, `PHIL_SPECIALS`, `BACK_SPECIALS`, `PHIL_JUMPINS`) and `fighter.js` (the carry menu). Not drawn yet: the sheets above, the old ultimate row (replaced by the four ultimate rows), and the down and knockdown rows.
+
+## Round 11: strum (Phil), the pump guy and fireball (Cum and Stay), and the Cum and Stay background
+
+Wired later: the strum replaces `jumpLight` (the air light, now on the crouch art). The pump guy and fireball are for the Cum and Stay level, which is not built yet. Already in this file, not repeated: heavy attack (`heavyAttack`, row 13), knockdown (`knockdown`, 2 frames) and driver slam (`slamDriver`, 3 frames).
+
+### Strum, air light (`jumpLight`, 3 frames, **new**, replaces the crouch art)
+
+> **Strum** (`jumpLight`, 3 frames): Frames 1 to 3 in one row. Phil in the air, knees bent, the same crouched pose as the crouch art, the guitar across his body on its strap. His strumming hand (his right) sweeps across the body of the guitar: frame 1 the hand up near the bridge, frame 2 the hand mid-sweep, frame 3 the hand low by the sound hole. His other hand holds the neck, the same in every frame. Only the strumming arm moves.
+
+### Pump guy, Cum and Stay level (`pumpGuy`, 4 frames, **new**, not Phil)
+
+Not Phil, so do not use the base look. Use the row rules and this:
+
+> Pixel-art bystander, full body, side view facing right, the same pixel scale as Phil: a standing figure about 222 px tall in a 232 px row. A gas station customer, a man in a grey work jacket and a cap, a cigarette between two fingers. One horizontal row of 4 frames. Frame 1 standing at the pump, the nozzle in his car's fuel door, watching the tank fill, looking across the lane. Frame 2 the cigarette up at his lips. Frame 3 the cigarette falling from his fingers, his head turning down toward the pump. Frame 4 stepping back from the pump, eyes wide, leaning away.
+
+### Fireball hazard, Cum and Stay level (`fireball`, 4 frames, **new**, not Phil)
+
+> One horizontal row of 4 frames on the solid #00FF00 green background, no figure. A fireball rolling low and fast along the floor from the foot of a gas pump: a ball of orange and yellow flame with a dark red core and a trail of sparks, about 90 px across, drawn facing right. Frame 1 flame just spilling out of the pump's base. Frame 2 the full ball. Frame 3 the ball stretched into a streak. Frame 4 the full ball with a longer trail. It loops, so frame 4 must lead back into frame 1.
+
+### Cum and Stay level, the background (not Phil)
+
+> Side-view pixel-art stage background, 1024 by 576 px, a gas station forecourt at night. A wide, open fight lane in the concrete lot in front of the store front, with no cars and nothing parked. On the right, the store front: a glass front with lit windows, shelves visible through the glass, and a red and white sign reading CUM AND STAY above the doors. On the left, two gas pump islands under a flat white canopy with fluorescent lights, pumps in fire-engine red with hoses hanging. The lot is concrete with one faint painted line. A dark sky with a few stars and a tall light pole. The bottom 80 px is the fight floor: the floor line sits at y 496, so the lot's near edge is there. Leave the middle of the lot open for fighting. Palette: night blues, sodium orange, fluorescent white, fire-engine red.
