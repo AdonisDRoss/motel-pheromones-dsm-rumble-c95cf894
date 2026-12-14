@@ -6,6 +6,10 @@ import cumBg from "../../assets/stages/cum-and-stay.webp";
 import crowdCups from "../../assets/stages/crowd-cups.webp";
 import crowdSmokers from "../../assets/stages/crowd-smokers.webp";
 import { CROWD_FRAME_MS, CROWD_K, SMOKER_K, cutRailing, drawCrowd } from "./Stage_11_IndoorBar";
+import carJeepLeft from "../../assets/stages/cum-and-stay-jeep-left.webp";
+import carJeepRight from "../../assets/stages/cum-and-stay-jeep-right.webp";
+import carTeslaLeft from "../../assets/stages/cum-and-stay-tesla-left.webp";
+import carTeslaRight from "../../assets/stages/cum-and-stay-tesla-right.webp";
 
 const FILE_W = 1024;
 const FILE_H = 576;
@@ -44,6 +48,49 @@ const smokers = loadImage(crowdSmokers);
 const cups = loadImage(crowdCups);
 let smokersCut = null;
 
+// Traffic: a jeep or a Tesla drives by on the road below the curb every so often. It is scenery only (no hits), drawn under the
+// fighters. Each strip holds the car's frames side by side (the Jeep's cut-off fourth frame is left out), drawn at 0.7 of its size.
+const CAR_SCALE = 0.7;
+const CAR_GROUND_Y = 566; // the wheels sit on this line, on the road
+const CAR_SPEED = 0.27; // px per ms (about 4.5 px a tick)
+const CAR_GAP_MIN = 9000; // ms between cars
+const CAR_GAP_RANGE = 6000;
+const CAR_FRAME_MS = 70;
+const CAR_MODELS = [
+  { left: loadImage(carJeepLeft), right: loadImage(carJeepRight), n: 3 },
+  { left: loadImage(carTeslaLeft), right: loadImage(carTeslaRight), n: 4 },
+];
+const traffic = { nextAt: null, cars: [] };
+
+function drawTraffic(ctx, now) {
+  if (traffic.nextAt === null) {
+    traffic.nextAt = now + 4000;
+  }
+  if (now >= traffic.nextAt) {
+    const model = CAR_MODELS[Math.floor(Math.random() * CAR_MODELS.length)];
+    const dir = Math.random() < 0.5 ? 1 : -1;
+    traffic.cars.push({ model, dir, t0: now });
+    traffic.nextAt = now + CAR_GAP_MIN + Math.random() * CAR_GAP_RANGE;
+  }
+  // a car is gone once it has travelled past the far side (the widest car is under 200 px at this scale)
+  const lifeMs = (STAGE_W + 200) / CAR_SPEED;
+  traffic.cars = traffic.cars.filter((c) => now - c.t0 < lifeMs);
+  for (const c of traffic.cars) {
+    const side = c.dir > 0 ? c.model.right : c.model.left;
+    if (!side.ready.ok) {
+      continue;
+    }
+    const cw = side.img.naturalWidth / c.model.n;
+    const ch = side.img.naturalHeight;
+    const dw = cw * CAR_SCALE;
+    const dh = ch * CAR_SCALE;
+    const travel = (now - c.t0) * CAR_SPEED;
+    const x = c.dir > 0 ? -dw + travel : STAGE_W - travel;
+    const frame = Math.floor((now - c.t0) / CAR_FRAME_MS) % c.model.n;
+    ctx.drawImage(side.img, frame * cw, 0, cw, ch, x, CAR_GROUND_Y - dh, dw, dh);
+  }
+}
+
 function draw(ctx) {
   ctx.fillStyle = "#04060f";
   ctx.fillRect(-200, -200, STAGE_W + 400, STAGE_H + 400);
@@ -64,6 +111,7 @@ function draw(ctx) {
   if (cups.ready.ok) {
     drawCrowd(ctx, cups.img, CROWD_FRAME_MS.cups, TALK_X, now, CROWD_K, PARTY_FLOOR_Y);
   }
+  drawTraffic(ctx, now);
 }
 
 export const CUM_AND_STAY_STAGE = {
