@@ -96,21 +96,21 @@ function drawDoor(ctx, frame) {
 
 // the party goers: each group's sheet holds four frames side by side, and one frame is drawn at a time.
 // The sheet is 128 px tall (fighter size); its feet sit on the floor line, 124 px down the cell.
-const CROWD_FRAMES = 4;
-const CROWD_FEET_ROW = 124;
-const CROWD_FRAME_MS = { smokers: 220, cups: 140 };
+export const CROWD_FRAMES = 4;
+export const CROWD_FEET_ROW = 124;
+export const CROWD_FRAME_MS = { smokers: 220, cups: 140 };
 // both groups stand a little bigger than their sheets, and their feet sit a little up the floor, toward the bar
-const CROWD_K = 1.12;
+export const CROWD_K = 1.12;
 // the smokers are drawn at the size of the party goers with cups at the other end: their figures come out about 104 px tall, the same as
 // the cup crowd's (about 92 px in its sheet, at CROWD_K)
-const SMOKER_K = 1;
-const CROWD_LIFT = 10;
+export const SMOKER_K = 1;
+export const CROWD_LIFT = 10;
 
 // the smoker sheet, with the fence post behind the smoker girl cut out. It is made once, from the loaded sheet, on an offscreen
 // canvas (the basement's crowd uses the sheet as it is). Frame-local px: the top rail is right of her elbow and above y 76, the
 // two posts run down from y 74 to 112 right of x 58, and the bottom rail sits above y 120 right of her boots.
 let smokersCut = null;
-function cutRailing(img) {
+export function cutRailing(img) {
   const w = img.naturalWidth;
   const h = img.naturalHeight;
   const cw = w / CROWD_FRAMES;
@@ -143,14 +143,15 @@ function cutRailing(img) {
 }
 
 // one party-goer group: its current frame, feet on the floor line, at world x
-function drawCrowd(ctx, src, ms, x, now, k = CROWD_K) {
+// floorY: where the floor line is for this room (the bar uses ROOM_FLOOR_TOP; the lot's sidewalk passes its own)
+export function drawCrowd(ctx, src, ms, x, now, k = CROWD_K, floorY = ROOM_FLOOR_TOP) {
   const w = src.naturalWidth || src.width;
   const h = src.naturalHeight || src.height;
   const cw = w / CROWD_FRAMES;
   const frame = Math.floor(now / ms) % CROWD_FRAMES;
   const dw = cw * k;
   const dh = h * k;
-  ctx.drawImage(src, frame * cw, 0, cw, h, x, ROOM_FLOOR_TOP - CROWD_LIFT - CROWD_FEET_ROW * k, dw, dh);
+  ctx.drawImage(src, frame * cw, 0, cw, h, x, floorY - CROWD_LIFT - CROWD_FEET_ROW * k, dw, dh);
 }
 
 function draw(ctx) {
