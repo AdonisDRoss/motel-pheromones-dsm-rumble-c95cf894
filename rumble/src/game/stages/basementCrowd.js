@@ -57,7 +57,7 @@ const BACK_ROW = [
 // the selfie girl stands behind the DJ booth: her sprite is cut off at the shins, so her feet go at the booth's base
 // (the crates' bottom edge, 47 px above the floor line) and she is shrunk a little, further back. Her cut edge then
 // sits behind the booth instead of out on the floor.
-const SELFIE_LEFT = 836;
+const SELFIE_LEFT = 796;
 const SELFIE_FEET_UP = 47;
 const SELFIE_SHRINK = 0.86;
 

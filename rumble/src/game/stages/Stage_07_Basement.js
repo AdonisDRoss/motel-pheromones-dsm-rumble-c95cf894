@@ -52,6 +52,11 @@ const PLATFORMS = [
   { x: DECK_LEFT, y: DECK_TOP, w: BASEMENT_W - DECK_LEFT, h: 16, passThrough: false },
 ];
 
+// the DJ table: the crate stack and the wire basket in the painting (painting x 1668 to 1820, y 425 to 543). It is
+// painted into the background, so it is drawn again after the crowd. The selfie girl stands behind it, and the table
+// hides her from the waist down, including her cut-off legs.
+const DJ_TABLE = { x0: 1668, y0: 425, x1: 1820, y1: 543 };
+
 function draw(ctx) {
   ctx.fillStyle = "#0b0810";
   ctx.fillRect(-200, -200, BASEMENT_W + 400, STAGE_H + 400);
@@ -64,6 +69,9 @@ function draw(ctx) {
   ctx.drawImage(bgImg, 0, 0, iw, ih, PX0, BASEMENT_BG_Y, PAINT_W, PAINT_H);
   ctx.drawImage(bgImg, 0, ih - 1, iw, 1, 0, BASEMENT_BG_Y + PAINT_H - 1, BASEMENT_W, STAGE_H - (BASEMENT_BG_Y + PAINT_H) + 2);
   drawBasementCrowd(ctx, Date.now(), { floorY: FLOOR_TOP, deckY: DECK_TOP, k: BASEMENT_K, px0: PX0 });
+  // the DJ table again, in front of the crowd (same painting pixels, so the only change is the figures behind it)
+  const { x0, y0, x1, y1 } = DJ_TABLE;
+  ctx.drawImage(bgImg, x0, y0, x1 - x0, y1 - y0, PX0 + x0 * BASEMENT_S, BASEMENT_BG_Y + y0 * BASEMENT_S, (x1 - x0) * BASEMENT_S, (y1 - y0) * BASEMENT_S);
 }
 
 export const BASEMENT_STAGE = {
