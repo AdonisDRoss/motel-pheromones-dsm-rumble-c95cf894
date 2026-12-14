@@ -154,7 +154,7 @@ export function getMove(id, pos, btn) {
 }
 
 // J.E.D.'s moves whose sheets are not cut yet fall back to a similar pose; a sheet with the same key replaces the fallback (getDef checks the sheet first)
-export const ANIM_FALLBACK = { grasshopperShot: "lightAttack", jedCrouchKick: "crouchLight", jedAirKick: "jumpAttack", jedJumpKick: "jumpAttack", profaneHumor: "lightAttack",spinningBackhand: "heavyAttack", muddyRails: "crouchLight", southernDraw: "heavyAttack", pinDrop: "jumpAttack",bicycleKick: "jumpKick", threadPull: "crouch", micWhip: "heavyAttack", cordSnag: "heavyAttack", stageDive: "dash", blastBeat: "lightAttack", rollingRuin: "dash", floorTom: "heavyAttack", tossEmpty: "idle", carry: "grab", slam: "heavyAttack", crouchLight: "lightAttack", crouchHeavy: "heavyAttack", crouchKick: "sweep", jumpPunch: "jumpKick", grab: "lightAttack", special: "heavyAttack", special2: "heavyAttack", crouchIdle: "idle", crouch: "idle", throw: "grab", bassToss: "heavyAttack", hatThrow: "heavyAttack", bassSpin: "heavyAttack", uppercut: "jumpAttack", supermanPunch: "jumpPunch", karateKick: "jumpKick", risingKnee: "jumpKick", thimbleUppercut: "jumpAttack", needleToss: "lightAttack", trophyWife: "heavyAttack", hemmedIn: "heavyAttack", scream: "heavyAttack", spinKick: "jumpKick", groundSlam: "heavyAttack", crashSlam: "heavyAttack", kickRush: "kick", cymbalLeap: "jumpAttack", holyLight: "heavyAttack", stickThrow: "lightAttack", pickShot: "lightAttack", slapbackEcho: "heavyAttack", duckWalk: "kick", upstroke: "jumpAttack", scissorKick: "jumpKick" };
+export const ANIM_FALLBACK = { grasshopperShot: "lightAttack", jedCrouchKick: "crouchLight", jedAirKick: "jumpAttack", jedJumpKick: "jumpAttack", muddyRails: "crouchLight", pinDrop: "jumpAttack",bicycleKick: "jumpKick", threadPull: "crouch", micWhip: "heavyAttack", cordSnag: "heavyAttack", stageDive: "dash", blastBeat: "lightAttack", rollingRuin: "dash", floorTom: "heavyAttack", tossEmpty: "idle", carry: "grab", slam: "heavyAttack", crouchLight: "lightAttack", crouchHeavy: "heavyAttack", crouchKick: "sweep", jumpPunch: "jumpKick", grab: "lightAttack", special: "heavyAttack", special2: "heavyAttack", crouchIdle: "idle", crouch: "idle", throw: "grab", bassToss: "heavyAttack", hatThrow: "heavyAttack", bassSpin: "heavyAttack", uppercut: "jumpAttack", supermanPunch: "jumpPunch", karateKick: "jumpKick", risingKnee: "jumpKick", thimbleUppercut: "jumpAttack", needleToss: "lightAttack", trophyWife: "heavyAttack", hemmedIn: "heavyAttack", scream: "heavyAttack", spinKick: "jumpKick", groundSlam: "heavyAttack", crashSlam: "heavyAttack", kickRush: "kick", cymbalLeap: "jumpAttack", holyLight: "heavyAttack", stickThrow: "lightAttack", pickShot: "lightAttack", slapbackEcho: "heavyAttack", duckWalk: "kick", upstroke: "jumpAttack", scissorKick: "jumpKick" };
 
 // back specials (\u2193\u2190 + button)
 // the Dummy's kit: crash-test moves on the airbag (heavy class: he shrugs off light hits and is hard to knock back).
@@ -264,7 +264,7 @@ const PHIL_SPECIALS = {
 const JED_SPECIALS = {
   light: makeMove("profaneHumor", 10, 4, 26, 3, 2, 48, 60, 14, 0.2),
   heavy: { ...makeMove("guitarSmash", 9, 6, 22, 14, 8, 62, 56, 12, 0.5), vx: 4.5 },
-  kick: { ...makeMove("spinningBackhand", 8, 10, 14, 12, 6.5, 58, 56, 10, 0.4), vx: 2, spin: true },
+  kick: { ...makeMove("spinningBackhand", 8, 8, 16, 12, 6.5, 58, 56, 10, 0.4), vx: 2, spin: true },
 };
 
 export const SPECIALS = { "J.E.D.": JED_SPECIALS, Phil: PHIL_SPECIALS,Dummy: DUMMY_SPECIALS, Halvorsen: HALVORSEN_SPECIALS, "Buddy Harley": BUDDY_SPECIALS, Zach: { light: { ...makeMove("special", 6, 1, 20, 0, 0, 0, 0, 0, 0), proj: { anim: "flame", speed: 7, dmg: 8, kb: 4, life: 70, w: 52, h: 44, yOff: 14 } }, kick: { ...makeMove("hairWhip", 9, 8, 20, 9, 5, 130, 52, 20, 0.2) }, heavy: { ...makeMove("stageDive", 6, 20, 22, 14, 7.5, 60, 50, 20, 0.5), vx: 7.2, vy: -7.5 } }, Bird: { light: { ...makeMove("micWhip", 9, 6, 18, 10, 5.5, 130, 40, 14, 0.3) }, heavy: { ...makeMove("cordSnag", 10, 6, 20, 6, -7, 155, 40, 16, 0) }, kick: { ...makeMove("stageDive", 6, 20, 22, 14, 7.5, 60, 50, 20, 0.5), vx: 7.2, vy: -7.5 } }, "Stan Lee": { light: { ...makeMove("blastBeat", 5, 14, 14, 13, 3.5, 62, 44, 16, 0.1) }, // Rolling Ruin: Stan crouches, tucks into a ball and bounces around the screen (projectile.ball, see projectiles.js).
@@ -319,7 +319,7 @@ export const ZACH_ULTIMATE = { ...ULTIMATE, egoDrain: true, proj: { anim: "sound
 export const BIRD_ULTIMATE = { ...ULTIMATE, openMic: true };
 // J.E.D.'s ultimate: Southern Draw. He screams at them, then swings the Les Paul and bonks them. It is the plain ultimate (the cinematic
 // runs after the hit, as Phil's does). The scream rings and the impact burst are separate effects, not wired yet.
-export const JED_ULTIMATE = { ...ULTIMATE, anim: "southernDraw" };
+export const JED_ULTIMATE = { ...ULTIMATE, anim: "southernDraw", startup: 40, active: 8, recovery: 12 };
 // Stan's ultimate: Rolling Ruin. He tucks into a ball and bounces around the stage; the left stick steers it.
 // Hits 1-3 are bounces; the 4th is a stick hit that sends them flying. He keeps bouncing afterwards.
 // No `ultimate` flag: the bounces are plain hits, so they don't start the ULTIMATE cinematic each time.

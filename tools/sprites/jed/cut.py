@@ -39,6 +39,13 @@ SOURCES = {
     'jumpAttack': {'src': HERE + '/refs/jed-jump-attack-green.png', 'frames': 3, 'out': 'jumpAttack', 'ref': 1},
     # the grasshopper swarm is a projectile, not a figure: it is cut at SWARM_W px wide and keeps its hop (see cut_projectile)
     'grasshopper': {'src': HERE + '/refs/jed-grasshopper-green.png', 'frames': 4, 'out': 'grasshopper', 'projectile': True},
+    # the Profane Humor, Southern Draw and spinning backhand sheets (Dec 14 uploads). Each sheet is scaled so its reference frame's
+    # body is STAND px tall: Profane frame 1 (standing, the default), Southern frame 5 and spinning frame 5 (standing, guitar at the waist,
+    # with no guitar or arm raised above the head). Sparks, rings and stars near a figure join it (NEAR); a star farther off is dropped
+    'profaneHumor': {'src': HERE + '/refs/jed-profane-green.png', 'frames': 6, 'out': 'profaneHumor'},
+    # the raised guitar (Southern frames 6 to 8, spinning frame 1) is taller than 232 px at this scale, so these two cells are 280 px tall
+    'southernDraw': {'src': HERE + '/refs/jed-southern-green.png', 'frames': 10, 'out': 'southernDraw', 'ref': 4, 'cell_h': 280},
+    'spinningBackhand': {'src': HERE + '/refs/jed-spinning-green.png', 'frames': 6, 'out': 'spinningBackhand', 'ref': 4, 'cell_h': 280},
 }
 SWARM_W = 90     # the swarm is about 90 px wide in every frame (the grasshopper prompt)
 
@@ -118,10 +125,14 @@ def cut(name):
     # the cell is wide enough for the widest frame, centred on the feet
     half = max(max(fr['fx'], fr['im'].width - fr['fx']) for fr in frames)
     cell_w = int(np.ceil(half * 2 + PAD * 2))
-    sheet = Image.new('RGBA', (cell_w * len(frames), CELL_H), (0, 0, 0, 0))
+    # a sheet may ask for a taller cell (cell_h) when a raised guitar goes above the 232 px cell. The feet keep the same 5 px gap to the
+    # bottom as in the 232 px cell, and the animator scales a sheet by its real image height, so the figure keeps its size
+    cell_h = cfg.get('cell_h', CELL_H)
+    base = cell_h - (CELL_H - BASE)
+    sheet = Image.new('RGBA', (cell_w * len(frames), cell_h), (0, 0, 0, 0))
     for i, fr in enumerate(frames):
         ox = i * cell_w + int(round(cell_w / 2 - fr['fx']))
-        oy = BASE - fr['bottom']
+        oy = base - fr['bottom']
         sheet.alpha_composite(fr['im'], (ox, oy)) if ox >= 0 and oy >= 0 else _paste(sheet, fr['im'], ox, oy)
     out = f"{OUT_DIR}/{cfg['out']}.webp"
     sheet.save(out, 'WEBP', lossless=True)
