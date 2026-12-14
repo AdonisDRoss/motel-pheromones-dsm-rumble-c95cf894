@@ -1308,7 +1308,7 @@ const JED_SHEETS = {
   kick: { url: jedKickImg, frames: 3, dur: 5, loop: false, w: 320, h: 232 }, // the standing kick (X): a front kick from the stance, the leg snapping out, a spark at the boot
   jedCrouchKick: { url: jedCrouchKickImg, frames: 3, dur: 5, loop: false, w: 187, h: 232 }, // the low kick (Crouch + X): from the crouch, the leg sweeps out low along the floor, a spark at the foot
   crouchHeavy: { url: jedCrouchHeavyImg, frames: 3, dur: 5, loop: false, w: 235, h: 232 }, // the low chop (Crouch + B): from the crouch, the guitar swung down low, a spark and dust where it hits the floor
-  jedJumpKick: { url: jedJumpKickImg, frames: 3, dur: 5, loop: false, w: 311, h: 232 }, // the jump kick (Up + X): a jump-in from the stance, the leg kicked out in the air, landing legs
+  jedJumpKick: { url: jedJumpKickImg, frames: 3, dur: 5, loop: false, w: 303, h: 232 }, // the jump kick (Up + X): a jump-in from the stance, the leg kicked out in the air, landing legs
   lightAttack3: { url: jedLightAttack3Img, frames: 3, dur: 5, loop: false, w: 292, h: 340 }, // the uppercut (combo step 3): knees bent, fist driving up, a spark at full height (340 px cell for the raised fist)
   grasshopperShot: { url: jedGrasshopperShotImg, frames: 3, dur: 9, loop: false, w: 252, h: 232 }, // the Grasshoppers wind-up (↓← + B): fist cocked, the strum sweep, then the strum hit with sparks at the bridge (the swarm is the grasshopper sheet)
 };

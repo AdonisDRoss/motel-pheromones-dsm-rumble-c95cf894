@@ -91,7 +91,7 @@ SOURCES = {
     'jedCrouchKick': {'src': HERE + '/refs/jed-lowkick-green.jpg', 'frames': 3, 'out': 'jedCrouchKick', 'stand': CROUCH_H},
     'crouchHeavy': {'src': HERE + '/refs/jed-lowchop-green.jpg', 'frames': 3, 'out': 'crouchHeavy', 'stand': CROUCH_H},
     # the jump kick (Up + X): frame 1 is the standing jump-in, frames 2 and 3 are in the air (bottom-aligned, like the other air sheets)
-    'jedJumpKick': {'src': HERE + '/refs/jed-jumpkick-green.jpg', 'frames': 3, 'out': 'jedJumpKick'},
+    'jedJumpKick': {'src': HERE + '/refs/jed-jumpkick-v2-green.png', 'frames': 3, 'out': 'jedJumpKick'},
 }
 SWARM_W = 90     # the swarm is about 90 px wide in every frame (the grasshopper prompt)
 
