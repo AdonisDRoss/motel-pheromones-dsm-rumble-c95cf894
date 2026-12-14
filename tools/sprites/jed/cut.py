@@ -70,6 +70,9 @@ SOURCES = {
     'jedLeftHook': {'src': HERE + '/refs/jed-lefthook-green.png', 'frames': 3, 'out': 'jedLeftHook'},
     'jedRightHook': {'src': HERE + '/refs/jed-righthook-green.png', 'frames': 3, 'out': 'jedRightHook'},
     'lightAttack3': {'src': HERE + '/refs/jed-uppercut-green.png', 'frames': 3, 'out': 'lightAttack3', 'cell_h': 340},
+    # the grasshopper wind-up (Dec 14 upload, the back special ↓← + B): fist cocked by the shoulder, the strum sweep, then the strum hit with
+    # sparks at the bridge. Frame 1 is the standing reference (the tallest figure: the head, with the fist below it)
+    'grasshopperShot': {'src': HERE + '/refs/jed-grasshopper-windup-green.png', 'frames': 3, 'out': 'grasshopperShot'},
 }
 SWARM_W = 90     # the swarm is about 90 px wide in every frame (the grasshopper prompt)
 

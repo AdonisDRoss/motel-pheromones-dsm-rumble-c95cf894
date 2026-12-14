@@ -615,6 +615,7 @@ import jedKnockdownImg from "../../assets/sprites/jed/knockdown.webp";
 import jedLeftHookImg from "../../assets/sprites/jed/jedLeftHook.webp";
 import jedRightHookImg from "../../assets/sprites/jed/jedRightHook.webp";
 import jedLightAttack3Img from "../../assets/sprites/jed/lightAttack3.webp";
+import jedGrasshopperShotImg from "../../assets/sprites/jed/grasshopperShot.webp";
 import jedWalkImg from "../../assets/sprites/jed/walk.webp";
 import jedJumpAirImg from "../../assets/sprites/jed/jumpAir.webp";
 import jedHitLightImg from "../../assets/sprites/jed/hitLight.webp";
@@ -1289,6 +1290,7 @@ const JED_SHEETS = {
   jedLeftHook: { url: jedLeftHookImg, frames: 3, dur: 3, loop: false, w: 275, h: 232 }, // the left hook (combo step 1): fist cocked by the chin, the far fist swinging across, a spark at the fist
   jedRightHook: { url: jedRightHookImg, frames: 3, dur: 4, loop: false, w: 282, h: 232 }, // the right hook (combo step 2): near fist cocked back, swinging round, a spark at the fist
   lightAttack3: { url: jedLightAttack3Img, frames: 3, dur: 5, loop: false, w: 292, h: 340 }, // the uppercut (combo step 3): knees bent, fist driving up, a spark at full height (340 px cell for the raised fist)
+  grasshopperShot: { url: jedGrasshopperShotImg, frames: 3, dur: 9, loop: false, w: 252, h: 232 }, // the Grasshoppers wind-up (↓← + B): fist cocked, the strum sweep, then the strum hit with sparks at the bridge (the swarm is the grasshopper sheet)
 };
 
 let spritesInstalled = false;
