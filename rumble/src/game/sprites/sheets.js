@@ -1157,10 +1157,12 @@ const PHIL_SHEETS = {
   crouchIdle: { url: philCrouchIdleImg, frames: 2, dur: 12, loop: true, w: 170, h: 232 },
   crouchExit: { url: philCrouchExitImg, frames: 2, dur: 4, loop: false, w: 194, h: 264 },
   crouchLight: { url: philCrouchLightImg, frames: 3, dur: 4, loop: false, w: 299, h: 272 },
-  dash: { url: philDashImg, frames: 6, dur: 4, loop: false, w: 170, h: 232 },
-  backDash: { url: philBackDashImg, frames: 6, dur: 4, loop: false, w: 148, h: 232 },
+  // the dash art was cut at about 0.6 of the standing size (the figure is about 132 px): scale 1.69 brings it to the standing 223 px
+  dash: { url: philDashImg, frames: 6, dur: 4, loop: false, w: 170, h: 232, scale: 1.69 },
+  // the back dash art was cut small too (the figure is about 141 px): scale 1.58 brings it to 223 px
+  backDash: { url: philBackDashImg, frames: 6, dur: 4, loop: false, w: 148, h: 232, scale: 1.58 },
   lightAttack: { url: philLightAttackImg, frames: 3, dur: 4, loop: false, w: 208, h: 232 }, // jab (3 frames), then the uppercut
-  uppercut: { url: philUppercutImg, frames: 4, dur: 4, loop: false, w: 138, h: 230 }, // the second hit of the jab combo, plays after every jab; shrunk to 0.855 so the raised fist is 223 px
+  uppercut: { url: philUppercutImg, frames: 4, dur: 4, loop: false, w: 138, h: 230, scale: 1.16 }, // the second hit of the jab combo, plays after every jab; scale 1.16 brings the body to 223 px like the jab (the raised fist goes above it)
   coinPunch: { url: philCoinPunchImg, frames: 7, dur: 4, loop: false, w: 211, h: 232 }, // round 4's 7-frame coin punch, not wired to a move yet
   guitarStrike: { url: philGuitarStrikeImg, frames: 3, dur: 4, loop: false, w: 205, h: 280 }, // shrunk to 0.912: the standing body is 223 px
   lightAttack2: { url: philLightAttack2Img, frames: 3, dur: 5, loop: false, w: 258, h: 264 },
@@ -1187,7 +1189,7 @@ const PHIL_SHEETS = {
   // Round 9: tagOut (the jog back to the bench, 2 frames, looping while the tag runs), tagIn = the dash sheet (as asked),
   // lightAttack3 (the third jab, 3 frames; a third light press asks for it), victory (4 frames, kneeling, arms up; sized to the jab's scale).
   tagOut: { url: philTagOutImg, frames: 2, dur: 6, loop: true, w: 215, h: 232 },
-  tagIn: { url: philDashImg, frames: 6, dur: 4, loop: false, w: 170, h: 232 },
+  tagIn: { url: philDashImg, frames: 6, dur: 4, loop: false, w: 170, h: 232, scale: 1.69 },
   lightAttack3: { url: philLightAttack3Img, frames: 3, dur: 4, loop: false, w: 207, h: 232 },
   victory: { url: philVictoryImg, frames: 4, dur: 8, loop: false, w: 184, h: 232 },
   // Round 10 (scratch cut_r10.py): hitHeavy = the knockback (4 frames: stagger, lean back, fall, sitting; the frames share one floor line),
@@ -1207,7 +1209,7 @@ const PHIL_SHEETS = {
   carry: { url: philSlamPowerbombImg, frames: 4, dur: 6, loop: true, w: 153, h: 232 },
   grab: { url: philSlamPowerbombImg, frames: 4, dur: 6, loop: false, w: 153, h: 232 },
   // Round 12: jumpLight = the strum sheet (3 frames, arm moving), Phil's air light, which fires music notes (moves.js PHIL_NOTE). The old crouchIdle art is still in the folder, unused.
-  jumpLight: { url: philStrumImg, frames: 3, dur: 3, loop: true, w: 190, h: 241 },
+  jumpLight: { url: philStrumImg, frames: 3, dur: 3, loop: true, w: 190, h: 241, scale: 1.09 }, // the strum body was 204 px: scale 1.09 brings it to 223
   // Round 12: heavyAttack = the overhead smash to the floor (3 frames, dust at impact). Phil's ground heavy (moves.js).
   heavyAttack: { url: philHeavyAttackImg, frames: 3, dur: 5, loop: false, w: 296, h: 289 },
   // Round 12: knockdown = falls back, then lies flat. Shown while airborne after a launch with floorTimer (animator.js).
