@@ -124,7 +124,7 @@ export function spawnProjectile(owner, spec) {
     projectiles.push({ x: cx - r, y: cy - r, w: r * 2, h: r * 2, vx: 0, vy: 0, grav: 0, floorY: 1e9, damage: spec.push.dmg ?? 0, knockback: spec.push.kb, life: 5, age: 0, owner, spec, anim: "punkBurst", pierce: true, radial: true });
   }
   // spec.angle (radians, up from flat) aims the shot: speed splits into vx and vy (Phil's high arrow, arrowUlt.js)
-  projectiles.push({ x: dir === 1 ? owner.x + owner.w : owner.x - spec.w, y: spec.floor ? floorY - spec.h : owner.y + spec.yOff, w: spec.w, h: spec.h, vx: dir * spec.speed * Math.cos(spec.angle ?? 0), vy: spec.angle !== undefined ? -spec.speed * Math.sin(spec.angle) : (spec.vy ?? 0), grav: spec.grav ?? 0, floorY, damage: spec.dmg, knockback: spec.kb, life: spec.life, age: 0, owner, spec, anim: spec.anim, ink: spec.ink, stitch: spec.stitch, snare: spec.snare, hue: spec.hue, fx: spec.fx, pierce: spec.pierce, grow: spec.grow, ice: spec.ice });
+  projectiles.push({ x: dir === 1 ? owner.x + owner.w : owner.x - spec.w, y: spec.floor ? floorY - spec.h : owner.y + spec.yOff, w: spec.w, h: spec.h, vx: dir * spec.speed * Math.cos(spec.angle ?? 0), vy: spec.angle !== undefined ? -spec.speed * Math.sin(spec.angle) : (spec.vy ?? 0), grav: spec.grav ?? 0, floorY, damage: spec.dmg ?? 0, dmgFrac: spec.dmgFrac, knockback: spec.kb, life: spec.life, age: 0, owner, spec, anim: spec.anim, ink: spec.ink, stitch: spec.stitch, snare: spec.snare, hue: spec.hue, fx: spec.fx, pierce: spec.pierce, grow: spec.grow, ice: spec.ice });
 }
 
 // Hew's finale bike (moves.js FINALE_BIKE): it rides in from the far side at floor level, toward the edge `dir` points at.
@@ -472,6 +472,12 @@ function clashProjectiles() {
   }
 }
 
+// what a projectile does to the fighter it hits: a projectile with dmgFrac takes that share of the target's full health bar
+// (Phil's arrow: 0.75); anything else does its flat damage
+function hitDamage(p, f) {
+  return p.dmgFrac !== undefined ? Math.round(f.maxHp * p.dmgFrac) : p.damage;
+}
+
 export function updateProjectiles(fighters, onHit, hurtboxOf) {
   clashProjectiles();
   for (let idx = projectiles.length - 1; idx >= 0; idx--) {
@@ -543,7 +549,7 @@ export function updateProjectiles(fighters, onHit, hurtboxOf) {
             if (!p.hitFoes.has(f)) {
               p.hitFoes.add(f);
               const angle = p.vx > 0 ? -0.35 : Math.PI + 0.35;
-              onHit(p.owner, f, { x: p.x, y: p.y, w: p.w, h: p.h, damage: p.damage, knockback: p.knockback, angle, owner: p.owner, spec: p.spec });
+              onHit(p.owner, f, { x: p.x, y: p.y, w: p.w, h: p.h, damage: hitDamage(p, f), knockback: p.knockback, angle, owner: p.owner, spec: p.spec });
             }
             continue;
           }
@@ -555,7 +561,7 @@ export function updateProjectiles(fighters, onHit, hurtboxOf) {
               p.hitFoes.add(f);
               // a radial burst (Punk Rock 101's shove) pushes each body away from Buddy's middle; otherwise the push follows the projectile's direction
               const angle = p.radial ? (f.x + f.w / 2 >= p.owner.x + p.owner.w / 2 ? -0.35 : Math.PI + 0.35) : (p.vx > 0 ? -0.35 : Math.PI + 0.35);
-              onHit(p.owner, f, { x: p.x, y: p.y, w: p.w, h: p.h, damage: p.damage, knockback: p.knockback, angle, owner: p.owner, spec: p.spec });
+              onHit(p.owner, f, { x: p.x, y: p.y, w: p.w, h: p.h, damage: hitDamage(p, f), knockback: p.knockback, angle, owner: p.owner, spec: p.spec });
             }
             continue;
           }
@@ -565,7 +571,7 @@ export function updateProjectiles(fighters, onHit, hurtboxOf) {
           // Stan's ball: every 4th hit is a stick hit that launches them upward
           const stick = !!p.ball && (p.hits + 1) % 4 === 0;
           const angle = stick ? (p.vx > 0 ? -0.9 : Math.PI + 0.9) : (p.vx > 0 ? -0.35 : Math.PI + 0.35);
-          onHit(p.owner, f, { x: p.x, y: p.y, w: p.w, h: p.h, damage: stick ? p.spec.stickDmg : p.damage, knockback: stick ? p.spec.stickKb : p.knockback, angle, owner: p.owner, spec: p.spec, ball: !!p.ball, stick });
+          onHit(p.owner, f, { x: p.x, y: p.y, w: p.w, h: p.h, damage: stick ? p.spec.stickDmg : hitDamage(p, f), knockback: stick ? p.spec.stickKb : p.knockback, angle, owner: p.owner, spec: p.spec, ball: !!p.ball, stick });
           if (p.ball) {
             p.hits++;
             p.hitCd = p.spec.hitCd;

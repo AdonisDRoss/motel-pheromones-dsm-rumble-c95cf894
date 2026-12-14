@@ -23,7 +23,7 @@ const AIM_NAMES = ["LOW", "MID", "HIGH"];
 // the arrow is drawn at the figures' sheet-to-world scale (0.4766, see projectiles.js ECHO_WORLD); its hitbox matches it
 const ARROW_W = 54;
 const ARROW_H = 10;
-const ARROW_DMG = 16;
+const ARROW_DMG_FRAC = 0.75; // of the target's full health bar (maxHp), so 90 on a three-layer fighter
 const ARROW_KB = 6;
 
 export function startArrowUlt(f) {
@@ -62,7 +62,7 @@ export function arrowUltAnim(f) {
 }
 
 function release(f, aim) {
-  const common = { w: ARROW_W, h: ARROW_H, dmg: ARROW_DMG, kb: ARROW_KB, anim: "arrow" };
+  const common = { w: ARROW_W, h: ARROW_H, dmgFrac: ARROW_DMG_FRAC, kb: ARROW_KB, anim: "arrow" };
   if (aim === 0) {
     spawnProjectile(f, { ...common, floor: true, speed: 14, life: 90 });
   } else if (aim === 1) {
