@@ -603,6 +603,9 @@ import jedGrasshopperImg from "../../assets/sprites/jed/grasshopper.webp";
 import jedProfaneHumorImg from "../../assets/sprites/jed/profaneHumor.webp";
 import jedSouthernDrawImg from "../../assets/sprites/jed/southernDraw.webp";
 import jedSpinningBackhandImg from "../../assets/sprites/jed/spinningBackhand.webp";
+import jedMuddyRailsImg from "../../assets/sprites/jed/muddyRails.webp";
+import jedTauntImg from "../../assets/sprites/jed/taunt.webp";
+import jedTauntBImg from "../../assets/sprites/jed/tauntB.webp";
 import jedWalkImg from "../../assets/sprites/jed/walk.webp";
 import jedJumpAirImg from "../../assets/sprites/jed/jumpAir.webp";
 import jedHitLightImg from "../../assets/sprites/jed/hitLight.webp";
@@ -1265,6 +1268,9 @@ const JED_SHEETS = {
   profaneHumor: { url: jedProfaneHumorImg, frames: 6, dur: 6, loop: false, w: 241, h: 232 }, // the point and laugh (↓→ + A): arm out on frames 2 to 3, gold sparkles on frames 5 and 6 (baked in)
   southernDraw: { url: jedSouthernDrawImg, frames: 10, dur: 5, loop: false, w: 290, h: 280 }, // the ultimate (Q): scream with rings, guitar back, swing through, the bonk on frames 9 and 10
   spinningBackhand: { url: jedSpinningBackhandImg, frames: 6, dur: 4, loop: false, w: 263, h: 280 }, // the spin (↓→ + X): hit on frames 3 and 4, the spark on frame 4
+  muddyRails: { url: jedMuddyRailsImg, frames: 8, dur: 6, loop: false, w: 200, h: 232 }, // the Muddy Rails beer (↓← + X): drinks on frames 1 and 2, spits on frames 3 and 4 (the hit), can tossed on 5 and 6, puddle on 7 and 8 (baked in)
+  taunt: { url: jedTauntImg, frames: 4, dur: 10, loop: true, w: 230, h: 232 }, // the taunt: a laugh, head back and mouth open, a small bob
+  tauntB: { url: jedTauntBImg, frames: 4, dur: 10, loop: true, w: 243, h: 232 }, // the point taunt (groove): guitar in one hand, arm pointing out, chin up
 };
 
 let spritesInstalled = false;

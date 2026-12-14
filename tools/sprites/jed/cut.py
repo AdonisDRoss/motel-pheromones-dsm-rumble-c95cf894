@@ -46,6 +46,12 @@ SOURCES = {
     # the raised guitar (Southern frames 6 to 8, spinning frame 1) is taller than 232 px at this scale, so these two cells are 280 px tall
     'southernDraw': {'src': HERE + '/refs/jed-southern-green.png', 'frames': 10, 'out': 'southernDraw', 'ref': 4, 'cell_h': 280},
     'spinningBackhand': {'src': HERE + '/refs/jed-spinning-green.png', 'frames': 6, 'out': 'spinningBackhand', 'ref': 4, 'cell_h': 280},
+    # the Muddy Rails beer (Dec 14 upload, the 2576 px copy; the 1493 px copy merges into one blob when keyed). Frame 1 is the standing
+    # reference. The tan puddle on frames 7 and 8 hangs below the feet, so every frame is aligned on frame 1's feet row (feet)
+    'muddyRails': {'src': HERE + '/refs/jed-muddy-green.jpg', 'frames': 8, 'out': 'muddyRails', 'feet': True},
+    # the taunts (Dec 14 uploads): taunt is the laugh, tauntB the point. Both stand at frame 1 (the default reference)
+    'taunt': {'src': HERE + '/refs/jed-laugh-green.png', 'frames': 4, 'out': 'taunt'},
+    'tauntB': {'src': HERE + '/refs/jed-point-green.png', 'frames': 4, 'out': 'tauntB'},
 }
 SWARM_W = 90     # the swarm is about 90 px wide in every frame (the grasshopper prompt)
 
@@ -112,6 +118,8 @@ def cut(name):
     ref = cfg.get('ref', 0)
     h1 = figs[ref]['y1'] - figs[ref]['y0']
     S = cfg.get('stand', STAND) / h1
+    # feet mode (Muddy Rails): every frame sits on the reference frame's feet row, so anything below the feet (a puddle) hangs past the baseline
+    feet_row = figs[ref]['y1'] if cfg.get('feet') else None
     frames = []
     for f in figs:
         crop_rgb = keyed[f['y0']:f['y1'], f['x0']:f['x1']]
@@ -120,8 +128,15 @@ def cut(name):
         w = max(1, round(im.width * S))
         h = max(1, round(im.height * S))
         im = im.resize((w, h), Image.LANCZOS)
-        fx = feet_x(f['mask'][f['y0']:f['y1'], f['x0']:f['x1']], f['y1'] - f['y0'])
-        frames.append({'im': im, 'fx': fx * S, 'bottom': h})
+        mask = f['mask'][f['y0']:f['y1'], f['x0']:f['x1']]
+        if feet_row is None:
+            fx = feet_x(mask, f['y1'] - f['y0'])
+            bottom = h
+        else:
+            fy = feet_row - f['y0']
+            fx = feet_x(mask, fy)
+            bottom = round(fy * S)
+        frames.append({'im': im, 'fx': fx * S, 'bottom': bottom})
     # the cell is wide enough for the widest frame, centred on the feet
     half = max(max(fr['fx'], fr['im'].width - fr['fx']) for fr in frames)
     cell_w = int(np.ceil(half * 2 + PAD * 2))
@@ -133,16 +148,17 @@ def cut(name):
     for i, fr in enumerate(frames):
         ox = i * cell_w + int(round(cell_w / 2 - fr['fx']))
         oy = base - fr['bottom']
-        sheet.alpha_composite(fr['im'], (ox, oy)) if ox >= 0 and oy >= 0 else _paste(sheet, fr['im'], ox, oy)
+        _paste(sheet, fr['im'], ox, oy)
     out = f"{OUT_DIR}/{cfg['out']}.webp"
     sheet.save(out, 'WEBP', lossless=True)
     print(name, 'frames', len(frames), 'cell', cell_w, 'x', CELL_H, 'scale', round(S, 4), 'h1', h1, '->', out)
 
 
 def _paste(sheet, im, ox, oy):
-    # a frame that would start left of or above the cell is cropped to fit
+    # a frame that runs past the cell's left, top, right or bottom edge is cropped to fit
     cx0, cy0 = max(ox, 0), max(oy, 0)
-    im2 = im.crop((cx0 - ox, cy0 - oy, im.width, im.height))
+    cx1, cy1 = min(ox + im.width, sheet.width), min(oy + im.height, sheet.height)
+    im2 = im.crop((cx0 - ox, cy0 - oy, cx1 - ox, cy1 - oy))
     sheet.alpha_composite(im2, (cx0, cy0))
 
 

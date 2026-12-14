@@ -154,7 +154,7 @@ export function getMove(id, pos, btn) {
 }
 
 // J.E.D.'s moves whose sheets are not cut yet fall back to a similar pose; a sheet with the same key replaces the fallback (getDef checks the sheet first)
-export const ANIM_FALLBACK = { grasshopperShot: "lightAttack", jedCrouchKick: "crouchLight", jedAirKick: "jumpAttack", jedJumpKick: "jumpAttack", muddyRails: "crouchLight", pinDrop: "jumpAttack",bicycleKick: "jumpKick", threadPull: "crouch", micWhip: "heavyAttack", cordSnag: "heavyAttack", stageDive: "dash", blastBeat: "lightAttack", rollingRuin: "dash", floorTom: "heavyAttack", tossEmpty: "idle", carry: "grab", slam: "heavyAttack", crouchLight: "lightAttack", crouchHeavy: "heavyAttack", crouchKick: "sweep", jumpPunch: "jumpKick", grab: "lightAttack", special: "heavyAttack", special2: "heavyAttack", crouchIdle: "idle", crouch: "idle", throw: "grab", bassToss: "heavyAttack", hatThrow: "heavyAttack", bassSpin: "heavyAttack", uppercut: "jumpAttack", supermanPunch: "jumpPunch", karateKick: "jumpKick", risingKnee: "jumpKick", thimbleUppercut: "jumpAttack", needleToss: "lightAttack", trophyWife: "heavyAttack", hemmedIn: "heavyAttack", scream: "heavyAttack", spinKick: "jumpKick", groundSlam: "heavyAttack", crashSlam: "heavyAttack", kickRush: "kick", cymbalLeap: "jumpAttack", holyLight: "heavyAttack", stickThrow: "lightAttack", pickShot: "lightAttack", slapbackEcho: "heavyAttack", duckWalk: "kick", upstroke: "jumpAttack", scissorKick: "jumpKick" };
+export const ANIM_FALLBACK = { grasshopperShot: "lightAttack", jedCrouchKick: "crouchLight", jedAirKick: "jumpAttack", jedJumpKick: "jumpAttack", pinDrop: "jumpAttack",bicycleKick: "jumpKick", threadPull: "crouch", micWhip: "heavyAttack", cordSnag: "heavyAttack", stageDive: "dash", blastBeat: "lightAttack", rollingRuin: "dash", floorTom: "heavyAttack", tossEmpty: "idle", carry: "grab", slam: "heavyAttack", crouchLight: "lightAttack", crouchHeavy: "heavyAttack", crouchKick: "sweep", jumpPunch: "jumpKick", grab: "lightAttack", special: "heavyAttack", special2: "heavyAttack", crouchIdle: "idle", crouch: "idle", throw: "grab", bassToss: "heavyAttack", hatThrow: "heavyAttack", bassSpin: "heavyAttack", uppercut: "jumpAttack", supermanPunch: "jumpPunch", karateKick: "jumpKick", risingKnee: "jumpKick", thimbleUppercut: "jumpAttack", needleToss: "lightAttack", trophyWife: "heavyAttack", hemmedIn: "heavyAttack", scream: "heavyAttack", spinKick: "jumpKick", groundSlam: "heavyAttack", crashSlam: "heavyAttack", kickRush: "kick", cymbalLeap: "jumpAttack", holyLight: "heavyAttack", stickThrow: "lightAttack", pickShot: "lightAttack", slapbackEcho: "heavyAttack", duckWalk: "kick", upstroke: "jumpAttack", scissorKick: "jumpKick" };
 
 // back specials (\u2193\u2190 + button)
 // the Dummy's kit: crash-test moves on the airbag (heavy class: he shrugs off light hits and is hard to knock back).
@@ -186,11 +186,11 @@ const DUMMY_ULTIMATE = { ...makeMove("crashTestRoll", 16, 4, 6, 0, 0, 60, 46, 18
 const BINARY_SLOW_FRAMES = 300;
 
 // J.E.D.'s down-back specials. Grasshoppers (↓← + B): a volley of emery grasshoppers flies low across the screen (the grasshopper
-// projectile, drawn from its own sheet). Muddy Rails (↓← + X): he spits low at their feet (a low hit for now; the beer puddle is a
-// separate effect, not wired yet). Down-back + A stays empty until his Bottle Toss sheet is cut.
+// projectile, drawn from its own sheet). Muddy Rails (↓← + X): he spits low at their feet (a low hit: the spit is out on frames 3 and 4,
+// which is the 12-tick active window; the puddle on frames 7 and 8 is baked into the sheet). Down-back + A stays empty until his Bottle Toss sheet is cut.
 const JED_BACK_SPECIALS = {
   heavy: { ...makeMove("grasshopperShot", 8, 2, 18, 0, 0, 0, 0, 0, 0), proj: { anim: "grasshopper", speed: 7, dmg: 6, kb: 3, life: 120, w: 56, h: 30, yOff: 40, drawW: 60 } },
-  kick: makeMove("muddyRails", 12, 3, 22, 4, 3, 46, 30, 40, 0.1),
+  kick: makeMove("muddyRails", 12, 12, 24, 4, 3, 46, 30, 40, 0.1),
 };
 
 export const BACK_SPECIALS = {
