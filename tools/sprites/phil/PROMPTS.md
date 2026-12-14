@@ -270,3 +270,29 @@ Not Phil, so do not use the base look. Use the row rules and this:
 Use this instead of the strum if the air light should punch rather than strum. The engine has no `jumpPunch` wiring yet; it would replace the `jumpLight` art on the air light.
 
 > **Air punch** (`jumpPunch`, 3 frames): Frames 1 to 3 in one row. Phil in the air, knees tucked, feet off the floor, the guitar slung behind him on its strap. Frame 1 the right fist pulled back by his shoulder. Frame 2 the right fist punched straight out in front, arm fully extended, body leaning into it. Frame 3 the arm pulling back, the body still in the air. No sparks and no white speed lines: the loader drops near-white pixels.
+
+## Round 12: the combo chain (second and third kicks, three heavy enders)
+
+Phil's combos follow the J.E.D. rules. Punches are jab then uppercut (PP). Kicks are back kicks, so every kick goes behind him. These are the second and third kicks and the three heavy enders. Use the base look and row rules at the top of this file. The sheet names are placeholders until the engine is wired.
+
+### Back kick, second hit (`philKick2`, 3 frames, combo K, K)
+
+> Frames 1 to 3 in one row: Phil's second back kick, following the first. Frame 1 the back leg pulled in under him after the first kick, weight on the front foot, the guitar held across the chest. Frame 2 the back leg kicked straight out behind him, body leaning forward, the guitar held out in front. Frame 3 the leg pulling back in, the heel tucked under him, ready to strike again. The kick leg is always behind him, never in front.
+
+### Spinning back kick, third hit (`philKick3`, 4 frames, combo K, K, K)
+
+> Frames 1 to 4 in one row: Phil's spinning back kick, the third kick. Frame 1 the back leg winding up, the guitar held across the chest. Frame 2 his body turning over the front leg, the back leg swinging round. Frame 3 full extension, the back leg straight out behind him, a small white impact spark at the heel. Frame 4 the leg pulling in and back to stance. The kick leg is always behind him, never in front.
+
+### Headbutt, PPH heavy ender (`philHeadbutt`, 4 frames, combo P, P, then H)
+
+> Frames 1 to 4 in one row: Phil's headbutt, after the uppercut. Frame 1 head pulled back, chest out, the guitar hanging on its strap behind him. Frame 2 leaning in, the head driving forward at chest height. Frame 3 the headbutt lands, a small white impact spark at the forehead, his body jerking back. Frame 4 recovering, back upright, the guitar swinging back to the chest.
+
+### Shoulder charge, PKH heavy ender (`philShoulder`, 3 frames, combo P, K, then H)
+
+> Frames 1 to 3 in one row: Phil's shoulder charge, after a jab and a kick. Frame 1 crouched low, shoulder dropped, the guitar held across the chest. Frame 2 driving forward, body tilted into the charge, shoulder first, feet pushing off. Frame 3 at full lean, a small white impact spark at the shoulder, feet skidding on the floor.
+
+### Heel stomp, KKH heavy ender (`philHeelStomp`, 3 frames, combo K, K, then H)
+
+> Frames 1 to 3 in one row: Phil's heel stomp, after two back kicks. Frame 1 the front leg lifted high, knee up, the guitar held across the chest. Frame 2 the heel driving down toward the floor in front of him, body leaning back. Frame 3 landed on the stomp, a small burst of white dust at the heel, the guitar swinging on its strap.
+
+*Check:* the second and third kicks and the three enders are my picks for Phil's kit. Say if you want a different move for any of them. The frame counts (3, 4, 4, 3, 3) are mine too. The engine's sweep sheet (his dash kick) could stand in for `philKick2` if you'd rather reuse art.
