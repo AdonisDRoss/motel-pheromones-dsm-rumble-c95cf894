@@ -3,7 +3,7 @@ import { carryPoseFor, slamSeqFor } from "./grabPoses";
 import { spitAt } from "./fx/particles";
 import { spawnBeam } from "./beams";
 import { emitHit, emitJump, emitLand, emitSwing, emitUltimate } from "./events";
-import { BACK_SPECIALS, BUDDY_LASER_SHOT, COMBO_TREES, GRAB_CARRY, GRAB_THROW, JT_BEAM, JUGGLE_HIT, JUMPINS, PHIL_DASH_KICK, PHIL_DASH_SMASH, SPECIALS, ULTIMATE, ULTIMATE_BY_FIGHTER, ULTIMATE_NAMES, getMove, profileFor } from "./moves";
+import { BACK_SPECIALS, BUDDY_LASER_SHOT, COMBO_TREES, FORWARD_SPECIALS, GRAB_CARRY, GRAB_THROW, JT_BEAM, JUGGLE_HIT, JUMPINS, PHIL_DASH_KICK, PHIL_DASH_SMASH, SPECIALS, ULTIMATE, ULTIMATE_BY_FIGHTER, ULTIMATE_NAMES, getMove, profileFor } from "./moves";
 import { spawnSatellite } from "./satellite";
 import { drawIceBlock, drawThread, smokePoof, spawnBike, spawnProjectile } from "./projectiles";
 import { drawArrowUltHud, startArrowUlt, tickArrowUlt } from "./arrowUlt";
@@ -798,6 +798,11 @@ export function updateFighter(f, input) {
             rank = 4;
           } else if (special && pos !== "air" && hasQcf(f)) {
             m = special;
+            f.dirHist = [];
+            rank = 4;
+          } else if (FORWARD_SPECIALS[f.id]?.[btn] && pos === "stand" && hasDoubleForward(f)) {
+            // → → + K: Feedback (J.E.D., moves.js JED_FORWARD_SPECIALS)
+            m = FORWARD_SPECIALS[f.id][btn];
             f.dirHist = [];
             rank = 4;
           }
@@ -1881,6 +1886,19 @@ function drawDamageOverlay(ctx, dx, dy, dw, dh, alpha, f) {
     }
   }
   ctx.restore();
+}
+
+// → → (two forward presses, a rising edge each, within the last 16 ticks): a forward tap, a release, and a forward again.
+// A forward held straight through counts once, so walking forward is not a double.
+function hasDoubleForward(f, bit = 2) {
+  const hist = f.dirHist;
+  let presses = 0;
+  for (let i = Math.max(1, hist.length - 16); i < hist.length; i++) {
+    if ((hist[i] & bit) && !(hist[i - 1] & bit)) {
+      presses++;
+    }
+  }
+  return presses >= 2;
 }
 
 function hasQcf(f, bit = 2) {

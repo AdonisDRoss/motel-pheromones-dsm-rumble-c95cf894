@@ -1314,7 +1314,8 @@ export function drawProjectiles(ctx, list = projectiles) {
     if (p.vx < 0) {
       ctx.scale(-1, 1);
     }
-    ctx.drawImage(img, fw * frame, 0, fw, fh, -dw / 2, -dh / 2, dw, dh);
+    // artDy moves the art within its box, for a sheet whose art sits low or high in its cell (the bottle sits low, the feedback rings a little low)
+    ctx.drawImage(img, fw * frame, 0, fw, fh, -dw / 2, -dh / 2 + (p.spec?.artDy ?? 0), dw, dh);
     ctx.restore();
   }
 }
