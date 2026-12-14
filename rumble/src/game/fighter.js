@@ -1375,6 +1375,10 @@ export function applyHit(target, hb) {
     target.slowT = Math.max(target.slowT ?? 0, hb.owner.move.slowFoe);
     hb.owner.slowCool = Math.max(hb.owner.slowCool ?? 0, target.slowT + SLOW_COOLDOWN);
   }
+  // a move with a stun (J.E.D.'s Profane Humor) stuns the foe for that many frames when it lands, longer than the usual hitstun
+  if (hb.owner.move?.stun) {
+    target.hitstun = Math.max(target.hitstun, hb.owner.move.stun);
+  }
   // a special (or an ultimate) that lands can break the studio door (breakout.js)
   target.breakHit = hb.owner.hitFx === "special" || hb.owner.hitFx === "ult";
   target.onGround = false;

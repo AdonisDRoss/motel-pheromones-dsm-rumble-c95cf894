@@ -63,6 +63,13 @@ SOURCES = {
     'down': {'src': HERE + '/refs/jed-down-green.png', 'frames': 2, 'out': 'down', 'stand': 114},
     # turn around: frame 1 is standing (the reference), turning from facing right to facing left
     'turn': {'src': HERE + '/refs/jed-turn-green.jpg', 'frames': 4, 'out': 'turn'},
+    # the Dec 14 combo and knockdown uploads (2688 px images). Knockdown: frame 1 is falling, frame 2 lying, so the lying frame (ref 1) is scaled
+    # to the down sheet's size (stand 114, as down): the falling frame is taller than the cell, so this cell is 280 px. The hooks and the
+    # uppercut stand at frame 1 (the default). The uppercut's raised fist in frame 3 is taller than 232 px, so its cell is 340 px
+    'knockdown': {'src': HERE + '/refs/jed-knockdown-green.png', 'frames': 2, 'out': 'knockdown', 'ref': 1, 'stand': 114, 'cell_h': 280},
+    'jedLeftHook': {'src': HERE + '/refs/jed-lefthook-green.png', 'frames': 3, 'out': 'jedLeftHook'},
+    'jedRightHook': {'src': HERE + '/refs/jed-righthook-green.png', 'frames': 3, 'out': 'jedRightHook'},
+    'lightAttack3': {'src': HERE + '/refs/jed-uppercut-green.png', 'frames': 3, 'out': 'lightAttack3', 'cell_h': 340},
 }
 SWARM_W = 90     # the swarm is about 90 px wide in every frame (the grasshopper prompt)
 

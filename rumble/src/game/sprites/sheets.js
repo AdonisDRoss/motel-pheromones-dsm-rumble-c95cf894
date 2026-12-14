@@ -611,6 +611,10 @@ import jedGetUpImg from "../../assets/sprites/jed/getUp.webp";
 import jedVictoryImg from "../../assets/sprites/jed/victory.webp";
 import jedDownImg from "../../assets/sprites/jed/down.webp";
 import jedTurnImg from "../../assets/sprites/jed/turn.webp";
+import jedKnockdownImg from "../../assets/sprites/jed/knockdown.webp";
+import jedLeftHookImg from "../../assets/sprites/jed/jedLeftHook.webp";
+import jedRightHookImg from "../../assets/sprites/jed/jedRightHook.webp";
+import jedLightAttack3Img from "../../assets/sprites/jed/lightAttack3.webp";
 import jedWalkImg from "../../assets/sprites/jed/walk.webp";
 import jedJumpAirImg from "../../assets/sprites/jed/jumpAir.webp";
 import jedHitLightImg from "../../assets/sprites/jed/hitLight.webp";
@@ -1281,9 +1285,10 @@ const JED_SHEETS = {
   victory: { url: jedVictoryImg, frames: 4, dur: 14, loop: true, w: 192, h: 320 }, // the victory: rock stance, guitar raised overhead, a loud cheer (320 px cell for the raised guitar)
   down: { url: jedDownImg, frames: 2, dur: 10, loop: true, w: 348, h: 232 }, // down: lying on his back, guitar beside him, a small shift
   turn: { url: jedTurnImg, frames: 4, dur: 6, loop: false, w: 217, h: 232 }, // the turn around (fighter.js TURN_TICKS): the guitar swings across as he turns
-  // placeholders until their sheets are cut: the left hook plays the jab art, and the uppercut plays the overhead chop
-  jedLeftHook: { url: jedLightAttackImg, frames: 6, dur: 3, loop: false, w: 240, h: 232 },
-  lightAttack3: { url: jedHeavyAttackImg, frames: 3, dur: 5, loop: false, w: 346, h: 232 },
+  knockdown: { url: jedKnockdownImg, frames: 2, dur: 6, loop: false, w: 331, h: 280 }, // the knockdown: falling backward with the guitar flying up, then lying flat (the down sheet takes over)
+  jedLeftHook: { url: jedLeftHookImg, frames: 3, dur: 3, loop: false, w: 275, h: 232 }, // the left hook (combo step 1): fist cocked by the chin, the far fist swinging across, a spark at the fist
+  jedRightHook: { url: jedRightHookImg, frames: 3, dur: 4, loop: false, w: 282, h: 232 }, // the right hook (combo step 2): near fist cocked back, swinging round, a spark at the fist
+  lightAttack3: { url: jedLightAttack3Img, frames: 3, dur: 5, loop: false, w: 292, h: 340 }, // the uppercut (combo step 3): knees bent, fist driving up, a spark at full height (340 px cell for the raised fist)
 };
 
 let spritesInstalled = false;
