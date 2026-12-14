@@ -111,7 +111,11 @@ function draw(ctx) {
   if (cups.ready.ok) {
     drawCrowd(ctx, cups.img, CROWD_FRAME_MS.cups, TALK_X, now, CROWD_K, PARTY_FLOOR_Y);
   }
-  drawTraffic(ctx, now);
+}
+
+// the cars drive along the lower street in front of the fighters, so they draw in the front layer, not the painting
+function drawFront(ctx) {
+  drawTraffic(ctx, typeof performance !== "undefined" ? performance.now() : 0);
 }
 
 export const CUM_AND_STAY_STAGE = {
@@ -123,5 +127,6 @@ export const CUM_AND_STAY_STAGE = {
   platforms: [{ x: 0, y: FLOOR_TOP, w: CUM_W, h: STAGE_H - FLOOR_TOP, passThrough: false }],
   platformIndex: { floor: 0 },
   draw,
+  drawFront,
   music: "cumAndStay",
 };
