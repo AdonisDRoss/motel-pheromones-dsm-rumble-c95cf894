@@ -593,6 +593,8 @@ import buddyJumpStartImg from "../../assets/sprites/buddy/jumpStart.webp";
 import buddyJumpAirImg from "../../assets/sprites/buddy/jumpAir.webp";
 import buddyJumpLandImg from "../../assets/sprites/buddy/jumpLand.webp";
 import philIdleImg from "../../assets/sprites/phil/idle.webp";
+import jedIdleImg from "../../assets/sprites/jed/idle.webp";
+import jedLightAttackImg from "../../assets/sprites/jed/lightAttack.webp";
 import philWalkImg from "../../assets/sprites/phil/walk.webp";
 import philJumpAirImg from "../../assets/sprites/phil/jumpAir.webp";
 import philHitLightImg from "../../assets/sprites/phil/hitLight.webp";
@@ -1222,6 +1224,13 @@ const PHIL_SHEETS = {
   coinThrow: { url: philCoinThrowImg, frames: 4, dur: 4, loop: false, w: 211, h: 232 },
 };
 
+// J.E.D. (locked on the select screen for now). Cut by tools/sprites/jed/cut.py: each strip stands its figure 223 px tall,
+// feet on the baseline at y 227 in a 232 px cell. Only these two are wired so far; the other states show idle until they are.
+const JED_SHEETS = {
+  idle: { url: jedIdleImg, frames: 4, dur: 10, loop: true, w: 206, h: 232 },
+  lightAttack: { url: jedLightAttackImg, frames: 6, dur: 3, loop: false, w: 240, h: 232 }, // the jab with recovery; the guitar is on the strap in frame 3 only
+};
+
 let spritesInstalled = false;
 
 function installSprites() {
@@ -1240,9 +1249,10 @@ function installSprites() {
     FIGHTER_ANIMS.Bird = SPRITE_SHEETS.Bird;
     FIGHTER_ANIMS["Buddy Harley"] = BUDDY_SHEETS;
     FIGHTER_ANIMS.Phil = PHIL_SHEETS;
+    FIGHTER_ANIMS["J.E.D."] = JED_SHEETS;
     FIGHTER_ANIMS.Zach = SPRITE_SHEETS.Zach;
     FIGHTER_ANIMS.Halvorsen = HALVORSEN_SHEETS;
-    ["JT", "Hew", "Donny", "Dummy", "Jackson", "Greg", "Johnny", "Amber", "Stan Lee", "Bird", "Zach", "Buddy Harley", "Phil"].forEach((id) => preloadFighter(id));
+    ["JT", "Hew", "Donny", "Dummy", "Jackson", "Greg", "Johnny", "Amber", "Stan Lee", "Bird", "Zach", "Buddy Harley", "Phil", "J.E.D."].forEach((id) => preloadFighter(id));
   }
 }
 
