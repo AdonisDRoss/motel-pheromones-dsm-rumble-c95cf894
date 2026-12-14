@@ -19,6 +19,10 @@ NEAR = 40        # a spark or small part joins the figure it is within this many
 SOURCES = {
     'idle': {'src': HERE + '/refs/jed-idle-green.jpg', 'frames': 4, 'out': 'idle'},
     'lightAttack': {'src': HERE + '/refs/jed-punch-green.jpg', 'frames': 6, 'out': 'lightAttack'},
+    'walk': {'src': HERE + '/refs/jed-walk-green.jpg', 'frames': 6, 'out': 'walk'},
+    'jumpAir': {'src': HERE + '/refs/jed-jump-green.jpg', 'frames': 3, 'out': 'jumpAir'},
+    'hitLight': {'src': HERE + '/refs/jed-hurt-green.jpg', 'frames': 2, 'out': 'hitLight'},
+    'crouchEnter': {'src': HERE + '/refs/jed-crouch-enter-green.jpg', 'frames': 2, 'out': 'crouchEnter'},
 }
 
 
