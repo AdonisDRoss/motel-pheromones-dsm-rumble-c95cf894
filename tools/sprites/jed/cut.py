@@ -95,6 +95,11 @@ SOURCES = {
     'jedWindmill': {'src': HERE + '/refs/jed-windmill-green.png', 'frames': 4, 'out': 'jedWindmill'},
     'jedLowSlam': {'src': HERE + '/refs/jed-lowslam-green.png', 'frames': 3, 'out': 'jedLowSlam'},
     'jedBottleThrow': {'src': HERE + '/refs/jed-bottlethrow-green.png', 'frames': 3, 'out': 'jedBottleThrow'},
+    # the grab, carry and throw (Dec 14 uploads, 2986 px). Frame 1 is the standing reference in all three. Grab is the 3-frame
+    # hands-up reach; carry is the 4-frame walk with the foe on the shoulder (it loops); throw is the release, with a spark at the hands on frame 3
+    'grab': {'src': HERE + '/refs/jed-grab-green.png', 'frames': 3, 'out': 'grab'},
+    'carry': {'src': HERE + '/refs/jed-carry-green.png', 'frames': 4, 'out': 'carry'},
+    'throw': {'src': HERE + '/refs/jed-throw-green.png', 'frames': 4, 'out': 'throw'},
 }
 SWARM_W = 90     # the swarm is about 90 px wide in every frame (the grasshopper prompt)
 

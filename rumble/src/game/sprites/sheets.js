@@ -637,6 +637,9 @@ import jedCrouchIdleImg from "../../assets/sprites/jed/crouchIdle.webp";
 import jedCrouchExitImg from "../../assets/sprites/jed/crouchExit.webp";
 import jedCrouchLightImg from "../../assets/sprites/jed/crouchLight.webp";
 import jedDashImg from "../../assets/sprites/jed/dash.webp";
+import jedGrabImg from "../../assets/sprites/jed/grab.webp";
+import jedCarryImg from "../../assets/sprites/jed/carry.webp";
+import jedThrowImg from "../../assets/sprites/jed/throw.webp";
 import philWalkImg from "../../assets/sprites/phil/walk.webp";
 import philJumpAirImg from "../../assets/sprites/phil/jumpAir.webp";
 import philHitLightImg from "../../assets/sprites/phil/hitLight.webp";
@@ -1328,6 +1331,12 @@ const JED_SHEETS = {
   jedBottleThrow: { url: jedBottleThrowImg, frames: 3, dur: 4, loop: false, w: 326, h: 232 }, // the bottle toss wind-up (↓← + light): the riverboat arm holds the bottle, cocks it back over his head, then throws. The release lands on frame 3 (dur 4 = the 8-tick startup). The bottle in frame 3 is drawn in the air, so it doubles with the bottleToss projectile
   lightAttack3: { url: jedLightAttack3Img, frames: 3, dur: 5, loop: false, w: 292, h: 340 }, // the uppercut (combo step 3): knees bent, fist driving up, a spark at full height (340 px cell for the raised fist)
   grasshopperShot: { url: jedGrasshopperShotImg, frames: 3, dur: 9, loop: false, w: 252, h: 232 }, // the Grasshoppers wind-up (↓← + B): fist cocked, the strum sweep, then the strum hit with sparks at the bridge (the swarm is the grasshopper sheet)
+  // the grab (Y, all stances): the guitar swung behind him, both hands reaching and closing on the foe. 3 frames; the grab move's timing sets the pace
+  grab: { url: jedGrabImg, frames: 3, dur: 4, loop: false, w: 288, h: 232 },
+  // the carry (walking with a foe slung over the shoulder): a walk cycle that loops. The foe is drawn by the engine, so the shoulder stays clear
+  carry: { url: jedCarryImg, frames: 4, dur: 8, loop: true, w: 166, h: 232 },
+  // the throw (the shove on A, and the behind toss for other fighters): braced with the foe, arm swung up, the arm thrown forward with a spark at the hands on frame 3, then recovery
+  throw: { url: jedThrowImg, frames: 4, dur: 4, loop: false, w: 321, h: 232 },
 };
 
 let spritesInstalled = false;
