@@ -144,9 +144,35 @@ const PHIL_MOVES = {
 const JED_LEFT_HOOK = makeMove("jedLeftHook", 4, 3, 10, 5, 3.5, 46, 34, 18, 0.45);
 const JED_RIGHT_HOOK = makeMove("jedRightHook", 3, 4, 12, 7, 5.5, 52, 44, 14, 0.5);
 const JED_UPPERCUT = makeMove("lightAttack3", 4, 4, 14, 9, 6, 50, 60, 10, 0.6);
-const JED_JAB = pressCombo(JED_LEFT_HOOK, [JED_RIGHT_HOOK, { ...JED_UPPERCUT, knockdown: true }]);
+// J.E.D.'s combo tree. The key is the press string so far: P light, K kick, H heavy. A press that lands lets the next press continue the
+// chain with any button, so the chain is the string of landed presses (fighter.js, pressSeq). A press with no next step starts a new chain
+// (P or K; a heavy never starts one). The third step of each chain knocks them down.
+const JED_STANDING_KICK = makeMove("kick", 6, 4, 13, 9, 5.4, 56, 28, 30, 0.15);
+const JED_KNEE = makeMove("jedKnee", 5, 4, 12, 8, 5, 52, 26, 34, 0.2);
+const JED_BOOT_STOMP = makeMove("jedBootStomp", 8, 4, 16, 12, 6.5, 58, 30, 26, 0.3);
+const JED_HEADSTOCK = makeMove("jedHeadstockBash", 10, 4, 22, 15, 8, 60, 50, 12, 0.5);
+const JED_WINDMILL = makeMove("jedWindmill", 10, 6, 20, 14, 7.5, 62, 52, 12, 0.5);
+const JED_LOW_SLAM = makeMove("jedLowSlam", 12, 5, 24, 16, 8.5, 60, 34, 24, 0.5);
+const chainStep = (base, extra = {}) => ({ ...base, press: true, ...extra });
+const JED_COMBO_TREE = {
+  P: chainStep(JED_LEFT_HOOK),
+  PP: chainStep(JED_RIGHT_HOOK),
+  PPP: chainStep(JED_UPPERCUT, { knockdown: true }),
+  PPK: chainStep(JED_STANDING_KICK, { knockdown: true }),
+  PPH: chainStep(JED_HEADSTOCK, { knockdown: true }),
+  PK: chainStep(JED_STANDING_KICK),
+  PKK: chainStep(JED_KNEE, { knockdown: true }),
+  PKH: chainStep(JED_WINDMILL, { knockdown: true }),
+  K: chainStep(JED_STANDING_KICK),
+  KK: chainStep(JED_KNEE),
+  KKK: chainStep(JED_BOOT_STOMP, { knockdown: true }),
+  KKP: chainStep(JED_UPPERCUT, { knockdown: true }),
+  KKH: chainStep(JED_LOW_SLAM, { knockdown: true }),
+};
+export const COMBO_TREES = { "J.E.D.": JED_COMBO_TREE };
 const JED_MOVES = {
-  stand: { light: JED_JAB, heavy: makeMove("heavyAttack", 8, 4, 20, 15, 7, 62, 52, 10, 0.55), kick: makeMove("kick", 6, 4, 13, 9, 5.4, 56, 28, 30, 0.15), grab: GRAB },
+  // comboTree: a stand light, kick or heavy that fighter.js runs through COMBO_TREES (the tree wins over pressChain)
+  stand: { light: { ...JED_LEFT_HOOK, comboTree: true }, heavy: { ...makeMove("heavyAttack", 8, 4, 20, 15, 7, 62, 52, 10, 0.55), comboTree: true }, kick: { ...JED_STANDING_KICK, comboTree: true }, grab: GRAB },
   crouch: { light: makeMove("crouchLight", 4, 3, 5, 5, 3, 44, 26, 44, 0.3), heavy: makeMove("crouchHeavy", 12, 5, 24, 15, 8, 64, 32, 36, 0.9), kick: makeMove("jedCrouchKick", 7, 4, 12, 8, 4.5, 52, 18, 50, 0.1), grab: GRAB },
   air: { light: makeMove("jumpAttack", 3, 6, 6, 6, 3.8, 44, 40, 14, 0.3), heavy: makeMove("jumpAttack", 7, 6, 8, 13, 7, 60, 46, 10, 0.2), kick: makeMove("jedAirKick", 5, 6, 6, 9, 5.4, 54, 30, 34, 0.1), grab: GRAB },
 };
@@ -155,7 +181,7 @@ const MOVES = { "J.E.D.": JED_MOVES, Phil: PHIL_MOVES,Halvorsen: HALVORSEN_MOVES
 
 // Press light combos (A, stand) for the fighters with three light moves that use A alone (their lightAttack, lightAttack2 and
 // lightAttack3 sheets). Jackson, Donny, JT and Hew mix B into their three-hit combos, Dummy has no A combo yet, and Phil and Buddy
-// have two-step chains. J.E.D. is set above (JED_JAB).
+// have two-step chains. J.E.D. is set above (JED_COMBO_TREE).
 for (const id of ["Zach", "Halvorsen", "Bird", "Stan Lee", "Amber", "Johnny", "Greg"]) {
   MOVES[id].stand.light = pressSteps(MOVES[id].stand.light, "lightAttack2", "lightAttack3");
 }
@@ -211,6 +237,9 @@ const BINARY_SLOW_FRAMES = 300;
 // projectile, drawn from its own sheet). Muddy Rails (↓← + X): he spits low at their feet (a low hit: the spit is out on frames 3 and 4,
 // which is the 12-tick active window; the puddle on frames 7 and 8 is baked into the sheet). Down-back + A stays empty until his Bottle Toss sheet is cut.
 const JED_BACK_SPECIALS = {
+  // Bottle toss (↓← + A): the bottle flies at head height. The cell is drawn centred on the hitbox and the bottle sits low in its cell,
+  // so yOff puts the hitbox 49 px above his top and drawW 40 scales the bottle to about 30 px tall. The wind-up uses the jab art until a throw is drawn
+  light: { ...makeMove("lightAttack", 8, 2, 18, 0, 0, 0, 0, 0, 0), proj: { anim: "bottleToss", speed: 8, dmg: 5, kb: 2, life: 90, w: 20, h: 20, yOff: -49, drawW: 40 } },
   heavy: { ...makeMove("grasshopperShot", 8, 2, 18, 0, 0, 0, 0, 0, 0), proj: { anim: "grasshopper", speed: 7, dmg: 6, kb: 3, life: 120, w: 56, h: 30, yOff: 40, drawW: 60 } },
   kick: makeMove("muddyRails", 12, 12, 24, 4, 3, 46, 30, 40, 0.1),
 };

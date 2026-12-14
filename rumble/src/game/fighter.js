@@ -3,7 +3,7 @@ import { carryPoseFor, slamSeqFor } from "./grabPoses";
 import { spitAt } from "./fx/particles";
 import { spawnBeam } from "./beams";
 import { emitHit, emitJump, emitLand, emitSwing, emitUltimate } from "./events";
-import { BACK_SPECIALS, BUDDY_LASER_SHOT, GRAB_CARRY, GRAB_THROW, JT_BEAM, JUGGLE_HIT, JUMPINS, PHIL_DASH_KICK, PHIL_DASH_SMASH, SPECIALS, ULTIMATE, ULTIMATE_BY_FIGHTER, ULTIMATE_NAMES, getMove, profileFor } from "./moves";
+import { BACK_SPECIALS, BUDDY_LASER_SHOT, COMBO_TREES, GRAB_CARRY, GRAB_THROW, JT_BEAM, JUGGLE_HIT, JUMPINS, PHIL_DASH_KICK, PHIL_DASH_SMASH, SPECIALS, ULTIMATE, ULTIMATE_BY_FIGHTER, ULTIMATE_NAMES, getMove, profileFor } from "./moves";
 import { spawnSatellite } from "./satellite";
 import { drawIceBlock, drawThread, smokePoof, spawnBike, spawnProjectile } from "./projectiles";
 import { drawArrowUltHud, startArrowUlt, tickArrowUlt } from "./arrowUlt";
@@ -602,6 +602,7 @@ export function updateFighter(f, input) {
     if (f.pressT === 0) {
       f.pressLanded = false;
       f.pressIdx = 0;
+      f.pressSeq = "";
     }
   }
   if (f.tagRush > 0) {
@@ -801,15 +802,29 @@ export function updateFighter(f, input) {
             rank = 4;
           }
         }
+        // combo trees (COMBO_TREES, J.E.D.): a press that lands lets the next press continue the chain with any button. The chain is the
+        // press string so far (pressSeq), so PK then K is the knee and PK then H is the windmill. A press with no next step starts a new
+        // chain (P or K; a heavy starts none)
+        const comboTree = m?.comboTree && pos === "stand" ? COMBO_TREES[f.id] : null;
+        const pressLetter = btn === "light" ? "P" : btn === "kick" ? "K" : "H";
+        const seqOpen = !!f.pressLanded && (f.pressT ?? 0) > 0 && !!f.pressSeq;
+        const extendSeq = !!comboTree && seqOpen && !!comboTree[(f.pressSeq ?? "") + pressLetter];
+        const treeNode = comboTree ? (extendSeq ? comboTree[f.pressSeq + pressLetter] : comboTree[pressLetter] ?? null) : null;
+        // inside the window after a landed step, any press with a step plays (it extends the chain, or starts it over, which is the wrap after the third step)
+        const chainOpen = !!treeNode && seqOpen;
+        if (treeNode) {
+          m = treeNode;
+        }
         // press combos (a move with pressChain, a stand light, heavy or kick): once a step lands, the next press of the same button plays
         // the next step, and the press after the last step plays the first again. A step that does not land starts the chain over
-        const pressBase = m?.pressChain && (btn === "light" || btn === "heavy" || btn === "kick") && pos === "stand" ? m : null;
-        const pressFollow = !!pressBase && f.pressBtn === btn && !!f.pressLanded && (f.pressT ?? 0) > 0;
+        const pressBase = !comboTree && m?.pressChain && (btn === "light" || btn === "heavy" || btn === "kick") && pos === "stand" ? m : null;
+        const pressFollow = treeNode ? chainOpen : !!pressBase && f.pressBtn === btn && !!f.pressLanded && (f.pressT ?? 0) > 0;
         const pressIdx = pressBase ? (pressFollow ? ((f.pressIdx ?? 0) + 1) % (pressBase.pressChain.length + 1) : 0) : -1;
         if (pressBase) {
           m = pressIdx === 0 ? pressBase : pressBase.pressChain[pressIdx - 1];
         }
-        if (free || lateGrab && btn === "grab" || rank > 0 && f.lastRank > 0 && (rank > f.lastRank || rank === f.lastRank && (m?.press ? pressFollow : rank === 1 && f.lightChain < 3))) {
+        // a tree step inside the window after a landed step may start in the middle of the last step's recovery, whatever its button's rank
+        if (free || lateGrab && btn === "grab" || chainOpen || rank > 0 && f.lastRank > 0 && (rank > f.lastRank || rank === f.lastRank && (m?.press ? pressFollow : rank === 1 && f.lightChain < 3))) {
           if (ult) {
             // the name shows on every press, so Satellite Hijack's name is up from the first press, not only on a hit
             f.ultBanner = { name: ULTIMATE_NAMES[f.id] ?? "ULTIMATE", t: 0 };
@@ -864,7 +879,12 @@ export function updateFighter(f, input) {
             placeRampage(f, m);
           }
           f.lastRank = rank;
-          if (pressIdx >= 0) {
+          if (COMBO_TREES[f.id]) {
+            // the step starts: the press string grows by this press (or restarts at it), and the next press follows only once this step lands.
+            // Any attack that is not a tree step (a special, a jump-in, a heavy) clears the string
+            f.pressSeq = treeNode ? (extendSeq ? f.pressSeq + pressLetter : pressLetter) : "";
+            f.pressLanded = false;
+          } else if (pressIdx >= 0) {
             // the step starts: the next press of this button follows only once it lands
             f.pressIdx = pressIdx;
             f.pressBtn = btn;
