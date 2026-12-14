@@ -18,6 +18,19 @@ export const VENUES = [
   { id: "pawn", name: "The Pawn Shop", stage: "pawn-shop", x: 26, y: 66 },
   // the train on the rail line along the bottom of the map
   { id: "train", name: "Downtown Train", stage: "train", x: 78, y: 92 },
+  // best-guess spots on the map art (move them here if they should sit elsewhere)
+  { id: "skywalk", name: "Des Moines Skywalk", stage: "skywalk", x: 58, y: 30 },
+  { id: "cum", name: "Cum and Stay", stage: "cum-and-stay", x: 86, y: 26 },
+  { id: "basement", name: "House Party", stage: "basement", x: 22, y: 27 },
+  { id: "dojo", name: "The Dojo", stage: "dojo", x: 10, y: 52 },
+  { id: "bar", name: "Lefty's Inside", stage: "indoor-bar", x: 78, y: 36 },
+];
+
+// drawn on the map but not in the ladder: their stages are not in the stage list yet (no thumbnail), so selectStage
+// would fall back to the first stage. Crestwood's outside is the church lot beside the studio; Lefty's alley is the street by the bar's left door.
+export const MAP_ONLY_VENUES = [
+  { id: "crestwood-outside", name: "Crestwood Outside", stage: "crestwood-outside", x: 54, y: 56 },
+  { id: "alley", name: "Lefty's Alley", stage: "lefty-alley", x: 66, y: 48 },
 ];
 
 // the final fight: Halvorsen, on the Rider Way bridge. Beating him is what ends the run (the victory scene plays after it)
@@ -69,4 +82,4 @@ export function buildLadder(player) {
 }
 
 // every venue the map draws, the bridge included
-export const MAP_VENUES = [...VENUES, BOSS_VENUE];
+export const MAP_VENUES = [...VENUES, ...MAP_ONLY_VENUES, BOSS_VENUE];
