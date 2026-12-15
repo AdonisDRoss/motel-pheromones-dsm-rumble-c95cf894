@@ -1,0 +1,139 @@
+"""Boggs the Tavern: the stage background (the band baked in), the mosh-pit fan strips and the stage thumbnail.
+
+Run: PYTHONDONTWRITEBYTECODE=1 python3 -I -B tools/sprites/boggs/cut.py [OUT_DIR]
+OUT_DIR defaults to /home/claude/trent_work/boggs_out. The files are then copied into rumble/src/assets/stages/.
+
+Outputs:
+  boggs-bg.webp            1024 x 576 background, the stage with the five band members on it
+  boggs-fan-<face>.webp    four fan frames in one strip, each cell CELL_W x CELL_H, figures bottom-centred on the feet line
+  boggs-thumb.jpg          480 x 270 stage-select thumbnail
+Each fan row is normalised to FAN_H px tall (the median of its four frames), so the fans read as one crowd.
+"""
+import os
+import sys
+
+import numpy as np
+from PIL import Image
+
+U = "/mnt/user-data/uploads/"
+OUT = sys.argv[1] if len(sys.argv) > 1 else "/home/claude/trent_work/boggs_out"
+os.makedirs(OUT, exist_ok=True)
+
+FAN_H = 185
+CELL_W_PAD = 4  # px of clear space on each side of a fan's cell
+
+
+def fg(img):
+    a = np.asarray(img).astype(np.int16)
+    r, g, b = a[..., 0], a[..., 1], a[..., 2]
+    return ~((g > 140) & (r < 120) & (b < 120) & (g - np.maximum(r, b) > 70))
+
+
+def split_frames(img, n=4):
+    """Split a green-screen row of n figures into RGBA frames, each cropped to its own figure."""
+    m = fg(img)
+    col = m.any(0)
+    runs, start = [], None
+    for x, v in enumerate(col):
+        if v and start is None:
+            start = x
+        if not v and start is not None:
+            runs.append([start, x])
+            start = None
+    if start is not None:
+        runs.append([start, len(col)])
+    merged = []
+    for r in runs:
+        if merged and r[0] - merged[-1][1] < 8:
+            merged[-1][1] = r[1]
+        else:
+            merged.append(r)
+    merged = [r for r in merged if r[1] - r[0] > 40]
+    if len(merged) != n:
+        w = img.width // n
+        merged = [[i * w, (i + 1) * w] for i in range(n)]
+    arr = np.asarray(img)
+    out = []
+    for x0, x1 in merged[:n]:
+        m2 = m[:, x0:x1]
+        ys = np.where(m2.any(1))[0]
+        xs = np.where(m2.any(0))[0]
+        y0, y1, xx0, xx1 = ys.min(), ys.max() + 1, xs.min(), xs.max() + 1
+        rgb = arr[:, x0:x1][y0:y1, xx0:xx1]
+        al = (m2[y0:y1, xx0:xx1] * 255).astype(np.uint8)
+        out.append(Image.fromarray(np.dstack([rgb, al]), "RGBA"))
+    return out
+
+
+def norm_row(frames, h):
+    med = np.median([f.height for f in frames])
+    s = h / med
+    return [f.resize((max(1, round(f.width * s)), max(1, round(f.height * s))), Image.LANCZOS) for f in frames]
+
+
+def cut(img, mask, target_h, left_half=False):
+    cols = slice(0, img.width // 2) if left_half else slice(0, img.width)
+    m = mask[:, cols]
+    ys, xs = np.where(m)
+    y0, y1, x0, x1 = ys.min(), ys.max() + 1, xs.min(), xs.max() + 1
+    rgb = np.asarray(img)[:, cols][y0:y1, x0:x1]
+    im = Image.fromarray(np.dstack([rgb, (m[y0:y1, x0:x1] * 255).astype(np.uint8)]), "RGBA")
+    s = target_h / im.height
+    return im.resize((max(1, round(im.width * s)), target_h), Image.LANCZOS)
+
+
+FAN_SRC = {
+    "left": "0cd37f29-image.jpg",
+    "front": "7368713a-image.jpg",
+    "right": "67fb15ab-image.jpg",
+    "back": "2d0ecf73-image.jpg",
+}
+BAND = {"guitar": "6fdd91d1-image.jpg", "singer": "62956f84-image.jpg",
+        "drummer": "b7c1683c-image.jpg", "bass": "cd26ccf1-image.jpg"}
+
+# the band's feet line and the layout (the same positions the pit preview used)
+BAND_LAYOUT = [("kit", 512, 388), ("drummer", 512, 392), ("guitar", 370, 418),
+               ("bass", 655, 418), ("singer", 512, 425)]
+
+
+def build_bg():
+    sp = {}
+    for k, f in BAND.items():
+        im = Image.open(U + f).convert("RGB")
+        sp[k] = cut(im, fg(im), 185, left_half=True)
+    kit = Image.open(U + "df1cbda0-image.jpg").convert("RGB")
+    sp["kit"] = cut(kit, fg(kit), 160)
+
+    bg = Image.open(U + "90485ecd-image.jpg").convert("RGB")
+    scale = 576 / bg.height
+    bg = bg.resize((round(bg.width * scale), 576), Image.LANCZOS)
+    x0 = round(910 * scale) - 512
+    stage = bg.crop((x0, 0, x0 + 1024, 576)).convert("RGBA")
+    for name, cx, feet in BAND_LAYOUT:
+        s = sp[name]
+        stage.paste(s, (cx - s.width // 2, feet - s.height), s)
+    return stage.convert("RGB")
+
+
+def build_fans():
+    rows = {}
+    for face, f in FAN_SRC.items():
+        rows[face] = norm_row(split_frames(Image.open(U + f).convert("RGB")), FAN_H)
+    cell_w = max(fr.width for fr in sum(rows.values(), [])) + 2 * CELL_W_PAD
+    cell_h = max(fr.height for fr in sum(rows.values(), []))
+    for face, frames in rows.items():
+        strip = Image.new("RGBA", (cell_w * 4, cell_h), (0, 0, 0, 0))
+        for i, fr in enumerate(frames):
+            x = i * cell_w + (cell_w - fr.width) // 2
+            strip.paste(fr, (x, cell_h - fr.height), fr)
+        strip.save(os.path.join(OUT, f"boggs-fan-{face}.webp"), "WEBP", lossless=True)
+    return cell_w, cell_h
+
+
+if __name__ == "__main__":
+    bg = build_bg()
+    bg.save(os.path.join(OUT, "boggs-bg.webp"), "WEBP", quality=92)
+    bg.resize((480, 270), Image.LANCZOS).save(os.path.join(OUT, "boggs-thumb.jpg"), "JPEG", quality=88)
+    cw, ch = build_fans()
+    print("saved to", OUT)
+    print("fan cell", cw, "x", ch)
