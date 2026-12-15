@@ -54,6 +54,9 @@ SRC = {
     "bassPulse": ("/mnt/user-data/uploads/4fd27216-image.png", 2),
     "groovePull": ("/mnt/user-data/uploads/a6c34396-image.png", 2),
     "bassSlide": ("/mnt/user-data/uploads/3bfc9dec-image.png", 4, [1, 4]),
+    "bassPop": ("/mnt/user-data/uploads/9ab1eb27-image.png", 3),
+    "rhythmBreaker": ("/mnt/user-data/uploads/ec9a0122-image.png", 4),
+    "bassDominance": ("/mnt/user-data/uploads/2b6863f7-image.png", 10),
 }
 OUT = "/home/claude/trent_work/out"
 os.makedirs(OUT, exist_ok=True)
@@ -78,7 +81,7 @@ def splits(fg, n):
 
 
 # sheets whose blue effects (sonic rings, groove lines) float apart from the figure: keep them too
-EFFECTS = {"bassPulse", "bassSlide", "groovePull"}
+EFFECTS = {"bassPulse", "bassSlide", "groovePull", "bassPop", "rhythmBreaker", "bassDominance"}
 
 
 def extract(name, path, n):
