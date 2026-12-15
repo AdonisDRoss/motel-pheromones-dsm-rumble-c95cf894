@@ -600,6 +600,14 @@ import trentJumpStartImg from "../../assets/sprites/trent/jumpStart.webp";
 import trentJumpAirImg from "../../assets/sprites/trent/jumpAir.webp";
 import trentJumpLandImg from "../../assets/sprites/trent/jumpLand.webp";
 import trentHitLightImg from "../../assets/sprites/trent/hitLight.webp";
+import samIdleImg from "../../assets/sprites/sam/idle.webp";
+import samWalkImg from "../../assets/sprites/sam/walk.webp";
+import samRunImg from "../../assets/sprites/sam/run.webp";
+import samBlockImg from "../../assets/sprites/sam/block.webp";
+import samLightAttackImg from "../../assets/sprites/sam/lightAttack.webp";
+import samHeavyAttackImg from "../../assets/sprites/sam/heavyAttack.webp";
+import samKickImg from "../../assets/sprites/sam/kick.webp";
+import samHitLightImg from "../../assets/sprites/sam/hitLight.webp";
 import trentDashImg from "../../assets/sprites/trent/dash.webp";
 import trentBackDashImg from "../../assets/sprites/trent/backDash.webp";
 import trentHitHeavyImg from "../../assets/sprites/trent/hitHeavy.webp";
@@ -1458,6 +1466,19 @@ const TRENT_SHEETS = {
   victory: { url: trentVictoryImg, frames: 4, dur: 8, loop: false, w: 159, h: 232 },
 };
 
+// Sam (locked on the select screen until his moves and lines are in). Cut by tools/sprites/sam/cut.py from the green-screen rows
+// of PROMPTS.md batch 1. Every row is sized to the idle figure, so the block and the wind-ups match the stance.
+const SAM_SHEETS = {
+  idle: { url: samIdleImg, frames: 4, dur: 10, loop: true, w: 114, h: 232 },
+  walk: { url: samWalkImg, frames: 6, dur: 6, loop: true, w: 112, h: 232 },
+  run: { url: samRunImg, frames: 4, dur: 5, loop: true, w: 133, h: 232 },
+  block: { url: samBlockImg, frames: 2, dur: 8, loop: true, w: 175, h: 232 },
+  lightAttack: { url: samLightAttackImg, frames: 3, dur: 4, loop: false, w: 182, h: 232 },
+  heavyAttack: { url: samHeavyAttackImg, frames: 3, dur: 5, loop: false, w: 178, h: 232 },
+  kick: { url: samKickImg, frames: 4, dur: 4, loop: false, w: 162, h: 232 },
+  hitLight: { url: samHitLightImg, frames: 2, dur: 6, loop: false, w: 164, h: 232 },
+};
+
 function installSprites() {
   if (!spritesInstalled) {
     spritesInstalled = true;
@@ -1476,9 +1497,10 @@ function installSprites() {
     FIGHTER_ANIMS.Phil = PHIL_SHEETS;
     FIGHTER_ANIMS["J.E.D."] = JED_SHEETS;
     FIGHTER_ANIMS.Trent = TRENT_SHEETS;
+    FIGHTER_ANIMS.Sam = SAM_SHEETS;
     FIGHTER_ANIMS.Zach = SPRITE_SHEETS.Zach;
     FIGHTER_ANIMS.Halvorsen = HALVORSEN_SHEETS;
-    ["JT", "Hew", "Donny", "Dummy", "Jackson", "Greg", "Johnny", "Amber", "Stan Lee", "Bird", "Zach", "Buddy Harley", "Phil", "J.E.D.", "Trent"].forEach((id) => preloadFighter(id));
+    ["JT", "Hew", "Donny", "Dummy", "Jackson", "Greg", "Johnny", "Amber", "Stan Lee", "Bird", "Zach", "Buddy Harley", "Phil", "J.E.D.", "Trent", "Sam"].forEach((id) => preloadFighter(id));
   }
 }
 
