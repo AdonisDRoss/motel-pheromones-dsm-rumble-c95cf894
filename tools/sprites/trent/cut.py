@@ -27,6 +27,9 @@ SRC = {
     "getUp": ("/mnt/user-data/uploads/0b8adfc5-image.png", 4, [4]),
     "turn": ("/mnt/user-data/uploads/cb2f6bfe-image.png", 4),
     "tagIn": ("/mnt/user-data/uploads/14b42e0f-image.png", 2),
+    "tagOut": ("/mnt/user-data/uploads/2acb868b-image.png", 2),
+    "taunt": ("/mnt/user-data/uploads/f14cd877-image.jpg", 4),
+    "tauntB": ("/mnt/user-data/uploads/28197e17-image.png", 3),
 }
 OUT = "/home/claude/trent_work/out"
 os.makedirs(OUT, exist_ok=True)

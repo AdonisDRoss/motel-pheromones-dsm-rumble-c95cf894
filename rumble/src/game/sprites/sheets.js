@@ -608,6 +608,9 @@ import trentDownImg from "../../assets/sprites/trent/down.webp";
 import trentGetUpImg from "../../assets/sprites/trent/getUp.webp";
 import trentTurnImg from "../../assets/sprites/trent/turn.webp";
 import trentTagInImg from "../../assets/sprites/trent/tagIn.webp";
+import trentTagOutImg from "../../assets/sprites/trent/tagOut.webp";
+import trentTauntImg from "../../assets/sprites/trent/taunt.webp";
+import trentTauntBImg from "../../assets/sprites/trent/tauntB.webp";
 import philIdleImg from "../../assets/sprites/phil/idle.webp";
 import jedIdleImg from "../../assets/sprites/jed/idle.webp";
 import jedLightAttackImg from "../../assets/sprites/jed/lightAttack.webp";
@@ -1397,6 +1400,9 @@ const TRENT_SHEETS = {
   getUp: { url: trentGetUpImg, frames: 4, dur: 4, loop: false, w: 221, h: 232 },
   turn: { url: trentTurnImg, frames: 4, dur: 6, loop: true, w: 130, h: 232 },
   tagIn: { url: trentTagInImg, frames: 2, dur: 6, loop: false, w: 226, h: 232 },
+  tagOut: { url: trentTagOutImg, frames: 2, dur: 6, loop: true, w: 200, h: 232 },
+  taunt: { url: trentTauntImg, frames: 4, dur: 8, loop: true, w: 150, h: 232 },
+  tauntB: { url: trentTauntBImg, frames: 3, dur: 8, loop: true, w: 168, h: 232 },
 };
 
 function installSprites() {
