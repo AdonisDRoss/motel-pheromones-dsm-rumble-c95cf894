@@ -611,6 +611,10 @@ import trentTagInImg from "../../assets/sprites/trent/tagIn.webp";
 import trentTagOutImg from "../../assets/sprites/trent/tagOut.webp";
 import trentTauntImg from "../../assets/sprites/trent/taunt.webp";
 import trentTauntBImg from "../../assets/sprites/trent/tauntB.webp";
+import trentCrouchEnterImg from "../../assets/sprites/trent/crouchEnter.webp";
+import trentCrouchIdleImg from "../../assets/sprites/trent/crouchIdle.webp";
+import trentCrouchExitImg from "../../assets/sprites/trent/crouchExit.webp";
+import trentCrouchLightImg from "../../assets/sprites/trent/crouchLight.webp";
 import philIdleImg from "../../assets/sprites/phil/idle.webp";
 import jedIdleImg from "../../assets/sprites/jed/idle.webp";
 import jedLightAttackImg from "../../assets/sprites/jed/lightAttack.webp";
@@ -1403,6 +1407,10 @@ const TRENT_SHEETS = {
   tagOut: { url: trentTagOutImg, frames: 2, dur: 6, loop: true, w: 200, h: 232 },
   taunt: { url: trentTauntImg, frames: 4, dur: 8, loop: true, w: 150, h: 232 },
   tauntB: { url: trentTauntBImg, frames: 3, dur: 8, loop: true, w: 168, h: 232 },
+  crouchEnter: { url: trentCrouchEnterImg, frames: 2, dur: 4, loop: false, w: 195, h: 232 },
+  crouchIdle: { url: trentCrouchIdleImg, frames: 2, dur: 12, loop: true, w: 213, h: 232 },
+  crouchExit: { url: trentCrouchExitImg, frames: 2, dur: 4, loop: false, w: 174, h: 232 },
+  crouchLight: { url: trentCrouchLightImg, frames: 3, dur: 4, loop: false, w: 174, h: 232 },
 };
 
 function installSprites() {

@@ -30,6 +30,11 @@ SRC = {
     "tagOut": ("/mnt/user-data/uploads/2acb868b-image.png", 2),
     "taunt": ("/mnt/user-data/uploads/f14cd877-image.jpg", 4),
     "tauntB": ("/mnt/user-data/uploads/28197e17-image.png", 3),
+    "crouchEnter": ("/mnt/user-data/uploads/aedbcf90-image.png", 2, [1]),
+    # no standing figure in these two: they take the crouchEnter scale (222 / 1301), as all four share one canvas size
+    "crouchIdle": ("/mnt/user-data/uploads/4d867a6d-image.png", 2, None, 222 / 1301),
+    "crouchExit": ("/mnt/user-data/uploads/47e9a5cc-image.png", 2, [2]),
+    "crouchLight": ("/mnt/user-data/uploads/0d4eb0f7-image.png", 3, None, 222 / 1301),
 }
 OUT = "/home/claude/trent_work/out"
 os.makedirs(OUT, exist_ok=True)
@@ -88,8 +93,11 @@ def build(name, n):
     # SRC entry gives a 1-based list, for a sheet whose other frames lie or fall)
     ref = SRC[name][2] if len(SRC[name]) > 2 else None
     ref_h = [heights[i - 1] for i in ref] if ref else heights
+    # a fixed scale (4th entry) is for a sheet with no standing figure
+    fixed = SRC[name][3] if len(SRC[name]) > 3 else None
+    base = fixed if fixed is not None else STAND / float(np.median(ref_h))
     # feet sit on FEET_Y, so no frame may be taller than FEET_Y or its top is clipped
-    s = min(STAND / float(np.median(ref_h)), FEET_Y / float(max(heights)))
+    s = min(base, FEET_Y / float(max(heights)))
     scaled = []
     for f in frames:
         nw, nh = max(1, round(f.width * s)), max(1, round(f.height * s))
