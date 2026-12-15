@@ -50,6 +50,10 @@ SRC = {
     "grab": ("/mnt/user-data/uploads/6d29da36-image.png", 4),
     "carry": ("/mnt/user-data/uploads/84396622-image.png", 4),
     "slamForward": ("/mnt/user-data/uploads/8ea0fc86-image.png", 3),
+    "slamBack": ("/mnt/user-data/uploads/dc089f21-image.png", 4, [4]),
+    "bassPulse": ("/mnt/user-data/uploads/4fd27216-image.png", 2),
+    "groovePull": ("/mnt/user-data/uploads/a6c34396-image.png", 2),
+    "bassSlide": ("/mnt/user-data/uploads/3bfc9dec-image.png", 4, [1, 4]),
 }
 OUT = "/home/claude/trent_work/out"
 os.makedirs(OUT, exist_ok=True)
@@ -73,6 +77,10 @@ def splits(fg, n):
     return cuts
 
 
+# sheets whose blue effects (sonic rings, groove lines) float apart from the figure: keep them too
+EFFECTS = {"bassPulse", "bassSlide", "groovePull"}
+
+
 def extract(name, path, n):
     im = Image.open(path).convert("RGB")
     a = np.asarray(im).astype(np.float32)
@@ -86,6 +94,14 @@ def extract(name, path, n):
         lab, nlab = ndi.label(m)
         sizes = ndi.sum(m, lab, range(1, nlab + 1))
         keep = lab == (1 + int(np.argmax(sizes)))
+        if name in EFFECTS:
+            for k in range(1, nlab + 1):
+                comp = lab == k
+                if sizes[k - 1] < 120:
+                    continue
+                px = a[:, x0:x1][comp]
+                if px[:, 2].mean() > px[:, 0].mean() + 40:
+                    keep |= comp
         ys, xs = np.where(keep)
         y0, y1, xl, xr = ys.min(), ys.max(), xs.min(), xs.max()
         rgb = a[:, x0:x1][y0:y1 + 1, xl:xr + 1].copy()

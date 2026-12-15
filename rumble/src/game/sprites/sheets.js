@@ -627,6 +627,10 @@ import trentJumpKickImg from "../../assets/sprites/trent/jumpKick.webp";
 import trentGrabImg from "../../assets/sprites/trent/grab.webp";
 import trentCarryImg from "../../assets/sprites/trent/carry.webp";
 import trentSlamForwardImg from "../../assets/sprites/trent/slamForward.webp";
+import trentSlamBackImg from "../../assets/sprites/trent/slamBack.webp";
+import trentBassPulseImg from "../../assets/sprites/trent/bassPulse.webp";
+import trentGroovePullImg from "../../assets/sprites/trent/groovePull.webp";
+import trentBassSlideImg from "../../assets/sprites/trent/bassSlide.webp";
 import philIdleImg from "../../assets/sprites/phil/idle.webp";
 import jedIdleImg from "../../assets/sprites/jed/idle.webp";
 import jedLightAttackImg from "../../assets/sprites/jed/lightAttack.webp";
@@ -1437,6 +1441,10 @@ const TRENT_SHEETS = {
   grab: { url: trentGrabImg, frames: 4, dur: 6, loop: false, w: 170, h: 232 },
   carry: { url: trentCarryImg, frames: 4, dur: 6, loop: true, w: 134, h: 232 },
   slamForward: { url: trentSlamForwardImg, frames: 3, dur: 4, loop: false, w: 195, h: 232 },
+  slamBack: { url: trentSlamBackImg, frames: 4, dur: 6, loop: false, w: 195, h: 232 },
+  bassPulse: { url: trentBassPulseImg, frames: 2, dur: 4, loop: true, w: 220, h: 232 },
+  groovePull: { url: trentGroovePullImg, frames: 2, dur: 4, loop: true, w: 302, h: 232 },
+  bassSlide: { url: trentBassSlideImg, frames: 4, dur: 4, loop: false, w: 255, h: 232 },
 };
 
 function installSprites() {
