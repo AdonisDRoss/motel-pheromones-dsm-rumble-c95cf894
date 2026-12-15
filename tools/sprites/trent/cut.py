@@ -14,6 +14,11 @@ SRC = {
     "idle": ("/mnt/user-data/uploads/614446a1-image.png", 4),
     "walk": ("/mnt/user-data/uploads/a1c3c351-image.png", 6),
     "run": ("/mnt/user-data/uploads/8fa5c976-image.png", 4),
+    "block": ("/mnt/user-data/uploads/590e63fc-image.png", 2),
+    "jumpStart": ("/mnt/user-data/uploads/d919bc24-image.png", 2),
+    "jumpAir": ("/mnt/user-data/uploads/68d435d2-image.png", 3),
+    "jumpLand": ("/mnt/user-data/uploads/f329b94d-image.png", 1),
+    "hitLight": ("/mnt/user-data/uploads/f520d700-image.png", 2),
 }
 OUT = "/home/claude/trent_work/out"
 os.makedirs(OUT, exist_ok=True)
@@ -68,7 +73,8 @@ def build(name, n):
     path = SRC[name][0]
     frames = extract(name, path, n)
     heights = [f.height for f in frames]
-    s = STAND / float(np.median(heights))
+    # feet sit on FEET_Y, so no frame may be taller than FEET_Y or its top is clipped
+    s = min(STAND / float(np.median(heights)), FEET_Y / float(max(heights)))
     scaled = []
     for f in frames:
         nw, nh = max(1, round(f.width * s)), max(1, round(f.height * s))
