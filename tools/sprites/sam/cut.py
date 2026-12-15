@@ -21,9 +21,21 @@ SRC = {
     "heavyAttack": ("/mnt/user-data/uploads/19a3e840-image.jpg", 3),
     "kick": ("/mnt/user-data/uploads/5881ba01-image.jpg", 4),
     "hitLight": ("/mnt/user-data/uploads/414c0792-image.jpg", 2),
+    # batch 3: the jump rows sit on the same baseline as the rest, because the game lifts the fighter in the air
+    "jumpStart": ("/mnt/user-data/uploads/05c5bb8d-image.png", 2),
+    "jumpAir": ("/mnt/user-data/uploads/ccc4af78-image.png", 3),
+    "jumpLand": ("/mnt/user-data/uploads/da76b9b9-image.png", 1),
+    "dash": ("/mnt/user-data/uploads/0e9f7112-image.png", 6),
+    "hitHeavy": ("/mnt/user-data/uploads/44d97933-image.png", 4),
+    "knockdown": ("/mnt/user-data/uploads/d0fe337f-image.png", 2),
+    "getUp": ("/mnt/user-data/uploads/276f89e3-image.png", 4),
+    "turn": ("/mnt/user-data/uploads/97aba121-image.png", 4),
 }
 OUT = "/home/claude/trent_work/sam_out"
 os.makedirs(OUT, exist_ok=True)
+# batch 1 rows keep the idle scale (as committed); their sources share the idle framing.
+# batch 3 sources are drawn at a larger zoom, so each of their rows sets its own figure to STAND instead.
+BATCH1 = {"idle", "walk", "run", "block", "lightAttack", "heavyAttack", "kick", "hitLight"}
 
 
 def fg_mask(a):
@@ -51,6 +63,7 @@ def extract(path, n):
     cuts = splits(fg, n)
     bounds = [0] + cuts + [a.shape[1]]
     frames = []
+    mains = []
     for i in range(n):
         x0, x1 = bounds[i], bounds[i + 1]
         m = fg[:, x0:x1]
@@ -62,6 +75,9 @@ def extract(path, n):
                 keep |= lab == (k + 1)
         if not keep.any():
             keep = lab == (1 + int(np.argmax(sizes)))
+        big = lab == (1 + int(np.argmax(sizes)))
+        by = np.where(big.any(1))[0]
+        mains.append(int(by.max() - by.min() + 1))
         ys, xs = np.where(keep)
         y0, y1, xl, xr = ys.min(), ys.max(), xs.min(), xs.max()
         rgb = a[:, x0:x1][y0:y1 + 1, xl:xr + 1].copy()
@@ -72,24 +88,24 @@ def extract(path, n):
         rgb[..., 1] = np.where(spill, np.maximum(r, b) + 4, g)
         rgba = np.dstack([np.clip(rgb, 0, 255).astype(np.uint8), alpha])
         frames.append(Image.fromarray(rgba, "RGBA"))
-        print("  frame", i + 1, "h", y1 - y0 + 1, "w", xr - xl + 1)
-    return frames
+        print("  frame", i + 1, "h", y1 - y0 + 1, "figure", mains[-1], "w", xr - xl + 1)
+    return frames, mains
 
 
 def idle_base():
     # every row uses the idle figure's scale, so the block and the wind-ups are the same size as the stance
-    frames = extract(SRC["idle"][0], SRC["idle"][1])
-    base = STAND / float(np.median([f.height for f in frames]))
+    _, mains = extract(SRC["idle"][0], SRC["idle"][1])
+    base = STAND / float(np.median(mains))
     print("idle base scale", round(base, 4))
     return base
 
 
-def build(name, n, base):
+def build(name, n, idle_b):
     print(name)
-    frames = extract(SRC[name][0], n)
-    heights = [f.height for f in frames]
-    # feet sit on FEET_Y, so no frame may be taller than FEET_Y or its top is clipped
-    s = min(base, FEET_Y / float(max(heights)))
+    frames, mains = extract(SRC[name][0], n)
+    base = idle_b if name in BATCH1 else STAND / float(np.median(mains))
+    # feet sit on FEET_Y, so no figure may be taller than FEET_Y or its top is clipped (effects may clip at the top)
+    s = min(base, FEET_Y / float(max(mains)))
     scaled = []
     for f in frames:
         nw, nh = max(1, round(f.width * s)), max(1, round(f.height * s))

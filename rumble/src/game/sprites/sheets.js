@@ -608,6 +608,14 @@ import samLightAttackImg from "../../assets/sprites/sam/lightAttack.webp";
 import samHeavyAttackImg from "../../assets/sprites/sam/heavyAttack.webp";
 import samKickImg from "../../assets/sprites/sam/kick.webp";
 import samHitLightImg from "../../assets/sprites/sam/hitLight.webp";
+import samJumpStartImg from "../../assets/sprites/sam/jumpStart.webp";
+import samJumpAirImg from "../../assets/sprites/sam/jumpAir.webp";
+import samJumpLandImg from "../../assets/sprites/sam/jumpLand.webp";
+import samDashImg from "../../assets/sprites/sam/dash.webp";
+import samHitHeavyImg from "../../assets/sprites/sam/hitHeavy.webp";
+import samKnockdownImg from "../../assets/sprites/sam/knockdown.webp";
+import samGetUpImg from "../../assets/sprites/sam/getUp.webp";
+import samTurnImg from "../../assets/sprites/sam/turn.webp";
 import trentDashImg from "../../assets/sprites/trent/dash.webp";
 import trentBackDashImg from "../../assets/sprites/trent/backDash.webp";
 import trentHitHeavyImg from "../../assets/sprites/trent/hitHeavy.webp";
@@ -1467,7 +1475,9 @@ const TRENT_SHEETS = {
 };
 
 // Sam (locked on the select screen until his moves and lines are in). Cut by tools/sprites/sam/cut.py from the green-screen rows
-// of PROMPTS.md batch 1. Every row is sized to the idle figure, so the block and the wind-ups match the stance.
+// of PROMPTS.md batches 1 and 3. Batch 1 rows are sized to the idle figure, so the block and the wind-ups match the stance.
+// Batch 3 sources are drawn at a larger zoom, so each of those rows sets its own standing figure to 222 px; the jump rows sit on the
+// same baseline as the rest because the game lifts the fighter in the air.
 const SAM_SHEETS = {
   idle: { url: samIdleImg, frames: 4, dur: 10, loop: true, w: 114, h: 232 },
   walk: { url: samWalkImg, frames: 6, dur: 6, loop: true, w: 112, h: 232 },
@@ -1477,6 +1487,14 @@ const SAM_SHEETS = {
   heavyAttack: { url: samHeavyAttackImg, frames: 3, dur: 5, loop: false, w: 178, h: 232 },
   kick: { url: samKickImg, frames: 4, dur: 4, loop: false, w: 162, h: 232 },
   hitLight: { url: samHitLightImg, frames: 2, dur: 6, loop: false, w: 164, h: 232 },
+  jumpStart: { url: samJumpStartImg, frames: 2, dur: 6, loop: false, w: 188, h: 232 },
+  jumpAir: { url: samJumpAirImg, frames: 3, dur: 7, loop: true, w: 181, h: 232 },
+  jumpLand: { url: samJumpLandImg, frames: 1, dur: 5, loop: false, w: 266, h: 232 },
+  dash: { url: samDashImg, frames: 6, dur: 4, loop: false, w: 206, h: 232 },
+  hitHeavy: { url: samHitHeavyImg, frames: 4, dur: 4, loop: false, w: 180, h: 232 },
+  knockdown: { url: samKnockdownImg, frames: 2, dur: 6, loop: false, w: 409, h: 232 },
+  getUp: { url: samGetUpImg, frames: 4, dur: 4, loop: false, w: 196, h: 232 },
+  turn: { url: samTurnImg, frames: 4, dur: 6, loop: true, w: 150, h: 232 },
 };
 
 function installSprites() {
