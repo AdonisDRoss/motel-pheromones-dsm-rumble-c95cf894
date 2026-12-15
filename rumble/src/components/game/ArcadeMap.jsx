@@ -10,6 +10,7 @@ import barIcon from "../../assets/venues/lefty-inside.webp";
 import churchIcon from "../../assets/venues/crestwood-outside.webp";
 import alleyIcon from "../../assets/venues/lefty-alley.webp";
 import liveIcon from "../../assets/venues/lefty-live.webp";
+import rooftopIcon from "../../assets/venues/trent-rooftop.webp";
 import gymIcon from "../../assets/venues/gym.webp";
 import lmnopIcon from "../../assets/venues/lmnop.webp";
 import coopIcon from "../../assets/venues/coop.webp";
@@ -29,6 +30,7 @@ const VENUE_ICONS = {
   "crestwood-outside": churchIcon,
   alley: alleyIcon,
   leftys: liveIcon,
+  rooftop: rooftopIcon,
   gym: gymIcon,
   lmnop: lmnopIcon,
   coop: coopIcon,

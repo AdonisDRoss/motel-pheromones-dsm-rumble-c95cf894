@@ -8,6 +8,7 @@ import { drawCumAndStayHazards, makeCumAndStayHazards, tickCumAndStayHazards } f
 import { drawCoopHazards, makeCoopHazards, tickCoopHazards } from "./coopHazards";
 import { drawBridgeHazards, makeBridgeHazards, tickBridgeHazards } from "./bridgeHazards";
 import { drawLeftysHazards, makeAlleyHazards, makeLeftysHazards, tickLeftysHazards } from "./leftysHazards";
+import { drawRooftopHazards, makeRooftopHazards, tickRooftopHazards } from "./rooftopHazards";
 import { drawBasementHazards, makeBasementHazards, tickBasementHazards } from "./basementHazards";
 import { drawCrestwoodHazards, makeCrestwoodHazards, tickCrestwoodHazards } from "./crestwoodHazards";
 import { drawBarHazards, drawBarHazardsFront, makeBarHazards, tickBarHazards } from "./barHazards";
@@ -96,6 +97,9 @@ export function makeHazards() {
   }
   if (WORLD.id === "lefty-alley") {
     return makeAlleyHazards();
+  }
+  if (WORLD.id === "rooftop") {
+    return makeRooftopHazards();
   }
   if (CRESTWOOD_IDS.includes(WORLD.id)) {
     return makeCrestwoodHazards(WORLD.id);
@@ -190,6 +194,9 @@ export function tickHazards(list, fighters) {
   }
   if (WORLD.id === "leftys" || WORLD.id === "lefty-alley") {
     return tickLeftysHazards(list, fighters);
+  }
+  if (WORLD.id === "rooftop") {
+    return tickRooftopHazards(list, fighters);
   }
   if (CRESTWOOD_IDS.includes(WORLD.id)) {
     return tickCrestwoodHazards(list, fighters);
@@ -425,6 +432,10 @@ export function drawHazards(ctx, list) {
   }
   if (WORLD.id === "bridge") {
     drawBridgeHazards(ctx, list);
+    return;
+  }
+  if (WORLD.id === "rooftop") {
+    drawRooftopHazards(ctx, list);
     return;
   }
   if (WORLD.id === "leftys" || WORLD.id === "lefty-alley") {

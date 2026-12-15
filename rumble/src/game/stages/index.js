@@ -26,10 +26,13 @@ import bridgeThumb from "../../assets/stages/bridge-thumb.jpg";
 import coopThumb from "../../assets/stages/coop-thumb.jpg";
 import { setStage } from "./current";
 import leftysThumb from "../../assets/stages/leftys-thumb.jpg";
+import { ROOFTOP_STAGE } from "./Stage_19_Rooftop";
+import rooftopThumb from "../../assets/stages/rooftop-thumb.jpg";
 import lmnopThumb from "../../assets/stages/lmnop-thumb.jpg";
 
 export const STAGES = [
   { ...LEFTYS_STAGE, thumb: leftysThumb, blurb: "Out front of Lefty's Live Music. Falling sign, steam vent, live wire." },
+  { ...ROOFTOP_STAGE, thumb: rooftopThumb, blurb: "The roof above downtown. An AC blower launches you into the air, and a live wire lies across the deck." },
   { ...LMNOP_STAGE, thumb: lmnopThumb, blurb: "DIY warehouse venue + print shop. Watch the carousel press and the flash dryer." },
   { ...CUM_AND_STAY_STAGE, thumb: cumAndStayThumb, blurb: "Gas station forecourt at night, the lot in front of the store wide open. Every 40 seconds the pump guy drops his cigarette and a fireball rolls across the lot." },
   { ...COOP_STAGE, thumb: coopThumb, blurb: "Skate shed punk venue. Look out for the skater dropping in off the half pipe." },

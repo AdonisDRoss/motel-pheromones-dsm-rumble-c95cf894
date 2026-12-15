@@ -24,6 +24,8 @@ export const VENUES = [
   { id: "basement", name: "House Party", stage: "basement", x: 22, y: 27 },
   { id: "dojo", name: "The Dojo", stage: "dojo", x: 10, y: 52 },
   { id: "bar", name: "Lefty's Inside", stage: "indoor-bar", x: 78, y: 36 },
+  // Trent's level (added last so the ladder order above stays the same). Best-guess pin on the map art.
+  { id: "rooftop", name: "The Rooftop", stage: "rooftop", x: 86, y: 62 },
 ];
 
 // drawn on the map but not in the ladder: their stages are not in the stage list yet (no thumbnail), so selectStage
