@@ -105,13 +105,15 @@ const VOICES = {
   "Buddy Harley": ["12", "13"],
   // J.E.D.: a gruff heavy voice, the two deepest male clips after the boss's (06 at 76 Hz, 05 at 122 Hz). Shared with Hew and Jackson.
   "J.E.D.": ["06", "05"],
+  // Trent: a mid-weight male voice, the two clips Johnny uses (08 and 18). All the male clips are taken, so this is shared.
+  Trent: ["08", "18"],
 };
 // ultimate sounds, one per fighter, played when they unleash their ultimate. "bell" is Stan's: it rings on
 // every bounce and every hit of Rolling Ruin (sfxBell), so he has no sound on unleashing.
 const ULTS = { dummy: ultDummy, zach: ultZach, hew: ultHew, donny: ultDonny, jt: ultJt, jackson: ultJackson, greg: ultGreg, johnny: ultJohnny, amber: ultAmber, bird: ultBird, halvorsen: ultHalvorsen, bell: ultBell, jed: ultJed };
 // Buddy Harley's ultimate uses Jackson's echo-pedal clip, the most digital sound in the pack (shared with Jackson)
 // Phil's Arrow Retreat uses Zach's ultimate shout, the young, happy one (shared with Zach)
-const ULT_BY_FIGHTER = { Dummy: "dummy", Zach: "zach", Hew: "hew", Donny: "donny", JT: "jt", Jackson: "jackson", Greg: "greg", Johnny: "johnny", Amber: "amber", Bird: "bird", Halvorsen: "halvorsen", "Buddy Harley": "jackson", Phil: "zach", "J.E.D.": "jed" };
+const ULT_BY_FIGHTER = { Dummy: "dummy", Zach: "zach", Hew: "hew", Donny: "donny", JT: "jt", Jackson: "jackson", Greg: "greg", Johnny: "johnny", Amber: "amber", Bird: "bird", Halvorsen: "halvorsen", "Buddy Harley": "jackson", Phil: "zach", "J.E.D.": "jed", Trent: "hew" };
 // fighting sound effects (synthesised, see scratchpad/sfx/make_sfx.py): swings as an attack starts, impacts when it lands,
 // plus jumps, landings, grabs, throws, specials, supers and blocks. Each keeps its synth as the fallback
 const FX = { "swing-light": fxSwingLight, "swing-heavy": fxSwingHeavy, "swing-kick": fxSwingKick, "punch-light": fxPunchLight, "punch-heavy": fxPunchHeavy, kick: fxKick, grab: fxGrab, throw: fxThrow, special: fxSpecial, super: fxSuper, jump: fxJump, land: fxLand, block: fxBlock, "door-break": fxDoorBreak, giggle: fxGiggle, "jed-special": fxJedSpecial };
