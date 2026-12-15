@@ -2,7 +2,7 @@
 // every ten seconds, the same ring as the upload art (tools/sprites/boggs/cut.py). He is drawn at the fighters' size (no depth
 // scaling), and the front of the ring runs off the bottom of the screen.
 // Depth: a fighter whose feet are lower on screen than the mosher's draws over him; a fighter higher up draws behind him.
-// A standing fighter who touches him drops to a knee: no damage, and they can't act until the knee hold runs out. He keeps going round.
+// At the left and right of the screen, a standing fighter who touches him drops to a knee: no damage, and they can't act until the knee hold runs out. He keeps going round.
 // The knee is a hit-stun hold, not a kneel frame, because the sprite sets have no kneel yet.
 // Every number here is a placeholder, to be tuned by feel.
 import { applyHit, rectsOverlap } from "./fighter";
@@ -27,8 +27,14 @@ const ready = (im) => im && im.complete && im.naturalWidth;
 const CELL_W = 146;
 const CELL_H = 189;
 const FRAMES = 4;
-const FIG_H = 185; // the mosher's figure height: the same as the band, and the fighters at this stage's scale
-const HIT_W = 36; // the mosher's hit strip, centred on the figure
+// the mosher is drawn at the fighters' size: his art's figure is 185 px, and a standing fighter is about 122 px
+const SCALE = 122 / 185;
+const FIG_H = 122; // his figure height on screen
+const HIT_W = 36 * SCALE; // his hit strip, centred on the figure
+
+// he only touches a fighter at the left and right of the screen, not while he runs past in front of or behind them
+const SIDE_LEFT = 256;
+const SIDE_RIGHT = 768;
 
 const LAP_TICKS = 600; // one lap of the ring: ten seconds at 60 ticks a second
 const FRAME_RATE = 8; // the mosher's animation, frames a second
@@ -89,6 +95,9 @@ export function setBoggsDepth(list) {
 function kneelFighters(hz, fighters) {
   const m = mosherAt(hz);
   markGround(m.x - HIT_W / 2, m.y - FIG_H, HIT_W, FIG_H);
+  if (m.x > SIDE_LEFT && m.x < SIDE_RIGHT) {
+    return;
+  }
   for (const f of fighters) {
     // only a standing fighter kneels: a fighter in the air or already hit keeps going as it is
     if (!f.onGround || f.ko || f.invuln > 0 || f.hitstun > 0) {
@@ -126,6 +135,8 @@ export function drawBoggsMosher(ctx, list) {
       continue;
     }
     const frame = Math.floor((hz.t * FRAME_RATE) / 60) % FRAMES;
-    ctx.drawImage(img, frame * CELL_W, 0, CELL_W, CELL_H, m.x - CELL_W / 2, m.y - CELL_H, CELL_W, CELL_H);
+    const w = CELL_W * SCALE;
+    const h = CELL_H * SCALE;
+    ctx.drawImage(img, frame * CELL_W, 0, CELL_W, CELL_H, m.x - w / 2, m.y - h, w, h);
   }
 }

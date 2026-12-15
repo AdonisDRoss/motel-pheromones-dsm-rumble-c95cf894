@@ -13,7 +13,7 @@ import os
 import sys
 
 import numpy as np
-from PIL import Image
+from PIL import Image, ImageFilter
 
 U = "/mnt/user-data/uploads/"
 OUT = sys.argv[1] if len(sys.argv) > 1 else "/home/claude/trent_work/boggs_out"
@@ -96,6 +96,28 @@ BAND_LAYOUT = [("kit", 512, 388), ("drummer", 512, 392), ("guitar", 370, 418),
                ("bass", 655, 418), ("singer", 512, 425)]
 
 
+# The room is drawn at the fighters' size. A standing fighter is about 122 px tall and the band's figures are 185 px, so the room
+# (the band, the booths, the table and the pool table, all in one painting) shrinks by K = 122 / 185. It is scaled about the floor
+# line under the fighters' feet (FLOOR_Y), so the floor they stand on does not move. The gaps left at the top and sides are filled
+# from the nearest pixels, then softened so they read as wall rather than streaks.
+K = 122 / 185
+FLOOR_Y = 496
+
+
+def zoom_room(img):
+    w, h = img.size
+    nw, nh = round(w * K), round(h * K)
+    small = np.asarray(img.resize((nw, nh), Image.LANCZOS))
+    left = round(w / 2 * (1 - K))
+    top = round(FLOOR_Y * (1 - K))
+    out = np.pad(small, ((top, h - top - nh), (left, w - left - nw), (0, 0)), mode="edge")
+    margin = np.ones((h, w), bool)
+    margin[top:top + nh, left:left + nw] = False
+    soft = np.asarray(Image.fromarray(out).filter(ImageFilter.GaussianBlur(8)))
+    out = np.where(margin[..., None], soft, out)
+    return Image.fromarray(out.astype(np.uint8), "RGB")
+
+
 def build_bg():
     sp = {}
     for k, f in BAND.items():
@@ -112,7 +134,7 @@ def build_bg():
     for name, cx, feet in BAND_LAYOUT:
         s = sp[name]
         stage.paste(s, (cx - s.width // 2, feet - s.height), s)
-    return stage.convert("RGB")
+    return zoom_room(stage.convert("RGB"))
 
 
 def build_fans():
