@@ -57,6 +57,7 @@ import ultAmber from "../../assets/audio/ultimates/amber.mp3";
 import ultBird from "../../assets/audio/ultimates/bird.mp3";
 import ultHalvorsen from "../../assets/audio/ultimates/halvorsen.mp3";
 import ultBell from "../../assets/audio/ultimates/bell.mp3";
+import ultJed from "../../assets/audio/ultimates/jed.mp3";
 import fxSwingLight from "../../assets/audio/fx/swing-light.mp3";
 import fxSwingHeavy from "../../assets/audio/fx/swing-heavy.mp3";
 import fxSwingKick from "../../assets/audio/fx/swing-kick.mp3";
@@ -66,6 +67,7 @@ import fxKick from "../../assets/audio/fx/kick.mp3";
 import fxGrab from "../../assets/audio/fx/grab.mp3";
 import fxThrow from "../../assets/audio/fx/throw.mp3";
 import fxSpecial from "../../assets/audio/fx/special.mp3";
+import fxJedSpecial from "../../assets/audio/fx/jed-special.mp3";
 import fxSuper from "../../assets/audio/fx/super.mp3";
 import fxJump from "../../assets/audio/fx/jump.mp3";
 import fxLand from "../../assets/audio/fx/land.mp3";
@@ -101,16 +103,18 @@ const VOICES = {
   Phil: ["16", "17"],
   // Buddy Harley: the two short, bright male clips (0.33 to 0.35 s, 260 to 300 Hz) for a quick, light fighter. They are shared with Stan and Hew.
   "Buddy Harley": ["12", "13"],
+  // J.E.D.: a gruff heavy voice, the two deepest male clips after the boss's (06 at 76 Hz, 05 at 122 Hz). Shared with Hew and Jackson.
+  "J.E.D.": ["06", "05"],
 };
 // ultimate sounds, one per fighter, played when they unleash their ultimate. "bell" is Stan's: it rings on
 // every bounce and every hit of Rolling Ruin (sfxBell), so he has no sound on unleashing.
-const ULTS = { dummy: ultDummy, zach: ultZach, hew: ultHew, donny: ultDonny, jt: ultJt, jackson: ultJackson, greg: ultGreg, johnny: ultJohnny, amber: ultAmber, bird: ultBird, halvorsen: ultHalvorsen, bell: ultBell };
+const ULTS = { dummy: ultDummy, zach: ultZach, hew: ultHew, donny: ultDonny, jt: ultJt, jackson: ultJackson, greg: ultGreg, johnny: ultJohnny, amber: ultAmber, bird: ultBird, halvorsen: ultHalvorsen, bell: ultBell, jed: ultJed };
 // Buddy Harley's ultimate uses Jackson's echo-pedal clip, the most digital sound in the pack (shared with Jackson)
 // Phil's Arrow Retreat uses Zach's ultimate shout, the young, happy one (shared with Zach)
-const ULT_BY_FIGHTER = { Dummy: "dummy", Zach: "zach", Hew: "hew", Donny: "donny", JT: "jt", Jackson: "jackson", Greg: "greg", Johnny: "johnny", Amber: "amber", Bird: "bird", Halvorsen: "halvorsen", "Buddy Harley": "jackson", Phil: "zach" };
+const ULT_BY_FIGHTER = { Dummy: "dummy", Zach: "zach", Hew: "hew", Donny: "donny", JT: "jt", Jackson: "jackson", Greg: "greg", Johnny: "johnny", Amber: "amber", Bird: "bird", Halvorsen: "halvorsen", "Buddy Harley": "jackson", Phil: "zach", "J.E.D.": "jed" };
 // fighting sound effects (synthesised, see scratchpad/sfx/make_sfx.py): swings as an attack starts, impacts when it lands,
 // plus jumps, landings, grabs, throws, specials, supers and blocks. Each keeps its synth as the fallback
-const FX = { "swing-light": fxSwingLight, "swing-heavy": fxSwingHeavy, "swing-kick": fxSwingKick, "punch-light": fxPunchLight, "punch-heavy": fxPunchHeavy, kick: fxKick, grab: fxGrab, throw: fxThrow, special: fxSpecial, super: fxSuper, jump: fxJump, land: fxLand, block: fxBlock, "door-break": fxDoorBreak, giggle: fxGiggle };
+const FX = { "swing-light": fxSwingLight, "swing-heavy": fxSwingHeavy, "swing-kick": fxSwingKick, "punch-light": fxPunchLight, "punch-heavy": fxPunchHeavy, kick: fxKick, grab: fxGrab, throw: fxThrow, special: fxSpecial, super: fxSuper, jump: fxJump, land: fxLand, block: fxBlock, "door-break": fxDoorBreak, giggle: fxGiggle, "jed-special": fxJedSpecial };
 // recorded clips: name -> [url, gain]
 const CLIPS = { ko: [koSample, 1.4], ...Object.fromEntries(Object.entries(ROUND).map(([n, u]) => ["round" + n, [u, 1.3]])), ...Object.fromEntries(Object.entries(ANNOUNCER).map(([n, u]) => ["ann:" + n, [u, 1.6]])), ...Object.fromEntries(Object.entries(GRUNTS).map(([n, u]) => ["grunt:" + n, [u, 1]])), ...Object.fromEntries(Object.entries(ULTS).map(([n, u]) => ["ult:" + n, [u, 1]])), ...Object.fromEntries(Object.entries(FX).map(([n, u]) => ["fx:" + n, [u, 1]])) };
 
@@ -392,7 +396,12 @@ export function sfxImpact(e) {
   } else if (e.weight === "super") {
     sfxSuper();
   } else if (e.weight === "special" || e.kind === "special") {
-    sfxSpecial();
+    // J.E.D.'s specials squeal like a feedback loop; every other fighter keeps the generic special
+    if (e.attacker === "J.E.D.") {
+      playClip("fx:jed-special", "special");
+    } else {
+      sfxSpecial();
+    }
   } else if (e.kind === "kick") {
     playClip("fx:kick", "jab");
   } else if (e.kind === "grab") {

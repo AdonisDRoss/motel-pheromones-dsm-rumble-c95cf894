@@ -1069,15 +1069,15 @@ export function GameCanvas({ p1Roster = ["JT", "Hew", "Donny"], p2Roster = ["Jac
         if (hb.ball) {
           sfxBell();
         }
-        emitHit({ x: hb.x, y: hb.y, weight: hb.ball && !hb.stick ? "jab" : "special", victim: target.id, blocked });
+        emitHit({ x: hb.x, y: hb.y, weight: hb.ball && !hb.stick ? "jab" : "special", victim: target.id, attacker: owner.id, blocked });
       }, getHurtbox);
       updateSatellite([p1Active, p2Active], (owner, target, hb) => {
         const blocked = applyHit(target, hb) === "blocked";
-        emitHit({ x: hb.x, y: hb.y, weight: "special", victim: target.id, blocked });
+        emitHit({ x: hb.x, y: hb.y, weight: "special", victim: target.id, attacker: owner.id, blocked });
       }, getHurtbox);
       updateBeams([p1Active, p2Active], (owner, target, hb) => {
         const blocked = applyHit(target, hb) === "blocked";
-        emitHit({ x: hb.x, y: hb.y, weight: "special", victim: target.id, blocked });
+        emitHit({ x: hb.x, y: hb.y, weight: "special", victim: target.id, attacker: owner.id, blocked });
       }, getHurtbox);
       const actives = [p1Active, p2Active];
       for (const attacker of actives) {
