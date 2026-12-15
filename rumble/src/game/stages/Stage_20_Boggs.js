@@ -37,8 +37,6 @@ export const BOGGS_STAGE = {
   platformIndex: { floor: 0 },
   draw: drawBack,
   drawFront,
-  // Sam's standing figure is 221 px at scale 1 (his sheets are 232 px tall); 0.84 brings him to the band's 185 px
-  spriteScale: 0.84,
   // a fighter whose feet are lower on screen than the mosher's draws over him (boggsHazards.js)
   overFront: boggsOverFront,
   // Sam's level: "Hurt Me Plenty" (music.js, boggs)
