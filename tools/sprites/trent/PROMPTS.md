@@ -4,23 +4,25 @@ Trent, groove fighter and bassist (The Slow Retreat faction). Mid class. Weapon:
 
 ## Read first: where the sources disagree
 
-- **Look source.** The card is a waist-up painted portrait, not pixel art, and it shows no legs or shoes. Generate the full-body reference first (section 0). Send it with every row, the way J.E.D.'s and Buddy's full-body references were used. The legs, shoes and build are set there and kept the same after.
+- **Look source.** The full-body reference is `refs/trent-full-body-pixel.png`, and it overrides the card. The reference differs from the card in four places: a black baseball cap with a skull-and-wings logo (the card shows a beanie), a dark denim jacket, a red Precision-style bass with a black pickguard, and black high-top sneakers. Like Buddy's reference, it faces the viewer. The rows ask for side view facing right, as Buddy's rows do. Send the reference with every row.
 - **Row numbers.** The J.E.D. and Phil files number the template rows differently (`hitHeavy` is row 20 in one, row 22 in the other). These prompts give the engine sheet name and the frame count only. Send the sprite-sheet template with each row if you have it.
 - **Tagline.** The card says "THE LOW END LEGEND". The header of `tools/sprites/jed/PROMPTS.md` uses the same line for J.E.D. Check which one is right before any line uses it.
 - **Frame size.** The same pipeline as J.E.D.: one green-screen row per animation, cut by `scut.py`, a standing fighter about 222 px tall in a 232 px row.
 - **Not written yet.** The specials, the ultimate, the jump-ins, the bass smash and the carry and slam sheets. They wait for the moveset.
 
-## 0. Full-body reference (first, before any row)
+## 0. Full-body reference (done)
 
-> Pixel-art fighting-game character, full body, standing, side view facing right, relaxed neutral stance. Trent, from the trent card: a bassist with shoulder-length brown hair under a black knit beanie with a small silver emblem on the front. Light stubble and a steady, serious stare. A small hoop earring. A dark jacket open over a black t-shirt with a small The Slow Retreat logo. A black Fender bass on a strap across the chest, neck pointing up and forward. Tan skin. Palette: black, brown hair, tan skin, silver emblem, the bass in the card's colour. Legs, shoes and build are not on the card: choose them once and keep them. Solid flat #00FF00 green background. One figure. No shadow, no ground line, no border, no text, no UI.
+Saved as `tools/sprites/trent/refs/trent-full-body-pixel.png` (1024 × 1536). Front-facing, like Buddy's reference. To regenerate it, use this prompt:
+
+> Pixel-art fighting-game character, full body, standing, front view facing the viewer, relaxed neutral stance. Trent: a bassist with shoulder-length brown hair under a black baseball cap with a white skull-and-wings logo. Light stubble and a steady, serious stare. A dark denim jacket, open, with metal snaps and chest pockets, over a black hooded top. A silver dog-tag pendant on a chain at the neck. Black jeans. Black high-top sneakers with white soles and white laces. A red Precision-style bass with a black pickguard on a black strap across the chest. Tan skin. Solid flat #00FF00 green background. One figure. No shadow, no ground line, no border, no text, no UI.
 
 ## Base look (goes at the top of every row prompt)
 
-> Pixel-art fighting-game character, full body, side view facing right, matching the Trent full-body reference sprite. Trent: a bassist with shoulder-length brown hair under a black knit beanie with a small silver emblem. Light stubble, a steady stare, a small hoop earring. A dark jacket open over a black t-shirt with a small The Slow Retreat logo. The legs, shoes and build are exactly as in the full-body reference. A black Fender bass on a strap across the chest, the same bass in every frame. Palette: black, brown hair, tan skin, silver emblem, the bass's colour from the card. Effects in white (impact sparks) and grey (dust).
+> Pixel-art fighting-game character, full body, side view facing right, matching the Trent full-body reference sprite. Trent: a bassist with shoulder-length brown hair under a black baseball cap with a white skull-and-wings logo on the front. Light stubble and a steady, serious stare. A dark denim jacket, open, with metal snaps and chest pockets, over a black hooded top. A silver dog-tag pendant on a chain at the neck. Black jeans. Black high-top sneakers with white soles and white laces. Tan skin. A red Precision-style bass with a black pickguard on a black strap across the chest, the same bass in every frame. Palette: black, denim blue, brown hair, tan skin, red bass, silver, white. Effects in white (impact sparks) and grey (dust).
 
 ## Row rules (goes after the base look in every prompt)
 
-> Solid flat #00FF00 green background. One horizontal row of N frames, side by side. Frames do not touch; leave a clear green gap between frames. Every frame is the same scale, with the feet on one shared baseline. The beanie, jacket, shirt and bass look identical in every frame. The bass is on its strap or in his hands in every frame, as the row says. No shadow, no ground line, no border, no text, no UI.
+> Solid flat #00FF00 green background. One horizontal row of N frames, side by side. Frames do not touch; leave a clear green gap between frames. Every frame is the same scale, with the feet on one shared baseline. The cap, jacket, hooded top and bass look identical in every frame. The bass is on its strap or in his hands in every frame, as the row says. No shadow, no ground line, no border, no text, no UI.
 
 ## Sheets
 
@@ -40,7 +42,7 @@ Standing figure about 222 px tall in a 232 px row. Each section gives the engine
 
 ### Hurt (`hitLight`, 2 frames)
 
-> Frames 1 to 2 in one row: frame 1 head snapping back, the beanie knocked crooked, the bass pulled back on its strap. Frame 2 recovering, one hand to the chest, the bass swinging back to the front.
+> Frames 1 to 2 in one row: frame 1 head snapping back, the cap knocked crooked, the bass pulled back on its strap. Frame 2 recovering, one hand to the chest, the bass swinging back to the front.
 
 ### Crouch enter (`crouchEnter`, 2 frames)
 
