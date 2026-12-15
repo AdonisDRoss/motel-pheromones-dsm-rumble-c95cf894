@@ -27,7 +27,7 @@ export const VENUES = [
   // Trent's level (added last so the ladder order above stays the same). Best-guess pin on the map art.
   { id: "rooftop", name: "The Rooftop", stage: "rooftop", x: 86, y: 62 },
   // Sam's gig (added last, so the ladder order above stays the same). Best-guess pin on the map art (move it if it should sit elsewhere)
-  { id: "boggs", name: "Boggs the Tavern", stage: "boggs-tavern", x: 40, y: 58 },
+  { id: "boggs", name: "The Tavern", stage: "boggs-tavern", x: 40, y: 58 },
 ];
 
 // drawn on the map but not in the ladder: their stages are not in the stage list yet (no thumbnail), so selectStage

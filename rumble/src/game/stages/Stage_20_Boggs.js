@@ -24,7 +24,7 @@ function drawBack(ctx) {
 
 export const BOGGS_STAGE = {
   id: "boggs-tavern",
-  name: "BOGGS THE TAVERN",
+  name: "THE TAVERN",
   worldW: STAGE_W,
   spawn: [260, 760],
   platforms: [{ x: 0, y: FLOOR_TOP, w: STAGE_W, h: 80, passThrough: false }],

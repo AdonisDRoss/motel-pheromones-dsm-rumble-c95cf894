@@ -19,9 +19,11 @@ import pawnIcon from "../../assets/venues/pawn-shop.webp";
 import trainIcon from "../../assets/venues/train.webp";
 import bridgeIcon from "../../assets/venues/bridge.webp";
 import riverboatIcon from "../../assets/venues/riverboat.webp";
+import boggsIcon from "../../assets/venues/boggs.webp";
 
 // venue icons, by venue id. Every venue has one now; a venue without one would keep its dot.
 const VENUE_ICONS = {
+  boggs: boggsIcon,
   skywalk: skywalkIcon,
   cum: cumIcon,
   basement: houseIcon,
