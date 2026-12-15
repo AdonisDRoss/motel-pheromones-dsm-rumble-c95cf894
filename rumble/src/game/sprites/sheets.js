@@ -634,6 +634,7 @@ import trentBassSlideImg from "../../assets/sprites/trent/bassSlide.webp";
 import trentBassPopImg from "../../assets/sprites/trent/bassPop.webp";
 import trentRhythmBreakerImg from "../../assets/sprites/trent/rhythmBreaker.webp";
 import trentBassDominanceImg from "../../assets/sprites/trent/bassDominance.webp";
+import trentLightAttack3Img from "../../assets/sprites/trent/lightAttack3.webp";
 import philIdleImg from "../../assets/sprites/phil/idle.webp";
 import jedIdleImg from "../../assets/sprites/jed/idle.webp";
 import jedLightAttackImg from "../../assets/sprites/jed/lightAttack.webp";
@@ -1452,6 +1453,7 @@ const TRENT_SHEETS = {
   rhythmBreaker: { url: trentRhythmBreakerImg, frames: 4, dur: 4, loop: false, w: 192, h: 232 },
   // timing still to set for the ultimate (the prompt leaves it open); dur 5 is a placeholder
   bassDominance: { url: trentBassDominanceImg, frames: 10, dur: 5, loop: false, w: 183, h: 232 },
+  lightAttack3: { url: trentLightAttack3Img, frames: 4, dur: 4, loop: false, w: 181, h: 232 },
 };
 
 function installSprites() {

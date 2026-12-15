@@ -57,6 +57,8 @@ SRC = {
     "bassPop": ("/mnt/user-data/uploads/9ab1eb27-image.png", 3),
     "rhythmBreaker": ("/mnt/user-data/uploads/ec9a0122-image.png", 4),
     "bassDominance": ("/mnt/user-data/uploads/2b6863f7-image.png", 10),
+    # the third hit of the A chain: the bass is raised over the shoulder in frame 1
+    "lightAttack3": ("/mnt/user-data/uploads/427d2c07-image.png", 4),
 }
 OUT = "/home/claude/trent_work/out"
 os.makedirs(OUT, exist_ok=True)
