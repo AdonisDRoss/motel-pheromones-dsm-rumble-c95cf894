@@ -23,10 +23,13 @@ const AC = { img: load(acArt), frames: 4, w: 187, h: 461, ax: 93, ay: 460, k: 0.
 // wire: four live arcs, about 160 px long
 const WIRE = { img: load(wireArt), frames: 4, w: 362, h: 182, ax: 181, ay: 91, k: 0.51 };
 const WIRE_LEN = 160;
+// the blow column: the unit's grille sits at this row of the AC sheet (the unit is 137 px tall, bottom at row 460)
+const AC_TOP = 323;
 
 const ROOF_FLOOR = STAGE_H - 80; // the roof deck (the default floor)
-const AC_X = 720;
-const WIRE_X = 1010;
+// the AC sits by the left edge and blows left, off the roof; the wire is in the centre fight lane
+const AC_X = 110;
+const WIRE_X = 640;
 
 const ready = (s) => s?.img && s.img.complete && s.img.naturalWidth;
 
@@ -80,9 +83,9 @@ function tickAc(hz, fighters, out) {
     hz.t = 0;
     hz.hit = [];
   } else if (hz.phase === "blast") {
-    const h = hz.t < 8 ? 140 : 200;
-    // straight up, so anyone standing in the column is launched and falls back to the roof
-    hitFighters(hz, { x: hz.g.x - 30, y: ROOF_FLOOR - h, w: 60, h }, fighters, out, { dmg: 6, kb: 8, angle: -Math.PI / 2, down: false, weight: "jab" });
+    const len = hz.t < 8 ? 140 : 200;
+    // a gust to the left: anyone in front of the unit is blown left, off the edge if they are close enough
+    hitFighters(hz, { x: hz.g.x - len, y: ROOF_FLOOR - 120, w: len - 40, h: 120 }, fighters, out, { dmg: 6, kb: 9, angle: Math.PI + 0.15, down: false, weight: "jab" });
     if (hz.t > 50) {
       hz.phase = "fade";
       hz.t = 0;
@@ -90,12 +93,33 @@ function tickAc(hz, fighters, out) {
   } else if (hz.phase === "fade" && hz.t > 30) {
     hz.phase = "idle";
     hz.t = 0;
-    hz.wait = pace(rnd(260, 420));
+    // every 30 seconds: 30 s = 1800 ticks, less the warn, blast and fade (42 + 50 + 30)
+    hz.wait = pace(1678);
   }
 }
+// the blow column, turned to blow left off the unit's grille
+function drawGust(ctx, frame, x, base, alpha) {
+  if (!ready(AC)) {
+    return;
+  }
+  const k = AC.k;
+  ctx.save();
+  ctx.globalAlpha = alpha;
+  ctx.translate(x, base - (AC.ay - AC_TOP) * k);
+  ctx.rotate(-Math.PI / 2);
+  ctx.drawImage(AC.img, frame * AC.w, 0, AC.w, AC_TOP, -AC.ax * k, -AC_TOP * k, AC.w * k, AC_TOP * k);
+  ctx.restore();
+}
 function drawAc(ctx, hz) {
-  const frame = { idle: 0, warn: 1, blast: hz.t < 8 ? 2 : 3, fade: 2 }[hz.phase];
-  drawFrame(ctx, AC, frame, hz.g.x, ROOF_FLOOR + 2);
+  const base = ROOF_FLOOR + 2;
+  if (hz.phase === "idle") {
+    drawFrame(ctx, AC, 0, hz.g.x, base);
+  } else if (hz.phase === "warn") {
+    drawFrame(ctx, AC, 1, hz.g.x, base);
+  } else {
+    drawFrame(ctx, AC, 0, hz.g.x, base);
+    drawGust(ctx, hz.phase === "blast" && hz.t >= 8 ? 3 : 2, hz.g.x, base, hz.phase === "fade" ? 0.5 : 1);
+  }
 }
 
 // ---------- live wire ----------
@@ -138,7 +162,7 @@ function drawWire(ctx, hz) {
 
 export function makeRooftopHazards() {
   return [
-    { kind: "ac", g: { x: AC_X }, phase: "idle", t: 0, wait: pace(200), hit: [] },
+    { kind: "ac", g: { x: AC_X }, phase: "idle", t: 0, wait: pace(900), hit: [] },
     { kind: "wire", g: { x: WIRE_X }, phase: "off", t: 0, wait: pace(300), hit: [] },
   ];
 }
