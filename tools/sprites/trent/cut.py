@@ -40,6 +40,12 @@ SRC = {
     "lightAttack": ("/mnt/user-data/uploads/2dd94fee-image.png", 3),
     # the second press of A: the game plays it from the lightAttack2 key
     "lightAttack2": ("/mnt/user-data/uploads/b2d57214-image.png", 3),
+    "heavyAttack": ("/mnt/user-data/uploads/ef33f34b-image.png", 3),
+    # frames 1 and 4 are the standing figure; 2 and 3 are the leg extended
+    "kick": ("/mnt/user-data/uploads/6b852993-image.png", 4, [1, 4]),
+    "jumpLight": ("/mnt/user-data/uploads/90393609-image.png", 3),
+    # the wind-up holds the bass over the head, so the height cap sets this scale
+    "jumpAttack": ("/mnt/user-data/uploads/2053e771-image.png", 3),
 }
 OUT = "/home/claude/trent_work/out"
 os.makedirs(OUT, exist_ok=True)

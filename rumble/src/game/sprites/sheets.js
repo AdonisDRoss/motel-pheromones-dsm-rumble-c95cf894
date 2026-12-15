@@ -619,6 +619,10 @@ import trentCrouchHeavyImg from "../../assets/sprites/trent/crouchHeavy.webp";
 import trentCrouchKickImg from "../../assets/sprites/trent/crouchKick.webp";
 import trentLightAttackImg from "../../assets/sprites/trent/lightAttack.webp";
 import trentLightAttack2Img from "../../assets/sprites/trent/lightAttack2.webp";
+import trentHeavyAttackImg from "../../assets/sprites/trent/heavyAttack.webp";
+import trentKickImg from "../../assets/sprites/trent/kick.webp";
+import trentJumpLightImg from "../../assets/sprites/trent/jumpLight.webp";
+import trentJumpAttackImg from "../../assets/sprites/trent/jumpAttack.webp";
 import philIdleImg from "../../assets/sprites/phil/idle.webp";
 import jedIdleImg from "../../assets/sprites/jed/idle.webp";
 import jedLightAttackImg from "../../assets/sprites/jed/lightAttack.webp";
@@ -1420,6 +1424,11 @@ const TRENT_SHEETS = {
   lightAttack: { url: trentLightAttackImg, frames: 3, dur: 4, loop: false, w: 196, h: 232 },
   // the medium row is the second press of A, so the game plays it as lightAttack2
   lightAttack2: { url: trentLightAttack2Img, frames: 3, dur: 5, loop: false, w: 193, h: 232 },
+  heavyAttack: { url: trentHeavyAttackImg, frames: 3, dur: 5, loop: false, w: 175, h: 232 },
+  kick: { url: trentKickImg, frames: 4, dur: 4, loop: false, w: 194, h: 232 },
+  jumpLight: { url: trentJumpLightImg, frames: 3, dur: 3, loop: true, w: 197, h: 232 },
+  // the air heavy: the bass is held over the head, so the cell is sized to fit it
+  jumpAttack: { url: trentJumpAttackImg, frames: 3, dur: 5, loop: false, w: 177, h: 232 },
 };
 
 function installSprites() {
