@@ -62,6 +62,13 @@ const STORIES = {
     "He dropped a coin in the jukebox. The notes floated up over the counter, and the regulars turned around to listen. Buddy slid into the window booth and let the song play out.",
     "Outside the glass, the city lit up at night, and the DINER sign buzzed over the parking lot. Buddy ordered a black coffee and sketched a line of code on a napkin, grinning at the bug he had finally found.",
   ],
+
+  "J.E.D.": [
+    "J.E.D. walked out of the tournament with a bruised jaw and a bigger mouth. He didn't go home. He went back to the basement with the hand-painted sign on the door and played until the landlord kicked everyone out.",
+    "Word spread the way it does in punk. A loud, rude guitarist who laughed at his own jokes and spilled beer on the front row. Kids started wearing his shirts, and the bands who opened for him started covering his riffs.",
+    "The rooms got bigger. Then the clubs stopped fitting the crowds, and the marquees started reading SOLD OUT. He kept the same gold Les Paul and the same scowl, and he never once said thanks for the cheering. He didn't need to.",
+    "Years later, the kids who first saw him in that basement still tell the story. J.E.D. made punk loud again, and he never sold out the sign on the door. Raise hell. Spill beer. Smack gear. Let me be free.",
+  ],
 };
 
 const DEFAULT_STORY = [
