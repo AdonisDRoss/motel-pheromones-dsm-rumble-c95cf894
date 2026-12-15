@@ -17,6 +17,7 @@ import studioIcon from "../../assets/venues/crestwood-studio.webp";
 import pawnIcon from "../../assets/venues/pawn-shop.webp";
 import trainIcon from "../../assets/venues/train.webp";
 import bridgeIcon from "../../assets/venues/bridge.webp";
+import riverboatIcon from "../../assets/venues/riverboat.webp";
 
 // venue icons, by venue id. Every venue has one now; a venue without one would keep its dot.
 const VENUE_ICONS = {
@@ -35,6 +36,7 @@ const VENUE_ICONS = {
   pawn: pawnIcon,
   train: trainIcon,
   bridge: bridgeIcon,
+  riverboat: riverboatIcon,
 };
 
 // The arcade map: the player's trail across Des Moines, one venue per fight.

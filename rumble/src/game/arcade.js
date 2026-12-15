@@ -28,9 +28,11 @@ export const VENUES = [
 
 // drawn on the map but not in the ladder: their stages are not in the stage list yet (no thumbnail), so selectStage
 // would fall back to the first stage. Crestwood's outside is the church lot beside the studio; Lefty's alley is the street by the bar's left door.
+// The riverboat is J.E.D.'s level: it sits on the river as a pin only, so the ladder's venues stay as they are.
 export const MAP_ONLY_VENUES = [
   { id: "crestwood-outside", name: "Crestwood Outside", stage: "crestwood-outside", x: 54, y: 56 },
   { id: "alley", name: "Lefty's Alley", stage: "lefty-alley", x: 66, y: 48 },
+  { id: "riverboat", name: "The Riverboat", stage: "riverboat", x: 60, y: 63 },
 ];
 
 // the final fight: Halvorsen, on the Rider Way bridge. Beating him is what ends the run (the victory scene plays after it)
