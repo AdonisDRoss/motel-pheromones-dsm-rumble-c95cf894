@@ -26,6 +26,8 @@ export const VENUES = [
   { id: "bar", name: "Lefty's Inside", stage: "indoor-bar", x: 78, y: 36 },
   // Trent's level (added last so the ladder order above stays the same). Best-guess pin on the map art.
   { id: "rooftop", name: "The Rooftop", stage: "rooftop", x: 86, y: 62 },
+  // Sam's gig (added last, so the ladder order above stays the same). Best-guess pin on the map art (move it if it should sit elsewhere)
+  { id: "boggs", name: "Boggs the Tavern", stage: "boggs-tavern", x: 40, y: 58 },
 ];
 
 // drawn on the map but not in the ladder: their stages are not in the stage list yet (no thumbnail), so selectStage
@@ -35,8 +37,6 @@ export const MAP_ONLY_VENUES = [
   { id: "crestwood-outside", name: "Crestwood Outside", stage: "crestwood-outside", x: 54, y: 56 },
   { id: "alley", name: "Lefty's Alley", stage: "lefty-alley", x: 66, y: 48 },
   { id: "riverboat", name: "The Riverboat", stage: "riverboat", x: 60, y: 63 },
-  // Sam's gig: Boggs the Tavern. Best-guess pin on the map art (move it if it should sit elsewhere). Its stage is not built yet
-  { id: "boggs", name: "Boggs the Tavern", stage: "boggs-tavern", x: 40, y: 58 },
 ];
 
 // the final fight: Halvorsen, on the Rider Way bridge. Beating him is what ends the run (the victory scene plays after it)
