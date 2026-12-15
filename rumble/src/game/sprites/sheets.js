@@ -616,6 +616,14 @@ import samHitHeavyImg from "../../assets/sprites/sam/hitHeavy.webp";
 import samKnockdownImg from "../../assets/sprites/sam/knockdown.webp";
 import samGetUpImg from "../../assets/sprites/sam/getUp.webp";
 import samTurnImg from "../../assets/sprites/sam/turn.webp";
+import samDownImg from "../../assets/sprites/sam/down.webp";
+import samTagInImg from "../../assets/sprites/sam/tagIn.webp";
+import samTagOutImg from "../../assets/sprites/sam/tagOut.webp";
+import samTauntImg from "../../assets/sprites/sam/taunt.webp";
+import samTauntBImg from "../../assets/sprites/sam/tauntB.webp";
+import samVictoryImg from "../../assets/sprites/sam/victory.webp";
+import samJumpLightImg from "../../assets/sprites/sam/jumpLight.webp";
+import samJumpAttackImg from "../../assets/sprites/sam/jumpAttack.webp";
 import trentDashImg from "../../assets/sprites/trent/dash.webp";
 import trentBackDashImg from "../../assets/sprites/trent/backDash.webp";
 import trentHitHeavyImg from "../../assets/sprites/trent/hitHeavy.webp";
@@ -1495,6 +1503,14 @@ const SAM_SHEETS = {
   knockdown: { url: samKnockdownImg, frames: 2, dur: 6, loop: false, w: 409, h: 232 },
   getUp: { url: samGetUpImg, frames: 4, dur: 4, loop: false, w: 196, h: 232 },
   turn: { url: samTurnImg, frames: 4, dur: 6, loop: true, w: 150, h: 232 },
+  down: { url: samDownImg, frames: 1, dur: 6, loop: false, w: 732, h: 232 },
+  tagIn: { url: samTagInImg, frames: 2, dur: 6, loop: false, w: 204, h: 232 },
+  tagOut: { url: samTagOutImg, frames: 2, dur: 6, loop: true, w: 138, h: 232 },
+  taunt: { url: samTauntImg, frames: 4, dur: 8, loop: true, w: 126, h: 232 },
+  tauntB: { url: samTauntBImg, frames: 3, dur: 8, loop: true, w: 136, h: 232 },
+  victory: { url: samVictoryImg, frames: 4, dur: 8, loop: false, w: 115, h: 232 },
+  jumpLight: { url: samJumpLightImg, frames: 3, dur: 3, loop: true, w: 164, h: 232 },
+  jumpAttack: { url: samJumpAttackImg, frames: 3, dur: 5, loop: false, w: 164, h: 232 },
 };
 
 function installSprites() {

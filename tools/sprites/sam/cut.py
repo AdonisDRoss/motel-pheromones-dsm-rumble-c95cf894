@@ -30,6 +30,15 @@ SRC = {
     "knockdown": ("/mnt/user-data/uploads/d0fe337f-image.png", 2),
     "getUp": ("/mnt/user-data/uploads/276f89e3-image.png", 4),
     "turn": ("/mnt/user-data/uploads/97aba121-image.png", 4),
+    # batch 4: the same per-row standing figure as batch 3
+    "down": ("/mnt/user-data/uploads/eff7cb62-image.png", 1),
+    "tagIn": ("/mnt/user-data/uploads/1513e2ef-image.png", 2),
+    "tagOut": ("/mnt/user-data/uploads/14d91785-image.png", 2),
+    "taunt": ("/mnt/user-data/uploads/5c6d9dcc-image.png", 4),
+    "tauntB": ("/mnt/user-data/uploads/47fdae7f-image.png", 3),
+    "victory": ("/mnt/user-data/uploads/3a34a1a3-image.png", 4),
+    "jumpLight": ("/mnt/user-data/uploads/3da115aa-image.png", 3),
+    "jumpAttack": ("/mnt/user-data/uploads/ae6586c4-image.png", 3),
 }
 OUT = "/home/claude/trent_work/sam_out"
 os.makedirs(OUT, exist_ok=True)
