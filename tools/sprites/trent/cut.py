@@ -23,6 +23,10 @@ SRC = {
     "backDash": ("/mnt/user-data/uploads/eefbbee9-image.png", 6),
     "hitHeavy": ("/mnt/user-data/uploads/dac6167f-image.png", 4, [1, 2]),
     "knockdown": ("/mnt/user-data/uploads/eef36626-image.png", 2),
+    "down": ("/mnt/user-data/uploads/2fd67ead-image.png", 1),
+    "getUp": ("/mnt/user-data/uploads/0b8adfc5-image.png", 4, [4]),
+    "turn": ("/mnt/user-data/uploads/cb2f6bfe-image.png", 4),
+    "tagIn": ("/mnt/user-data/uploads/14b42e0f-image.png", 2),
 }
 OUT = "/home/claude/trent_work/out"
 os.makedirs(OUT, exist_ok=True)

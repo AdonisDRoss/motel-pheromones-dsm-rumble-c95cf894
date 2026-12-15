@@ -604,6 +604,10 @@ import trentDashImg from "../../assets/sprites/trent/dash.webp";
 import trentBackDashImg from "../../assets/sprites/trent/backDash.webp";
 import trentHitHeavyImg from "../../assets/sprites/trent/hitHeavy.webp";
 import trentKnockdownImg from "../../assets/sprites/trent/knockdown.webp";
+import trentDownImg from "../../assets/sprites/trent/down.webp";
+import trentGetUpImg from "../../assets/sprites/trent/getUp.webp";
+import trentTurnImg from "../../assets/sprites/trent/turn.webp";
+import trentTagInImg from "../../assets/sprites/trent/tagIn.webp";
 import philIdleImg from "../../assets/sprites/phil/idle.webp";
 import jedIdleImg from "../../assets/sprites/jed/idle.webp";
 import jedLightAttackImg from "../../assets/sprites/jed/lightAttack.webp";
@@ -1389,6 +1393,10 @@ const TRENT_SHEETS = {
   backDash: { url: trentBackDashImg, frames: 6, dur: 4, loop: false, w: 182, h: 232 },
   hitHeavy: { url: trentHitHeavyImg, frames: 4, dur: 4, loop: false, w: 238, h: 232 },
   knockdown: { url: trentKnockdownImg, frames: 2, dur: 6, loop: false, w: 311, h: 232 },
+  down: { url: trentDownImg, frames: 1, dur: 30, loop: true, w: 551, h: 232 },
+  getUp: { url: trentGetUpImg, frames: 4, dur: 4, loop: false, w: 221, h: 232 },
+  turn: { url: trentTurnImg, frames: 4, dur: 6, loop: true, w: 130, h: 232 },
+  tagIn: { url: trentTagInImg, frames: 2, dur: 6, loop: false, w: 226, h: 232 },
 };
 
 function installSprites() {
