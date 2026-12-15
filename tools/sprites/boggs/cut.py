@@ -13,7 +13,7 @@ import os
 import sys
 
 import numpy as np
-from PIL import Image, ImageFilter
+from PIL import Image
 
 U = "/mnt/user-data/uploads/"
 OUT = sys.argv[1] if len(sys.argv) > 1 else "/home/claude/trent_work/boggs_out"
@@ -98,23 +98,24 @@ BAND_LAYOUT = [("kit", 512, 388), ("drummer", 512, 392), ("guitar", 370, 418),
 
 # The room is drawn at the fighters' size. A standing fighter is about 122 px tall and the band's figures are 185 px, so the room
 # (the band, the booths, the table and the pool table, all in one painting) shrinks by K = 122 / 185. It is scaled about the floor
-# line under the fighters' feet (FLOOR_Y), so the floor they stand on does not move. The gaps left at the top and sides are filled
-# from the nearest pixels, then softened so they read as wall rather than streaks.
+# line under the fighters' feet (FLOOR_Y), so the floor they stand on does not move. The painting is 2048 px wide at 576 px tall, so
+# at K it still covers the 1024 px screen side to side: the sides are a crop, not a fill. Only the strip above the room (under the
+# HUD) and the strip below it are filled, by repeating the nearest row, with no blur.
 K = 122 / 185
 FLOOR_Y = 496
 
 
-def zoom_room(img):
-    w, h = img.size
+def zoom_room(room, x0):
+    # room: the painting at 576 px tall with the band on it; x0: the screen's left edge in the painting, before the zoom
+    w, h = room.size
     nw, nh = round(w * K), round(h * K)
-    small = np.asarray(img.resize((nw, nh), Image.LANCZOS))
-    left = round(w / 2 * (1 - K))
+    small = np.asarray(room.resize((nw, nh), Image.LANCZOS))
+    left = round(512 - (x0 + 512) * K)  # where the painting's left edge lands on the screen (<= 0)
     top = round(FLOOR_Y * (1 - K))
-    out = np.pad(small, ((top, h - top - nh), (left, w - left - nw), (0, 0)), mode="edge")
-    margin = np.ones((h, w), bool)
-    margin[top:top + nh, left:left + nw] = False
-    soft = np.asarray(Image.fromarray(out).filter(ImageFilter.GaussianBlur(8)))
-    out = np.where(margin[..., None], soft, out)
+    start = -left
+    assert left <= 0 and nw - start >= 1024, (left, nw)
+    window = small[:, start:start + 1024]
+    out = np.pad(window, ((top, 576 - top - nh), (0, 0), (0, 0)), mode="edge")
     return Image.fromarray(out.astype(np.uint8), "RGB")
 
 
@@ -130,11 +131,11 @@ def build_bg():
     scale = 576 / bg.height
     bg = bg.resize((round(bg.width * scale), 576), Image.LANCZOS)
     x0 = round(910 * scale) - 512
-    stage = bg.crop((x0, 0, x0 + 1024, 576)).convert("RGBA")
+    room = bg.convert("RGBA")
     for name, cx, feet in BAND_LAYOUT:
         s = sp[name]
-        stage.paste(s, (cx - s.width // 2, feet - s.height), s)
-    return zoom_room(stage.convert("RGB"))
+        room.paste(s, (cx + x0 - s.width // 2, feet - s.height), s)
+    return zoom_room(room.convert("RGB"), x0)
 
 
 def build_fans():
