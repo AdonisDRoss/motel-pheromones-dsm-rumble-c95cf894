@@ -7,6 +7,7 @@
 //   n 112         the cinematic ends: the foe is knocked away from him
 import { classStats, ultimateScale } from "./classes";
 import { WORLD } from "./stages/current";
+import { sfxBassWhip } from "./audio/sfx";
 
 export const WAVE_AT = 12;
 export const WHIP_START = 30;
@@ -75,6 +76,10 @@ export function tickBassWhip(cine) {
     return true;
   }
   live = cine;
+  // one sound for the whole cinematic: its crack, boom and slam thumps line up with the wave and the two slams
+  if (n === 1) {
+    sfxBassWhip();
+  }
   // the foe is held through the whole cinematic: no gravity, no knockback, no i-frames running out
   victim.invuln = 0;
   victim.vx = 0;

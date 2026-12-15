@@ -74,6 +74,7 @@ import fxLand from "../../assets/audio/fx/land.mp3";
 import fxBlock from "../../assets/audio/fx/block.mp3";
 import fxDoorBreak from "../../assets/audio/fx/door-break.mp3";
 import fxGiggle from "../../assets/audio/fx/giggle.mp3";
+import fxBassWhip from "../../assets/audio/fx/bass-whip.mp3";
 
 // Sound effects and announcer, played by a Web Audio engine running at 44.1 kHz (the rate
 // every clip and song is at) next to the music's own <audio> element.
@@ -116,7 +117,7 @@ const ULTS = { dummy: ultDummy, zach: ultZach, hew: ultHew, donny: ultDonny, jt:
 const ULT_BY_FIGHTER = { Dummy: "dummy", Zach: "zach", Hew: "hew", Donny: "donny", JT: "jt", Jackson: "jackson", Greg: "greg", Johnny: "johnny", Amber: "amber", Bird: "bird", Halvorsen: "halvorsen", "Buddy Harley": "jackson", Phil: "zach", "J.E.D.": "jed", Trent: "hew" };
 // fighting sound effects (synthesised, see scratchpad/sfx/make_sfx.py): swings as an attack starts, impacts when it lands,
 // plus jumps, landings, grabs, throws, specials, supers and blocks. Each keeps its synth as the fallback
-const FX = { "swing-light": fxSwingLight, "swing-heavy": fxSwingHeavy, "swing-kick": fxSwingKick, "punch-light": fxPunchLight, "punch-heavy": fxPunchHeavy, kick: fxKick, grab: fxGrab, throw: fxThrow, special: fxSpecial, super: fxSuper, jump: fxJump, land: fxLand, block: fxBlock, "door-break": fxDoorBreak, giggle: fxGiggle, "jed-special": fxJedSpecial };
+const FX = { "swing-light": fxSwingLight, "swing-heavy": fxSwingHeavy, "swing-kick": fxSwingKick, "punch-light": fxPunchLight, "punch-heavy": fxPunchHeavy, kick: fxKick, grab: fxGrab, throw: fxThrow, special: fxSpecial, super: fxSuper, jump: fxJump, land: fxLand, block: fxBlock, "door-break": fxDoorBreak, giggle: fxGiggle, "jed-special": fxJedSpecial, "bass-whip": fxBassWhip };
 // recorded clips: name -> [url, gain]
 const CLIPS = { ko: [koSample, 1.4], ...Object.fromEntries(Object.entries(ROUND).map(([n, u]) => ["round" + n, [u, 1.3]])), ...Object.fromEntries(Object.entries(ANNOUNCER).map(([n, u]) => ["ann:" + n, [u, 1.6]])), ...Object.fromEntries(Object.entries(GRUNTS).map(([n, u]) => ["grunt:" + n, [u, 1]])), ...Object.fromEntries(Object.entries(ULTS).map(([n, u]) => ["ult:" + n, [u, 1]])), ...Object.fromEntries(Object.entries(FX).map(([n, u]) => ["fx:" + n, [u, 1]])) };
 
@@ -423,6 +424,8 @@ export const sfxAnnounce = (name) => playClip("ann:" + name);
 export const sfxDoorBreak = () => playClip("fx:door-break");
 // Phil's giggle (a synthesized "heh heh heh", assets/audio/fx/giggle.mp3): played when he taunts and when his win line comes up
 export const sfxGiggle = () => playClip("fx:giggle");
+// Trent's Bassline Dominance: the whip crack, the bass boom, then the two slam thumps (bass-whip.mp3, about 1.9 s)
+export const sfxBassWhip = () => playClip("fx:bass-whip");
 // round number 1..3; round 3 doubles as the final round until a "final round" clip exists
 export const sfxRoundCall = (n) => playClip("round" + Math.min(3, n));
 
