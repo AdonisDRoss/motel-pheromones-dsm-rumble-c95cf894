@@ -1083,7 +1083,7 @@ const STAN_SHEETS = {
   hurt: { url: stanRHitLightImg, frames: 2, dur: 6, loop: false, w: 203, h: 219 },
   hitHeavy: { url: stanRHitHeavyImg, frames: 3, dur: 7, loop: false, w: 241, h: 243 },
   knockdown: { url: stanRKnockdownImg, frames: 4, dur: 8, loop: false, w: 262, h: 229 },
-  down: { url: stanRDownImg, frames: 2, dur: 30, loop: true, w: 233, h: 76 },
+  down: { url: stanRDownImg, frames: 2, dur: 30, loop: true, w: 233, h: 76, scale: 0.7 },
   getUp: { url: stanRGetUpImg, frames: 4, dur: 7, loop: false, w: 250, h: 239 },
   tagIn: { url: stanRTagInImg, frames: 3, dur: 6, loop: false, w: 148, h: 227 },
   tagOut: { url: stanRTagOutImg, frames: 4, dur: 6, loop: false, w: 177, h: 227 },
@@ -1118,7 +1118,7 @@ const BIRD_SHEETS = {
   tagOut: { url: birdTagOutImg, frames: 3, dur: 7, loop: false, w: 160, h: 237 },
   tagIn: { url: birdTagInImg, frames: 4, dur: 6, loop: false, w: 203, h: 244 },
   getUp: { url: birdGetUpImg, frames: 4, dur: 7, loop: false, w: 260, h: 264 },
-  down: { url: birdDownImg, frames: 2, dur: 30, loop: true, w: 254, h: 98 },
+  down: { url: birdDownImg, frames: 2, dur: 30, loop: true, w: 254, h: 98, scale: 0.82 },
   knockdown: { url: birdKnockdownImg, frames: 4, dur: 8, loop: false, w: 273, h: 228 },
   hitHeavy: { url: birdHitHeavyImg, frames: 3, dur: 7, loop: false, w: 223, h: 254 },
   hitLight: { url: birdHitLightImg, frames: 2, dur: 6, loop: false, w: 209, h: 238 },
@@ -1402,7 +1402,7 @@ const JED_SHEETS = {
   hitHeavy: { url: jedHitHeavyImg, frames: 4, dur: 8, loop: false, w: 258, h: 232 }, // the knockback: arching back with the sunglasses flying, the furthest point, landing on the heels with a hand down
   getUp: { url: jedGetUpImg, frames: 4, dur: 4, loop: false, w: 255, h: 232 }, // the get up: lying, rolling onto one side, on one knee, standing (the engine shows getUp for its last 16 ticks)
   victory: { url: jedVictoryImg, frames: 4, dur: 14, loop: true, w: 192, h: 320 }, // the victory: rock stance, guitar raised overhead, a loud cheer (320 px cell for the raised guitar)
-  down: { url: jedDownImg, frames: 2, dur: 10, loop: true, w: 348, h: 232 }, // down: lying on his back, guitar beside him, a small shift
+  down: { url: jedDownImg, frames: 2, dur: 10, loop: true, w: 348, h: 232, scale: 0.78 }, // down: lying on his back, guitar beside him, a small shift
   turn: { url: jedTurnImg, frames: 4, dur: 6, loop: false, w: 217, h: 232 }, // the turn around (fighter.js TURN_TICKS): the guitar swings across as he turns
   knockdown: { url: jedKnockdownImg, frames: 2, dur: 6, loop: false, w: 331, h: 280 }, // the knockdown: falling backward with the guitar flying up, then lying flat (the down sheet takes over)
   jedLeftHook: { url: jedLeftHookImg, frames: 3, dur: 3, loop: false, w: 275, h: 232 }, // the left hook (combo step 1): fist cocked by the chin, the far fist swinging across, a spark at the fist
@@ -1461,7 +1461,7 @@ const TRENT_SHEETS = {
   backDash: { url: trentBackDashImg, frames: 6, dur: 4, loop: false, w: 182, h: 232 },
   hitHeavy: { url: trentHitHeavyImg, frames: 4, dur: 4, loop: false, w: 238, h: 232 },
   knockdown: { url: trentKnockdownImg, frames: 2, dur: 6, loop: false, w: 311, h: 232 },
-  down: { url: trentDownImg, frames: 1, dur: 30, loop: true, w: 551, h: 232 },
+  down: { url: trentDownImg, frames: 1, dur: 30, loop: true, w: 551, h: 232, scale: 0.5 },
   getUp: { url: trentGetUpImg, frames: 4, dur: 4, loop: false, w: 221, h: 232 },
   turn: { url: trentTurnImg, frames: 4, dur: 6, loop: true, w: 130, h: 232 },
   tagIn: { url: trentTagInImg, frames: 2, dur: 6, loop: false, w: 226, h: 232 },
@@ -1519,7 +1519,7 @@ const SAM_SHEETS = {
   knockdown: { url: samKnockdownImg, frames: 2, dur: 6, loop: false, w: 409, h: 232 },
   getUp: { url: samGetUpImg, frames: 4, dur: 4, loop: false, w: 196, h: 232 },
   turn: { url: samTurnImg, frames: 4, dur: 6, loop: true, w: 150, h: 232 },
-  down: { url: samDownImg, frames: 1, dur: 6, loop: false, w: 732, h: 232 },
+  down: { url: samDownImg, frames: 1, dur: 6, loop: false, w: 732, h: 232, scale: 0.34 },
   tagIn: { url: samTagInImg, frames: 2, dur: 6, loop: false, w: 204, h: 232 },
   tagOut: { url: samTagOutImg, frames: 2, dur: 6, loop: true, w: 138, h: 232 },
   taunt: { url: samTauntImg, frames: 4, dur: 8, loop: true, w: 126, h: 232 },
