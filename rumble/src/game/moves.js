@@ -469,7 +469,8 @@ export const ULTIMATE_NAMES = { "J.E.D.": "Southern Draw", Halvorsen: "Final Not
 
 // Trent's ultimate: Bassline Dominance. The 10-frame solo (sheet dur 5, so 50 ticks): 6 frames of build-up (30 ticks), the bass waves
 // out on frames 7 and 8 (10 ticks of active), then the recovery frames (10 ticks).
-export const TRENT_ULTIMATE = { ...ULTIMATE, anim: "bassDominance", startup: 30, active: 10, recovery: 10 };
+// bassWhip: the sound wave, the whip and the two slams (bassWhip.js runs the cinematic after the hit)
+export const TRENT_ULTIMATE = { ...ULTIMATE, anim: "bassDominance", startup: 30, active: 10, recovery: 10, bassWhip: true };
 
 export const ULTIMATE_BY_FIGHTER = { Trent: TRENT_ULTIMATE, "J.E.D.": JED_ULTIMATE, Zach: ZACH_ULTIMATE,Bird: BIRD_ULTIMATE, Dummy: DUMMY_ULTIMATE,"Stan Lee": STAN_ULTIMATE,Donny: DONNY_ULTIMATE, Johnny: JOHNNY_ULTIMATE, Greg: GREG_ULTIMATE, Amber: AMBER_ULTIMATE, Jackson: JACKSON_ULTIMATE, Hew: HEW_ULTIMATE, "Buddy Harley": BUDDY_ULTIMATE };
 

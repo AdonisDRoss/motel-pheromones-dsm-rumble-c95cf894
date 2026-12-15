@@ -20,6 +20,7 @@ import { drawSpeechBubble } from "../../game/speechBubble";
 import { tickOpenMic } from "../../game/openMic";
 import { tickCrashTest } from "../../game/crashTest";
 import { tickSouthernDraw } from "../../game/southernDraw";
+import { drawBassWhip, tickBassWhip } from "../../game/bassWhip";
 import { consumeHitstop, freeze, resetHitstop } from "../../game/fx/hitstop";
 import { slowmoScale, slowmoTick } from "../../game/fx/slowmo";
 import { getProjectiles } from "../../game/projectiles";
@@ -874,6 +875,11 @@ export function GameCanvas({ p1Roster = ["JT", "Hew", "Donny"], p2Roster = ["Jac
           if (tickSouthernDraw(cine)) {
             cine = null;
           }
+        } else if (attacker.move?.bassWhip) {
+          // Trent's Bassline Dominance (bassWhip.js): the sound wave, the whip and the two slams
+          if (tickBassWhip(cine)) {
+            cine = null;
+          }
         } else {
           if (cine.n % 16 === 8 && cine.n < 90) {
             const tick = victim.maxHp * 0.4 / 5 * ultimateScale(attacker.id);
@@ -1233,6 +1239,7 @@ export function GameCanvas({ p1Roster = ["JT", "Hew", "Donny"], p2Roster = ["Jac
         }
       }
       drawProjectiles(ctx, w.proj);
+      drawBassWhip(ctx);
       drawBeams(ctx, w.beams);
       drawSatellite(ctx);
       drawSuperScene(ctx, w.sup);
@@ -1366,7 +1373,7 @@ export function GameCanvas({ p1Roster = ["JT", "Hew", "Donny"], p2Roster = ["Jac
         ctx.font = "bold 64px Bangers, Impact, sans-serif";
         ctx.lineWidth = 8;
         ctx.strokeStyle = "#000";
-        const cineTitle = cine.a.move?.egoDrain ? "EGO DRAIN!" : cine.a.move?.openMic ? "OPEN MIC!" : cine.a.move?.crashTest ? "CRASH TEST!" : cine.a.move?.southernDraw ? "SOUTHERN DRAW!" : "ULTIMATE!";
+        const cineTitle = cine.a.move?.egoDrain ? "EGO DRAIN!" : cine.a.move?.openMic ? "OPEN MIC!" : cine.a.move?.crashTest ? "CRASH TEST!" : cine.a.move?.bassWhip ? "BASSLINE DOMINANCE!" : cine.a.move?.southernDraw ? "SOUTHERN DRAW!" : "ULTIMATE!";
         const wobble = Math.sin(cine.n / 3) * 4;
         ctx.strokeText(cineTitle, STAGE_W / 2 + wobble, STAGE_H / 2 - 80);
         ctx.fillStyle = cine.n % 6 < 3 ? "hsl(48,100%,60%)" : "hsl(26,100%,58%)";

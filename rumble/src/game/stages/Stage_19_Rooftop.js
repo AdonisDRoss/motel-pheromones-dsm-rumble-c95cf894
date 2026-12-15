@@ -43,6 +43,8 @@ export const ROOFTOP_STAGE = {
   cameraBottom: FILL_BOTTOM,
   // the left edge drops: a fighter the AC blows past it falls
   edgeDrop: true,
+  // the fighters are a bit bigger on this roof (the hit boxes don't change)
+  spriteScale: 1.2,
   draw: drawStage,
   music: "rooftop",
 };
