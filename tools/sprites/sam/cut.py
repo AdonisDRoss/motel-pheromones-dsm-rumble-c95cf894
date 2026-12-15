@@ -48,6 +48,10 @@ SRC = {
     "crouchKick": ("/mnt/user-data/uploads/ebd6c800-image.png", 3),
     "lightAttack2": ("/mnt/user-data/uploads/164d4b26-image.png", 3),
     "lightAttack3": ("/mnt/user-data/uploads/ad3cc3fa-image.png", 4),
+    # specials and ultimate, with their effects painted into the rows (the flashes and shockwave rings are kept)
+    "special1": ("/mnt/user-data/uploads/cd7c4ab0-image.png", 3),
+    "special2": ("/mnt/user-data/uploads/9f418d5d-image.png", 3),
+    "ultimate": ("/mnt/user-data/uploads/d04107d5-image.png", 4),
     # batch 5: the rows still uploaded and unwired
     "jumpKick": ("/mnt/user-data/uploads/1a22f526-image.png", 3),
     "grab": ("/mnt/user-data/uploads/9168fbd3-image.png", 4),
