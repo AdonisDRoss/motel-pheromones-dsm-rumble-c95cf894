@@ -19,6 +19,10 @@ SRC = {
     "jumpAir": ("/mnt/user-data/uploads/68d435d2-image.png", 3),
     "jumpLand": ("/mnt/user-data/uploads/f329b94d-image.png", 1),
     "hitLight": ("/mnt/user-data/uploads/f520d700-image.png", 2),
+    "dash": ("/mnt/user-data/uploads/0365ffcb-image.png", 6),
+    "backDash": ("/mnt/user-data/uploads/eefbbee9-image.png", 6),
+    "hitHeavy": ("/mnt/user-data/uploads/dac6167f-image.png", 4, [1, 2]),
+    "knockdown": ("/mnt/user-data/uploads/eef36626-image.png", 2),
 }
 OUT = "/home/claude/trent_work/out"
 os.makedirs(OUT, exist_ok=True)
@@ -73,8 +77,12 @@ def build(name, n):
     path = SRC[name][0]
     frames = extract(name, path, n)
     heights = [f.height for f in frames]
+    # the standing figure sets the size: the median of the reference frames (all frames unless the
+    # SRC entry gives a 1-based list, for a sheet whose other frames lie or fall)
+    ref = SRC[name][2] if len(SRC[name]) > 2 else None
+    ref_h = [heights[i - 1] for i in ref] if ref else heights
     # feet sit on FEET_Y, so no frame may be taller than FEET_Y or its top is clipped
-    s = min(STAND / float(np.median(heights)), FEET_Y / float(max(heights)))
+    s = min(STAND / float(np.median(ref_h)), FEET_Y / float(max(heights)))
     scaled = []
     for f in frames:
         nw, nh = max(1, round(f.width * s)), max(1, round(f.height * s))
