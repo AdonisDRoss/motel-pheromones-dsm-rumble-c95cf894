@@ -27,9 +27,9 @@ const WIRE_LEN = 160;
 const AC_TOP = 323;
 
 const ROOF_FLOOR = STAGE_H - 80; // the roof deck (the default floor)
-// the AC sits by the left edge and blows left, off the roof; the wire is in the centre fight lane
+// the AC sits by the left edge and blows left, off the roof; the wire lies in the fight lane, centred between the two spawns (260 and 1200)
 const AC_X = 110;
-const WIRE_X = 640;
+const WIRE_X = 730;
 
 const ready = (s) => s?.img && s.img.complete && s.img.naturalWidth;
 
@@ -149,7 +149,7 @@ function tickWire(hz, fighters, out) {
   }
 }
 function drawWire(ctx, hz) {
-  const y = ROOF_FLOOR - 8;
+  const y = ROOF_FLOOR; // the feet line: the wire lies on the same lane the fighters stand in
   // dead wire is faint, flickers while it warns, and cycles bright while live
   if (hz.phase === "off") {
     drawFrame(ctx, WIRE, 0, hz.g.x, y, 0.3);
