@@ -32,7 +32,8 @@ export const BOGGS_STAGE = {
   id: "boggs-tavern",
   name: "THE TAVERN",
   worldW: STAGE_W,
-  spawn: [260, 760],
+  // the two fighters start near the walls, so there is room between them (this stage only)
+  spawn: [140, 884],
   platforms: [{ x: 0, y: FLOOR_TOP, w: STAGE_W, h: 80, passThrough: false }],
   platformIndex: { floor: 0 },
   draw: drawBack,
