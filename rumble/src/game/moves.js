@@ -465,9 +465,13 @@ export const BUDDY_LASER_SHOT = { ...LASER_PRESS, chain: [LASER_FIRE] };
 
 // ultimates that throw a projectile instead of a plain melee box; everyone else uses ULTIMATE
 // the name shown when an ultimate starts (fighter.js sets f.ultBanner; GameCanvas draws it, whether it hits, is blocked or misses)
-export const ULTIMATE_NAMES = { "J.E.D.": "Southern Draw", Halvorsen: "Final Notice",Zach: "Ego Drain", Bird: "Open Mic", "Stan Lee": "Rolling Ruin", Donny: "Rock It Fuel", JT: "Holy Light", Johnny: "Rampage", Greg: "Spray and Pray", Amber: "Best in Show", Jackson: "Echo Pedal", Hew: "Sold-Out Tour", Dummy: "Crash Test", "Buddy Harley": "Satellite Hijack", Phil: "Arrow Retreat" };
+export const ULTIMATE_NAMES = { "J.E.D.": "Southern Draw", Halvorsen: "Final Notice",Zach: "Ego Drain", Bird: "Open Mic", "Stan Lee": "Rolling Ruin", Donny: "Rock It Fuel", JT: "Holy Light", Johnny: "Rampage", Greg: "Spray and Pray", Amber: "Best in Show", Jackson: "Echo Pedal", Hew: "Sold-Out Tour", Dummy: "Crash Test", "Buddy Harley": "Satellite Hijack", Phil: "Arrow Retreat", Trent: "Bassline Dominance" };
 
-export const ULTIMATE_BY_FIGHTER = { "J.E.D.": JED_ULTIMATE, Zach: ZACH_ULTIMATE,Bird: BIRD_ULTIMATE, Dummy: DUMMY_ULTIMATE,"Stan Lee": STAN_ULTIMATE,Donny: DONNY_ULTIMATE, Johnny: JOHNNY_ULTIMATE, Greg: GREG_ULTIMATE, Amber: AMBER_ULTIMATE, Jackson: JACKSON_ULTIMATE, Hew: HEW_ULTIMATE, "Buddy Harley": BUDDY_ULTIMATE };
+// Trent's ultimate: Bassline Dominance. The 10-frame solo (sheet dur 5, so 50 ticks): 6 frames of build-up (30 ticks), the bass waves
+// out on frames 7 and 8 (10 ticks of active), then the recovery frames (10 ticks).
+export const TRENT_ULTIMATE = { ...ULTIMATE, anim: "bassDominance", startup: 30, active: 10, recovery: 10 };
+
+export const ULTIMATE_BY_FIGHTER = { Trent: TRENT_ULTIMATE, "J.E.D.": JED_ULTIMATE, Zach: ZACH_ULTIMATE,Bird: BIRD_ULTIMATE, Dummy: DUMMY_ULTIMATE,"Stan Lee": STAN_ULTIMATE,Donny: DONNY_ULTIMATE, Johnny: JOHNNY_ULTIMATE, Greg: GREG_ULTIMATE, Amber: AMBER_ULTIMATE, Jackson: JACKSON_ULTIMATE, Hew: HEW_ULTIMATE, "Buddy Harley": BUDDY_ULTIMATE };
 
 const PHIL_COMBOS = ["A  —  Jab, then the Uppercut (it always follows)", "B  —  Medium Swing", "X  —  Back Kick (leg up, low)", "Crouch + A / B  —  Low Guitar Swing / Phildo Crusher (headstomp, then a spinning missile across at them)","↓→A  —  Bonfire (throws a burning log)", "↓→B  —  Phildozer (charges and bulldozes through)", "↓→X / ↓←X  —  Guitar Strike / Unemployed (coin punch)","Up + A / B / X (jumping)  —  Rising Uppercut, Jump Swing, Jump Kick", "Carry, then B / X  —  Driver Slam (held overhead, driven down in front) / Powerbomb (hoisted, then dropped flat)"];
 

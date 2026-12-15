@@ -41,7 +41,7 @@ export const BODY_SCALE = { Dummy: 1, Zach: 1, Hew: 0.595, Donny: 0.585, JT: 0.8
 export const FIGHTER_COLORS = { Johnny: "hsl(110, 90%, 50%)", Greg: "hsl(210, 90%, 60%)", Dummy: "hsl(48, 100%, 55%)", JT: "hsl(330, 95%, 58%)", Bird: "hsl(200, 90%, 60%)", Hew: "hsl(90, 80%, 55%)", Amber: "hsl(35, 100%, 58%)", Donny: "hsl(280, 70%, 60%)", Jackson: "hsl(4, 85%, 58%)", "Stan Lee": "hsl(0, 85%, 58%)" };
 
 export function makeFighter(id, x, y, facing = 1) {
-  return { id, color: FIGHTER_COLORS[id], x, y, vx: 0, vy: 0, w: 44, h: 72, facing, onGround: false, jumpsLeft: 1, crouching: false, downHold: 0, aimDx: 1, aimDy: 0, jumpBuf: 0, jumpAge: 99, cancelWindow: 0, lastRank: 0, carriedBy: null, carrying: null, carryTimer: 0, cineBy: null, foe: null, blockstun: 0, dirHist: [], techAge: 99, attackStartup: 0, moveAnim: "", moveTotal: 0, move: null, damage: 0, hitstun: 0, attackCooldown: 0, attackActive: 0, dropThrough: 0, hp: maxHpFor(id), maxHp: maxHpFor(id), hpLayers: hpLayersFor(id), invuln: 0, ko: false, tagRush: 0, trail: [], meterKind: METER_KIND_BY_FIGHTER[id], meter: 0, meterFull: false, idleFrames: 0, comboCount: 0, comboTimer: 0, glowPhase: 0, attackKind: "none", blocking: false, dashTimer: 0, tauntTimer: 0, turnTimer: 0, grooveActive: 0, damageOverlay: 0, flashTimer: 0, flashStage: "none", lightChain: 0, lightChainTimer: 0, landTimer: 0, tagOutTimer: 0 };
+  return { id, color: FIGHTER_COLORS[id], x, y, vx: 0, vy: 0, w: 44, h: 72, facing, onGround: false, jumpsLeft: 1, crouching: false, downHold: 0, aimDx: 1, aimDy: 0, jumpBuf: 0, jumpAge: 99, cancelWindow: 0, lastRank: 0, carriedBy: null, carrying: null, carryTimer: 0, cineBy: null, foe: null, blockstun: 0, dirHist: [], techAge: 99, attackStartup: 0, moveAnim: "", moveTotal: 0, move: null, damage: 0, hitstun: 0, attackCooldown: 0, attackActive: 0, dropThrough: 0, hp: maxHpFor(id), maxHp: maxHpFor(id), hpLayers: hpLayersFor(id), invuln: 0, ko: false, tagRush: 0, trail: [], meterKind: METER_KIND_BY_FIGHTER[id], meter: 0, meterFull: false, idleFrames: 0, comboCount: 0, comboTimer: 0, glowPhase: 0, attackKind: "none", blocking: false, dashTimer: 0, backDashTimer: 0, tauntTimer: 0, turnTimer: 0, grooveActive: 0, damageOverlay: 0, flashTimer: 0, flashStage: "none", lightChain: 0, lightChainTimer: 0, landTimer: 0, tagOutTimer: 0 };
 }
 
 // What happens when a carried fighter is released. dmg = damage, vx/vy = launch, stun = hitstun frames.
@@ -552,6 +552,9 @@ export function updateFighter(f, input) {
   if (f.dashTimer > 0) {
     f.dashTimer--;
   }
+  if (f.backDashTimer > 0) {
+    f.backDashTimer--;
+  }
   f.jumpAge = f.onGround ? 99 : Math.min(99, f.jumpAge + 1);
   if (f.tauntTimer > 0) {
     f.tauntTimer--;
@@ -925,6 +928,11 @@ export function updateFighter(f, input) {
     if (input.kickPressed && f.onGround && f.dashTimer === 0 && (f.facing === 1 && input.right || f.facing === -1 && input.left) && f.attackKind !== "kick") {
       f.dashTimer = 14;
       f.vx += f.facing * 4;
+    }
+    // Trent's back dash: kick with the back held (his backDash sheet, 6 frames x 4 ticks = 24)
+    if (f.id === "Trent" && input.kickPressed && f.onGround && f.dashTimer === 0 && f.backDashTimer === 0 && (f.facing === 1 && input.left || f.facing === -1 && input.right) && f.attackKind !== "kick") {
+      f.backDashTimer = 24;
+      f.vx -= f.facing * 4;
     }
   }
   if (f.onGround) {

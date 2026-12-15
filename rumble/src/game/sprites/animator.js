@@ -97,6 +97,10 @@ function pickAnim(f) {
   if (f.attackKind === "light") {
     return f.lightChain >= 3 ? "lightAttack3" : f.lightChain === 2 ? "lightAttack2" : "lightAttack";
   }
+  // a back dash (fighter.js backDashTimer) shows the fighter's backDash sheet, for a fighter who has one
+  if (f.backDashTimer > 0 && FIGHTER_ANIMS[f.id]?.backDash) {
+    return "backDash";
+  }
   if (f.dashTimer > 0) {
     return "dash";
   }
