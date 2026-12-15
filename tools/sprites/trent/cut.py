@@ -59,6 +59,8 @@ SRC = {
     "bassDominance": ("/mnt/user-data/uploads/2b6863f7-image.png", 10),
     # the third hit of the A chain: the bass is raised over the shoulder in frame 1
     "lightAttack3": ("/mnt/user-data/uploads/427d2c07-image.png", 4),
+    # victory: bass up by the neck, bass overhead, grin with the bass on its strap, bass in one hand
+    "victory": ("/mnt/user-data/uploads/806b7082-image.jpg", 4),
 }
 OUT = "/home/claude/trent_work/out"
 os.makedirs(OUT, exist_ok=True)
