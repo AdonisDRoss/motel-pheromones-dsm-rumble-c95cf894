@@ -1,6 +1,12 @@
 // What each fighter says after they hit the floor and taunt, before the round starts.
 // One line is picked at random, never the same line twice in a row for the same fighter.
 export const INTRO_LINES = {
+  // bassist of The Slow Retreat: smart, productive, loyal to the crew, plans everything
+  Trent: [
+    "Slow retreat, fast results. Let's get to work.",
+    "I've got a plan, a bass, and a crew that has my back. Let's go.",
+    "Stay loose and stay loyal. The groove's ready when you are.",
+  ],
   // smooth-talking front man: charming, clever, always performing
   Donny: [
     "Ladies and gentlemen, the headliner has arrived. Try to keep up.",

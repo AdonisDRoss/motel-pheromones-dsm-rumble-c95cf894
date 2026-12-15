@@ -1,6 +1,14 @@
 // What the winner says after the round. One line is picked at random,
 // never the same line twice in a row for the same fighter.
 export const VICTORY_LINES = {
+  // bassist of The Slow Retreat: smart, productive, loyal to the crew, plans everything
+  Trent: [
+    "Every hit was planned. You just didn't see the plan.",
+    "The Slow Retreat taught me to pick my moment. This was the moment.",
+    "Good effort. Next time, bring a groove.",
+    "Stay loyal, stay sharp. Same time next week.",
+    "I don't rush the work. The work gets done anyway.",
+  ],
   // smooth-talking front man: charming, clever, always performing
   Donny: [
     "Relax, darling. Every great show needs somebody to steal it.",
