@@ -27,9 +27,9 @@ const WIRE_LEN = 160;
 const AC_TOP = 323;
 
 const ROOF_FLOOR = STAGE_H - 80; // the roof deck (the default floor)
-// the AC sits by the left edge and blows left, off the roof; the wire lies in the fight lane, centred between the two spawns (260 and 1200)
-const AC_X = 110;
-const WIRE_X = 730;
+// the AC sits at the far left and blows left, off the roof; the wire lies on the far right, on the feet line
+const AC_X = 60;
+const WIRE_X = 1400;
 
 const ready = (s) => s?.img && s.img.complete && s.img.naturalWidth;
 
@@ -93,8 +93,8 @@ function tickAc(hz, fighters, out) {
   } else if (hz.phase === "fade" && hz.t > 30) {
     hz.phase = "idle";
     hz.t = 0;
-    // every 30 seconds: 30 s = 1800 ticks, less the warn, blast and fade (42 + 50 + 30)
-    hz.wait = pace(1678);
+    // every 25 seconds: 25 s = 1500 ticks, less the warn, blast and fade (42 + 50 + 30)
+    hz.wait = pace(1378);
   }
 }
 // the blow column, turned to blow left off the unit's grille
