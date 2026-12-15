@@ -103,6 +103,10 @@ BAND_LAYOUT = [("kit", 512, 388), ("drummer", 512, 392), ("guitar", 370, 418),
 # HUD) and the strip below it are filled, by repeating the nearest row, with no blur.
 K = 122 / 185
 FLOOR_Y = 496
+# The band is cut to match the fighters: a fighter's visible figure is about 115 px (its 232 px sheet's 222 px figure at BODY 0.55,
+# or the 128 px sheets at BODY 1). The band cut at 174 px, times K, gives about 115 px on screen. The kit is cut at 150 px to match.
+BAND_H = 174
+KIT_H = 150
 
 
 def zoom_room(room, x0):
@@ -123,9 +127,9 @@ def build_bg():
     sp = {}
     for k, f in BAND.items():
         im = Image.open(U + f).convert("RGB")
-        sp[k] = cut(im, fg(im), 185, left_half=True)
+        sp[k] = cut(im, fg(im), BAND_H, left_half=True)
     kit = Image.open(U + "df1cbda0-image.jpg").convert("RGB")
-    sp["kit"] = cut(kit, fg(kit), 160)
+    sp["kit"] = cut(kit, fg(kit), KIT_H)
 
     bg = Image.open(U + "90485ecd-image.jpg").convert("RGB")
     scale = 576 / bg.height
