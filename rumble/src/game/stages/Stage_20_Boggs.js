@@ -1,8 +1,9 @@
 // Boggs the Tavern: the back room with the little stage and the band on it, under the hanging lamps and the pool table. Sam's gig.
-// The background (boggs-bg.webp, 1024 x 576) has the band already on the stage. The mosh pit is a hazard (boggsHazards.js), drawn
-// after the background, so the fans run over the floor in front of the band and the fighters stand over them.
+// The background (boggs-bg.webp, 1024 x 576) has the band already on the stage. The mosher is a hazard (boggsHazards.js): he runs
+// round the pit in front of the band, and he is drawn between the fighters, so the fighters standing lower on screen draw over him.
 import { STAGE_H, STAGE_W } from "../types";
 import boggsBg from "../../assets/stages/boggs-bg.webp";
+import { boggsOverFront, drawBoggsMosher } from "../boggsHazards";
 
 const FLOOR_TOP = STAGE_H - 80;
 
@@ -22,6 +23,11 @@ function drawBack(ctx) {
   }
 }
 
+// the mosher stands between the fighters: the stage front pass draws him after the fighters behind him and before the ones in front
+function drawFront(ctx, camera, hz) {
+  drawBoggsMosher(ctx, hz);
+}
+
 export const BOGGS_STAGE = {
   id: "boggs-tavern",
   name: "THE TAVERN",
@@ -30,6 +36,11 @@ export const BOGGS_STAGE = {
   platforms: [{ x: 0, y: FLOOR_TOP, w: STAGE_W, h: 80, passThrough: false }],
   platformIndex: { floor: 0 },
   draw: drawBack,
+  drawFront,
+  // Sam's standing figure is 221 px at scale 1 (his sheets are 232 px tall); 0.84 brings him to the band's 185 px
+  spriteScale: 0.84,
+  // a fighter whose feet are lower on screen than the mosher's draws over him (boggsHazards.js)
+  overFront: boggsOverFront,
   // Sam's level: "Hurt Me Plenty" (music.js, boggs)
   music: "boggs",
 };

@@ -15,7 +15,7 @@ import { drawBarHazards, drawBarHazardsFront, makeBarHazards, tickBarHazards } f
 import { drawSkywalkHazards, makeSkywalkHazards, tickSkywalkHazards } from "./skywalkHazards";
 import { drawTrainHazards, makeTrainHazards, tickTrainHazards } from "./trainHazards";
 import { drawRiverboatHazards, makeRiverboatHazards, tickRiverboatHazards } from "./riverboatHazards";
-import { drawBoggsHazards, makeBoggsHazards, tickBoggsHazards } from "./boggsHazards";
+import { makeBoggsHazards, setBoggsDepth, tickBoggsHazards } from "./boggsHazards";
 import { drawPawnCounterFront } from "./stages/Stage_12_PawnShop";
 import { pace } from "./hazardPace";
 import { beginZones, markFootprint, markGround, markOverhead } from "./hazardZones";
@@ -434,7 +434,8 @@ export function drawHazards(ctx, list) {
     return;
   }
   if (WORLD.id === "boggs-tavern") {
-    drawBoggsHazards(ctx, list);
+    // the mosher is drawn in the stage's front pass (Stage_20_Boggs.js); here only his depth is set for the fighters' draw order
+    setBoggsDepth(list);
     return;
   }
   if (WORLD.id === "coop") {

@@ -1,8 +1,9 @@
-// Boggs the Tavern: the mosh pit on the floor in front of the band. Eight fans run round an ellipse, one lap every ten seconds,
-// the same pit as the upload art (tools/sprites/boggs/cut.py). The front of the ring runs off the bottom of the screen, and the
-// fans nearer the back are drawn first, so the ones in front overlap them.
-// A standing fighter who touches a fan drops to a knee: no damage, and they can't act until the knee hold runs out. The fan
-// keeps going round. The knee is a hit-stun hold, not a kneel frame, because the sprite sets have no kneel yet.
+// The Tavern: the mosher, one guy running round a circle in the mosh pit on the floor in front of the band. He runs one lap
+// every ten seconds, the same ring as the upload art (tools/sprites/boggs/cut.py). He is drawn at the fighters' size (no depth
+// scaling), and the front of the ring runs off the bottom of the screen.
+// Depth: a fighter whose feet are lower on screen than the mosher's draws over him; a fighter higher up draws behind him.
+// A standing fighter who touches him drops to a knee: no damage, and they can't act until the knee hold runs out. He keeps going round.
+// The knee is a hit-stun hold, not a kneel frame, because the sprite sets have no kneel yet.
 // Every number here is a placeholder, to be tuned by feel.
 import { applyHit, rectsOverlap } from "./fighter";
 import { markGround } from "./hazardZones";
@@ -19,38 +20,38 @@ const load = (src) => {
   img.src = src;
   return img;
 };
-const FAN_IMG = { left: load(leftArt), front: load(frontArt), right: load(rightArt), back: load(backArt) };
+const MOSHER_IMG = { left: load(leftArt), front: load(frontArt), right: load(rightArt), back: load(backArt) };
 const ready = (im) => im && im.complete && im.naturalWidth;
 
 // the strip's cells (cut.py): four frames, each CELL_W x CELL_H, figures bottom-centred on the cell's bottom edge
 const CELL_W = 146;
 const CELL_H = 189;
 const FRAMES = 4;
-const FAN_H = 185; // a fan's figure height before the depth scale
-const FAN_HIT_W = 36; // the fan's hit strip, centred on the figure
+const FIG_H = 185; // the mosher's figure height: the same as the band, and the fighters at this stage's scale
+const HIT_W = 36; // the mosher's hit strip, centred on the figure
 
-const FANS = 8;
 const LAP_TICKS = 600; // one lap of the ring: ten seconds at 60 ticks a second
-const FRAME_RATE = 8; // the fans' animation, frames a second
+const FRAME_RATE = 8; // the mosher's animation, frames a second
 
-// the ring (the same numbers the pit preview used): the centre, the two radii and the back and front edges
+// the ring (the same numbers the pit preview used): the centre and the two radii
 const CX = 395;
 const RX = 405;
 const CY = 540;
 const RY = 85;
-const TOP = CY - RY;
-const BOT = CY + RY;
 
 const KNEE_TICKS = 40; // how long a touched fighter stays on the knee (can't act)
 const KB = 1.5;
-// the fan is nobody's attack: it hits with no damage, and the knockback is only a nudge away from the fan
+// the mosher is nobody's attack: he hits with no damage, and the knockback is only a nudge away from him
 const OWNER = { x: CX, y: CY, w: 40, h: 40, facing: 1, attackKind: "light", move: null };
+
+// his feet height this frame, set before the fighters are drawn (drawHazards runs first), read by boggsOverFront
+let mosherFeetY = 0;
 
 export function makeBoggsHazards() {
   return [{ kind: "pit", t: 0 }];
 }
 
-// where a fan is on the ring at lap fraction p: the feet point, and which face of the fan to show
+// where the mosher is on the ring at lap fraction p: the feet point, and which face to show
 function ringAt(p) {
   const th = -2 * Math.PI * p;
   const x = CX + RX * Math.cos(th);
@@ -67,37 +68,38 @@ function ringAt(p) {
   return { x, y, face };
 }
 
-function depthScale(y) {
-  return Math.min(1.2, Math.max(0.8, 0.8 + (0.4 * (y - TOP)) / (BOT - TOP)));
+function mosherAt(hz) {
+  return ringAt((hz.t / LAP_TICKS) % 1);
 }
 
-// each fan's place this tick: its feet point, its face and its scale
-function fansAt(hz) {
-  const out = [];
-  for (let k = 0; k < FANS; k++) {
-    const p = (hz.t / LAP_TICKS + k / FANS) % 1;
-    const at = ringAt(p);
-    out.push({ ...at, k, sc: depthScale(at.y) });
+// the depth rule the stage uses: a fighter whose feet are lower than his draws over him, otherwise behind him
+export function boggsOverFront(f) {
+  return f.y + f.h > mosherFeetY;
+}
+
+// called from drawHazards, which runs before the fighters are drawn: sets the feet height the depth test reads
+export function setBoggsDepth(list) {
+  for (const hz of list) {
+    if (hz.kind === "pit") {
+      mosherFeetY = mosherAt(hz).y;
+    }
   }
-  return out;
 }
 
 function kneelFighters(hz, fighters) {
-  for (const fan of fansAt(hz)) {
-    const figH = FAN_H * fan.sc;
-    markGround(fan.x - FAN_HIT_W / 2, fan.y - figH, FAN_HIT_W, figH);
-    for (const f of fighters) {
-      // only a standing fighter kneels: a fighter in the air or already hit keeps going as it is
-      if (!f.onGround || f.ko || f.invuln > 0 || f.hitstun > 0) {
-        continue;
-      }
-      if (!rectsOverlap(fan.x - (FAN_HIT_W * fan.sc) / 2, fan.y - figH, FAN_HIT_W * fan.sc, figH, f.x + 4, f.y + 6, f.w - 8, f.h - 8)) {
-        continue;
-      }
-      const away = f.x + f.w / 2 < fan.x ? Math.PI : 0;
-      applyHit(f, { x: f.x, y: f.y, w: f.w, h: f.h, damage: 0, knockback: KB, angle: away, owner: OWNER });
-      f.hitstun = KNEE_TICKS;
+  const m = mosherAt(hz);
+  markGround(m.x - HIT_W / 2, m.y - FIG_H, HIT_W, FIG_H);
+  for (const f of fighters) {
+    // only a standing fighter kneels: a fighter in the air or already hit keeps going as it is
+    if (!f.onGround || f.ko || f.invuln > 0 || f.hitstun > 0) {
+      continue;
     }
+    if (!rectsOverlap(m.x - HIT_W / 2, m.y - FIG_H, HIT_W, FIG_H, f.x + 4, f.y + 6, f.w - 8, f.h - 8)) {
+      continue;
+    }
+    const away = f.x + f.w / 2 < m.x ? Math.PI : 0;
+    applyHit(f, { x: f.x, y: f.y, w: f.w, h: f.h, damage: 0, knockback: KB, angle: away, owner: OWNER });
+    f.hitstun = KNEE_TICKS;
   }
 }
 
@@ -112,22 +114,18 @@ export function tickBoggsHazards(list, fighters) {
   return [];
 }
 
-export function drawBoggsHazards(ctx, list) {
+// the mosher is drawn in the stage's front pass, between the fighters who stand behind him and the ones who stand in front
+export function drawBoggsMosher(ctx, list) {
   for (const hz of list) {
     if (hz.kind !== "pit") {
       continue;
     }
-    const frame = Math.floor((hz.t * FRAME_RATE) / 60);
-    // the back of the ring first, so the fans in front overlap them
-    for (const fan of fansAt(hz).sort((a, b) => a.y - b.y)) {
-      const img = FAN_IMG[fan.face];
-      if (!ready(img)) {
-        continue;
-      }
-      const idx = (frame + fan.k) % FRAMES;
-      const dw = CELL_W * fan.sc;
-      const dh = CELL_H * fan.sc;
-      ctx.drawImage(img, idx * CELL_W, 0, CELL_W, CELL_H, fan.x - dw / 2, fan.y - dh, dw, dh);
+    const m = mosherAt(hz);
+    const img = MOSHER_IMG[m.face];
+    if (!ready(img)) {
+      continue;
     }
+    const frame = Math.floor((hz.t * FRAME_RATE) / 60) % FRAMES;
+    ctx.drawImage(img, frame * CELL_W, 0, CELL_W, CELL_H, m.x - CELL_W / 2, m.y - CELL_H, CELL_W, CELL_H);
   }
 }
