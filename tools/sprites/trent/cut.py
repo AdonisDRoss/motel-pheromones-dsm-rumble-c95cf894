@@ -46,6 +46,10 @@ SRC = {
     "jumpLight": ("/mnt/user-data/uploads/90393609-image.png", 3),
     # the wind-up holds the bass over the head, so the height cap sets this scale
     "jumpAttack": ("/mnt/user-data/uploads/2053e771-image.png", 3),
+    "jumpKick": ("/mnt/user-data/uploads/95f0b725-image.png", 3),
+    "grab": ("/mnt/user-data/uploads/6d29da36-image.png", 4),
+    "carry": ("/mnt/user-data/uploads/84396622-image.png", 4),
+    "slamForward": ("/mnt/user-data/uploads/8ea0fc86-image.png", 3),
 }
 OUT = "/home/claude/trent_work/out"
 os.makedirs(OUT, exist_ok=True)

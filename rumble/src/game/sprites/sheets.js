@@ -623,6 +623,10 @@ import trentHeavyAttackImg from "../../assets/sprites/trent/heavyAttack.webp";
 import trentKickImg from "../../assets/sprites/trent/kick.webp";
 import trentJumpLightImg from "../../assets/sprites/trent/jumpLight.webp";
 import trentJumpAttackImg from "../../assets/sprites/trent/jumpAttack.webp";
+import trentJumpKickImg from "../../assets/sprites/trent/jumpKick.webp";
+import trentGrabImg from "../../assets/sprites/trent/grab.webp";
+import trentCarryImg from "../../assets/sprites/trent/carry.webp";
+import trentSlamForwardImg from "../../assets/sprites/trent/slamForward.webp";
 import philIdleImg from "../../assets/sprites/phil/idle.webp";
 import jedIdleImg from "../../assets/sprites/jed/idle.webp";
 import jedLightAttackImg from "../../assets/sprites/jed/lightAttack.webp";
@@ -1429,6 +1433,10 @@ const TRENT_SHEETS = {
   jumpLight: { url: trentJumpLightImg, frames: 3, dur: 3, loop: true, w: 197, h: 232 },
   // the air heavy: the bass is held over the head, so the cell is sized to fit it
   jumpAttack: { url: trentJumpAttackImg, frames: 3, dur: 5, loop: false, w: 177, h: 232 },
+  jumpKick: { url: trentJumpKickImg, frames: 3, dur: 4, loop: false, w: 226, h: 232 },
+  grab: { url: trentGrabImg, frames: 4, dur: 6, loop: false, w: 170, h: 232 },
+  carry: { url: trentCarryImg, frames: 4, dur: 6, loop: true, w: 134, h: 232 },
+  slamForward: { url: trentSlamForwardImg, frames: 3, dur: 4, loop: false, w: 195, h: 232 },
 };
 
 function installSprites() {
