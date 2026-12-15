@@ -35,6 +35,11 @@ SRC = {
     "crouchIdle": ("/mnt/user-data/uploads/4d867a6d-image.png", 2, None, 222 / 1301),
     "crouchExit": ("/mnt/user-data/uploads/47e9a5cc-image.png", 2, [2]),
     "crouchLight": ("/mnt/user-data/uploads/0d4eb0f7-image.png", 3, None, 222 / 1301),
+    "crouchHeavy": ("/mnt/user-data/uploads/2177a615-image.png", 3, [3]),
+    "crouchKick": ("/mnt/user-data/uploads/d491131e-image.png", 3, None, 222 / 1301),
+    "lightAttack": ("/mnt/user-data/uploads/2dd94fee-image.png", 3),
+    # the second press of A: the game plays it from the lightAttack2 key
+    "lightAttack2": ("/mnt/user-data/uploads/b2d57214-image.png", 3),
 }
 OUT = "/home/claude/trent_work/out"
 os.makedirs(OUT, exist_ok=True)

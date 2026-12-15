@@ -615,6 +615,10 @@ import trentCrouchEnterImg from "../../assets/sprites/trent/crouchEnter.webp";
 import trentCrouchIdleImg from "../../assets/sprites/trent/crouchIdle.webp";
 import trentCrouchExitImg from "../../assets/sprites/trent/crouchExit.webp";
 import trentCrouchLightImg from "../../assets/sprites/trent/crouchLight.webp";
+import trentCrouchHeavyImg from "../../assets/sprites/trent/crouchHeavy.webp";
+import trentCrouchKickImg from "../../assets/sprites/trent/crouchKick.webp";
+import trentLightAttackImg from "../../assets/sprites/trent/lightAttack.webp";
+import trentLightAttack2Img from "../../assets/sprites/trent/lightAttack2.webp";
 import philIdleImg from "../../assets/sprites/phil/idle.webp";
 import jedIdleImg from "../../assets/sprites/jed/idle.webp";
 import jedLightAttackImg from "../../assets/sprites/jed/lightAttack.webp";
@@ -1411,6 +1415,11 @@ const TRENT_SHEETS = {
   crouchIdle: { url: trentCrouchIdleImg, frames: 2, dur: 12, loop: true, w: 213, h: 232 },
   crouchExit: { url: trentCrouchExitImg, frames: 2, dur: 4, loop: false, w: 174, h: 232 },
   crouchLight: { url: trentCrouchLightImg, frames: 3, dur: 4, loop: false, w: 174, h: 232 },
+  crouchHeavy: { url: trentCrouchHeavyImg, frames: 3, dur: 5, loop: false, w: 187, h: 232 },
+  crouchKick: { url: trentCrouchKickImg, frames: 3, dur: 4, loop: false, w: 163, h: 232 },
+  lightAttack: { url: trentLightAttackImg, frames: 3, dur: 4, loop: false, w: 196, h: 232 },
+  // the medium row is the second press of A, so the game plays it as lightAttack2
+  lightAttack2: { url: trentLightAttack2Img, frames: 3, dur: 5, loop: false, w: 193, h: 232 },
 };
 
 function installSprites() {
