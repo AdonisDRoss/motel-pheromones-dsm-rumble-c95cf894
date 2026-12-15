@@ -44,6 +44,10 @@ SRC = {
     "crouchIdle": ("/mnt/user-data/uploads/58f23b37-image.png", 2),
     "crouchExit": ("/mnt/user-data/uploads/5e3ff40e-image.png", 2),
     "crouchLight": ("/mnt/user-data/uploads/94385749-image.png", 3),
+    "crouchHeavy": ("/mnt/user-data/uploads/af9c73b8-image.png", 3),
+    "crouchKick": ("/mnt/user-data/uploads/ebd6c800-image.png", 3),
+    "lightAttack2": ("/mnt/user-data/uploads/164d4b26-image.png", 3),
+    "lightAttack3": ("/mnt/user-data/uploads/ad3cc3fa-image.png", 4),
     # batch 5: the rows still uploaded and unwired
     "jumpKick": ("/mnt/user-data/uploads/1a22f526-image.png", 3),
     "grab": ("/mnt/user-data/uploads/9168fbd3-image.png", 4),
@@ -54,7 +58,7 @@ SRC = {
 # the carry's frame 1 is missing an arm, so frame 1 is taken from frame 4 (the arm is down there)
 FRAME1_FROM = {"carry": 3}
 # crouch rows: the crouch figure is about 65 percent of the 222 px stand, so it is set to 144 px
-CROUCH = {"crouchEnter", "crouchIdle", "crouchExit", "crouchLight"}
+CROUCH = {"crouchEnter", "crouchIdle", "crouchExit", "crouchLight", "crouchHeavy", "crouchKick"}
 CROUCH_H = 144
 OUT = "/home/claude/trent_work/sam_out"
 os.makedirs(OUT, exist_ok=True)

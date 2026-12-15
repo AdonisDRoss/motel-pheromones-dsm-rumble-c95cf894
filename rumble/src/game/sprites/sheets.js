@@ -633,6 +633,10 @@ import samGrabImg from "../../assets/sprites/sam/grab.webp";
 import samCarryImg from "../../assets/sprites/sam/carry.webp";
 import samSlamForwardImg from "../../assets/sprites/sam/slamForward.webp";
 import samSlamBackImg from "../../assets/sprites/sam/slamBack.webp";
+import samCrouchHeavyImg from "../../assets/sprites/sam/crouchHeavy.webp";
+import samCrouchKickImg from "../../assets/sprites/sam/crouchKick.webp";
+import samLightAttack2Img from "../../assets/sprites/sam/lightAttack2.webp";
+import samLightAttack3Img from "../../assets/sprites/sam/lightAttack3.webp";
 import trentDashImg from "../../assets/sprites/trent/dash.webp";
 import trentBackDashImg from "../../assets/sprites/trent/backDash.webp";
 import trentHitHeavyImg from "../../assets/sprites/trent/hitHeavy.webp";
@@ -1529,6 +1533,10 @@ const SAM_SHEETS = {
   carry: { url: samCarryImg, frames: 4, dur: 6, loop: true, w: 138, h: 232 },
   slamForward: { url: samSlamForwardImg, frames: 3, dur: 4, loop: false, w: 196, h: 232 },
   slamBack: { url: samSlamBackImg, frames: 4, dur: 6, loop: false, w: 147, h: 232 },
+  crouchHeavy: { url: samCrouchHeavyImg, frames: 3, dur: 5, loop: false, w: 149, h: 232 },
+  crouchKick: { url: samCrouchKickImg, frames: 3, dur: 4, loop: false, w: 178, h: 232 },
+  lightAttack2: { url: samLightAttack2Img, frames: 3, dur: 5, loop: false, w: 177, h: 232 },
+  lightAttack3: { url: samLightAttack3Img, frames: 4, dur: 4, loop: false, w: 147, h: 232 },
 };
 
 function installSprites() {
