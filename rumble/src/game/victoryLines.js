@@ -98,6 +98,14 @@ export const VICTORY_LINES = {
     "Whoa, total mosh pit in here! Heh heh, everybody good?",
     "Don't sweat it. I've got your back, always. Now let's party!",
   ],
+  // Green Day-style punk from Iowa with southern roots: loud, rude, loves a drink and his friends
+  "J.E.D.": [
+    "Bless your heart, that was the saddest thing I've seen since my cousin's wedding.",
+    "Hey! Get up, get up! Nobody lies down while my boys are still drinking.",
+    "Y'all owe me a beer, and my buddies two. Pay up, losers.",
+    "Sit down, sweetheart, you're blocking my bar and my good side.",
+    "Iowa don't quit, and neither do I. Now shut up and let me celebrate with my friends.",
+  ],
 };
 
 const FALLBACK = ["Who's next?", "That's how we do it at Lefty's.", "Stay down."];
