@@ -1,6 +1,6 @@
 # J.E.D.: sprite prompts and the riverboat level
 
-J.E.D., "The Low End Legend" (The Slow Retreat faction). Groove fighter and lead guitarist. Straightforward and borderline rude; loud, laughs at his own jokes, and spills beer on you. Likes 90s punk, the kind of band that plays in a basement with a hand-painted sign. Winning quote: "Let me be free." Card tagline: "Raise hell. Spill beer. Smack gear." Unlocked on the select screen (`LOCKED_FIGHTERS` in `CharacterSelect.jsx`) once his sheets were wired (Dec 14). Row names, frame counts and move examples come from the J.E.D. sprite sheet template (attached 2026-12-14).
+J.E.D., "The Punk Rock Legend" (The Slow Retreat faction). Groove fighter and lead guitarist. Straightforward and borderline rude; loud, laughs at his own jokes, and spills beer on you. Likes 90s punk, the kind of band that plays in a basement with a hand-painted sign. Winning quote: "Let me be free." Card tagline: "Raise hell. Spill beer. Smack gear." Unlocked on the select screen (`LOCKED_FIGHTERS` in `CharacterSelect.jsx`) once his sheets were wired (Dec 14). Row names, frame counts and move examples come from the J.E.D. sprite sheet template (attached 2026-12-14).
 
 ## Read first: where the sources disagree
 
