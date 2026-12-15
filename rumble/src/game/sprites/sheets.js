@@ -592,6 +592,9 @@ import buddyDashImg from "../../assets/sprites/buddy/dash.webp";
 import buddyJumpStartImg from "../../assets/sprites/buddy/jumpStart.webp";
 import buddyJumpAirImg from "../../assets/sprites/buddy/jumpAir.webp";
 import buddyJumpLandImg from "../../assets/sprites/buddy/jumpLand.webp";
+import trentIdleImg from "../../assets/sprites/trent/idle.webp";
+import trentWalkImg from "../../assets/sprites/trent/walk.webp";
+import trentRunImg from "../../assets/sprites/trent/run.webp";
 import philIdleImg from "../../assets/sprites/phil/idle.webp";
 import jedIdleImg from "../../assets/sprites/jed/idle.webp";
 import jedLightAttackImg from "../../assets/sprites/jed/lightAttack.webp";
@@ -1362,6 +1365,14 @@ const JED_SHEETS = {
 
 let spritesInstalled = false;
 
+// Trent (locked on the select screen until his sheets are in). Cut by tools/sprites/trent/cut.py from the green-screen rows:
+// each standing figure is 222 px tall in a 232 px cell, feet on the same line.
+const TRENT_SHEETS = {
+  idle: { url: trentIdleImg, frames: 4, dur: 10, loop: true, w: 152, h: 232 },
+  walk: { url: trentWalkImg, frames: 6, dur: 6, loop: true, w: 142, h: 232 },
+  run: { url: trentRunImg, frames: 4, dur: 4, loop: true, w: 212, h: 232 },
+};
+
 function installSprites() {
   if (!spritesInstalled) {
     spritesInstalled = true;
@@ -1379,9 +1390,10 @@ function installSprites() {
     FIGHTER_ANIMS["Buddy Harley"] = BUDDY_SHEETS;
     FIGHTER_ANIMS.Phil = PHIL_SHEETS;
     FIGHTER_ANIMS["J.E.D."] = JED_SHEETS;
+    FIGHTER_ANIMS.Trent = TRENT_SHEETS;
     FIGHTER_ANIMS.Zach = SPRITE_SHEETS.Zach;
     FIGHTER_ANIMS.Halvorsen = HALVORSEN_SHEETS;
-    ["JT", "Hew", "Donny", "Dummy", "Jackson", "Greg", "Johnny", "Amber", "Stan Lee", "Bird", "Zach", "Buddy Harley", "Phil", "J.E.D."].forEach((id) => preloadFighter(id));
+    ["JT", "Hew", "Donny", "Dummy", "Jackson", "Greg", "Johnny", "Amber", "Stan Lee", "Bird", "Zach", "Buddy Harley", "Phil", "J.E.D.", "Trent"].forEach((id) => preloadFighter(id));
   }
 }
 
