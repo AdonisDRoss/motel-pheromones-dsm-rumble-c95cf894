@@ -624,6 +624,15 @@ import samTauntBImg from "../../assets/sprites/sam/tauntB.webp";
 import samVictoryImg from "../../assets/sprites/sam/victory.webp";
 import samJumpLightImg from "../../assets/sprites/sam/jumpLight.webp";
 import samJumpAttackImg from "../../assets/sprites/sam/jumpAttack.webp";
+import samCrouchEnterImg from "../../assets/sprites/sam/crouchEnter.webp";
+import samCrouchIdleImg from "../../assets/sprites/sam/crouchIdle.webp";
+import samCrouchExitImg from "../../assets/sprites/sam/crouchExit.webp";
+import samCrouchLightImg from "../../assets/sprites/sam/crouchLight.webp";
+import samJumpKickImg from "../../assets/sprites/sam/jumpKick.webp";
+import samGrabImg from "../../assets/sprites/sam/grab.webp";
+import samCarryImg from "../../assets/sprites/sam/carry.webp";
+import samSlamForwardImg from "../../assets/sprites/sam/slamForward.webp";
+import samSlamBackImg from "../../assets/sprites/sam/slamBack.webp";
 import trentDashImg from "../../assets/sprites/trent/dash.webp";
 import trentBackDashImg from "../../assets/sprites/trent/backDash.webp";
 import trentHitHeavyImg from "../../assets/sprites/trent/hitHeavy.webp";
@@ -1511,6 +1520,15 @@ const SAM_SHEETS = {
   victory: { url: samVictoryImg, frames: 4, dur: 8, loop: false, w: 115, h: 232 },
   jumpLight: { url: samJumpLightImg, frames: 3, dur: 3, loop: true, w: 164, h: 232 },
   jumpAttack: { url: samJumpAttackImg, frames: 3, dur: 5, loop: false, w: 164, h: 232 },
+  crouchEnter: { url: samCrouchEnterImg, frames: 2, dur: 4, loop: false, w: 127, h: 232 },
+  crouchIdle: { url: samCrouchIdleImg, frames: 2, dur: 12, loop: true, w: 119, h: 232 },
+  crouchExit: { url: samCrouchExitImg, frames: 2, dur: 4, loop: false, w: 112, h: 232 },
+  crouchLight: { url: samCrouchLightImg, frames: 3, dur: 4, loop: false, w: 180, h: 232 },
+  jumpKick: { url: samJumpKickImg, frames: 3, dur: 4, loop: false, w: 233, h: 232 },
+  grab: { url: samGrabImg, frames: 4, dur: 6, loop: false, w: 141, h: 232 },
+  carry: { url: samCarryImg, frames: 4, dur: 6, loop: true, w: 138, h: 232 },
+  slamForward: { url: samSlamForwardImg, frames: 3, dur: 4, loop: false, w: 196, h: 232 },
+  slamBack: { url: samSlamBackImg, frames: 4, dur: 6, loop: false, w: 147, h: 232 },
 };
 
 function installSprites() {

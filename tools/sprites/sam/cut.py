@@ -39,7 +39,23 @@ SRC = {
     "victory": ("/mnt/user-data/uploads/3a34a1a3-image.png", 4),
     "jumpLight": ("/mnt/user-data/uploads/3da115aa-image.png", 3),
     "jumpAttack": ("/mnt/user-data/uploads/ae6586c4-image.png", 3),
+    # batch 2 (crouch set, light 1 of crouch, shown in the uploads of the current batch)
+    "crouchEnter": ("/mnt/user-data/uploads/27666b28-image.png", 2),
+    "crouchIdle": ("/mnt/user-data/uploads/58f23b37-image.png", 2),
+    "crouchExit": ("/mnt/user-data/uploads/5e3ff40e-image.png", 2),
+    "crouchLight": ("/mnt/user-data/uploads/94385749-image.png", 3),
+    # batch 5: the rows still uploaded and unwired
+    "jumpKick": ("/mnt/user-data/uploads/1a22f526-image.png", 3),
+    "grab": ("/mnt/user-data/uploads/9168fbd3-image.png", 4),
+    "carry": ("/mnt/user-data/uploads/4c42af0a-image.png", 4),
+    "slamForward": ("/mnt/user-data/uploads/b59d6106-image.png", 3),
+    "slamBack": ("/mnt/user-data/uploads/dde1ac3d-image.png", 4),
 }
+# the carry's frame 1 is missing an arm, so frame 1 is taken from frame 4 (the arm is down there)
+FRAME1_FROM = {"carry": 3}
+# crouch rows: the crouch figure is about 65 percent of the 222 px stand, so it is set to 144 px
+CROUCH = {"crouchEnter", "crouchIdle", "crouchExit", "crouchLight"}
+CROUCH_H = 144
 OUT = "/home/claude/trent_work/sam_out"
 os.makedirs(OUT, exist_ok=True)
 # batch 1 rows keep the idle scale (as committed); their sources share the idle framing.
@@ -112,7 +128,14 @@ def idle_base():
 def build(name, n, idle_b):
     print(name)
     frames, mains = extract(SRC[name][0], n)
-    base = idle_b if name in BATCH1 else STAND / float(np.median(mains))
+    if name in FRAME1_FROM:
+        src = FRAME1_FROM[name]
+        frames[0], mains[0] = frames[src], mains[src]
+    if name in CROUCH:
+        # the crouch figure is 65 percent of the standing figure, so the row's own crouch figure is set to CROUCH_H
+        base = CROUCH_H / float(np.median(mains))
+    else:
+        base = idle_b if name in BATCH1 else STAND / float(np.median(mains))
     # feet sit on FEET_Y, so no figure may be taller than FEET_Y or its top is clipped (effects may clip at the top)
     s = min(base, FEET_Y / float(max(mains)))
     scaled = []
