@@ -35,6 +35,8 @@ export const MAP_ONLY_VENUES = [
   { id: "crestwood-outside", name: "Crestwood Outside", stage: "crestwood-outside", x: 54, y: 56 },
   { id: "alley", name: "Lefty's Alley", stage: "lefty-alley", x: 66, y: 48 },
   { id: "riverboat", name: "The Riverboat", stage: "riverboat", x: 60, y: 63 },
+  // Sam's gig: Boggs the Tavern. Best-guess pin on the map art (move it if it should sit elsewhere). Its stage is not built yet
+  { id: "boggs", name: "Boggs the Tavern", stage: "boggs-tavern", x: 40, y: 58 },
 ];
 
 // the final fight: Halvorsen, on the Rider Way bridge. Beating him is what ends the run (the victory scene plays after it)

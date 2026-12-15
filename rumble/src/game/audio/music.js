@@ -19,6 +19,7 @@ import pawnChase from "../../assets/audio/pawn-chase.mp3";
 import trainBravado from "../../assets/audio/train-bravado.mp3";
 import cumAndStayTheme from "../../assets/audio/cum-and-stay.mp3";
 import riverboatSunset from "../../assets/audio/riverboat-sunset.mp3";
+import boggsTavern from "../../assets/audio/boggs-tavern.mp3";
 
 const TRACKS = {
   title: { url: titleTheme, volume: 0.55 },
@@ -57,6 +58,8 @@ const TRACKS = {
   trainDowntown: { url: trainBravado, volume: 0.48 },
   // the riverboat (Stage_18, J.E.D.'s level): "Hiho Silver", the end of an old film, cut to a 45 s loop (five 9 s repeats, a crossfaded seam). Its master measures about 1 dB quieter than Downtown Pulse, so the volume is set a touch higher to match
   riverboat: { url: riverboatSunset, volume: 0.48 },
+  // Boggs the Tavern (Sam's gig): "Hurt Me Plenty", the 50 s loop as uploaded. Its master measures about 14 LUFS, so the default level is used
+  boggs: { url: boggsTavern, volume: 0.42 },
 };
 
 let el = null;
