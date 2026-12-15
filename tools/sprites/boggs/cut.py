@@ -92,7 +92,8 @@ BAND = {"guitar": "6fdd91d1-image.jpg", "singer": "62956f84-image.jpg",
         "drummer": "b7c1683c-image.jpg", "bass": "cd26ccf1-image.jpg"}
 
 # the band's feet line and the layout (the same positions the pit preview used)
-BAND_LAYOUT = [("kit", 512, 388), ("drummer", 512, 392), ("guitar", 370, 418),
+# Pasted in this order, so later entries are in front: the kit sits in front of the drummer and behind the singer.
+BAND_LAYOUT = [("drummer", 512, 392), ("kit", 512, 388), ("guitar", 370, 418),
                ("bass", 655, 418), ("singer", 512, 425)]
 
 
