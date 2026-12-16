@@ -7,6 +7,9 @@ import drumstickArt from "../assets/sprites/jt/new/drumstick.webp";
 import soundRingArt from "../assets/sprites/zach/soundRing.webp";
 import trentBassPulseArt from "../assets/sprites/trent/projBassPulse.webp";
 import trentBassPopArt from "../assets/sprites/trent/projBassPop.webp";
+import samCymbalArt from "../assets/sprites/sam/samCymbal.webp";
+import samStickArt from "../assets/sprites/sam/samStick.webp";
+import samDustArt from "../assets/sprites/sam/samDust.webp";
 import flameArt from "../assets/sprites/zach/flame.webp";
 import pickArt from "../assets/sprites/jackson/pick.webp";
 import hatArt from "../assets/sprites/donny/hat.webp";
@@ -46,6 +49,10 @@ const ART = { shirt: { img: loadImg(shirtArt), frames: 4, w: 58, every: 4 }, ink
   // Trent: Bassline Pulse (↓↓→ + A) sends two blue sonic rings out along the floor; Bass Pop Shot (↓↘→ + X) a blue shockwave
   bassPulse: { img: loadImg(trentBassPulseArt), frames: 2, w: 80, every: 4 },
   bassPop: { img: loadImg(trentBassPopArt), frames: 3, w: 96, every: 4 },
+  // Sam: Cymbal Toss (↓→ + A) spins a cymbal across; Stick Throw (↓→ + X) a spinning drumstick; the landing dust cloud (fx, no hit)
+  samCymbal: { img: loadImg(samCymbalArt), frames: 4, w: 88, every: 4 },
+  samStick: { img: loadImg(samStickArt), frames: 3, w: 64, every: 4 },
+  dustCloud: { img: loadImg(samDustArt), frames: 4, w: 110, every: 6 },
   // Zach: Ego Drain sends a ring of sound out in front of him
   soundRing: { img: loadImg(soundRingArt), frames: 1, w: 96, every: 99 },
   // Zach: Flame of '94 (down-forward + A) throws a fireball forward; six frames flicker and swell as it flies
@@ -625,6 +632,13 @@ export function smokePoof(x, y, n = 7, size = 1) {
   for (let i = 0; i < n; i++) {
     puffs.push({ x: x + (Math.random() - 0.5) * 40 * size, y: y + (Math.random() - 0.5) * 30 * size, age: 0, r: (4 + Math.random() * 4) * size });
   }
+}
+
+// the dust a landing kicks up under cx on the floor: a fx-only cloud (it does not hit), drawn with the dustCloud art
+export function spawnDustCloud(cx, floorY, owner) {
+  const w = 110;
+  const h = 56;
+  projectiles.push({ x: cx - w / 2, y: floorY - h + 6, w, h, vx: 0, vy: 0, grav: 0, floorY: 1e9, damage: 0, knockback: 0, life: 36, age: 0, owner, spec: {}, anim: "dustCloud", fx: true });
 }
 
 function drawPuffs(ctx) {
