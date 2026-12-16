@@ -3,10 +3,12 @@
 import { STAGE_H } from "../types";
 import { WORLD } from "./current";
 import { APARTMENT_FLOOR_Y, PAWN_FLOOR_Y } from "./roomPaint";
+import { STADIUM_FLOOR_Y } from "./Stage_21_Stadium";
 
 export const STANDARD_FLOOR_Y = STAGE_H - 80;
 
 export function floorLineY() {
   if (WORLD.id === "apartment") return APARTMENT_FLOOR_Y;
+  if (WORLD.id === "stadium") return STADIUM_FLOOR_Y;
   return WORLD.id === "pawn-shop" ? PAWN_FLOOR_Y : STANDARD_FLOOR_Y;
 }

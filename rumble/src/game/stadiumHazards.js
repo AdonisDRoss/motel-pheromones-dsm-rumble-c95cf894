@@ -6,9 +6,9 @@ import { burstAt } from "./fx/particles";
 import { addTrauma } from "./fx/shake";
 import { pace } from "./hazardPace";
 import { markGround } from "./hazardZones";
-import { STAGE_H } from "./types";
+import { STADIUM_FLOOR_Y } from "./stages/Stage_21_Stadium";
 
-const RING_TOP = STAGE_H - 80; // the feet line on the arena floor
+const RING_TOP = STADIUM_FLOOR_Y; // the feet line on the arena floor
 
 const JET_XS = [210, 512, 814];
 const COL_W = 52;
