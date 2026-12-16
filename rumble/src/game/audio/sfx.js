@@ -126,6 +126,8 @@ const CLIPS = { ko: [koSample, 1.4], ...Object.fromEntries(Object.entries(ROUND)
 let ctx = null;
 let master = null;
 let muted = false;
+// the spoken lines (fighter grunts, announcer calls, round calls): the options and title "VOICE" switch turns them off
+let voiceOn = true;
 let sfxVol = 0.8;
 let noiseBuffer = null;
 
@@ -369,7 +371,13 @@ function play(name) {
     SYNTH[name][1](c.currentTime);
   }
 }
+// spoken lines are the announcer and round calls; the fighter grunts go through sfxGrunt
+const isVoiceClip = (name) => name.startsWith("ann:") || name.startsWith("round");
+
 function playClip(name, fallback) {
+  if (!voiceOn && isVoiceClip(name)) {
+    return;
+  }
   const c = ensure();
   if (!c) {
     return;
@@ -435,7 +443,7 @@ export const sfxRoundCall = (n) => playClip("round" + Math.min(3, n));
 const gruntNow = {};
 export function sfxGrunt(fighterId, weight) {
   const pool = VOICES[fighterId];
-  if (!pool || weight === "ko") {
+  if (!voiceOn || !pool || weight === "ko") {
     return;
   }
   const c = ensure();
@@ -473,6 +481,11 @@ export function sfxUltimate(fighterId) {
 
 // Stan's Rolling Ruin: the bell on every bounce and every hit
 export const sfxBell = () => playClip("ult:bell");
+
+// the voice switch from the title or options menu: off silences grunts, announcer and round calls
+export function setVoiceOn(on) {
+  voiceOn = on;
+}
 
 // player's sound-effect volume from the options menu, 0..1
 export function setSfxVolume(v) {

@@ -1,7 +1,7 @@
 // Player options: CPU difficulty plus music / sound-effect volume.
 // Saved in the browser when it can be (private windows may refuse, that's fine).
 import { setMusicVolume } from "./audio/music";
-import { setSfxVolume } from "./audio/sfx";
+import { setSfxVolume, setVoiceOn } from "./audio/sfx";
 
 // How the CPU plays at each level.
 //   react:    multiplier on its block / anti-air / punish chances
@@ -18,7 +18,7 @@ export const DIFFICULTIES = [
 ];
 
 const KEY = "mpr-settings";
-const state = { difficulty: "normal", music: 8, sfx: 8 };
+const state = { difficulty: "normal", music: 8, sfx: 8, voice: true };
 const listeners = new Set();
 
 try {
@@ -31,11 +31,15 @@ try {
       state[k] = Math.max(0, Math.min(10, Math.round(saved[k])));
     }
   }
+  if (typeof saved.voice === "boolean") {
+    state.voice = saved.voice;
+  }
 } catch {
   // no storage available, keep defaults
 }
 setMusicVolume(state.music / 10);
 setSfxVolume(state.sfx / 10);
+setVoiceOn(state.voice);
 
 export function getSettings() {
   return { ...state };
@@ -49,12 +53,18 @@ export function updateSettings(patch) {
   Object.assign(state, patch);
   setMusicVolume(state.music / 10);
   setSfxVolume(state.sfx / 10);
+  setVoiceOn(state.voice);
   try {
     localStorage.setItem(KEY, JSON.stringify(state));
   } catch {
     // ignore
   }
   listeners.forEach((fn) => fn(getSettings()));
+}
+
+// the VOICE switch: flips the spoken lines on and off (title menu, options)
+export function toggleVoice() {
+  updateSettings({ voice: !state.voice });
 }
 
 // step difficulty left (-1) or right (+1), clamped at the ends

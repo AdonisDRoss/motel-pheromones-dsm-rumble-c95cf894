@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import titleArt from "../../assets/title.jpg";
+import { getSettings, onSettingsChange, toggleVoice } from "../../game/settings";
 
 // the PRESS START gate shows once per page load (a controller only starts sending input after a press on the page)
 let gateDone = false;
@@ -9,6 +10,9 @@ export function TitleScreen({ onStart, onControls, onOptions, onMulti, onArcade 
   const [sub, setSub] = useState(null);
   const [selected, setSelected] = useState(0);
   const [started, setStarted] = useState(gateDone);
+  // the VOICE selector on the main menu: it shows the current choice and flips it
+  const [voice, setVoice] = useState(() => getSettings().voice);
+  useEffect(() => onSettingsChange((next) => setVoice(next.voice)), []);
   const start = () => {
     gateDone = true;
     setStarted(true);
@@ -26,7 +30,7 @@ export function TitleScreen({ onStart, onControls, onOptions, onMulti, onArcade 
     } }] : [], { label: "SPECTATE", run: () => {
       setSub("spectate");
       setSelected(0);
-    } }, { label: "TRAINING", run: () => onStart("training") }, ...onOptions ? [{ label: "OPTIONS", run: onOptions }] : [], ...onControls ? [{ label: "CONTROLS", run: onControls }] : []];
+    } }, { label: "TRAINING", run: () => onStart("training") }, { label: `VOICE: ${voice ? "ON" : "OFF"}`, run: toggleVoice, toggle: toggleVoice }, ...onOptions ? [{ label: "OPTIONS", run: onOptions }] : [], ...onControls ? [{ label: "CONTROLS", run: onControls }] : []];
   useEffect(() => {
     const onKey = (e) => {
       if (!started) {
@@ -42,6 +46,10 @@ export function TitleScreen({ onStart, onControls, onOptions, onMulti, onArcade 
       } else if (sub && ["Escape", "Backspace"].includes(e.code)) {
         setSelected(sub === "multi" ? 2 : 3);
         setSub(null);
+      } else if (["ArrowLeft", "KeyA", "ArrowRight", "KeyD"].includes(e.code) && items[selected]?.toggle) {
+        // left / right flip a selector row (VOICE) in place
+        e.preventDefault();
+        items[selected].toggle();
       } else if (["Enter", "Space", "KeyF", "KeyJ"].includes(e.code)) {
         e.preventDefault();
         items[selected].run();
