@@ -104,6 +104,20 @@ Prepend the base look and the row rules to each prompt. These replace the `light
 
 Each row is 232 px tall with the standing figure at 222 px, as the other rows.
 
+## Rushes and spins (Sam)
+
+Prepend the base look and the row rules to each prompt. Inputs: Drum Rush is →→ + A. Cymbal Spin is →→ + X.
+
+- **Drum Rush** (`samDrumRush`, 4 frames, dur 3, no loop): Sam drives in and finishes with a crash. Frame 1: crouched lean-in, both sticks held high. Frame 2: running in, sticks raised. Frame 3: flurry, arms blurring as the sticks strike across. Frame 4: final crash strike with an orange flash on the impact.
+
+  > One horizontal row of 4 frames. Sam side view facing right, a drumstick in each hand. Frame 1: crouched lean-in, sticks held high. Frame 2: running in, sticks raised. Frame 3: flurry, arms blurring, sticks striking across. Frame 4: final crash strike with an orange flash at the impact. Feet on the floor line in every frame except the run.
+
+- **Cymbal Spin** (`samCymbalSpin`, 6 frames, dur 3, no loop): Sam spins once with a cymbal held out, sweeping it around, then lands. Frame 1: wind-up, cymbal held at the hip. Frame 2: turn starts, the cymbal sweeping out. Frame 3: half turn in profile, the cymbal in a bright arc. Frame 4: three-quarter turn, the cymbal low and out, motion blur. Frame 5: landing, knees bent, the cymbal swung through. Frame 6: standing, cymbal back at the hip.
+
+  > One horizontal row of 6 frames. Sam turning through a full spin with a brass cymbal held out in his right hand, a motion arc behind the cymbal. Frame 1: wind-up, cymbal held at the hip, facing right. Frame 2: turn starts, cymbal sweeping out. Frame 3: half turn in profile, cymbal in a bright arc. Frame 4: three-quarter turn, cymbal low and out, motion blur. Frame 5: landing, knees bent, cymbal swung through. Frame 6: standing, cymbal back at the hip. Feet on one baseline in every frame except the landing.
+
+Each row is 232 px tall with the standing figure at 222 px, as the other rows.
+
 ## Later
 
 - Sam's lines and story, to be written once his personality is settled.

@@ -225,6 +225,18 @@ Each special uses the template's art. Slide Groove and Bass Pop Shot reuse the g
 
 *Wiring:* Q with a full meter, like every fighter. The motion input is not used.
 
+## Rushes and spins (Trent)
+
+Prepend the base look and the row rules to each prompt. Inputs: Bass Rush is →→ + A. Spinning Bass Swing is →→ + X. Both need the row to hold the full move.
+
+- **Bass Rush** (`trentBassRush`, 4 frames, dur 3, no loop): Trent drives in low and swings the bass through the foe. Frame 1: crouched start, bass held across the body, back foot pushing off. Frame 2: low sprint, bass swung back behind him. Frame 3: strike, bass swung forward through the target, a blue spark at the bass. Frame 4: recovery, bass pulled back to the hip.
+
+  > One horizontal row of 4 frames. Trent side view facing right, bass held on its strap. Frame 1: crouched start, bass across the body, back foot pushing off. Frame 2: low sprint, bass swung back. Frame 3: strike, bass swung forward with a blue spark at its tip. Frame 4: recovery, bass pulled back to the hip. Feet on the floor line in every frame except the sprint.
+
+- **Spinning Bass Swing** (`trentBassSpin`, 6 frames, dur 3, no loop): Trent spins once with the bass swung around, then lands. Frame 1: wind-up, bass raised behind his head. Frame 2: turn starts, the bass sweeping out. Frame 3: half turn, Trent seen from the side in profile, the bass in a blue arc. Frame 4: three-quarter turn, the bass low and out. Frame 5: landing, knees bent, the bass swung through. Frame 6: standing back up with the bass at the hip.
+
+  > One horizontal row of 6 frames. Trent turning through a full spin with his red bass swung around him, a blue motion arc behind the bass. Frame 1: wind-up, bass raised behind his head, facing right. Frame 2: turn starts, bass sweeping out. Frame 3: half turn in profile, bass in a blue arc. Frame 4: three-quarter turn, bass low and out. Frame 5: landing, knees bent, bass swung through. Frame 6: standing, bass at the hip. Feet on one baseline in every frame except the landing.
+
 ## Later, from the template (not built)
 
 - **Groove system.** +10% groove gain from landing 3+ hit strings. +8% from zoning or space control. Trent's groove never decays while he moves forward.
