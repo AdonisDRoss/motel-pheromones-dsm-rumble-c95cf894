@@ -71,14 +71,16 @@ const STORIES = {
   ],
   Sam: [
     "The band packed up the amps while Sam stayed at the bar with one cold bottle in front of him. The tournament was over, and the room was quiet enough to hear the lamps hum.",
-    "He picked up his sticks and tapped out a slow beat on the wood, the same easy nod he gave every song. The bartender slid over a fresh bottle, and Sam didn't even look up. He never needed a crowd to keep time.",
-    "When the lights went down he walked the empty floor past the stacked chairs and the glowing jukebox, and stopped in the middle of the room. He had seen every show in town. This one he just wanted to walk out of.",
+    "He picked up his sticks and tapped a slow beat on the wood, the same easy nod he gave every song. The bartender slid over a fresh bottle, and Sam didn't look up. He never needed a crowd to keep time.",
+    "When the lights went down he walked the empty floor past the stacked chairs and the glowing jukebox, and stopped in the middle of the room. He had seen every show in town. This was the one he wanted to remember.",
+    "The next Friday the Tavern was packed again, and a kid in the front row was tapping his sticks on his knees. Sam caught his eye and gave him the nod. Keep time. Keep the house. The rest takes care of itself.",
   ],
 
   Trent: [
     "Trent didn't celebrate after the tournament. He tuned the bass in the back room with the amp humming behind him, one hand on the neck, checking every string before the next gig.",
     "The Slow Retreat gathered around the table with their coffee. Trent stood at the whiteboard and walked them through the plan one bar at a time, and when he tapped the last line nobody asked him to explain it twice.",
-    "When the session ended he carried the bass to the door, switched off the light, and looked out at the empty street under the one streetlight. He never rushed the work. The work got done anyway.",
+    "When the session ended he carried the bass to the door, switched off the light, and looked out at the empty street under the one streetlight. The city was quiet, and the next gig was already on the calendar.",
+    "Years later the crew still tells the story of the quiet bass player who never rushed a song. Stay loyal. Stay sharp. The groove is always there if you wait for it.",
   ],
 };
 
