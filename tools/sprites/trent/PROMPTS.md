@@ -231,3 +231,19 @@ Each special uses the template's art. Slide Groove and Bass Pop Shot reuse the g
 - **Combo blow with Sam or Phil.** Rhythm Starter, then Groove Pull, then Heavy Finisher.
 - **Faction Fury (no rush required).** Trent, Sam, J.E.D. and Phil, shown as a team finisher. Needs a team plan.
 - **Sam.** His own file after Trent's sheets are in. His drums overlap Stan Lee's drum moves, so his moveset needs its own plan.
+
+## Ending: the rehearsal room (victory clip, `trentEnding`, 9 s, silent)
+
+Trent's victory ending, shown on the ending screen after his crawl. It is not an in-game sheet, so the green-screen row rules do not apply, and the in-game sprites are unchanged.
+
+**Reference:** attach `refs/trent-full-body-pixel.png` to every shot. Trent must look exactly like it: shoulder-length brown hair under a black baseball cap with a white skull-and-wings logo, light stubble and a steady stare, dark denim jacket with metal snaps over a black hooded top, silver dog-tag pendant, red bass. Use the base look at the top of this file for the wording. Match the look of the existing ending clips (`docs/clips/buddy-ending.mp4` and `docs/clips/jed-ending.mp4`) before you generate: they are the reference for the ending style, so attach one as a second reference if your tool takes it.
+
+Format: 16:9, 1280 × 720, 10 fps, about 9 seconds in three shots of 3 seconds each, no speech, no subtitles, no text in the frame except the whiteboard plan (keep it as unreadable scrawl). No real people, no logos, no photos.
+
+> **Shot 1 (0 to 3 s), the Slow Retreat plan:** A rehearsal room with a table, amps, and a whiteboard covered in set-list scrawl. Four bandmates sit around the table with coffee. Trent stands at the board, one hand on a marker, pointing at the plan. [Attach the reference.]
+
+> **Shot 2 (3 to 6 s), the bass:** Close on Trent setting the red bass back on its stand, then checking the strings one at a time, twice. The dog-tag pendant swings as he leans in. Cool, steady light from one window. [Attach the reference.]
+
+> **Shot 3 (6 to 9 s), the door:** Trent walks to the door, flicks off the light, and pulls the door shut behind him. Through the glass the street is dark and quiet, with one streetlight. [Attach the reference.]
+
+Status: prompt only. The crawl text is in `victoryStories.js` (Trent). Wire the clip to the ending scene code in `victoryScenes.js` once the clip exists.

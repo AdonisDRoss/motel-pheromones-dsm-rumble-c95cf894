@@ -84,3 +84,19 @@ Sam's specials are not chosen yet. Two options for the first special, to confirm
 
 - Sam's lines and story, to be written once his personality is settled.
 - The victory row needs to be checked against his card.
+
+## Ending: the Tavern (victory clip, `samEnding`, 9 s, silent)
+
+Sam's victory ending, shown on the ending screen after his crawl. It is not an in-game sheet, so the green-screen row rules do not apply, and the in-game sprites are unchanged.
+
+**Reference:** attach `refs/sam-full-body.png` to every shot. Sam must look exactly like it: stocky, short salt-and-pepper beard, black square-framed glasses, black backwards snapback cap, black sleeveless "THE SLOW" shirt, silver chain with a ring pendant, heavily tattooed arms, green camo cargo shorts, black sneakers. Use the base look at the top of this file for the wording. Match the look of the existing ending clips (`docs/clips/buddy-ending.mp4` and `docs/clips/jed-ending.mp4`) before you generate: they are the reference for the ending style, so attach one as a second reference if your tool takes it.
+
+Format: 16:9, 1280 × 720, 10 fps, about 9 seconds in three shots of 3 seconds each, no speech, no subtitles, no text in the frame. No real people, no logos, no photos.
+
+> **Shot 1 (0 to 3 s), the Tavern after closing:** Interior of the back room with the little stage, the hanging lamps and the pool table. The stage lights are low and the band packs up behind him. Sam sits alone at the bar with a cold bottle, sticks tucked in his back pocket, a slow grin. Warm amber light, a few chairs up on the tables. [Attach the reference.]
+
+> **Shot 2 (3 to 6 s), the bar:** Close on Sam's hand tapping a drum rhythm on the bar with the sticks, his head giving the slow nod he gives every beat. The bartender slides a fresh bottle across into frame, and Sam nods without looking up. Keep the glasses and the chain in view. [Attach the reference.]
+
+> **Shot 3 (6 to 9 s), the empty pit:** Wide, from the stage. The floor in front of the band is empty, a single ceiling fan turning slowly over it. Sam walks out of the bar into the pit, stops in the middle, and taps out one last beat on his thigh before the light goes down. [Attach the reference.]
+
+Status: prompt only. The crawl text is in `victoryStories.js` (Sam). Wire the clip to `LMNOP_CLIP`-style scene code in `victoryScenes.js` once the clip exists.
