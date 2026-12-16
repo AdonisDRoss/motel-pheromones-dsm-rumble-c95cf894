@@ -93,6 +93,55 @@ export function GameCanvas({ p1Roster = ["JT", "Hew", "Donny"], p2Roster = ["Jac
   // HAZARDS ON/OFF from the pause screen. Kept for this fight screen, so it survives rematches.
   const hazardsOnRef = useRef(true);
   const [moveTab, setMoveTab] = useState(0);
+  // the pause screen works with a controller or the keyboard: d-pad / arrows / WASD move between its buttons, A / Enter presses the one
+  // in focus. RESUME gets focus when the screen opens (Start resumes too; see readPad in game/gamepad.js). The screen re-renders
+  // (its buttons are replaced), so the focused button is remembered by index, and focus is put back after every render.
+  const pauseFocus = useRef(0);
+  const pauseButtons = () => Array.from(document.querySelectorAll('[data-pause="1"] button'));
+  useEffect(() => {
+    if (!paused) {
+      return;
+    }
+    const at = pauseButtons().findIndex((b) => b.textContent.trim() === "RESUME");
+    pauseFocus.current = at >= 0 ? at : 0;
+  }, [paused]);
+  useEffect(() => {
+    if (!paused) {
+      return;
+    }
+    const list = pauseButtons();
+    if (list.length) {
+      list[Math.min(pauseFocus.current, list.length - 1)].focus();
+    }
+  });
+  useEffect(() => {
+    if (!paused) {
+      return undefined;
+    }
+    const onKey = (e) => {
+      const list = pauseButtons();
+      if (!list.length) {
+        return;
+      }
+      const n = list.length;
+      const cur = Math.min(pauseFocus.current, n - 1);
+      if (["ArrowDown", "ArrowRight", "KeyS", "KeyD"].includes(e.code)) {
+        e.preventDefault();
+        pauseFocus.current = (cur + 1) % n;
+        list[pauseFocus.current].focus();
+      } else if (["ArrowUp", "ArrowLeft", "KeyW", "KeyA"].includes(e.code)) {
+        e.preventDefault();
+        pauseFocus.current = (cur - 1 + n) % n;
+        list[pauseFocus.current].focus();
+      } else if (["Enter", "KeyF", "KeyJ"].includes(e.code)) {
+        // preventDefault stops the browser's own click, so the press is counted once
+        e.preventDefault();
+        list[cur].click();
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [paused]);
   const togglePause = () => {
     pausedRef.current = !pausedRef.current;
     setPaused(pausedRef.current);
@@ -253,6 +302,8 @@ export function GameCanvas({ p1Roster = ["JT", "Hew", "Donny"], p2Roster = ["Jac
     // debug handle for automated tests / console tinkering: window.__mpr.teamP1.fighters[0].x = 400
     window.__mpr = { teamP1, teamP2, get arrows() {
       return getProjectiles().filter((p) => p.anim === "arrow");
+    }, get projectiles() {
+      return getProjectiles();
     }, get hazards() {
       return hazards;
     }, get phase() {
@@ -1482,7 +1533,7 @@ export function GameCanvas({ p1Roster = ["JT", "Hew", "Donny"], p2Roster = ["Jac
         rows.push(["\u2190 + Y", "Throw", "over the shoulder \xB7 14 dmg"]);
         rows.push(["Q / L", shown === "JT" ? "Holy Light" : shown === "Johnny" ? "Smoko" : shown === "Amber" ? "Best in Show" : shown === "Stan Lee" ? "Drum Roll" : shown === "Bird" ? "Wall of Death" : "Ultimate", shown === "JT" ? "tap \xB7 aim with stick \xB7 40%" : "tap \xB7 full groove \xB7 40%"]);
         rows.push(["Hold Q / L", "Groove Heal", "hold 1.5 s \xB7 full groove \xB7 heals half of lost health"]);
-        return <div className="fixed inset-0 z-[60] h-[100dvh] bg-ink/95 text-paper font-punk flex flex-col pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)]">
+        return <div data-pause="1" className="fixed inset-0 z-[60] h-[100dvh] bg-ink/95 text-paper font-punk flex flex-col pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)]">
           <div className="flex flex-wrap items-center gap-2 py-2 border-b-2 border-hot-pink shrink-0 pl-[max(0.75rem,env(safe-area-inset-left))] pr-[max(0.75rem,env(safe-area-inset-right))]">
             <h2 className="font-display text-xl sm:text-3xl text-hot-pink tracking-widest mr-2">
               PAUSED
