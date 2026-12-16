@@ -34,10 +34,12 @@ Don Yeti, "The Cold-Shoulder Crooner". Faction: Week Old Bread. Class: light (fa
 - **Knockdown** (`knockdown`, 2 frames, dur 6): on his back, the guitar flung out to one side.
 - **Down** (`down`, 1 frame, held): flat on the floor, the cap off.
 - **Get up** (`getUp`, 4 frames, dur 4): a push up on one arm, grabbing the guitar.
+- **Back dash** (`backDash`, 6 frames, dur 4): a quick hop backward, the guitar held tight, a smirk.
 - **Turn around** (`turn`, 4 frames, dur 6, loop): a quick pivot on the heels.
 - **Tag in** (`tagIn`, 2 frames, dur 6): a stride in, the guitar raised.
 - **Tag out** (`tagOut`, 2 frames, dur 6, loop): a wave and a backward step.
 - **Taunt** (`taunt`, 4 frames, dur 8, loop): a slow, cocky strum, chin up, a smirk under the cap, a beckoning hand.
+- **Hair-flip taunt** (`tauntB`, 3 frames, dur 8, loop): a slow, showy head toss, long hair swinging, the cap held on with one hand, a grin.
 - **Victory** (`victory`, 4 frames, dur 8, no loop): a long-stemmed red rose held in his mouth by the stem, the thorns clear of his lips. Frame 1 he flips the rose up out of his pocket. Frame 2 he catches it in his teeth. Frame 3 he tips the cap brim with one hand, the guitar on its strap. Frame 4 he holds the pose: rose in mouth, a smirk around the stem, the guitar raised in one hand. Rose colours: deep red petals, dark green stem and leaves. Hold the last frame.
 
 ## Crouch
@@ -66,8 +68,8 @@ Don Yeti, "The Cold-Shoulder Crooner". Faction: Week Old Bread. Class: light (fa
 
 - **Grab** (`grab`, 4 frames, dur 6, no loop): the guitar swung onto its strap, both arms in for a grab.
 - **Carry** (`carry`, 4 frames, dur 6, loop): the foe over one shoulder, the guitar on its strap.
-- **Forward throw, carry + B** (`slamForward`, 3 frames, dur 4): a shove forward.
-- **Back throw, carry + X** (`slamBack`, 4 frames, dur 6): a backward drop.
+- **Slam 1, carry + B: Hurricanrana** (`slamHurricanrana`, 5 frames, dur 4, no loop): the wrestling move. The foe is not drawn (the game places them), so the row shows Don only, with the guitar swung onto his back on its strap so it stays clear. Frame 1 a crouch and a spring up, both hands reaching out as if gripping the foe's head. Frame 2 he is airborne, legs spread wide, clamping around where the foe's neck would be. Frame 3 he is upside down at the top of the flip, legs still scissored and hands planted out front. Frame 4 he rolls through, the legs whipping over. Frame 5 he lands in a crouch, one hand on the floor, head up, a smirk. Cream flash lines on the roll.
+- **Slam 2, carry + X** (`slamBack`, 4 frames, dur 6): a backward drop, the guitar on its strap.
 
 ## Specials (to decide)
 
