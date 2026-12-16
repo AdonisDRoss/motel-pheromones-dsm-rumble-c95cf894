@@ -90,6 +90,20 @@ Prepend the base look and the row rules to each prompt below.
 
   > One horizontal row of 6 frames. Sam standing, side view facing right. Frame 1: stance, a drumstick in his right hand. Frame 2: he flicks the stick up to shoulder height. Frame 3: the stick at the top of its arc. Frame 4: the stick spinning, drawn as a motion blur, arm extended. Frame 5: the stick caught in his hand. Frame 6: back to stance with the stick twirled once.
 
+## Throws (Cymbal Toss and Stick Throw)
+
+Prepend the base look and the row rules to each prompt. These replace the `lightAttack2` and `lightAttack3` stand-ins the two projectile specials use for their throwing pose.
+
+- **Cymbal throw** (`samCymbalThrow`, 3 frames, dur 4, no loop): Sam throws a cymbal forward with his right arm. Frame 1: wind-up, the cymbal held at his hip in his right hand, arm drawn back. Frame 2: release, the arm whipping forward, the cymbal leaving his fingers. Frame 3: follow-through, arm extended forward, hand open, the cymbal gone.
+
+  > One horizontal row of 3 frames. Sam side view facing right, a cymbal held at his right hip. Frame 1: wind-up, arm drawn back, cymbal held low. Frame 2: release, arm whipping forward, cymbal leaving his hand. Frame 3: follow-through, arm extended forward with an open hand. Feet on one baseline in every frame.
+
+- **Stick throw** (`samStickThrow`, 3 frames, dur 4, no loop): Sam flicks a drumstick forward. Frame 1: wind-up, stick pinched between his fingers, wrist cocked back. Frame 2: flick, the wrist snapping forward, the stick leaving his hand. Frame 3: follow-through, arm forward, hand open.
+
+  > One horizontal row of 3 frames. Sam side view facing right, a drumstick pinched between the fingers of his right hand. Frame 1: wind-up, wrist cocked back. Frame 2: flick, wrist snapping forward, stick leaving his hand. Frame 3: follow-through, arm forward, hand open. Feet on one baseline in every frame.
+
+Each row is 232 px tall with the standing figure at 222 px, as the other rows.
+
 ## Later
 
 - Sam's lines and story, to be written once his personality is settled.
