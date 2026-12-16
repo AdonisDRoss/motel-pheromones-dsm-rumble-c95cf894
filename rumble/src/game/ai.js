@@ -102,7 +102,8 @@ const STYLES = {
 // always presses forward, and fires his ultimate whenever he can. In the red third of his health he turns defensive and heals,
 // like any CPU (see tickAi). smart: he also reads the fight (see the notes above habitShare)
 export const BOSS_DIFFICULTY = { id: "boss", label: "BOSS", react: 2.5, delay: 0, patience: 0.4, aggro: 1.5, ult: 1, slip: 0, chase: 1, smart: true };
-const BOSS_IDS = ["Halvorsen"];
+// Halvorsen (the final boss) and Don Yeti (the secret 12th fight, and the hardest fighter to beat) play at boss level
+const BOSS_IDS = ["Halvorsen", "Don Yeti"];
 // frames a knocked-down CPU lies there before it presses to get up
 const DOWN_REACTION_FRAMES = 20;
 

@@ -75,7 +75,7 @@ const pickImg = typeof Image !== "undefined" ? new Image() : null;
 if (pickImg) {
   pickImg.src = pickArt;
 }
-const DRAWN = new Set(["hairWhip", "tomRing", "needles", "trophy", "hoop", "bassToss", "drumstick", "shockwave", "hat", "pick", "echo", "shirt", "inkGlob", "riffWave", "cigarette", "fireSpit", "sprayJet", "needleRain", "needleFlash", "punkRing", "punkBurst"]);
+const DRAWN = new Set(["goldNote", "donNote", "hairWhip", "tomRing", "needles", "trophy", "hoop", "bassToss", "drumstick", "shockwave", "hat", "pick", "echo", "shirt", "inkGlob", "riffWave", "cigarette", "fireSpit", "sprayJet", "needleRain", "needleFlash", "punkRing", "punkBurst"]);
 const drumstickImg = typeof Image !== "undefined" ? new Image() : null;
 if (drumstickImg) {
   drumstickImg.src = drumstickArt;
@@ -94,7 +94,28 @@ export function hasProjectile(owner, anim) {
   return projectiles.some((p) => p.owner === owner && p.anim === anim);
 }
 
+// Don's hypnosis: the opponent is frozen for the whole volley, and each gold note flies at them on its own delay.
+export function spawnNotes(owner, spec) {
+  const foe = owner.foe;
+  if (!foe || foe === owner) {
+    return;
+  }
+  foe.hypnoT = spec.n * spec.gap + 50;
+  foe.hypnoBy = owner;
+  for (let i = 0; i < spec.n; i++) {
+    projectiles.push({ x: owner.x + owner.w / 2 - 14, y: owner.y - 30, w: 28, h: 34, vx: 0, vy: 0, grav: 0, floorY: 1e9, damage: spec.dmg, knockback: spec.kb, life: 260, age: 0, owner, spec, anim: "goldNote", note: true, foe, speed: spec.speed, delay: i * spec.gap, wob: Math.random() * 6.28 });
+  }
+}
+
 export function spawnProjectile(owner, spec) {
+  if (spec.notes) {
+    spawnNotes(owner, spec);
+    return;
+  }
+  // solo: the fighter keeps at most one of this shot in the air (Don's note shot)
+  if (spec.solo && hasProjectile(owner, spec.anim)) {
+    return;
+  }
   if (spec.echo) {
     spawnEchoVolley(owner, spec);
     return;
@@ -136,7 +157,7 @@ export function spawnProjectile(owner, spec) {
     projectiles.push({ x: cx - r, y: cy - r, w: r * 2, h: r * 2, vx: 0, vy: 0, grav: 0, floorY: 1e9, damage: spec.push.dmg ?? 0, knockback: spec.push.kb, life: 5, age: 0, owner, spec, anim: "punkBurst", pierce: true, radial: true });
   }
   // spec.angle (radians, up from flat) aims the shot: speed splits into vx and vy (Phil's high arrow, arrowUlt.js)
-  projectiles.push({ x: dir === 1 ? owner.x + owner.w : owner.x - spec.w, y: spec.floor ? floorY - spec.h : owner.y + spec.yOff, w: spec.w, h: spec.h, vx: dir * spec.speed * Math.cos(spec.angle ?? 0), vy: spec.angle !== undefined ? -spec.speed * Math.sin(spec.angle) : (spec.vy ?? 0), grav: spec.grav ?? 0, floorY, damage: spec.dmg ?? 0, dmgFrac: spec.dmgFrac, knockback: spec.kb, life: spec.life, age: 0, owner, spec, anim: spec.anim, ink: spec.ink, stitch: spec.stitch, snare: spec.snare, hue: spec.hue, fx: spec.fx, pierce: spec.pierce, grow: spec.grow, ice: spec.ice });
+  projectiles.push({ x: dir === 1 ? owner.x + owner.w : owner.x - spec.w, y: spec.floor ? floorY - spec.h : owner.y + spec.yOff, w: spec.w, h: spec.h, vx: dir * spec.speed * Math.cos(spec.angle ?? 0), vy: spec.angle !== undefined ? -spec.speed * Math.sin(spec.angle) : (spec.vy ?? 0), letter: spec.pool ? spec.pool[Math.floor(Math.random() * spec.pool.length)] : undefined, grav: spec.grav ?? 0, floorY, damage: spec.dmg ?? 0, dmgFrac: spec.dmgFrac, knockback: spec.kb, life: spec.life, age: 0, owner, spec, anim: spec.anim, ink: spec.ink, stitch: spec.stitch, snare: spec.snare, hue: spec.hue, fx: spec.fx, pierce: spec.pierce, grow: spec.grow, ice: spec.ice });
 }
 
 // Hew's finale bike (moves.js FINALE_BIKE): it rides in from the far side at floor level, toward the edge `dir` points at.
@@ -500,8 +521,8 @@ export function updateProjectiles(fighters, onHit, hurtboxOf) {
         // a ghost pops out of the case: a quick ring where it appears
         projectiles.push({ x: p.x + p.w / 2 - 28, y: p.y + p.h / 2 - 28, w: 56, h: 56, vx: 0, vy: 0, grav: 0, floorY: 1e9, damage: 0, knockback: 0, life: 14, age: 0, owner: p.owner, spec: {}, anim: "echoPop", fx: true });
       }
-      if (p.delay === 0 && p.foe) {
-        // released: this needle drops on wherever the opponent is now
+      if (p.delay === 0 && p.foe && p.offX !== undefined) {
+        // released: this needle drops on wherever the opponent is now (only needles have an offX; Don's delayed notes have a foe too)
         p.x = p.foe.x + p.foe.w / 2 + p.offX - p.w / 2;
       }
       continue;
@@ -511,6 +532,17 @@ export function updateProjectiles(fighters, onHit, hurtboxOf) {
     }
     if (p.ball) {
       updateBall(p);
+    }
+    if (p.note) {
+      // a gold note homes in on the opponent's middle, so a volley keeps finding them even as they move
+      const fx = p.foe.x + p.foe.w / 2;
+      const fy = p.foe.y + p.foe.h * 0.45;
+      const dx = fx - (p.x + p.w / 2);
+      const dy = fy - (p.y + p.h / 2);
+      const d = Math.hypot(dx, dy) || 1;
+      p.vx = (dx / d) * p.speed;
+      p.vy = (dy / d) * p.speed;
+      p.y += p.vy;
     }
     p.x += p.vx;
     p.age++;
@@ -635,10 +667,10 @@ export function smokePoof(x, y, n = 7, size = 1) {
 }
 
 // the dust a landing kicks up under cx on the floor: a fx-only cloud (it does not hit), drawn with the dustCloud art
-export function spawnDustCloud(cx, floorY, owner) {
-  const w = 110;
-  const h = 56;
-  projectiles.push({ x: cx - w / 2, y: floorY - h + 6, w, h, vx: 0, vy: 0, grav: 0, floorY: 1e9, damage: 0, knockback: 0, life: 36, age: 0, owner, spec: {}, anim: "dustCloud", fx: true });
+export function spawnDustCloud(cx, floorY, owner, scale = 1) {
+  const w = 110 * scale;
+  const h = 56 * scale;
+  projectiles.push({ x: cx - w / 2, y: floorY - h + 6, w, h, vx: 0, vy: 0, grav: 0, floorY: 1e9, damage: 0, knockback: 0, life: 36, age: 0, owner, spec: {}, anim: "dustCloud", fx: true, drawScale: scale });
 }
 
 function drawPuffs(ctx) {
@@ -1038,6 +1070,14 @@ export function drawProjectiles(ctx, list = projectiles) {
       drawCoin(ctx, p);
       continue;
     }
+    if (p.anim === "goldNote") {
+      drawGoldNote(ctx, p);
+      continue;
+    }
+    if (p.anim === "donNote") {
+      drawDonNote(ctx, p);
+      continue;
+    }
     if (p.anim === "musicNote") {
       drawMusicNote(ctx, p);
       continue;
@@ -1100,8 +1140,9 @@ export function drawProjectiles(ctx, list = projectiles) {
       if (a.img && a.img.complete && a.img.naturalWidth) {
         const cw = a.img.naturalWidth / a.frames;
         const fr = Math.floor(p.age / a.every) % a.frames;
-        const dh = a.w * a.img.naturalHeight / cw;
-        ctx.drawImage(a.img, fr * cw, 0, cw, a.img.naturalHeight, -a.w / 2, -dh / 2, a.w, dh);
+        const dw = a.w * (p.drawScale ?? 1);
+        const dh = dw * a.img.naturalHeight / cw;
+        ctx.drawImage(a.img, fr * cw, 0, cw, a.img.naturalHeight, -dw / 2, -dh / 2, dw, dh);
         if (p.anim === "cigarette") {
           // glowing ember on the lit end
           const [tx, ty] = CIG_TIP[fr % CIG_TIP.length];
@@ -1338,4 +1379,104 @@ export function drawProjectiles(ctx, list = projectiles) {
     ctx.drawImage(img, fw * frame, 0, fw, fh, -dw / 2, -dh / 2 + (p.spec?.artDy ?? 0), dw, dh);
     ctx.restore();
   }
+}
+
+// Don's note shot: a pink eighth note with its letter name on the head (the letter was picked from the pool at launch)
+function drawDonNote(ctx, p) {
+  const bob = Math.sin(p.age * 0.35) * 2;
+  ctx.save();
+  ctx.translate(p.x + p.w / 2, p.y + p.h / 2 + bob);
+  ctx.rotate(Math.sin(p.age * 0.25) * 0.2);
+  ctx.scale(1.3, 1.3);
+  ctx.shadowColor = "hsla(330,100%,65%,0.95)";
+  ctx.shadowBlur = 14;
+  ctx.fillStyle = "hsl(330,100%,70%)";
+  ctx.strokeStyle = "#2a0010";
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+  ctx.ellipse(-8, 10, 13, 10, -0.4, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.moveTo(4, 8);
+  ctx.lineTo(4, -16);
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.moveTo(4, -16);
+  ctx.quadraticCurveTo(18, -10, 12, 4);
+  ctx.stroke();
+  ctx.shadowBlur = 0;
+  ctx.fillStyle = "#1a0010";
+  ctx.font = "bold 13px sans-serif";
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.fillText(p.letter ?? "A", -8, 10);
+  ctx.restore();
+}
+
+// a gold music note (an eighth note), spinning a little as it flies
+function drawGoldNote(ctx, p) {
+  const bob = Math.sin(p.age * 0.3 + p.wob) * 2;
+  ctx.save();
+  ctx.translate(p.x + p.w / 2, p.y + p.h / 2 + bob);
+  ctx.rotate(Math.sin(p.age * 0.2 + p.wob) * 0.25);
+  ctx.shadowColor = "rgba(255,200,40,0.95)";
+  ctx.shadowBlur = 12;
+  ctx.fillStyle = "#ffd21f";
+  ctx.strokeStyle = "#2a1a00";
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+  ctx.ellipse(-5, 9, 8, 6, -0.4, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.moveTo(2, 8);
+  ctx.lineTo(2, -13);
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.moveTo(2, -13);
+  ctx.quadraticCurveTo(15, -9, 10, 3);
+  ctx.stroke();
+  ctx.restore();
+}
+
+// a pink heart path, centred on (x, y) with size s
+function heartPath(ctx, x, y, s) {
+  ctx.beginPath();
+  ctx.moveTo(x, y + s * 0.3);
+  ctx.bezierCurveTo(x, y - s * 0.3, x - s, y - s * 0.3, x - s, y + s * 0.1);
+  ctx.bezierCurveTo(x - s, y + s * 0.6, x, y + s * 0.8, x, y + s);
+  ctx.bezierCurveTo(x, y + s * 0.8, x + s, y + s * 0.6, x + s, y + s * 0.1);
+  ctx.bezierCurveTo(x + s, y - s * 0.3, x, y - s * 0.3, x, y + s * 0.3);
+  ctx.closePath();
+}
+
+// Don's hypnosis: hearts circle above a frozen fighter's head, with a spiral ring under them
+export function drawHypnoHearts(ctx, f, drawX, dy, drawW, drawH) {
+  const cx = drawX + drawW / 2;
+  const cy = dy - drawH * 0.06;
+  const clock = 900 - (f.hypnoT ?? 0);
+  ctx.save();
+  ctx.strokeStyle = "hsl(330, 95%, 65%)";
+  ctx.lineWidth = 2;
+  for (let r = 0; r < 2; r++) {
+    ctx.beginPath();
+    ctx.ellipse(cx, cy, drawW * (0.3 + r * 0.14), drawH * (0.04 + r * 0.02), 0, 0, Math.PI * 2);
+    ctx.globalAlpha = 0.6 - r * 0.2;
+    ctx.stroke();
+  }
+  ctx.globalAlpha = 1;
+  for (let k = 0; k < 5; k++) {
+    const a = clock * 0.09 + (k * Math.PI * 2) / 5;
+    const x = cx + Math.cos(a) * drawW * 0.36;
+    const y = cy + Math.sin(a) * drawH * 0.055 - drawH * 0.02;
+    const s = 6 + Math.sin(clock * 0.2 + k) * 1.2;
+    heartPath(ctx, x, y, s);
+    ctx.fillStyle = "hsl(330, 95%, 62%)";
+    ctx.strokeStyle = "#2a0010";
+    ctx.lineWidth = 2;
+    ctx.fill();
+    ctx.stroke();
+  }
+  ctx.restore();
 }

@@ -645,6 +645,8 @@ import samUltSpinImg from "../../assets/sprites/sam/ultSpin.webp";
 import samCymbalThrowImg from "../../assets/sprites/sam/samCymbalThrow.webp";
 import samStickThrowImg from "../../assets/sprites/sam/samStickThrow.webp";
 import samDrumRushImg from "../../assets/sprites/sam/samDrumRush.webp";
+import samCoolDownImg from "../../assets/sprites/sam/samCoolDown.webp";
+import samBackHeavyImg from "../../assets/sprites/sam/samBackHeavy.webp";
 import samCymbalSpinImg from "../../assets/sprites/sam/samCymbalSpin.webp";
 import trentDashImg from "../../assets/sprites/trent/dash.webp";
 import trentBackDashImg from "../../assets/sprites/trent/backDash.webp";
@@ -1637,10 +1639,10 @@ const SAM_SHEETS = {
   jumpLand: { url: samJumpLandImg, frames: 1, dur: 5, loop: false, w: 266, h: 232 },
   dash: { url: samDashImg, frames: 6, dur: 4, loop: false, w: 206, h: 232, scale: 1.05, frameScale: [1.0, 1.0, 1.0, 1.0, 1.0, 0.952] },
   hitHeavy: { url: samHitHeavyImg, frames: 4, dur: 4, loop: false, w: 180, h: 232 },
-  knockdown: { url: samKnockdownImg, frames: 2, dur: 6, loop: false, w: 409, h: 232 },
+  knockdown: { url: samKnockdownImg, frames: 2, dur: 6, loop: false, w: 409, h: 232, scale: 0.7 },
   getUp: { url: samGetUpImg, frames: 4, dur: 4, loop: false, w: 196, h: 232 },
   turn: { url: samTurnImg, frames: 4, dur: 6, loop: true, w: 150, h: 232 },
-  down: { url: samDownImg, frames: 1, dur: 6, loop: false, w: 732, h: 232, scale: 0.34 },
+  down: { url: samDownImg, frames: 1, dur: 6, loop: false, w: 732, h: 232, scale: 0.28 },
   tagIn: { url: samTagInImg, frames: 2, dur: 6, loop: false, w: 204, h: 232 },
   tagOut: { url: samTagOutImg, frames: 2, dur: 6, loop: true, w: 138, h: 232 },
   taunt: { url: samTauntImg, frames: 4, dur: 8, loop: true, w: 126, h: 232 },
@@ -1671,6 +1673,10 @@ const SAM_SHEETS = {
   // Rush and spin, →→ + A and →→ + X (moves.js FORWARD_SPECIALS)
   samDrumRush: { url: samDrumRushImg, frames: 4, dur: 3, loop: false, w: 198, h: 232 },
   samCymbalSpin: { url: samCymbalSpinImg, frames: 6, dur: 3, loop: false, w: 190, h: 232 },
+  // back specials (moves.js BACK_SPECIALS.Sam), built from his own frames: Cool Down (↓← + A) is a taunt into the shrug and flurry,
+  // Back Slam (↓← + B) is a crouch, the overhead swing and the slam with its dust, then up
+  samCoolDown: { url: samCoolDownImg, frames: 4, dur: 4, loop: false, w: 200, h: 232 },
+  samBackHeavy: { url: samBackHeavyImg, frames: 4, dur: 5, loop: false, w: 200, h: 232 },
   special2: { url: samSpecial2Img, frames: 3, dur: 4, loop: false, w: 172, h: 232 },
   ultimate: { url: samUltimateImg, frames: 4, dur: 5, loop: false, w: 141, h: 232 },
 };

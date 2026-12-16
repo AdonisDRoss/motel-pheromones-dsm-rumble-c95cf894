@@ -263,7 +263,10 @@ export const BACK_SPECIALS = {
     kick: makeMove("groovePull", 8, 4, 18, 6, 4, 62, 40, 14, 0.2),
   },
   // Sam: Cool Down (↓← + A), a shrug and a stick flurry
-  Sam: { light: makeMove("special2", 6, 6, 18, 8, 5, 56, 40, 16, 0.2) },
+  Sam: {
+    light: makeMove("samCoolDown", 6, 6, 18, 8, 5, 56, 40, 16, 0.2),
+    heavy: makeMove("samBackHeavy", 10, 6, 22, 13, 8, 62, 70, 6, 0.6),
+  },
   // Phil: Unemployed (↓← + X): a volley of coins across the screen (PHIL_COINS), on the coin spray frames of the coinPunch sheet (coinThrow)
   Phil: { kick: { ...makeMove("coinThrow", 6, 3, 16, 6, 4, 56, 40, 14, 0.2), proj: PHIL_COINS } },
   Dummy: DUMMY_BACK_SPECIALS,
@@ -318,11 +321,12 @@ const BUDDY_SPECIALS = {
   light: { ...makeMove("punkRock101", 6, 1, 22, 0, 0, 0, 0, 0, 0), proj: { anim: "punkRing", speed: 6.5, dmg: 8, kb: 5.5, life: 70, w: 40, h: 40, yOff: 22, grow: 0.5, hue: 285, push: { r: 80, kb: 4.5, dmg: 0 } } },
 };
 
-// Don Yeti's down-forward specials. Strum Wave (↓→ + A): a crescent of sound flies from the guitar (the donStrumWave art). Record Player
+// Don Yeti's down-forward specials. Note Shot (↓→ + A): a music note flies from the guitar, its letter picked from a pool. Record Player
 // (↓→ + B): a flying guitar spin that turns flat at the foe like the spin kick (the spin runs on recordPlayer in fighter.js).
 // Spin Kick (↓→ + X) is Donny's own, frame data and all.
 const DON_SPECIALS = {
-  light: { ...makeMove("donStrum", 8, 1, 22, 0, 0, 0, 0, 0, 0), proj: { anim: "donStrumWave", speed: 7.5, dmg: 9, kb: 5, life: 80, w: 56, h: 74, yOff: 6 } },
+  // the note shot: one music note launched from the guitar, its letter name drawn from the pool (A to G); only one is in the air at a time
+  light: { ...makeMove("donStrum", 8, 1, 22, 0, 0, 0, 0, 0, 0), proj: { anim: "donNote", pool: ["A", "B", "C", "D", "E", "F", "G"], solo: true, speed: 7.5, dmg: 9, kb: 5, life: 80, w: 40, h: 52, yOff: 10 } },
   heavy: { ...makeMove("recordPlayer", 5, 20, 14, 13, 7.5, 54, 54, 6, 0.5), vx: 6, vy: -8, spin: true },
   kick: { ...makeMove("spinKick", 5, 24, 14, 14, 7, 54, 54, 6, 0.5), vx: 6.4, vy: -8.4, spin: true },
 };
@@ -331,7 +335,10 @@ const DON_RUSH = { ...makeMove("donRush", 10, 3, 20, 10, 5, 62, 60, 10, 0.2), ru
 const DON_SPIN = { ...makeMove("donSpin", 9, 6, 22, 16, 8, 70, 60, 10, 0.3), vx: 3 };
 // Circle of Fifths: the 12-frame ultimate (sheet dur 5, so 60 ticks): the strum flurry builds for 35 ticks, the Neck Thrust lands on frame 8
 // (tick 35, the cinematic starts), then the rose finish. The wheel behind him is drawn by circleFifths.js.
-export const DON_ULTIMATE = { ...ULTIMATE, anim: "ultimate", startup: 35, active: 5, recovery: 20 };
+// Don's ultimate: he hypnotizes the opponent (a frozen hearts halo) and sends gold music notes at them, one damage each.
+// 26 notes is 26 damage, a little more than Donny's fire spit (20). The notes are spaced past the post-hit invulnerability (9 frames), and
+// they can't be blocked (like the ultimate that sends them: the volley comes after that ultimate has ended)
+export const DON_ULTIMATE = { ...ULTIMATE, anim: "ultimate", startup: 35, active: 5, recovery: 20, proj: { notes: true, n: 26, gap: 9, dmg: 1, kb: 0.3, speed: 9, unblockable: true } };
 
 // Phil's down-forward specials. Bonfire (↓→ + A): a burning log thrown forward (the flying log is the burningLog sheet, its fire the bonfire sheet).
 // Phildozer (↓→ + B): a charge that bulldozes forward through the crowd.
@@ -404,7 +411,7 @@ export const GRAB_CARRY = { ...makeMove("grab", 6, 6, 12, 3, 0, 72, 60, 6, 0), t
 export const GRAB_THROW = { ...makeMove("throw", 6, 6, 16, 14, 9, 72, 60, 6, 0), throwKind: "throw" };
 
 // every move's name, for the controls screen, the pause list and the training lessons
-export const MOVE_NAMES = { jedLeftHook: "Left Hook", psychoDriver: "Jedro Driver",jedRightHook: "Right Hook", grasshopperShot: "Grasshoppers", jedCrouchKick: "Low Kick", jedAirKick: "Air Kick", jedJumpKick: "Jump Kick", profaneHumor: "Profane Humor",guitarSmash: "Guitar Smash", spinningBackhand: "Spinning Backhand", muddyRails: "Muddy Rails", southernDraw: "Southern Draw", grasshopper: "Grasshoppers", jabCombo: "Jab Combo",kickCombo: "Kick Combo", rubiksThrow: "Rubik's Throw", punkRock101: "Punk Rock 101",binaryTime: "Binary Time", crescentSlash: "Crescent Slash", tabletSlam: "Tablet Slam", special1: "Pink Slip", micStandSlam: "Mic Stand Slam", backflipKick: "Backflip Kick", axeKick: "Axe Kick", backstrumHop: "Backstrum Hop", fireSpit: "Rock It Fuel", airSwing: "Stick Swing", rimshotDrop: "Rimshot Drop", backbeatHop: "Backbeat Hop", bassDrop: "Bass Drop", feedbackHop: "Feedback Hop", headstockDrop: "Headstock Drop", shredKick: "Shred Kick", cableDrop: "Cable Drop", crowdSurf: "Crowd Surf", bassOverhead: "Overhead Bass Drop", rollerLunge: "Roller Lunge", airStrum: "Air Strum", fretboardReach: "Fretboard Reach", stickJump: "Stick Jump", drumDive: "Drum Dive", threadPull: "Thread the Needle",micWhip: "Mic Whip", cordSnag: "Cord Snag", stageDive: "Stage Dive", blastBeat: "Blast Beat", rollingRuin: "Rolling Ruin", floorTom: "Floor Tom", needleToss: "Needle Toss", trophyWife: "Trophy Wife", hemmedIn: "Hemmed In", thimbleUppercut: "Thimble Uppercut", lightAttack: "Jab", heavyAttack: "Instrument Swing", kick: "Kick", grab: "Grab", crouchLight: "Low Jab", crouchHeavy: "Low Swing", sweep: "Sweep", jumpPunch: "Air Punch", jumpAttack: "Air Swing", jumpKick: "Air Kick", spinKick: "Spin Kick", scream: "Scream Wave", groundSlam: "Ground Slam", hatThrow: "Hat Throw", bassSpin: "Bass Spin", uppercut: "Spinning Uppercut", karateKick: "Karate Kick", supermanPunch: "Superman Punch", risingKnee: "Rising Knee", stickThrow: "Stick Throw", crashSlam: "Crash Slam", kickRush: "Kick Drum Rush", cymbalLeap: "Cymbal Leap", bassToss: "Guitar Toss", holyLight: "Holy Light", pickShot: "Pick Shot", slapbackEcho: "Slapback Echo", duckWalk: "Duck Walk Rush", upstroke: "Upstroke Uppercut", riffWave: "Riff Wave", cigFlick: "Cigarette Flick", whammySlide: "Whammy Slide", scissorKick: "Scissor Kick", bicycleKick: "Bicycle Kick", pinDrop: "Pin Drop", backKick: "Back Kick", special: "Flame of '94", digitalWindup: "Format C:", peggySue: "Peggy Sue" };
+export const MOVE_NAMES = { samCoolDown: "Cool Down", samBackHeavy: "Back Slam", jedLeftHook: "Left Hook", psychoDriver: "Jedro Driver",jedRightHook: "Right Hook", grasshopperShot: "Grasshoppers", jedCrouchKick: "Low Kick", jedAirKick: "Air Kick", jedJumpKick: "Jump Kick", profaneHumor: "Profane Humor",guitarSmash: "Guitar Smash", spinningBackhand: "Spinning Backhand", muddyRails: "Muddy Rails", southernDraw: "Southern Draw", grasshopper: "Grasshoppers", jabCombo: "Jab Combo",kickCombo: "Kick Combo", rubiksThrow: "Rubik's Throw", punkRock101: "Punk Rock 101",binaryTime: "Binary Time", crescentSlash: "Crescent Slash", tabletSlam: "Tablet Slam", special1: "Pink Slip", micStandSlam: "Mic Stand Slam", backflipKick: "Backflip Kick", axeKick: "Axe Kick", backstrumHop: "Backstrum Hop", fireSpit: "Rock It Fuel", airSwing: "Stick Swing", rimshotDrop: "Rimshot Drop", backbeatHop: "Backbeat Hop", bassDrop: "Bass Drop", feedbackHop: "Feedback Hop", headstockDrop: "Headstock Drop", shredKick: "Shred Kick", cableDrop: "Cable Drop", crowdSurf: "Crowd Surf", bassOverhead: "Overhead Bass Drop", rollerLunge: "Roller Lunge", airStrum: "Air Strum", fretboardReach: "Fretboard Reach", stickJump: "Stick Jump", drumDive: "Drum Dive", threadPull: "Thread the Needle",micWhip: "Mic Whip", cordSnag: "Cord Snag", stageDive: "Stage Dive", blastBeat: "Blast Beat", rollingRuin: "Rolling Ruin", floorTom: "Floor Tom", needleToss: "Needle Toss", trophyWife: "Trophy Wife", hemmedIn: "Hemmed In", thimbleUppercut: "Thimble Uppercut", lightAttack: "Jab", heavyAttack: "Instrument Swing", kick: "Kick", grab: "Grab", crouchLight: "Low Jab", crouchHeavy: "Low Swing", sweep: "Sweep", jumpPunch: "Air Punch", jumpAttack: "Air Swing", jumpKick: "Air Kick", spinKick: "Spin Kick", scream: "Scream Wave", groundSlam: "Ground Slam", hatThrow: "Hat Throw", bassSpin: "Bass Spin", uppercut: "Spinning Uppercut", karateKick: "Karate Kick", supermanPunch: "Superman Punch", risingKnee: "Rising Knee", stickThrow: "Stick Throw", crashSlam: "Crash Slam", kickRush: "Kick Drum Rush", cymbalLeap: "Cymbal Leap", bassToss: "Guitar Toss", holyLight: "Holy Light", pickShot: "Pick Shot", slapbackEcho: "Slapback Echo", duckWalk: "Duck Walk Rush", upstroke: "Upstroke Uppercut", riffWave: "Riff Wave", cigFlick: "Cigarette Flick", whammySlide: "Whammy Slide", scissorKick: "Scissor Kick", bicycleKick: "Bicycle Kick", pinDrop: "Pin Drop", backKick: "Back Kick", special: "Flame of '94", digitalWindup: "Format C:", peggySue: "Peggy Sue" };
 
 // the moves a training lesson teaches: every normal (stand, crouch, air), special, back special and jump-in,
 // but never the ultimate or the shared grab. Each entry keeps the move object itself, so a landed hit can be matched to it.
@@ -429,6 +436,9 @@ export function lessonMoveList(id) {
   }
   for (const btn of ["light", "heavy", "kick"]) {
     add(SPECIALS[id]?.[btn], `↓→ + ${letter[btn]}`);
+  }
+  for (const btn of ["light", "heavy", "kick"]) {
+    add(FORWARD_SPECIALS[id]?.[btn], `→→ + ${letter[btn]}`);
   }
   for (const btn of ["light", "heavy", "kick"]) {
     add(BACK_SPECIALS[id]?.[btn], `↓← + ${letter[btn]}`);

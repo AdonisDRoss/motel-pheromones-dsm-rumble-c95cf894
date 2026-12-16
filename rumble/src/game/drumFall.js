@@ -7,7 +7,7 @@
 //   hop     the first HOP_TICKS: Sam hops up over the foe
 //   fall    he stays on the foe's body on the way down, drumming (ultFall row, 4 frames looping)
 //   landed  once the foe is on the floor he steps back (walk row), then spins the stick (ultSpin row, 6 frames)
-import { STAGE_W } from "./types";
+import { GET_UP_FRAMES, STAGE_W } from "./types";
 import { WORLD } from "./stages/current";
 import { slowmoStart, slowmoStop } from "./fx/slowmo";
 import { spawnDustCloud } from "./projectiles";
@@ -21,6 +21,13 @@ const STEP_DIST = 70;
 const SPIN_TICKS = 36;
 const DRUM_TICKS = 4; // ticks per drum frame in the air
 const SPIN_FRAME_TICKS = 6; // ticks per spin frame (6 frames over SPIN_TICKS)
+// after the landing the foe stays down this long (3 s) so Sam can step back, spin the stick and taunt. The foe is held on the
+// floor's auto timer: a timer under 300 waits for a press (waitingToGetUp), and the first tick's decrement would drop 300 to 299
+// and let a CPU foe mash itself up, so the hold sits at 302 and is refreshed each tick. Then it is let up by dropping the timer
+// to the get-up frames
+const FOE_DOWN_TICKS = 180;
+const FOE_AUTO_DOWN = 302;
+const TAUNT_FRAME_TICKS = 8; // ticks per taunt frame
 // the air part plays at half speed; the timer is refreshed every tick it is airborne, so it stops soon after the landing
 const AIR_SCALE = 0.5;
 const AIR_SLOW_MS = 120;
@@ -56,8 +63,10 @@ export function tickDrumFall(a) {
     if (v.hp <= 0) {
       v.ko = true;
     }
+    // the foe stays down on the floor's auto timer until Sam's taunt is over (see FOE_DOWN_TICKS below)
+    v.floorTimer = Math.max(v.floorTimer || 0, FOE_AUTO_DOWN);
     emitHit({ x: v.x + v.w / 2, y: v.y + v.h / 2, weight: "special", victim: v.id });
-    spawnDustCloud(v.x + v.w / 2, v.y + v.h, a);
+    spawnDustCloud(v.x + v.w / 2, v.y + v.h, a, 2.4);
   }
   const maxX = (WORLD.w ?? STAGE_W) - a.w;
   const clampX = (x) => Math.max(0, Math.min(maxX, x));
@@ -83,6 +92,8 @@ export function tickDrumFall(a) {
   a.vx = 0;
   a.vy = 0;
   a.onGround = true;
+  // hold the foe on the auto timer for the whole taunt (see FOE_AUTO_DOWN)
+  v.floorTimer = Math.max(v.floorTimer || 0, FOE_AUTO_DOWN);
   if (s < STEP_TICKS) {
     a.x = clampX(a.x - a.facing * STEP_DIST / STEP_TICKS);
     a.pose = { anim: "walk", frame: Math.floor(s / 4) % 6, rot: 0 };
@@ -92,6 +103,16 @@ export function tickDrumFall(a) {
     const spinT = s - STEP_TICKS;
     a.pose = { anim: "ultSpin", frame: Math.min(5, Math.floor(spinT / SPIN_FRAME_TICKS)), rot: 0 };
     return false;
+  }
+  if (s < FOE_DOWN_TICKS) {
+    // the foe is still down: Sam taunts over them
+    const tauntT = s - STEP_TICKS - SPIN_TICKS;
+    a.pose = { anim: "taunt", frame: Math.floor(tauntT / TAUNT_FRAME_TICKS) % 4, rot: 0 };
+    return false;
+  }
+  // time's up: the foe gets up (from the get-up frames), and the solo ends
+  if (v.floorTimer > GET_UP_FRAMES) {
+    v.floorTimer = GET_UP_FRAMES;
   }
   a.drumFall = null;
   a.pose = null;

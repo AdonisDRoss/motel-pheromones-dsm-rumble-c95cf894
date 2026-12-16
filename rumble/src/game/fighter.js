@@ -5,7 +5,7 @@ import { spawnBeam } from "./beams";
 import { emitHit, emitJump, emitLand, emitSwing, emitUltimate } from "./events";
 import { BACK_SPECIALS, BUDDY_LASER_SHOT, COMBO_TREES, FORWARD_SPECIALS, GRAB_CARRY, GRAB_THROW, JT_BEAM, JUGGLE_HIT, JUMPINS, PHIL_DASH_KICK, PHIL_DASH_SMASH, SPECIALS, ULTIMATE, ULTIMATE_BY_FIGHTER, ULTIMATE_NAMES, getMove, profileFor } from "./moves";
 import { spawnSatellite } from "./satellite";
-import { drawIceBlock, drawThread, smokePoof, spawnBike, spawnProjectile } from "./projectiles";
+import { drawHypnoHearts, drawIceBlock, drawThread, smokePoof, spawnBike, spawnProjectile } from "./projectiles";
 import { drawArrowUltHud, startArrowUlt, tickArrowUlt } from "./arrowUlt";
 
 // Buddy's Rubik's ice: a fighter frozen by his cube can't act until a Buddy hit breaks the ice. This is the longest it
@@ -413,6 +413,15 @@ export function updateFighter(f, input) {
     if (f.iceT === 0 || f.ko) {
       f.iceT = 0;
       f.iceBy = null;
+    }
+  }
+  if (f.hypnoT > 0) {
+    // Don's hypnosis: can't act and holds still for the whole volley (set when his notes launch, see spawnNotes)
+    f.hypnoT--;
+    f.vx = 0;
+    f.hitstun = Math.max(f.hitstun, 2);
+    if (f.ko) {
+      f.hypnoT = 0;
     }
   }
   if (f.snareT > 0) {
@@ -1827,6 +1836,9 @@ export function drawFighter(ctx, f) {
     }
     if (f.healCharge > 0 || f.healFlash > 0) {
       drawHealAura(ctx, drawX + drawW / 2, dy + drawH * 0.6, drawH, f);
+    }
+    if (f.hypnoT > 0) {
+      drawHypnoHearts(ctx, f, drawX, dy, drawW, drawH);
     }
     if (f.iceT > 0) {
       // Rubik's ice covers the frozen figure; its green-cut window lets the figure show through
