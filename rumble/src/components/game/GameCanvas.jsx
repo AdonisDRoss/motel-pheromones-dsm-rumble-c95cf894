@@ -18,6 +18,7 @@ import { FIRST_BREAK, FLOOR_BREAK, currentScreenPrompt, followBubble, resetBreak
 import { drawScreenPrompt } from "../../game/screenPrompt";
 import { drawSpeechBubble } from "../../game/speechBubble";
 import { tickOpenMic } from "../../game/openMic";
+import { startDrumFall } from "../../game/drumFall";
 import { tickCrashTest } from "../../game/crashTest";
 import { tickSouthernDraw } from "../../game/southernDraw";
 import { drawBassWhip, tickBassWhip } from "../../game/bassWhip";
@@ -902,6 +903,10 @@ export function GameCanvas({ p1Roster = ["JT", "Hew", "Donny"], p2Roster = ["Jac
             attacker.attackCooldown = 10;
             attacker.attackKind = "none";
             cine = null;
+            if (attacker.move?.drumFall) {
+              // Sam's Drum Solo: he falls with the foe, drumming (drumFall.js)
+              startDrumFall(attacker, victim);
+            }
           }
         }
         // projectiles keep flying through the ultimate: Zach's sound ring and Southern Draw's bolts still hit the victim during the cinematic.

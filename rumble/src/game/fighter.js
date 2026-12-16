@@ -18,6 +18,7 @@ import { PLATFORMS, WORLD } from "./stages/current";
 import { floorLineY } from "./stages/floorLine";
 import { TRAINING } from "./training";
 import { drawOpenMicCord, drawOpenMicWrap } from "./openMic";
+import { tickDrumFall } from "./drumFall";
 import { noteLessonHit } from "./lessons";
 import { AIR_FRICTION, FRICTION, GET_UP_FRAMES, HEAL_HOLD, MAX_FALL, METER_KIND_BY_FIGHTER, STAGE_H, STAGE_W, WALK_MAX, hpLayersFor, maxHpFor } from "./types";
 
@@ -284,6 +285,11 @@ function jumpUpFromFloor(f) {
 const TURN_TICKS = 24;
 
 export function updateFighter(f, input) {
+  // Sam's Drum Solo fall (drumFall.js): he is moved by the fall, not by his own physics, until he finishes
+  if (f.drumFall) {
+    tickDrumFall(f);
+    return;
+  }
   f.rvClock = (f.rvClock ?? 0) + 1;
   if ((f.slowCool ?? 0) > 0) {
     f.slowCool--;

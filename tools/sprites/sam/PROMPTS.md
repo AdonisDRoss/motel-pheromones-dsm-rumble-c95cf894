@@ -76,9 +76,19 @@ Sam's specials are not chosen yet. Two options for the first special, to confirm
 - **Rimshot** (`special1`, ↓→ + B): a stick slammed on the rim, a crack of sound (orange flash).
 - **Cool Down** (`special2`, ↓← + A): a shrug and a deadpan turn, a short, funny flurry of stick taps.
 
-## Ultimate (to decide)
+## Ultimate: Drum Solo (decided)
 
-- **Drum Solo** (Q with a full meter): a fast fill on the drums, the sticks blurring, ending in a big cymbal crash.
+Q with a full meter. The hits are as before. When the foe is launched, Sam hops up, falls with them drumming on their body, and when they land he steps back and spins a drumstick. Two new rows are needed. Until they exist, the code uses `jumpAttack` for the fall and `taunt` for the spin. The step back uses the existing `walk` row.
+
+Prepend the base look and the row rules to each prompt below.
+
+- **Drum fall** (`ultFall`, 4 frames, dur 4, loop): Sam in the air, knees tucked, both sticks swinging down in fast strikes on a drum that is not drawn. Frames: 1 sticks raised high, 2 right stick striking down, 3 left stick striking down, 4 both sticks up for the next hit. Same figure scale as the other air rows.
+
+  > One horizontal row of 4 frames. Sam in mid-air, knees tucked, both drumsticks striking downward in quick alternating hits, as in a drum fill. Frame 1: both sticks raised high. Frame 2: right stick striking down. Frame 3: left stick striking down. Frame 4: both sticks raised for the next hit.
+
+- **Stick spin** (`ultSpin`, 6 frames, dur 5, no loop): Sam standing after the landing. He tosses one drumstick up, spins it, catches it, and gives the slow nod. Frames: 1 stance with a stick in hand, 2 stick flicked up at shoulder height, 3 stick at the top of its arc, 4 stick spinning in a motion blur with the arm extended, 5 stick caught, 6 back to stance with the stick twirled.
+
+  > One horizontal row of 6 frames. Sam standing, side view facing right. Frame 1: stance, a drumstick in his right hand. Frame 2: he flicks the stick up to shoulder height. Frame 3: the stick at the top of its arc. Frame 4: the stick spinning, drawn as a motion blur, arm extended. Frame 5: the stick caught in his hand. Frame 6: back to stance with the stick twirled once.
 
 ## Later
 
