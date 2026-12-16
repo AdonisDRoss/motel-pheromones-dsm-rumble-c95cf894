@@ -52,6 +52,16 @@ SRC = {
     "crouchLight": ("/mnt/user-data/uploads/1bdf8d8c-image.png", 3, None, 0.148),
     "crouchHeavy": ("/mnt/user-data/uploads/b537c1d5-image.png", 3, None, 0.148),
     "crouchKick": ("/mnt/user-data/uploads/e5a818b0-image.png", 3, None, 0.148),
+    # --- batch 4: attacks ---
+    "lightAttack": ("/mnt/user-data/uploads/96b03aca-image.png", 3, [3]),
+    "lightAttack2": ("/mnt/user-data/uploads/eb9e00be-image.png", 3, [3]),
+    # the overhead frame is taller than the cell, so the cut is clamped smaller and the sheet gets a row scale
+    "lightAttack3": ("/mnt/user-data/uploads/8863ef74-image.png", 4, [1, 4]),
+    "heavyAttack": ("/mnt/user-data/uploads/dc431c72-image.png", 3, None, 0.24),
+    "kick": ("/mnt/user-data/uploads/8b2dc8f4-image.png", 4, [1, 4]),
+    "jumpLight": ("/mnt/user-data/uploads/06c0bd82-image.png", 3, None, 0.225),
+    "jumpAttack": ("/mnt/user-data/uploads/f6559c8d-image.png", 3, None, 0.225),
+    "jumpKick": ("/mnt/user-data/uploads/b10a5987-image.png", 3, None, 0.225),
     # walk: 6 frames, an easy stride with the guitar across the body
     "walk": ("/mnt/user-data/uploads/adcb1d03-image.png", 6),
     # idle: 4 frames, guitar across the body, a loose sway

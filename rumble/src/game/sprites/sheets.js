@@ -708,6 +708,14 @@ import donYetiCrouchExitImg from "../../assets/sprites/don-yeti/crouchExit.webp"
 import donYetiCrouchLightImg from "../../assets/sprites/don-yeti/crouchLight.webp";
 import donYetiCrouchHeavyImg from "../../assets/sprites/don-yeti/crouchHeavy.webp";
 import donYetiCrouchKickImg from "../../assets/sprites/don-yeti/crouchKick.webp";
+import donYetiLightAttackImg from "../../assets/sprites/don-yeti/lightAttack.webp";
+import donYetiLightAttack2Img from "../../assets/sprites/don-yeti/lightAttack2.webp";
+import donYetiLightAttack3Img from "../../assets/sprites/don-yeti/lightAttack3.webp";
+import donYetiHeavyAttackImg from "../../assets/sprites/don-yeti/heavyAttack.webp";
+import donYetiKickImg from "../../assets/sprites/don-yeti/kick.webp";
+import donYetiJumpLightImg from "../../assets/sprites/don-yeti/jumpLight.webp";
+import donYetiJumpAttackImg from "../../assets/sprites/don-yeti/jumpAttack.webp";
+import donYetiJumpKickImg from "../../assets/sprites/don-yeti/jumpKick.webp";
 import trentBassSpinImg from "../../assets/sprites/trent/trentBassSpin.webp";
 import trentVictoryImg from "../../assets/sprites/trent/victory.webp";
 import philIdleImg from "../../assets/sprites/phil/idle.webp";
@@ -1510,6 +1518,14 @@ const DON_YETI_SHEETS = {
   crouchLight: { url: donYetiCrouchLightImg, frames: 3, dur: 4, loop: false, w: 158, h: 232 },
   crouchHeavy: { url: donYetiCrouchHeavyImg, frames: 3, dur: 5, loop: false, w: 153, h: 232 },
   crouchKick: { url: donYetiCrouchKickImg, frames: 3, dur: 4, loop: false, w: 166, h: 232 },
+  lightAttack: { url: donYetiLightAttackImg, frames: 3, dur: 4, loop: false, w: 217, h: 232 },
+  lightAttack2: { url: donYetiLightAttack2Img, frames: 3, dur: 5, loop: false, w: 230, h: 232 },
+  lightAttack3: { url: donYetiLightAttack3Img, frames: 4, dur: 4, loop: false, w: 208, h: 232, scale: 1.19 },
+  heavyAttack: { url: donYetiHeavyAttackImg, frames: 3, dur: 5, loop: false, w: 275, h: 232 },
+  kick: { url: donYetiKickImg, frames: 4, dur: 4, loop: false, w: 213, h: 232 },
+  jumpLight: { url: donYetiJumpLightImg, frames: 3, dur: 3, loop: true, w: 208, h: 232 },
+  jumpAttack: { url: donYetiJumpAttackImg, frames: 3, dur: 5, loop: false, w: 214, h: 232 },
+  jumpKick: { url: donYetiJumpKickImg, frames: 3, dur: 4, loop: false, w: 239, h: 232 },
 };
 
 const TRENT_SHEETS = {
