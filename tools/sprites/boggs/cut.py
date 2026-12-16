@@ -151,6 +151,22 @@ def draw_singer_cord(room, x0):
     ImageDraw.Draw(room).line(pts, fill=CORD_RGB + (255,), width=4, joint="curve")
 
 
+def erase_painted_cord(room, x0):
+    # the painting's own green cord (above the mic, down through the drum) forks off the new cord, so it is painted out: each green
+    # pixel in the box takes the pixel 12 px to its left. The new cord then runs from the mic alone.
+    left = round(512 - (x0 + 512) * K)
+    top = round(FLOOR_Y * (1 - K))
+    rx0, rx1 = int((516 - left) / K), int((566 - left) / K) + 1
+    ry0, ry1 = int((308 - top) / K), int((420 - top) / K) + 1
+    a = np.asarray(room).copy()
+    sub = a[ry0:ry1, rx0:rx1, :3]
+    r, g, b = (sub[..., i].astype(int) for i in range(3))
+    mask = (g > r + 12) & (g > b + 12)
+    src = a[ry0:ry1, rx0 - 12:rx1 - 12, :3]
+    sub[mask] = src[mask]
+    return Image.fromarray(a, "RGBA")
+
+
 def build_bg():
     sp = {}
     for k, f in BAND.items():
@@ -163,7 +179,7 @@ def build_bg():
     scale = 576 / bg.height
     bg = bg.resize((round(bg.width * scale), 576), Image.LANCZOS)
     x0 = round(910 * scale) - 512
-    room = bg.convert("RGBA")
+    room = erase_painted_cord(bg.convert("RGBA"), x0)
     for name, cx, feet in BAND_LAYOUT:
         if name == "guitar":
             # the singer's mic cord goes after the drummer and the kit (in front of them) and before the singer (behind him)
