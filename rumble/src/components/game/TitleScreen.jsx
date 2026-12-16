@@ -1,10 +1,18 @@
 import { useState, useEffect } from "react";
 import titleArt from "../../assets/title.jpg";
 
+// the PRESS START gate shows once per page load (a controller only starts sending input after a press on the page)
+let gateDone = false;
+
 export function TitleScreen({ onStart, onControls, onOptions, onMulti, onArcade }) {
   // SPECTATE opens a second menu: CPU vs CPU as a 3v3 or a 1v1
   const [sub, setSub] = useState(null);
   const [selected, setSelected] = useState(0);
+  const [started, setStarted] = useState(gateDone);
+  const start = () => {
+    gateDone = true;
+    setStarted(true);
+  };
   const back = (n) => () => {
     setSub(null);
     setSelected(n);
@@ -21,6 +29,12 @@ export function TitleScreen({ onStart, onControls, onOptions, onMulti, onArcade 
     } }, { label: "TRAINING", run: () => onStart("training") }, ...onOptions ? [{ label: "OPTIONS", run: onOptions }] : [], ...onControls ? [{ label: "CONTROLS", run: onControls }] : []];
   useEffect(() => {
     const onKey = (e) => {
+      if (!started) {
+        // any press (keyboard, controller button through gamepad.js, or a tap) starts the title, and does not pick a menu item
+        e.preventDefault();
+        start();
+        return;
+      }
       if (["ArrowDown", "KeyS"].includes(e.code)) {
         setSelected((n) => (n + 1) % items.length);
       } else if (["ArrowUp", "KeyW"].includes(e.code)) {
@@ -44,6 +58,10 @@ export function TitleScreen({ onStart, onControls, onOptions, onMulti, onArcade 
       [@media(pointer:coarse)]:h-[100dvh] [@media(pointer:coarse)]:max-h-[100dvh]
     `}>
     <img src={titleArt} alt="Motel Pheromones DSM Rumble" className="absolute inset-0 w-full h-full object-cover" />
+    {!started && <div onClick={start} style={{ position: "absolute", inset: 0, zIndex: 10, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "flex-end", paddingBottom: "12%", background: "rgba(0,0,0,0.3)", cursor: "pointer" }}>
+      <span className="font-display text-2xl sm:text-4xl tracking-widest text-electric-yellow animate-pulse" style={{ textShadow: "3px 3px 0 #000" }}>PRESS START</span>
+      <span className="font-display text-xs sm:text-sm tracking-widest text-paper/80 mt-2" style={{ textShadow: "2px 2px 0 #000" }}>ANY BUTTON · ENTER · TAP</span>
+    </div>}
     <div className="absolute flex flex-col gap-1 sm:gap-2" style={{ left: "6%", bottom: "min(12%, 4vh)" }}>
       {sub === "multi" && <div className="font-punk text-sm sm:text-lg text-electric-yellow tracking-widest" style={{ textShadow: "2px 2px 0 #000" }}>
           MULTIPLAYER
