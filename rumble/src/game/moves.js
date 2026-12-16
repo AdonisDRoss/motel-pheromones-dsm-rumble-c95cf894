@@ -344,9 +344,9 @@ export const FORWARD_SPECIALS = { "J.E.D.": JED_FORWARD_SPECIALS };
 // Trent: two projectile specials, a rhythm-motion heavy, and the back specials above (BACK_SPECIALS)
 const TRENT_SPECIALS = {
   // Bassline Pulse (↓↓→ + A): two sonic rings roll out along the floor
-  light: { ...makeMove("bassPulse", 8, 1, 22, 0, 0, 0, 0, 0, 0), proj: { anim: "bassPulse", speed: 8, dmg: 9, kb: 4, life: 80, w: 64, h: 56, yOff: 16 } },
+  light: { ...makeMove("bassPulse", 8, 1, 22, 0, 0, 0, 0, 0, 0), proj: { anim: "bassPulse", speed: 8, dmg: 9, kb: 4, life: 80, w: 80, h: 72, yOff: 16 } },
   // Bass Pop Shot (↓↘→ + X): a blue shockwave off the bass
-  kick: { ...makeMove("bassPop", 8, 1, 20, 0, 0, 0, 0, 0, 0), proj: { anim: "bassPop", speed: 6, dmg: 11, kb: 6, life: 60, w: 84, h: 60, yOff: 14 } },
+  kick: { ...makeMove("bassPop", 8, 1, 20, 0, 0, 0, 0, 0, 0), proj: { anim: "bassPop", speed: 6, dmg: 11, kb: 6, life: 60, w: 96, h: 72, yOff: 14 } },
   // Rhythm Breaker (↓ ↓ → ↘ ↓ ↙ ← + B): one heavy strike that launches; the multi-hit string is not built yet
   heavy: { ...makeMove("rhythmBreaker", 4, 14, 24, 16, 9, 70, 60, 8, 0.2), motion: "rhythm" },
 };

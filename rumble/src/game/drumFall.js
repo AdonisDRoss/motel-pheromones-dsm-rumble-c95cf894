@@ -8,6 +8,7 @@
 import { STAGE_W } from "./types";
 import { WORLD } from "./stages/current";
 import { slowmoStart, slowmoStop } from "./fx/slowmo";
+import { smokePoof } from "./projectiles";
 
 export const HOP_TICKS = 20;
 const HOP_H = 28;
@@ -39,6 +40,8 @@ export function tickDrumFall(a) {
   if (d.landedAt < 0 && ((d.t > 4 && v.onGround) || d.t > LAND_TIMEOUT)) {
     d.landedAt = d.t;
     slowmoStop();
+    // the foe hits the floor: a cloud of dust kicks up under them
+    smokePoof(v.x + v.w / 2, v.y + v.h, 12, 1.6);
   }
   const maxX = (WORLD.w ?? STAGE_W) - a.w;
   const clampX = (x) => Math.max(0, Math.min(maxX, x));
