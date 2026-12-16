@@ -38,8 +38,10 @@ export const BOGGS_STAGE = {
   platformIndex: { floor: 0 },
   draw: drawBack,
   drawFront,
-  // the fighters are drawn 20% bigger here, to match the booths and the room (the band and the mosher are sized to match, cut.py and boggsHazards.js)
-  spriteScale: 1.2,
+  // the fighters are drawn bigger here, so a standing fighter is the same height as the band (the band is cut to 138 px, cut.py;
+  // the mosher is 138 px too, boggsHazards.js). Measured in game, Zach stood at about 83% of the singer's height at 1.33 and about
+  // 119% at 1.6 (the idle pose and the camera zoom vary between shots), so 1.45 is between the two.
+  spriteScale: 1.45,
   // a fighter whose feet are lower on screen than the mosher's draws over him (boggsHazards.js)
   overFront: boggsOverFront,
   // Sam's level: "Hurt Me Plenty" (music.js, boggs)

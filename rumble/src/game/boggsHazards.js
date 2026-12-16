@@ -28,11 +28,10 @@ const ready = (im) => im && im.complete && im.naturalWidth;
 const CELL_W = 146;
 const CELL_H = 189;
 const FRAMES = 4;
-// the fighters are drawn FIGHTER_SCALE bigger on this stage (Stage_20_Boggs.js spriteScale), so he is too: his figure is
-// 122 px at the fighters' size, and his art's figure is 185 px
-const FIGHTER_SCALE = 1.2;
-const SCALE = (122 / 185) * FIGHTER_SCALE;
-const FIG_H = 122 * FIGHTER_SCALE; // his figure height on screen
+// he is the same height as the band: 138 px on screen (the band's figures are cut to 209 px, times the room scale K = 122 / 185 ≈ 0.66).
+// His art's figure is 185 px.
+const FIG_H = 138; // his figure height on screen
+const SCALE = FIG_H / 185;
 const HIT_W = 36 * SCALE; // his hit strip, centred on the figure
 
 // he only touches a fighter at the left and right of the screen, not while he runs past in front of or behind them
