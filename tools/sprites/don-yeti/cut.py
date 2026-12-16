@@ -11,6 +11,8 @@ FEET_Y = 227     # feet sit on this line inside the cell
 PAD = 12         # horizontal padding per cell
 
 SRC = {
+    # walk: 6 frames, an easy stride with the guitar across the body
+    "walk": ("/mnt/user-data/uploads/adcb1d03-image.png", 6),
     # idle: 4 frames, guitar across the body, a loose sway
     "idle": ("/mnt/user-data/uploads/c4a31d5a-image.png", 4),
     # victory: rose flipped up, rose caught in his teeth, cap tipped, guitar raised with the rose held

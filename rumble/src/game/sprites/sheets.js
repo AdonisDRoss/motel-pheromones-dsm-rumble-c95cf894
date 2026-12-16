@@ -683,6 +683,7 @@ import trentBassDominanceImg from "../../assets/sprites/trent/bassDominance.webp
 import trentLightAttack3Img from "../../assets/sprites/trent/lightAttack3.webp";
 import trentBassRushImg from "../../assets/sprites/trent/trentBassRush.webp";
 import donYetiIdleImg from "../../assets/sprites/don-yeti/idle.webp";
+import donYetiWalkImg from "../../assets/sprites/don-yeti/walk.webp";
 import donYetiVictoryImg from "../../assets/sprites/don-yeti/victory.webp";
 import trentBassSpinImg from "../../assets/sprites/trent/trentBassSpin.webp";
 import trentVictoryImg from "../../assets/sprites/trent/victory.webp";
@@ -1461,6 +1462,7 @@ let spritesInstalled = false;
 // Don Yeti (locked on the select screen until his sheets are in). Cut by tools/sprites/don-yeti/cut.py: the standing figure is 222 px in a 232 px cell.
 const DON_YETI_SHEETS = {
   idle: { url: donYetiIdleImg, frames: 4, dur: 10, loop: true, w: 152, h: 232 },
+  walk: { url: donYetiWalkImg, frames: 6, dur: 6, loop: true, w: 142, h: 232 },
   victory: { url: donYetiVictoryImg, frames: 4, dur: 8, loop: false, w: 151, h: 232 },
 };
 
