@@ -121,6 +121,6 @@ Still unwired for Buddy:
   darkened, silhouetted copy of the player's fighter.
 - Van: the "White Van" card (art supplied by the user, green background, needs keying) is the intro that starts Game Plus.
   Placeholder scene only for now (no real van animation yet).
-- Second clear: effect not yet decided (ending, title, or flag).
+- Second clear: same ending as the first clear, then the title screen (for now).
 - TESTING STATE: all fighters are currently unlocked (LOCKED_FIGHTERS is empty in CharacterSelect.jsx). Keep it this way while
   testing; re-lock the Slow Retreat fighters and gate them on arcade progress before release.
