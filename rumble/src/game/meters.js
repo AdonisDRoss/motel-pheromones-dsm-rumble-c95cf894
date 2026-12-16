@@ -17,6 +17,9 @@ function addMeter(f, amount) {
 // a blocked hit builds some groove for the blocker: this share of the damage (a landed hit fills the attacker at 1.4x)
 const BLOCK_GROOVE = 0.5;
 
+// every hit-driven build runs at this share of its old rate, so the ultimate meter fills about 20% slower (the Groove button is not scaled)
+const HIT_BUILD = 0.8;
+
 export function onHitLanded(attacker, target, damage, blocked = false) {
   attacker.comboCount += 1;
   attacker.comboTimer = COMBO_WINDOW_FRAMES;
@@ -24,18 +27,18 @@ export function onHitLanded(attacker, target, damage, blocked = false) {
   if (attacker.meterKind === "groove") {
     // a blocked move builds no groove: only a move that lands fills the meter
     if (!blocked) {
-      addMeter(attacker, (damage * 1.4 + comboBonus) * meterGainOf(attacker.id));
+      addMeter(attacker, (damage * 1.4 + comboBonus) * meterGainOf(attacker.id) * HIT_BUILD);
     }
   } else {
-    addMeter(attacker, damage * 1.6 * meterGainOf(attacker.id));
+    addMeter(attacker, damage * 1.6 * meterGainOf(attacker.id) * HIT_BUILD);
     attacker.idleFrames = 0;
   }
   if (target.meterKind === "rage" && !target.ko) {
-    addMeter(target, damage * 1.2);
+    addMeter(target, damage * 1.2 * HIT_BUILD);
     target.idleFrames = 0;
   }
   if (blocked && target.meterKind === "groove" && !target.ko) {
-    addMeter(target, damage * BLOCK_GROOVE * meterGainOf(target.id));
+    addMeter(target, damage * BLOCK_GROOVE * meterGainOf(target.id) * HIT_BUILD);
   }
 }
 
