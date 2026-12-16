@@ -5,6 +5,8 @@ import { FIGHTER_ANIMS } from "./sprites/manifest";
 import { emitBounce } from "./events";
 import drumstickArt from "../assets/sprites/jt/new/drumstick.webp";
 import soundRingArt from "../assets/sprites/zach/soundRing.webp";
+import trentBassPulseArt from "../assets/sprites/trent/bassPulse.webp";
+import trentBassPopArt from "../assets/sprites/trent/bassPop.webp";
 import flameArt from "../assets/sprites/zach/flame.webp";
 import pickArt from "../assets/sprites/jackson/pick.webp";
 import hatArt from "../assets/sprites/donny/hat.webp";
@@ -41,6 +43,10 @@ const ART = { shirt: { img: loadImg(shirtArt), frames: 4, w: 58, every: 4 }, ink
   needles: { img: loadImg(needlesArt), frames: 1, w: 66, every: 99 },
   trophy: { img: loadImg(trophyArt), frames: 1, w: 40, every: 99, spin: 0.22, burst: { img: loadImg(trophyBurstArt), frames: 1, w: 70, every: 12 } },
   hoop: { img: loadImg(hoopArt), frames: 1, w: 40, every: 99, roll: true },
+  // Trent: Bassline Pulse (↓↓→ + A) sends two blue sonic rings out along the floor; Bass Pop Shot (↓↘→ + X) a blue shockwave
+  // (both rows are the specials' own art until clean projectile sprites are drawn)
+  bassPulse: { img: loadImg(trentBassPulseArt), frames: 2, w: 220, every: 4 },
+  bassPop: { img: loadImg(trentBassPopArt), frames: 3, w: 209, every: 4 },
   // Zach: Ego Drain sends a ring of sound out in front of him
   soundRing: { img: loadImg(soundRingArt), frames: 1, w: 96, every: 99 },
   // Zach: Flame of '94 (down-forward + A) throws a fireball forward; six frames flicker and swell as it flies

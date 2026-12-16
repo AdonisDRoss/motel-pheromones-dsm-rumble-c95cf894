@@ -818,7 +818,7 @@ export function updateFighter(f, input) {
             m = BACK_SPECIALS[f.id][btn];
             f.dirHist = [];
             rank = 4;
-          } else if (special && pos !== "air" && hasQcf(f)) {
+          } else if (special && pos !== "air" && (special.motion === "rhythm" ? hasRhythm(f) : hasQcf(f))) {
             m = special;
             f.dirHist = [];
             rank = 4;
@@ -1937,6 +1937,18 @@ function hasDoubleForward(f, bit = 2) {
     }
   }
   return presses >= 2;
+}
+
+// Rhythm Breaker's motion (↓ ↓ → ↘ ↓ ↙ ←): down, forward, down, then back, in order within the last 24 frames of direction history
+function hasRhythm(f) {
+  const steps = [1, 2, 1, 4];
+  let k = 0;
+  for (const h of f.dirHist) {
+    if (k < steps.length && (h & steps[k])) {
+      k++;
+    }
+  }
+  return k === steps.length;
 }
 
 function hasQcf(f, bit = 2) {

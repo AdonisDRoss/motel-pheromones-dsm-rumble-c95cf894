@@ -247,6 +247,13 @@ const JED_BACK_SPECIALS = {
 
 export const BACK_SPECIALS = {
   "J.E.D.": JED_BACK_SPECIALS,
+  // Trent: Slide Groove (→↘↓↙← + A; a tap here, the hold is not built) and Groove Pull (↓↙← + X)
+  Trent: {
+    light: { ...makeMove("bassSlide", 8, 10, 20, 6, 5, 70, 40, 12, 0.2), vx: 6 },
+    kick: makeMove("groovePull", 8, 4, 18, 6, 4, 62, 40, 14, 0.2),
+  },
+  // Sam: Cool Down (↓← + A), a shrug and a stick flurry
+  Sam: { light: makeMove("special2", 6, 6, 18, 8, 5, 56, 40, 16, 0.2) },
   // Phil: Unemployed (↓← + X): a volley of coins across the screen (PHIL_COINS), on the coin spray frames of the coinPunch sheet (coinThrow)
   Phil: { kick: { ...makeMove("coinThrow", 6, 3, 16, 6, 4, 56, 40, 14, 0.2), proj: PHIL_COINS } },
   Dummy: DUMMY_BACK_SPECIALS,
@@ -334,7 +341,21 @@ const JED_FORWARD_SPECIALS = {
 
 export const FORWARD_SPECIALS = { "J.E.D.": JED_FORWARD_SPECIALS };
 
-export const SPECIALS = { "J.E.D.": JED_SPECIALS, Phil: PHIL_SPECIALS,Dummy: DUMMY_SPECIALS, Halvorsen: HALVORSEN_SPECIALS, "Buddy Harley": BUDDY_SPECIALS, Zach: { light: { ...makeMove("special", 6, 1, 20, 0, 0, 0, 0, 0, 0), proj: { anim: "flame", speed: 7, dmg: 8, kb: 4, life: 70, w: 52, h: 44, yOff: 14 } }, kick: { ...makeMove("hairWhip", 9, 8, 20, 9, 5, 130, 52, 20, 0.2) }, heavy: { ...makeMove("stageDive", 6, 20, 22, 14, 7.5, 60, 50, 20, 0.5), vx: 7.2, vy: -7.5 } }, Bird: { light: { ...makeMove("micWhip", 9, 6, 18, 10, 5.5, 130, 40, 14, 0.3) }, heavy: { ...makeMove("cordSnag", 10, 6, 20, 6, -7, 155, 40, 16, 0) }, kick: { ...makeMove("stageDive", 6, 20, 22, 14, 7.5, 60, 50, 20, 0.5), vx: 7.2, vy: -7.5 } }, "Stan Lee": { light: { ...makeMove("blastBeat", 5, 14, 14, 13, 3.5, 62, 44, 16, 0.1) }, // Rolling Ruin: Stan crouches, tucks into a ball and bounces around the screen (projectile.ball, see projectiles.js).
+// Trent: two projectile specials, a rhythm-motion heavy, and the back specials above (BACK_SPECIALS)
+const TRENT_SPECIALS = {
+  // Bassline Pulse (↓↓→ + A): two sonic rings roll out along the floor
+  light: { ...makeMove("bassPulse", 8, 1, 22, 0, 0, 0, 0, 0, 0), proj: { anim: "bassPulse", speed: 8, dmg: 9, kb: 4, life: 80, w: 64, h: 56, yOff: 16 } },
+  // Bass Pop Shot (↓↘→ + X): a blue shockwave off the bass
+  kick: { ...makeMove("bassPop", 8, 1, 20, 0, 0, 0, 0, 0, 0), proj: { anim: "bassPop", speed: 6, dmg: 11, kb: 6, life: 60, w: 84, h: 60, yOff: 14 } },
+  // Rhythm Breaker (↓ ↓ → ↘ ↓ ↙ ← + B): one heavy strike that launches; the multi-hit string is not built yet
+  heavy: { ...makeMove("rhythmBreaker", 4, 14, 24, 16, 9, 70, 60, 8, 0.2), motion: "rhythm" },
+};
+// Sam: Rimshot (↓→ + B), a stick slammed on the rim
+const SAM_SPECIALS = {
+  heavy: makeMove("special1", 9, 5, 22, 14, 9, 60, 80, -6, 0.8),
+};
+
+export const SPECIALS = { Trent: TRENT_SPECIALS, Sam: SAM_SPECIALS, "J.E.D.": JED_SPECIALS, Phil: PHIL_SPECIALS,Dummy: DUMMY_SPECIALS, Halvorsen: HALVORSEN_SPECIALS, "Buddy Harley": BUDDY_SPECIALS, Zach: { light: { ...makeMove("special", 6, 1, 20, 0, 0, 0, 0, 0, 0), proj: { anim: "flame", speed: 7, dmg: 8, kb: 4, life: 70, w: 52, h: 44, yOff: 14 } }, kick: { ...makeMove("hairWhip", 9, 8, 20, 9, 5, 130, 52, 20, 0.2) }, heavy: { ...makeMove("stageDive", 6, 20, 22, 14, 7.5, 60, 50, 20, 0.5), vx: 7.2, vy: -7.5 } }, Bird: { light: { ...makeMove("micWhip", 9, 6, 18, 10, 5.5, 130, 40, 14, 0.3) }, heavy: { ...makeMove("cordSnag", 10, 6, 20, 6, -7, 155, 40, 16, 0) }, kick: { ...makeMove("stageDive", 6, 20, 22, 14, 7.5, 60, 50, 20, 0.5), vx: 7.2, vy: -7.5 } }, "Stan Lee": { light: { ...makeMove("blastBeat", 5, 14, 14, 13, 3.5, 62, 44, 16, 0.1) }, // Rolling Ruin: Stan crouches, tucks into a ball and bounces around the screen (projectile.ball, see projectiles.js).
 heavy: { ...makeMove("rollingRuin", 9, 20, 18, 14, 7.5, 58, 46, 26, 0.4), vx: 8.4 }, kick: { ...makeMove("floorTom", 15, 1, 20, 0, 0, 0, 0, 0, 0), proj: { anim: "tomRing", speed: 6, dmg: 12, kb: 6.5, life: 70, w: 70, h: 30, yOff: 44, floor: true } } }, Amber: { light: { ...makeMove("needleToss", 9, 1, 15, 0, 0, 0, 0, 0, 0), proj: { anim: "needles", speed: 9.5, dmg: 7, kb: 3.5, life: 80, w: 56, h: 20, yOff: 22 } }, heavy: { ...makeMove("trophyWife", 13, 1, 18, 0, 0, 0, 0, 0, 0), proj: { anim: "trophy", speed: 5.6, dmg: 11, kb: 6, life: 120, w: 34, h: 40, yOff: 8, vy: -4.6, grav: 0.32 } }, kick: { ...makeMove("hemmedIn", 13, 1, 20, 0, 0, 0, 0, 0, 0), proj: { anim: "hoop", speed: 5.6, dmg: 6, kb: 1.5, life: 110, w: 34, h: 32, floor: true, stitch: 75 } } }, Johnny: { light: { ...makeMove("riffWave", 12, 1, 18, 0, 0, 0, 0, 0, 0), proj: { anim: "riffWave", speed: 7.4, dmg: 9, kb: 5, life: 85, w: 62, h: 34, yOff: 20 } }, heavy: { ...makeMove("cigFlick", 14, 1, 16, 0, 0, 0, 0, 0, 0), proj: { anim: "cigarette", speed: 6.4, dmg: 8, kb: 4.5, life: 110, w: 30, h: 22, yOff: 14 } }, kick: { ...makeMove("whammySlide", 6, 18, 16, 12, 6.5, 60, 40, 26, 0.3), vx: 6.2 } }, Greg: { light: { ...makeMove("madeToOrder", 11, 1, 18, 0, 0, 0, 0, 0, 0), proj: { anim: "shirt", speed: 5.6, dmg: 9, kb: 5, life: 120, w: 46, h: 44, yOff: 18 } }, heavy: { ...makeMove("inkSplash", 12, 1, 20, 0, 0, 0, 0, 0, 0), proj: { anim: "inkGlob", speed: 7.5, dmg: 7, kb: 3.5, life: 80, w: 54, h: 24, yOff: 26, ink: true } }, kick: { ...makeMove("bassBlast", 13, 1, 22, 0, 0, 0, 0, 0, 0), proj: { anim: "shockwave", speed: 6.2, dmg: 10, kb: 5.5, life: 80, w: 56, h: 34, yOff: 40, hue: 275 } } }, Jackson: { light: { ...makeMove("pickShot", 7, 1, 14, 0, 0, 0, 0, 0, 0), proj: { anim: "pick", speed: 9, dmg: 6, kb: 3.5, life: 80, w: 26, h: 20, yOff: 26 } }, heavy: { ...makeMove("slapbackEcho", 13, 1, 20, 0, 0, 0, 0, 0, 0), proj: { anim: "echo", speed: 6, dmg: 10, kb: 5.5, life: 85, w: 50, h: 70, yOff: 4 } }, kick: { ...makeMove("duckWalk", 6, 18, 16, 12, 6.5, 56, 40, 20, 0.3), vx: 5.6 } }, Donny: { kick: { ...makeMove("spinKick", 5, 24, 14, 14, 7, 54, 54, 6, 0.5), vx: 6.4, vy: -8.4, spin: true }, light: { ...makeMove("hatThrow", 10, 1, 18, 0, 0, 0, 0, 0, 0), proj: { anim: "hat", speed: 4.4, dmg: 8, kb: 4.5, life: 150, w: 44, h: 38, yOff: 20 } }, heavy: { ...makeMove("scream", 12, 1, 18, 0, 0, 0, 0, 0, 0), proj: { anim: "wave", speed: 7.5, dmg: 9, kb: 5, life: 80, w: 56, h: 74, yOff: 6 } } }, JT: { light: { ...makeMove("stickThrow", 10, 1, 18, 0, 0, 0, 0, 0, 0), proj: { anim: "drumstick", speed: 7.2, dmg: 8, kb: 4.5, life: 90, w: 40, h: 14, yOff: 28 } }, heavy: { ...makeMove("crashSlam", 14, 1, 22, 0, 0, 0, 0, 0, 0), proj: { anim: "shockwave", speed: 6.5, dmg: 11, kb: 6, life: 75, w: 56, h: 34, yOff: 40 } }, kick: { ...makeMove("kickRush", 6, 14, 18, 13, 7.5, 58, 34, 22, 0.35), vx: 7.5 } }, Hew: { light: { ...makeMove("bassToss", 10, 1, 18, 0, 0, 0, 0, 0, 0), proj: { anim: "bassToss", speed: 6.2, dmg: 9, kb: 5, life: 140, w: 60, h: 40, yOff: 24 } }, heavy: makeMove("groundSlam", 12, 6, 24, 18, 9.5, 78, 36, 38, 1.42), kick: { ...makeMove("bassSpin", 9, 20, 18, 14, 7, 74, 56, 8, 0.6), vx: 3.4 } } };
 
 export const GRAB_CARRY = { ...makeMove("grab", 6, 6, 12, 3, 0, 72, 60, 6, 0), throwKind: "carry" };
