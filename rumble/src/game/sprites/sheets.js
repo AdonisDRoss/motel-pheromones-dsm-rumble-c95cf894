@@ -692,6 +692,14 @@ import donYetiJumpAirImg from "../../assets/sprites/don-yeti/jumpAir.webp";
 import donYetiDashImg from "../../assets/sprites/don-yeti/dash.webp";
 import donYetiHitLightImg from "../../assets/sprites/don-yeti/hitLight.webp";
 import donYetiHitHeavyImg from "../../assets/sprites/don-yeti/hitHeavy.webp";
+import donYetiJumpLandImg from "../../assets/sprites/don-yeti/jumpLand.webp";
+import donYetiKnockdownImg from "../../assets/sprites/don-yeti/knockdown.webp";
+import donYetiDownImg from "../../assets/sprites/don-yeti/down.webp";
+import donYetiGetUpImg from "../../assets/sprites/don-yeti/getUp.webp";
+import donYetiBackDashImg from "../../assets/sprites/don-yeti/backDash.webp";
+import donYetiTurnImg from "../../assets/sprites/don-yeti/turn.webp";
+import donYetiTagInImg from "../../assets/sprites/don-yeti/tagIn.webp";
+import donYetiTagOutImg from "../../assets/sprites/don-yeti/tagOut.webp";
 import trentBassSpinImg from "../../assets/sprites/trent/trentBassSpin.webp";
 import trentVictoryImg from "../../assets/sprites/trent/victory.webp";
 import philIdleImg from "../../assets/sprites/phil/idle.webp";
@@ -1478,6 +1486,14 @@ const DON_YETI_SHEETS = {
   dash: { url: donYetiDashImg, frames: 6, dur: 4, loop: false, w: 196, h: 232 },
   hitLight: { url: donYetiHitLightImg, frames: 2, dur: 6, loop: false, w: 154, h: 232 },
   hitHeavy: { url: donYetiHitHeavyImg, frames: 4, dur: 4, loop: false, w: 203, h: 232 },
+  jumpLand: { url: donYetiJumpLandImg, frames: 1, dur: 5, loop: false, w: 148, h: 232 },
+  knockdown: { url: donYetiKnockdownImg, frames: 2, dur: 6, loop: false, w: 231, h: 232 },
+  down: { url: donYetiDownImg, frames: 1, dur: 6, loop: false, w: 230, h: 232 },
+  getUp: { url: donYetiGetUpImg, frames: 4, dur: 4, loop: false, w: 170, h: 232 },
+  backDash: { url: donYetiBackDashImg, frames: 6, dur: 4, loop: false, w: 155, h: 232 },
+  turn: { url: donYetiTurnImg, frames: 4, dur: 6, loop: true, w: 152, h: 232 },
+  tagIn: { url: donYetiTagInImg, frames: 2, dur: 6, loop: false, w: 189, h: 232, scale: 1.14 },
+  tagOut: { url: donYetiTagOutImg, frames: 2, dur: 6, loop: true, w: 153, h: 232 },
 };
 
 const TRENT_SHEETS = {

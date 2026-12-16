@@ -25,6 +25,23 @@ SRC = {
     "hitLight": ("/mnt/user-data/uploads/2fe374b9-image.png", 2),
     # hitHeavy: 4 frames, the cap flying off, thrown back
     "hitHeavy": ("/mnt/user-data/uploads/4ad93fbe-image.png", 4),
+    # --- batch 2 ---
+    # jumpLand: 1 frame, a soft landing (fixed scale: the knees-bent figure is shorter than a standing one)
+    "jumpLand": ("/mnt/user-data/uploads/0fcca2c6-image.png", 1, None, 0.1327),
+    # knockdown: 2 frames, thrown back, then flat on his back (fixed scale: lying body about 205 px long)
+    "knockdown": ("/mnt/user-data/uploads/7c78f6d0-image.png", 2, None, 0.159),
+    # down: 1 frame, flat out, cap beside his head (fixed scale, same body length)
+    "down": ("/mnt/user-data/uploads/71da47be-image.png", 1, None, 0.095),
+    # getUp: 4 frames, sized from the standing last frame
+    "getUp": ("/mnt/user-data/uploads/35ef7a75-image.png", 4, [4]),
+    # backDash: 6 frames, a hop backward (fixed scale: the ready-stance frame comes to about 217 px)
+    "backDash": ("/mnt/user-data/uploads/4e3bf282-image.png", 6, None, 0.262),
+    # turn: 4 frames, a pivot on the heels, the last frame facing left
+    "turn": ("/mnt/user-data/uploads/7b8ec098-image.png", 4),
+    # tagIn: 2 frames, a stride in, then the guitar raised overhead (fixed scale)
+    "tagIn": ("/mnt/user-data/uploads/f28f963e-image.png", 2, None, 0.2),
+    # tagOut: 2 frames, a wave and a step back, the guitar on his back
+    "tagOut": ("/mnt/user-data/uploads/e4288043-image.png", 2),
     # walk: 6 frames, an easy stride with the guitar across the body
     "walk": ("/mnt/user-data/uploads/adcb1d03-image.png", 6),
     # idle: 4 frames, guitar across the body, a loose sway
@@ -73,7 +90,7 @@ def splits(fg, n):
 
 # sheets whose blue effects (sonic rings, groove lines) float apart from the figure: keep them too
 EFFECTS = set()
-KEEP_ALL = {"victory", "hitHeavy"}
+KEEP_ALL = {"victory", "hitHeavy", "down"}
 # rows with no standing figure are sized by their tallest main figure (the cap and the rose are not counted): that frame draws at this height
 TALLEST = {"jumpStart": 222, "jumpAir": 222, "dash": 222, "hitHeavy": 222}
 MAIN_H = {}
