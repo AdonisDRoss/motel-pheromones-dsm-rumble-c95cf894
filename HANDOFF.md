@@ -115,7 +115,10 @@ Still unwired for Buddy:
 - Run order: normal 12 arcade fights (incl. Halvorsen and Don Yeti), then the Slow Retreat fighters, then one more boss, then the
   second clear.
 - Slow Retreat fighters unlock one at a time as they are beaten in arcade (not all at once). Members (user-confirmed): J.E.D., Trent, Phil, Sam.
-  Count is 4, but the original plan said seven fights: CHECK WITH USER before building (repeats? extra fights?).
+  Each Game Plus run gets its own lineup drawn from the roster (repeats allowed, like buildLadder but a different seed).
+  Every fight is on the opponent's own level (their venue/stage).
+- Second final boss (after the Slow Retreat): the player's own character, darkened (shadow/silhouette palette). Name of the reference
+  ("noon sabot") is unclear: CHECK WITH USER.
 - Van: the "White Van" card (art supplied by the user, green background, needs keying) is the intro that starts Game Plus.
   Placeholder scene only for now (no real van animation yet).
 - Second clear: effect not yet decided (ending, title, or flag).
