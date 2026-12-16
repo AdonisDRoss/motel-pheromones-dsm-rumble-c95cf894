@@ -1,8 +1,8 @@
-// Sam's ultimate, Drum Solo (moves.js SAM_ULTIMATE). The ultimate runs as before: the hits come in, then at tick 96 the foe is launched
-// (GameCanvas.jsx). startDrumFall takes over from there. Sam hops up beside the foe, falls with them drumming on their body, and when
+// Sam's ultimate, Drum Solo (moves.js SAM_ULTIMATE). After the ultimate lands, the foe is thrown straight up early, DRUM_THROW_TICK
+// cinematic ticks in (GameCanvas.jsx), and startDrumFall takes over. Sam plays his slam-back pose, hops up beside the foe, falls with them drumming on their body, and when
 // they land he steps back and spins a drumstick. updateFighter hands Sam to tickDrumFall instead of its own physics until it finishes.
-// No damage is dealt until the foe lands: the drumming in the air is for show (white flashes), and the landing is the last hit, which deals
-// the whole ultimate's damage (the same 40% of max health the other ultimates deal over their cinematic) and the KO if it is lethal.
+// Each drum hit in the air deals a small share of the ultimate's damage (DRUM_AIR_HIT). The landing is the last hit and deals most of it
+// (DRUM_LAND_HIT), and the KO if it is lethal. Together they come to about the 40% of max health the other ultimates deal over their cinematic.
 // The air part runs in slow motion (fx/slowmo.js) so the hits can be seen; it returns to normal speed once the foe lands.
 //   hop     the first HOP_TICKS: Sam hops up over the foe
 //   fall    he stays on the foe's body on the way down, drumming (ultFall row, 4 frames looping)
@@ -16,9 +16,9 @@ import { classStats, ultimateScale } from "./classes";
 
 // the launch: Sam's drum solo throws the foe straight up (GameCanvas.jsx sets their velocity from this), so they land where they were
 export const DRUM_LAUNCH_VY = -15;
-// each drum hit in the first part (the cinematic, GameCanvas.jsx) pops the foe up this far, so they are already in the air at the throw
-export const DRUM_HIT_POP = 12;
-// the first ticks in the air, Sam throws the foe up with his stick-throw pose (samStickThrow) before he drops onto them
+// the cinematic ticks before Sam throws the foe up (GameCanvas.jsx), so the drum hits come in the air
+export const DRUM_THROW_TICK = 10;
+// the first ticks in the air, Sam's slam-back pose (slamBack: the wind-up, then the overhead swing) plays before he drops onto them
 const THROW_TICKS = 10;
 export const HOP_TICKS = 20;
 const HOP_H = 28;
@@ -39,15 +39,25 @@ const AIR_SCALE = 0.5;
 const AIR_SLOW_MS = 120;
 // if the foe is tagged out mid-air they stop falling in the main loop, so don't hover forever
 const LAND_TIMEOUT = 150;
-// a drum hit flashes the foe every this many ticks in the air (no damage)
+// a drum hit damages and flashes the foe every this many ticks in the air
 const DRUM_HIT_EVERY = 10;
+// the damage, as a share of the foe's max health: each air hit, and the landing (most of the total)
+const DRUM_AIR_HIT = 0.03;
+const DRUM_LAND_HIT = 0.28;
+
+// the damage a drum hit does to the foe: a share of their max health, scaled the way the ultimate's damage is
+function drumHurt(a, v, share) {
+  const total = v.maxHp * share * ultimateScale(a.id) * classStats(v.id).dmgIn;
+  v.hp = Math.max(0, v.hp - total);
+  v.damage += total * 0.5 / classStats(v.id).dmgIn;
+}
 
 export function startDrumFall(a, v) {
   a.drumFall = { victim: v, t: 0, landedAt: -1 };
   a.vx = 0;
   a.vy = 0;
   a.onGround = false;
-  a.pose = { anim: "samStickThrow", frame: 0, rot: 0 };
+  a.pose = { anim: "slamBack", frame: 0, rot: 0 };
   slowmoStart(AIR_SLOW_MS, AIR_SCALE);
 }
 
@@ -60,9 +70,7 @@ export function tickDrumFall(a) {
     d.landedAt = d.t;
     slowmoStop();
     // the foe hits the floor: the last hit lands for the whole ultimate's damage, and a cloud of dust kicks up under them
-    const total = v.maxHp * 0.4 * ultimateScale(a.id) * classStats(v.id).dmgIn;
-    v.hp = Math.max(0, v.hp - total);
-    v.damage += total * 0.5 / classStats(v.id).dmgIn;
+    drumHurt(a, v, DRUM_LAND_HIT);
     v.flashTimer = 8;
     v.flashStage = "white";
     v.damageOverlay = Math.min(1, v.damageOverlay + 0.5);
@@ -84,10 +92,12 @@ export function tickDrumFall(a) {
     a.x = clampX(v.x + v.w / 2 - a.w / 2 - a.facing * v.w * 0.15);
     a.y = v.y + v.h * 0.2 - hop;
     a.pose = d.t < THROW_TICKS
-      ? { anim: "samStickThrow", frame: Math.min(2, Math.floor(d.t / 4)), rot: 0 }
+      ? { anim: "slamBack", frame: Math.min(1, Math.floor(d.t / 5)), rot: 0 }
       : { anim: "ultFall", frame: Math.floor(d.t / DRUM_TICKS) % 4, rot: 0 };
-    // each drum hit flashes the foe, with no damage
+    // each drum hit damages the foe a little and flashes them
     if (d.t % DRUM_HIT_EVERY === 0) {
+      drumHurt(a, v, DRUM_AIR_HIT);
+      v.damageOverlay = Math.min(1, v.damageOverlay + 0.1);
       v.flashTimer = 4;
       v.flashStage = "white";
       emitHit({ x: v.x + v.w / 2, y: v.y + v.h * 0.35, weight: "jab", victim: v.id });
