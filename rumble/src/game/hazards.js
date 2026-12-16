@@ -8,7 +8,6 @@ import { drawCumAndStayHazards, makeCumAndStayHazards, tickCumAndStayHazards } f
 import { drawCoopHazards, makeCoopHazards, tickCoopHazards } from "./coopHazards";
 import { drawBridgeHazards, makeBridgeHazards, tickBridgeHazards } from "./bridgeHazards";
 import { drawLeftysHazards, makeAlleyHazards, makeLeftysHazards, tickLeftysHazards } from "./leftysHazards";
-import { drawArenaHazards, makeArenaHazards, tickArenaHazards } from "./arenaHazards";
 import { drawRooftopHazards, makeRooftopHazards, tickRooftopHazards } from "./rooftopHazards";
 import { drawBasementHazards, makeBasementHazards, tickBasementHazards } from "./basementHazards";
 import { drawCrestwoodHazards, makeCrestwoodHazards, tickCrestwoodHazards } from "./crestwoodHazards";
@@ -22,8 +21,8 @@ import { pace } from "./hazardPace";
 import { beginZones, markFootprint, markGround, markOverhead } from "./hazardZones";
 import { STAGE_H, STAGE_W } from "./types";
 
-// stages with no hazards at all (the dojo); every other stage has its own set.
-const NO_HAZARD_STAGES = ["dojo"];
+// stages with no hazards at all (the arena ring and the dojo); every other stage has its own set.
+const NO_HAZARD_STAGES = ["arena", "dojo"];
 const TRAIN_IDS = ["train"]; // the downtown train (Stage_16): the WESTCATE signs that rise from behind the roof
 const CRESTWOOD_IDS = ["crestwood", "crestwood-outside"];
 const ROOM_IDS = ["indoor-bar", "pawn-shop", "apartment"]; // "apartment" is the room above the pawn shop (Stage_13_Apartment)
@@ -69,7 +68,7 @@ export function makeHazards() {
   if (WORLD.id === "basement") {
     return makeBasementHazards();
   }
-  // the dojo has no hazards (the gym ring has its pyro jets, arenaHazards.js)
+  // the gym ring has no hazards: falling off the ropes is the only way to drop. The dojo has none either.
   if (!stageHasHazards(WORLD.id)) {
     return [];
   }
@@ -102,9 +101,6 @@ export function makeHazards() {
   }
   if (WORLD.id === "lefty-alley") {
     return makeAlleyHazards();
-  }
-  if (WORLD.id === "arena") {
-    return makeArenaHazards();
   }
   if (WORLD.id === "rooftop") {
     return makeRooftopHazards();
@@ -205,9 +201,6 @@ export function tickHazards(list, fighters) {
   }
   if (WORLD.id === "leftys" || WORLD.id === "lefty-alley") {
     return tickLeftysHazards(list, fighters);
-  }
-  if (WORLD.id === "arena") {
-    return tickArenaHazards(list, fighters);
   }
   if (WORLD.id === "rooftop") {
     return tickRooftopHazards(list, fighters);
@@ -451,10 +444,6 @@ export function drawHazards(ctx, list) {
   }
   if (WORLD.id === "bridge") {
     drawBridgeHazards(ctx, list);
-    return;
-  }
-  if (WORLD.id === "arena") {
-    drawArenaHazards(ctx, list);
     return;
   }
   if (WORLD.id === "rooftop") {

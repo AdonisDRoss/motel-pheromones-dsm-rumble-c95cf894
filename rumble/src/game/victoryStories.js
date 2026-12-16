@@ -57,6 +57,11 @@ const STORIES = {
     "Then a girl with curly hair and a red flannel shirt walked in from the dark and sat on the log beside him. Phil looked over and smiled, and kept playing. When the song ended he tipped his head back, and the city lights glowed at the edge of the sky.",
   ],
 
+  "Don Yeti": [
+    "The crowd was never the point. Don Yeti walked out past the last stage light, past the parking lot and the noise, until the amps were only a hum behind him and the grass came up to his knees. The sun was sinking orange over the tree line, and he found an old stump by the fence, the kind of seat no promoter would ever offer him. He sat down, pulled the cap low, and tucked a single red rose behind his ear, because a man should always keep one on him.",
+    "They came without being asked, one by one, and sat in the grass around him in a loose circle: sundresses, cut-off denim, bare feet and flowers in their hair. Nobody said a word. Don closed his eyes, found the first chord, and let it ring out over the field. He played slow, the way you play when nobody is keeping score. A little Zeppelin first, because he is who he is, then something of his own that he had never written down. One of them rested her chin in her hand. Another started clapping softly, a half-beat behind, and he smiled without opening his eyes.",
+    "He never did say who won that day, and nobody asked. The fight, the tag-team, the belts and the bad blood were all somewhere far behind him. Out here there was only the guitar, the wind in the long grass and the last of the light on the faces around him. Cocky, talented and a poet to the end, Don Yeti played until the stars came out. Then he took the rose from behind his ear, laid it on the stump, and played one more.",
+  ],
   "Buddy Harley": [
     "Buddy didn't wait around for the trophy. He pulled his trench coat tight, pushed his glasses up his nose, and headed for the diner on the edge of town with his guitar on his back.",
     "He dropped a coin in the jukebox. The notes floated up over the counter, and the regulars turned around to listen. Buddy slid into the window booth and let the song play out.",

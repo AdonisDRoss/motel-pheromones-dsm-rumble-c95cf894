@@ -16,6 +16,7 @@ import roomJacksonHallway from "../assets/victory/room-jackson-hallway.webp";
 import roomBuddyDiner from "../assets/victory/room-buddy-diner.webp";
 import roomJedVenue from "../assets/victory/room-jed-venue.webp";
 import roomSamTavern from "../assets/victory/room-sam-tavern.webp";
+import roomDonField from "../assets/victory/room-don-field.webp";
 import roomTrentStudio from "../assets/victory/room-trent-studio.webp";
 import roomLmnop from "../assets/stages/lmnop-warehouse.jpg";
 import roomDojo from "../assets/stages/dojo-bg.webp";
@@ -190,6 +191,15 @@ const SCENES = {
     figures: [], // Sam is in the clip itself
     clip: { src: "clips/sam-ending.mp4" },
   },
+  "Don Yeti": {
+    // Don Yeti's own ending: a country field at sunset. The still is the first frame of the clip, so no sprite is drawn over it.
+    // The clip (docs/clips/don-ending.mp4, silent, 8.4 s, 10 fps) is the 8-frame loop of him playing on the stump with the circle
+    // of women listening, played three times, on a blurred copy of the art so it fills the 16:9 room. The story crawls over the room.
+    title: "THE FIELD",
+    room: { src: roomDonField, w: 1280, h: 720 },
+    figures: [], // Don is in the clip itself
+    clip: { src: "clips/don-ending.mp4" },
+  },
   Trent: {
     // Trent's own ending: the rehearsal room. The still is the first frame of the clip (Trent with the bass in the back room), so no
     // sprite is drawn over it. The clip (docs/clips/trent-ending.mp4, silent, 9 s, 10 fps, three shots): he holds the bass by the
@@ -231,7 +241,7 @@ function lmnopFigures(player) {
 
 // which room each winner gets. Greg, Amber and Johnny (and anyone else without one of their own) end up at LMNOP with the
 // crew. Dummy has the dojo to himself. Halvorsen, the final boss, has his office.
-const ROOM_FOR = { JT: "JT", Hew: "Hew", Donny: "Donny", Jackson: "Jackson", Bird: "Bird", Zach: "Zach", "Stan Lee": "Stan", Dummy: "Dummy", Halvorsen: "Halvorsen", "Buddy Harley": "Buddy", "J.E.D.": "Jed", Sam: "Sam", Trent: "Trent" };
+const ROOM_FOR = { JT: "JT", Hew: "Hew", Donny: "Donny", Jackson: "Jackson", Bird: "Bird", Zach: "Zach", "Stan Lee": "Stan", Dummy: "Dummy", Halvorsen: "Halvorsen", "Buddy Harley": "Buddy", "J.E.D.": "Jed", Sam: "Sam", Trent: "Trent", "Don Yeti": "Don Yeti" };
 
 export function sceneFor(player) {
   const key = ROOM_FOR[player] ?? "LMNOP";

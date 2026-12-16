@@ -10,6 +10,7 @@ import donnySwagger from "../../assets/audio/donny-swagger.mp3";
 import jacksonBossfight from "../../assets/audio/jackson-bossfight.mp3";
 import oneFinalHit from "../../assets/audio/one-final-hit.mp3";
 import skateShedSlam from "../../assets/audio/skate-shed-slam.mp3";
+import victoryAtDaybreak from "../../assets/audio/victory-at-daybreak.mp3";
 import bridgeTheme from "../../assets/audio/bridge-theme.mp3";
 import streetLogic from "../../assets/audio/street-logic.mp3";
 import chinatown from "../../assets/audio/chinatown.mp3";
@@ -18,7 +19,7 @@ import pawnChase from "../../assets/audio/pawn-chase.mp3";
 import trainBravado from "../../assets/audio/train-bravado.mp3";
 import cumAndStayTheme from "../../assets/audio/cum-and-stay.mp3";
 import riverboatSunset from "../../assets/audio/riverboat-sunset.mp3";
-import arenaPower from "../../assets/audio/arena-power.mp3";
+import stadiumPower from "../../assets/audio/arena-power.mp3";
 import boggsTavern from "../../assets/audio/boggs-tavern.mp3";
 
 const TRACKS = {
@@ -42,9 +43,10 @@ const TRACKS = {
   // Cum and Stay (the gas station forecourt): the upbeat punk loop, 150 BPM
   cumAndStay: { url: cumAndStayTheme, volume: 0.42 },
   coop: { url: skateShedSlam, volume: 0.42 },
+  // Don Yeti's Stadium ("Power", an 83 s loop, about 7 dB hotter than the others so the volume is set lower to match)
+  stadium: { url: stadiumPower, volume: 0.19 },
   // The Gym Ring
-  // "Power" (a 83 s loop), about 7 dB hotter than the others, so the volume is set lower to match
-  arena: { url: arenaPower, volume: 0.19 },
+  arena: { url: victoryAtDaybreak, volume: 0.42 },
   // Rider Way Bridge
   bridge: { url: bridgeTheme, volume: 0.42 },
   // The Basement Party
