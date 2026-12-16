@@ -74,6 +74,10 @@ SRC = {
     "special2": ("/mnt/user-data/uploads/a50f05e9-image.png", 4, [4]),
     "donRush": ("/mnt/user-data/uploads/f8e371bd-image.png", 4, [4]),
     "donSpin": ("/mnt/user-data/uploads/96534af0-image.png", 6, [6]),
+    # Strum Wave projectile: 4 looping frames of sound arcs (fixed scale: the widest wave comes to about 120 px tall)
+    "donStrumWave": ("/mnt/user-data/uploads/9296d221-image.png", 4, None, 0.34),
+    # Record Player (the flying guitar spin, ↓→ + B): 3 frames, the centre frame is the one that spins (stand-in art, to be redone)
+    "recordPlayer": ("/mnt/user-data/uploads/6846f562-image.jpg", 3, None, 0.317),
     # walk: 6 frames, an easy stride with the guitar across the body
     "walk": ("/mnt/user-data/uploads/adcb1d03-image.png", 6),
     # idle: 4 frames, guitar across the body, a loose sway
@@ -122,7 +126,9 @@ def splits(fg, n):
 
 # sheets whose blue effects (sonic rings, groove lines) float apart from the figure: keep them too
 EFFECTS = set()
-KEEP_ALL = {"victory", "hitHeavy", "down"}
+KEEP_ALL = {"victory", "hitHeavy", "down", "donStrumWave"}
+# projectile rows: no figure, so the art is centred in the cell instead of standing on the feet line
+CENTER = {"donStrumWave"}
 # rows with no standing figure are sized by their tallest main figure (the cap and the rose are not counted): that frame draws at this height
 TALLEST = {"jumpStart": 222, "jumpAir": 222, "dash": 222, "hitHeavy": 222}
 MAIN_H = {}
@@ -260,7 +266,7 @@ def build(name, n):
     tops = []
     for i, f in enumerate(scaled):
         left = i * cw + (cw - f.width) // 2
-        top = FEET_Y - f.height
+        top = (CELL_H - f.height) // 2 if name in CENTER else FEET_Y - f.height
         tops.append((top, top + f.height))
         sheet.alpha_composite(f, (left, top))
     print(name, "scale", round(s, 4), "cell", cw, "x", CELL_H, "tops/bottoms", tops)
