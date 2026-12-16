@@ -9,11 +9,12 @@ Outputs:
   boggs-thumb.jpg          480 x 270 stage-select thumbnail
 Each fan row is normalised to FAN_H px tall (the median of its four frames), so the fans read as one crowd.
 """
+import math
 import os
 import sys
 
 import numpy as np
-from PIL import Image
+from PIL import Image, ImageDraw
 
 U = "/mnt/user-data/uploads/"
 OUT = sys.argv[1] if len(sys.argv) > 1 else "/home/claude/trent_work/boggs_out"
@@ -124,6 +125,31 @@ def zoom_room(room, x0):
     return Image.fromarray(out.astype(np.uint8), "RGB")
 
 
+# The singer's mic cord: the painted cord hangs from the mic to about the singer's feet. This carries it on along the stage front and
+# off the right edge. Points are in the final background's coordinates (1024 px wide), and cords are drawn in the painting's coordinates
+# before the band is pasted, so the band covers the cord where they cross.
+CORD_RGB = (58, 76, 38)
+CORD_START = [(538, 402), (535, 420), (531, 437), (529, 470), (536, 492)]
+
+
+def cord_points():
+    # from the singer's feet it hangs over the stage front and then lies on the floor in front of the pool table, off the right edge
+    pts = list(CORD_START)
+    x0, x1 = 536, 1024
+    for x in range(560, x1 + 1, 16):
+        t = (x - x0) / (x1 - x0)
+        pts.append((x, 492 + 14 * t + 3 * math.sin(math.pi * t)))
+    return pts
+
+
+def draw_singer_cord(room, x0):
+    # the same mapping zoom_room applies: final = room * K + (left, top)
+    left = round(512 - (x0 + 512) * K)
+    top = round(FLOOR_Y * (1 - K))
+    pts = [((x - left) / K, (y - top) / K) for x, y in cord_points()]
+    ImageDraw.Draw(room).line(pts, fill=CORD_RGB + (255,), width=3, joint="curve")
+
+
 def build_bg():
     sp = {}
     for k, f in BAND.items():
@@ -137,6 +163,7 @@ def build_bg():
     bg = bg.resize((round(bg.width * scale), 576), Image.LANCZOS)
     x0 = round(910 * scale) - 512
     room = bg.convert("RGBA")
+    draw_singer_cord(room, x0)
     for name, cx, feet in BAND_LAYOUT:
         s = sp[name]
         room.paste(s, (cx + x0 - s.width // 2, feet - s.height), s)
