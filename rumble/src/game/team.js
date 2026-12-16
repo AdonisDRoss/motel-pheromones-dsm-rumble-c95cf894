@@ -30,6 +30,8 @@ function configureRushIn(incoming, target, side) {
   target.tagOutTimer = 18;
   // tagging out ends Format C: (digitalEffect.js) so the benched fighter isn't left half-digital
   target.digitalT = 0;
+  // Don's attack lock from his note volley (projectiles.js spawnNotes) is cleared too, so he can attack again when he comes back in. The notes already in the air keep flying.
+  target.volleyT = 0;
 }
 
 export function makeTeam(side, ids) {

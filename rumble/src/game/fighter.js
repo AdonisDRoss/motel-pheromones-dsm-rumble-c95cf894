@@ -415,6 +415,10 @@ export function updateFighter(f, input) {
       f.iceBy = null;
     }
   }
+  if (f.volleyT > 0) {
+    // Don's note volley is still playing (projectiles.js spawnNotes): he can walk and jump, but starts no attack, grab or special
+    f.volleyT--;
+  }
   if (f.hypnoT > 0) {
     // Don's hypnosis: can't act and holds still for the whole volley (set when his notes launch, see spawnNotes)
     f.hypnoT--;
@@ -808,7 +812,7 @@ export function updateFighter(f, input) {
       // a juggle-cancel tree step (treeChain above) starts from the stand table even in the air, so it is the tree's step, not a jump attack
       const pos = f.onGround ? f.crouching ? "crouch" : "stand" : treeChain && treeStep?.juggleCancel ? "stand" : "air";
       // while digital, no attack, grab or special starts (walking and jumping still do)
-      if (btn && !isDigital(f) && !(btn === "grab" && pos === "air")) {
+      if (btn && !isDigital(f) && !(f.volleyT > 0) && !(btn === "grab" && pos === "air")) {
         let m = getMove(f.id, pos, btn);
         // Phil's dash kick: forward + X on the ground dashes and sweeps low (PHIL_DASH_KICK). The dash starts with the move (below).
         if (f.id === "Phil" && btn === "kick" && pos === "stand" && f.dashTimer === 0 && (f.facing === 1 && input.right || f.facing === -1 && input.left)) {

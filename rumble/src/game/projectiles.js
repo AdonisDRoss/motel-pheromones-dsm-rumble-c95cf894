@@ -106,6 +106,8 @@ export function spawnNotes(owner, spec) {
   }
   foe.hypnoT = spec.n * spec.gap + 50;
   foe.hypnoBy = owner;
+  // the volley keeps Don busy too: he can walk, but starts no attack, grab or special until the notes are done (fighter.js volleyT)
+  owner.volleyT = spec.n * spec.gap + 50;
   for (let i = 0; i < spec.n; i++) {
     projectiles.push({ x: owner.x + owner.w / 2 - 14, y: owner.y - 30, w: 28, h: 34, vx: 0, vy: 0, grav: 0, floorY: 1e9, damage: spec.dmg, knockback: spec.kb, life: 260, age: 0, owner, spec, anim: "goldNote", note: true, foe, speed: spec.speed, delay: i * spec.gap, wob: Math.random() * 6.28 });
   }
