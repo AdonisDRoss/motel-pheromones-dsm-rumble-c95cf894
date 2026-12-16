@@ -1,0 +1,86 @@
+# Don Yeti: sprite prompts
+
+Don Yeti, "The Cold-Shoulder Crooner". Faction: Week Old Bread. Class: light (fast, quick recovery, mid-class stats). Weapon: an acoustic guitar. Card: `rumble/src/assets/cards/don-yeti-card.jpg`.
+
+## Read first
+
+- **References to attach in the art tool.** (1) A roster sprite for style, such as `tools/sprites/trent/refs/trent-full-body-pixel.png`: same pixel size, outline and shading. (2) A photo of the costume and guitar. Faces are tiny at sprite size, so the prompts describe the costume and leave the face to the style reference.
+- **Buttons.** A = light, B = heavy, X = kick, the grab button for grabs, Q for the ultimate with a full meter. Specials are a direction plus A, B or X. Keep the motions standard (↓→, ↓←, →→).
+- **Frame size.** One 232 px row per animation with a standing figure about 222 px, feet on one baseline, as Sam, Trent and J.E.D.
+- **Light class.** Short wind-ups, quick recoveries, lighter footwork than Sam or Trent.
+- **Guitar.** The acoustic is in his hands in every frame (on its strap across his back only when a pose needs both hands free).
+- **Decisions.** Items marked **(to decide)** need an answer before their art is made.
+
+## Base look (goes at the top of every row prompt)
+
+> Pixel-art fighting-game character, full body, side view facing right, in the same style as the reference sprite. Don Yeti: a slim man with long, straight dark-brown hair falling past his shoulders, wearing a black dad cap with a small round multicolour patch on the front and a thin yellow cord around the crown. A grey heathered long-sleeve crew-neck sweater with a dark print across the chest. Dark teal-green jeans. Red checkered slip-on sneakers. **Holds a small-body acoustic guitar in every frame:** natural light spruce top, dark brown tortoiseshell pickguard, round soundhole, dark rosewood neck with small white dots, brown-red sides, on a black strap. Palette: black cap, dark-brown hair, grey sweater, teal jeans, red shoes, pale natural wood guitar. Effects in warm cream and pale yellow (sound waves, strum flashes).
+
+## Row rules (goes after the base look in every prompt)
+
+> Solid flat #00FF00 green background. One horizontal row of N frames, side by side. Frames do not touch; leave a clear green gap between frames. Every frame is the same scale, with the feet on one shared baseline. The cap, hair, sweater, jeans, shoes and guitar look identical in every frame. The guitar is in his hands in every frame, as the row says. No shadow, no ground line, no border, no text, no UI.
+
+## Standing and movement
+
+- **Idle** (`idle`, 4 frames, dur 10, loop): guitar held across the body, a loose sway, a small nod to a slow beat.
+- **Walk** (`walk`, 6 frames, dur 6, loop): an easy, light stride, the guitar neck angled forward.
+- **Run** (`run`, 4 frames, dur 4, loop): a quick lean-forward jog, the guitar held tight to the side.
+- **Block** (`block`, 2 frames, dur 8, loop): the guitar raised in both hands in front of the chest like a shield.
+- **Jump start** (`jumpStart`, 2 frames, dur 6, no loop): a crouch and a push off the floor.
+- **Jump** (`jumpAir`, 3 frames, dur 7, loop): knees tucked, the guitar held out to one side.
+- **Jump land** (`jumpLand`, 1 frame, dur 5): a soft landing, knees bent.
+- **Dash** (`dash`, 6 frames, dur 4): a quick low lunge forward, the guitar trailing.
+- **Hurt** (`hitLight`, 2 frames, dur 6): a head snap back, hair swinging.
+- **Knockback** (`hitHeavy`, 4 frames, dur 4): a full-body recoil, one hand losing the guitar's neck.
+- **Knockdown** (`knockdown`, 2 frames, dur 6): on his back, the guitar flung out to one side.
+- **Down** (`down`, 1 frame, held): flat on the floor, the cap off.
+- **Get up** (`getUp`, 4 frames, dur 4): a push up on one arm, grabbing the guitar.
+- **Turn around** (`turn`, 4 frames, dur 6, loop): a quick pivot on the heels.
+- **Tag in** (`tagIn`, 2 frames, dur 6): a stride in, the guitar raised.
+- **Tag out** (`tagOut`, 2 frames, dur 6, loop): a wave and a backward step.
+- **Taunt** (`taunt`, 4 frames, dur 8, loop): a slow, cool strum, a half-smile under the cap.
+- **Victory** (`victory`, 4 frames, dur 8, no loop): the guitar raised overhead, then held up by the neck.
+
+## Crouch
+
+- **Crouch enter** (`crouchEnter`, 2 frames, dur 4), **crouch idle** (`crouchIdle`, 2 frames, dur 12, loop), **crouch exit** (`crouchExit`, 2 frames, dur 4).
+- **Crouch light, crouch + A** (`crouchLight`, 3 frames, dur 4): a low jab with the guitar's headstock.
+- **Crouch heavy, crouch + B** (`crouchHeavy`, 3 frames, dur 5): a low swing of the guitar body.
+- **Crouch kick, crouch + X** (`crouchKick`, 3 frames, dur 4): a low sweeping leg.
+
+## Standing attacks
+
+- **Light, A** (`lightAttack`, 3 frames, dur 4): a quick headstock jab.
+- **Medium, A then A** (`lightAttack2`, 3 frames, dur 5): a backhand swing of the guitar neck.
+- **Third light** (`lightAttack3`, 4 frames, dur 4): a two-handed overhead chop with the guitar.
+- **Heavy, B** (`heavyAttack`, 3 frames, dur 5): a full wind-up and a big swing of the guitar body, a cream flash on contact.
+- **Kick, X** (`kick`, 4 frames, dur 4): a front kick, the guitar held out of the way.
+
+## Air attacks and jump-ins
+
+- **Air light, air A** (`jumpLight`, 3 frames, dur 3, loop): a headstock swipe in the air.
+- **Air heavy, air B** (`jumpAttack`, 3 frames, dur 5): a downward guitar-body smash.
+- **Air kick, air X** (`jumpKick`, 3 frames, dur 4): a knee tuck and a kick out.
+- **Jump-ins, up + A / B / X**: reuse the air sheets.
+
+## Grab and throws
+
+- **Grab** (`grab`, 4 frames, dur 6, no loop): the guitar swung onto its strap, both arms in for a grab.
+- **Carry** (`carry`, 4 frames, dur 6, loop): the foe over one shoulder, the guitar on its strap.
+- **Forward throw, carry + B** (`slamForward`, 3 frames, dur 4): a shove forward.
+- **Back throw, carry + X** (`slamBack`, 4 frames, dur 6): a backward drop.
+
+## Specials (to decide)
+
+Proposed set, to confirm. Two projectiles (3 second cooldown each, as the others), one melee heavy, one back special, a rush and a spin.
+
+- **Strum Wave** (`donStrum`, ↓→ + A, projectile): a wide strum, a ring of sound rolls out. Caster pose only, no painted effect: the wave is its own projectile art.
+- **Pick Flick** (`donPickFlick`, ↓→ + X, projectile): a flick of a pick from the thumb. Caster pose only; the pick is its own projectile art.
+- **Neck Thrust** (`special1`, ↓→ + B): a lunging two-handed thrust with the headstock.
+- **Capo Slide** (`special2`, ↓← + A): a low sliding step with the guitar held up behind him.
+- **Fretboard Rush** (`donRush`, →→ + A, 4 frames, dur 3): a lunge in and a strike with the guitar body.
+- **Spinning Guitar Swing** (`donSpin`, →→ + X, 6 frames, dur 3): one full turn with the guitar held out, a cream arc following it.
+
+## Later
+
+- **Ultimate** (to decide): needs a full meter. Needs a concept before art (the cinematic and the foe's reaction).
+- **Ending** (to decide): a victory clip.
