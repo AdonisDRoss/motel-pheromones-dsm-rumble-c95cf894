@@ -11,12 +11,18 @@ const SCENE_LIST = [
   { id: "Jackson", label: "Jackson", room: "Indy hallway" },
   { id: "Bird", label: "Bird", room: "Chicken coop" },
   { id: "Zach", label: "Zach", room: "Road trip" },
-  { id: "Greg", label: "LMNOP", room: "Greg, Amber and Johnny" },
+  { id: "Greg", label: "Greg", room: "LMNOP, the band" },
   { id: "Dummy", label: "Dummy", room: "The dojo" },
   { id: "Halvorsen", label: "Halvorsen", room: "Office over Des Moines" },
   { id: "Buddy Harley", label: "Buddy", room: "The diner, the jukebox" },
   { id: "Phil", label: "Phil", room: "The bonfire, the girl, the sky" },
+  { id: "Sam", label: "Sam", room: "The Tavern" },
+  { id: "Trent", label: "Trent", room: "The rehearsal room" },
+  { id: "J.E.D.", label: "J.E.D.", room: "Sold out show" },
+  { id: "Johnny", label: "Johnny", room: "LMNOP, leaving" },
+  { id: "Amber", label: "Amber", room: "LMNOP, the toast" },
 ];
+// the list is two columns: the scenes fill them left then right, and BACK spans the bottom
 
 const PINK = "hsl(var(--hot-pink))";
 const YELLOW = "hsl(var(--electric-yellow))";
@@ -26,11 +32,15 @@ export function VictoryPicker({ onPick, onBack }) {
   // the last row is BACK
   const rows = [...SCENE_LIST, { id: null, label: "BACK", room: "" }];
   useEffect(() => {
+    // the grid: rows of two (index 2r is the left column, 2r+1 the right); BACK is the last index and spans both columns
+    const back = rows.length - 1;
     const onKey = (e) => {
       if (["ArrowDown", "KeyS"].includes(e.code)) {
-        setSel((n) => (n + 1) % rows.length);
+        setSel((s) => (s === back ? 0 : s + 2 < back ? s + 2 : back));
       } else if (["ArrowUp", "KeyW"].includes(e.code)) {
-        setSel((n) => (n + rows.length - 1) % rows.length);
+        setSel((s) => (s === back ? back - 1 : s - 2 >= 0 ? s - 2 : back));
+      } else if (["ArrowLeft", "KeyA", "ArrowRight", "KeyD"].includes(e.code)) {
+        setSel((s) => (s === back ? s : (s ^ 1) < back ? s ^ 1 : s));
       } else if (["Enter", "Space", "KeyF", "KeyJ"].includes(e.code)) {
         e.preventDefault();
         const row = rows[sel];
@@ -56,14 +66,14 @@ export function VictoryPicker({ onPick, onBack }) {
     <img src={titleArt} alt="" className="absolute inset-0 w-full h-full object-cover" style={{ filter: "brightness(0.35) blur(2px)" }} />
     <div className="absolute inset-0 flex flex-col items-center justify-center font-display" style={{ gap: "clamp(0.4rem, 2vh, 1rem)", padding: "0 16px" }}>
       <h2 style={{ color: PINK, fontSize: "clamp(1.4rem, 5vh, 2.6rem)", letterSpacing: "0.15em", textShadow: "3px 3px 0 #000", margin: 0 }}>VICTORY SCENES</h2>
-      <div style={{ display: "flex", flexDirection: "column", gap: "clamp(0.2rem, 1.2vh, 0.6rem)", width: "min(640px, 100%)", fontSize: "clamp(0.95rem, 3.2vh, 1.5rem)" }}>
+      <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", columnGap: "clamp(0.6rem, 2vw, 1.2rem)", rowGap: "clamp(0.2rem, 1vh, 0.5rem)", width: "min(820px, 100%)", fontSize: "clamp(0.85rem, 2.9vh, 1.4rem)" }}>
         {rows.map((row, i) => (
           <div
             key={row.label}
             onMouseEnter={() => setSel(i)}
             onPointerDown={() => setSel(i)}
             onClick={() => (row.id === null ? onBack() : onPick(row.id))}
-            style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: "1em", padding: "0.2em 0.6em", background: i === sel ? "rgba(255,255,255,0.08)" : "transparent", border: `2px solid ${i === sel ? PINK : "transparent"}`, cursor: "pointer", letterSpacing: "0.08em", textShadow: "2px 2px 0 #000" }}
+            style={{ gridColumn: row.id === null ? "1 / -1" : undefined, display: "flex", alignItems: "center", justifyContent: "space-between", gap: "1em", padding: "0.2em 0.6em", background: i === sel ? "rgba(255,255,255,0.08)" : "transparent", border: `2px solid ${i === sel ? PINK : "transparent"}`, cursor: "pointer", letterSpacing: "0.08em", textShadow: "2px 2px 0 #000" }}
           >
             <span style={{ color: i === sel ? "#fff" : PINK }}>{i === sel ? "▶ " : ""}{row.label}</span>
             {row.room && <span style={{ color: YELLOW, fontSize: "0.7em" }}>{row.room}</span>}
@@ -71,7 +81,7 @@ export function VictoryPicker({ onPick, onBack }) {
         ))}
       </div>
       <p className="font-punk" style={{ color: "rgba(255,255,255,0.45)", fontSize: "clamp(0.7rem, 2vh, 0.9rem)", textAlign: "center", margin: 0 }}>
-        {"↑↓"} choose · Enter watch · Esc back
+        {"↑↓←→"} choose · Enter watch · Esc back
       </p>
     </div>
   </div>;

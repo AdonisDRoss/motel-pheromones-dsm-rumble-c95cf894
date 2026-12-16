@@ -15,6 +15,8 @@ import roomHalvorsenOffice from "../assets/victory/room-halvorsen-office.webp";
 import roomJacksonHallway from "../assets/victory/room-jackson-hallway.webp";
 import roomBuddyDiner from "../assets/victory/room-buddy-diner.webp";
 import roomJedVenue from "../assets/victory/room-jed-venue.webp";
+import roomSamTavern from "../assets/victory/room-sam-tavern.webp";
+import roomTrentStudio from "../assets/victory/room-trent-studio.webp";
 import roomLmnop from "../assets/stages/lmnop-warehouse.jpg";
 import roomDojo from "../assets/stages/dojo-bg.webp";
 import carZach from "../assets/victory/car-zach.webp";
@@ -179,6 +181,24 @@ const SCENES = {
     figures: [], // J.E.D. is in the clip itself
     clip: { src: "clips/jed-ending.mp4" },
   },
+  Sam: {
+    // Sam's own ending: the Tavern. The still is the first frame of the clip (Sam at the bar), so no sprite is drawn over it.
+    // The clip (docs/clips/sam-ending.mp4, silent, 10 s, 10 fps, three shots): he sits at the bar with the band gone, taps the
+    // bar with his sticks as a bottle is set down, then walks the empty room and taps one last beat. The story crawls over the room.
+    title: "THE TAVERN",
+    room: { src: roomSamTavern, w: 1280, h: 720 },
+    figures: [], // Sam is in the clip itself
+    clip: { src: "clips/sam-ending.mp4" },
+  },
+  Trent: {
+    // Trent's own ending: the rehearsal room. The still is the first frame of the clip (Trent with the bass in the back room), so no
+    // sprite is drawn over it. The clip (docs/clips/trent-ending.mp4, silent, 9 s, 10 fps, three shots): he holds the bass by the
+    // neck, the Slow Retreat plan at the whiteboard, then he walks to the door under the streetlight. The story crawls over the room.
+    title: "THE REHEARSAL ROOM",
+    room: { src: roomTrentStudio, w: 1280, h: 720 },
+    figures: [], // Trent is in the clip itself
+    clip: { src: "clips/trent-ending.mp4" },
+  },
 };
 
 // each LMNOP winner has their own ending, played after the crew's still (the still is the same for all three). Amber's is
@@ -211,7 +231,7 @@ function lmnopFigures(player) {
 
 // which room each winner gets. Greg, Amber and Johnny (and anyone else without one of their own) end up at LMNOP with the
 // crew. Dummy has the dojo to himself. Halvorsen, the final boss, has his office.
-const ROOM_FOR = { JT: "JT", Hew: "Hew", Donny: "Donny", Jackson: "Jackson", Bird: "Bird", Zach: "Zach", "Stan Lee": "Stan", Dummy: "Dummy", Halvorsen: "Halvorsen", "Buddy Harley": "Buddy", "J.E.D.": "Jed" };
+const ROOM_FOR = { JT: "JT", Hew: "Hew", Donny: "Donny", Jackson: "Jackson", Bird: "Bird", Zach: "Zach", "Stan Lee": "Stan", Dummy: "Dummy", Halvorsen: "Halvorsen", "Buddy Harley": "Buddy", "J.E.D.": "Jed", Sam: "Sam", Trent: "Trent" };
 
 export function sceneFor(player) {
   const key = ROOM_FOR[player] ?? "LMNOP";
