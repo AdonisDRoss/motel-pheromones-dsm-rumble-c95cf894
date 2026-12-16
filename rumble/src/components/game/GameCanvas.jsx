@@ -18,7 +18,7 @@ import { FIRST_BREAK, FLOOR_BREAK, currentScreenPrompt, followBubble, resetBreak
 import { drawScreenPrompt } from "../../game/screenPrompt";
 import { drawSpeechBubble } from "../../game/speechBubble";
 import { tickOpenMic } from "../../game/openMic";
-import { DRUM_LAUNCH_VY, DRUM_THROW_TICK, clearDrumFall, startDrumFall } from "../../game/drumFall";
+import { DRUM_LAUNCH_VY, DRUM_THROW_TICK, startDrumFall } from "../../game/drumFall";
 import { tickCrashTest } from "../../game/crashTest";
 import { tickSouthernDraw } from "../../game/southernDraw";
 import { drawBassWhip, tickBassWhip } from "../../game/bassWhip";
@@ -669,7 +669,6 @@ export function GameCanvas({ p1Roster = ["JT", "Hew", "Donny"], p2Roster = ["Jac
       const roundOpts = { keepMeter: !freshMatch, feet: freshMatch ? undefined : koFloorFeet ?? undefined };
       resetTeam(teamP1, "P1", roundOpts);
       resetTeam(teamP2, "P2", roundOpts);
-      [...teamP1.fighters, ...teamP2.fighters].forEach((f) => clearDrumFall(f));
       koFloorFeet = null;
       resetHazards(hazards);
       resetProjectiles();
@@ -681,6 +680,8 @@ export function GameCanvas({ p1Roster = ["JT", "Hew", "Donny"], p2Roster = ["Jac
       koSeq = null;
       replay = null;
       victory = null;
+      // a cinematic can't outlive the round it was started in
+      cine = null;
       rec.length = 0;
       timeScale = 1;
       setMusicRate(1);

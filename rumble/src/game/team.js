@@ -2,6 +2,8 @@ import { emitTag } from "./events";
 import { makeFighter } from "./fighter";
 import { resetMeters } from "./meters";
 import { WORLD } from "./stages/current";
+import { clearDrumFall } from "./drumFall";
+import { cancelArrowUlt } from "./arrowUlt";
 import { HEAL_PER_FRAME, STAGE_H, STAGE_W, TAG_COOLDOWN_FRAMES, TAG_INVULN_FRAMES, hpLayersFor, maxHpFor } from "./types";
 
 const RUSH_FRAMES = 14;
@@ -161,11 +163,37 @@ export function resetTeam(team, side, { keepMeter = false, feet = WORLD.spawnFee
     f.offstage = false;
     f.finaleDir = 0;
     f.chain = null;
-    // a round can end in the middle of an ultimate: its leftovers (a KO hold, Don's note freeze and attack lock) must not carry into the next round
+    // a round can end while a fighter is held, holding someone, frozen, snared, mid-ultimate or mid-move (a timeout ends the round
+    // without playing any of it out). None of that may carry into the next round, where it would toss, hurt or pin the fresh fighter
+    f.carriedBy = null;
+    f.carrying = null;
+    f.carryTimer = 0;
+    f.tossKind = null;
+    f.tossBtn = null;
+    f.slamBy = null;
+    f.slamT = 0;
+    f.slamRide = false;
+    f.snaredBy = null;
+    f.snareT = 0;
+    f.iceBy = null;
+    f.iceT = 0;
+    f.cineBy = null;
+    f.ballT = 0;
+    f.ballIn = null;
+    f.flying = false;
     f.floorTimer = 0;
     f.hypnoT = 0;
     f.hypnoBy = null;
     f.volleyT = 0;
+    f.move = null;
+    f.moveAnim = "";
+    f.moveTotal = 0;
+    f.attackKind = "none";
+    f.attackStartup = 0;
+    f.pose = null;
+    clearDrumFall(f);
+    // Phil's Arrow Retreat: a stale aim would fire its arrow (an instant KO) into the next round
+    cancelArrowUlt(f);
     const meter = f.meter;
     const meterFull = f.meterFull;
     resetMeters(f);

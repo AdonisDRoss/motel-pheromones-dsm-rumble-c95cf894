@@ -39,7 +39,7 @@ export function startArrowUlt(f) {
   f.moveHit = false;
 }
 
-function cancelArrowUlt(f) {
+export function cancelArrowUlt(f) {
   slowmoStop();
   f.arrowUlt = null;
   f.attackCooldown = 0;
