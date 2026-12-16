@@ -18,7 +18,7 @@ import { FIRST_BREAK, FLOOR_BREAK, currentScreenPrompt, followBubble, resetBreak
 import { drawScreenPrompt } from "../../game/screenPrompt";
 import { drawSpeechBubble } from "../../game/speechBubble";
 import { tickOpenMic } from "../../game/openMic";
-import { startDrumFall } from "../../game/drumFall";
+import { DRUM_LAUNCH_VY, startDrumFall } from "../../game/drumFall";
 import { tickCrashTest } from "../../game/crashTest";
 import { tickSouthernDraw } from "../../game/southernDraw";
 import { drawBassWhip, tickBassWhip } from "../../game/bassWhip";
@@ -944,8 +944,9 @@ export function GameCanvas({ p1Roster = ["JT", "Hew", "Donny"], p2Roster = ["Jac
             emitHit({ x: victim.x + victim.w / 2, y: victim.y + victim.h / 2, weight: "special", victim: victim.id });
           }
           if (cine.n >= 96) {
-            victim.vx = attacker.facing * 13;
-            victim.vy = -10;
+            // Sam's Drum Solo throws the foe straight up (drumFall.js); the other ultimates launch them diagonally as before
+            victim.vx = attacker.move?.drumFall ? 0 : attacker.facing * 13;
+            victim.vy = attacker.move?.drumFall ? DRUM_LAUNCH_VY : -10;
             victim.hitstun = 42;
             victim.onGround = false;
             victim.invuln = 10;

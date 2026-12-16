@@ -14,6 +14,10 @@ import { spawnDustCloud } from "./projectiles";
 import { emitHit } from "./events";
 import { classStats, ultimateScale } from "./classes";
 
+// the launch: Sam's drum solo throws the foe straight up (GameCanvas.jsx sets their velocity from this), so they land where they were
+export const DRUM_LAUNCH_VY = -15;
+// the first ticks in the air, Sam throws the foe up with his stick-throw pose (samStickThrow) before he drops onto them
+const THROW_TICKS = 10;
 export const HOP_TICKS = 20;
 const HOP_H = 28;
 const STEP_TICKS = 24;
@@ -41,7 +45,7 @@ export function startDrumFall(a, v) {
   a.vx = 0;
   a.vy = 0;
   a.onGround = false;
-  a.pose = { anim: "ultFall", frame: 0, rot: 0 };
+  a.pose = { anim: "samStickThrow", frame: 0, rot: 0 };
   slowmoStart(AIR_SLOW_MS, AIR_SCALE);
 }
 
@@ -77,7 +81,9 @@ export function tickDrumFall(a) {
     const hop = d.t < HOP_TICKS ? Math.sin(Math.PI * d.t / HOP_TICKS) * HOP_H : 0;
     a.x = clampX(v.x + v.w / 2 - a.w / 2 - a.facing * v.w * 0.15);
     a.y = v.y + v.h * 0.2 - hop;
-    a.pose = { anim: "ultFall", frame: Math.floor(d.t / DRUM_TICKS) % 4, rot: 0 };
+    a.pose = d.t < THROW_TICKS
+      ? { anim: "samStickThrow", frame: Math.min(2, Math.floor(d.t / 4)), rot: 0 }
+      : { anim: "ultFall", frame: Math.floor(d.t / DRUM_TICKS) % 4, rot: 0 };
     // each drum hit flashes the foe, with no damage
     if (d.t % DRUM_HIT_EVERY === 0) {
       v.flashTimer = 4;
