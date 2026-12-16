@@ -1,0 +1,32 @@
+// The Stadium: Don Yeti's level, the secret last fight of the arcade ladder. A sold-out arena with the stage and its pyro behind a
+// flat concrete floor. The pyro jets (stadiumHazards.js) fire from the floor and burn anyone in the column.
+import { STAGE_H, STAGE_W } from "../types";
+import stadiumBg from "../../assets/stages/stadium-bg.webp";
+
+const FLOOR_TOP = STAGE_H - 80;
+
+const bgImg = typeof Image !== "undefined" ? new Image() : null;
+if (bgImg) {
+  bgImg.src = stadiumBg;
+}
+
+function draw(ctx) {
+  if (bgImg && bgImg.complete && bgImg.naturalWidth) {
+    ctx.drawImage(bgImg, 0, 0, STAGE_W, STAGE_H);
+  }
+}
+
+export const STADIUM_STAGE = {
+  id: "stadium",
+  name: "THE STADIUM",
+  worldW: STAGE_W,
+  // fighters start between the pyro jets' columns (stadiumHazards.js)
+  spawn: [330, 690],
+  platforms: [{ x: 0, y: FLOOR_TOP, w: STAGE_W, h: 80, passThrough: false }],
+  platformIndex: { floor: 0 },
+  draw,
+  // "Power" (music.js, stadium)
+  music: "stadium",
+  // hidden from the stage picker until Don Yeti has been beaten in arcade (index.js)
+  secret: true,
+};

@@ -1,5 +1,9 @@
 import { useEffect, useRef, useState } from "react";
-import { STAGES } from "../../game/stages";
+import { STAGES as ALL_STAGES } from "../../game/stages";
+import { isBossBeaten } from "../../game/bosses";
+
+// the Stadium (Don Yeti's level) stays off the list until he has been beaten in arcade
+const STAGES = ALL_STAGES.filter((s) => !s.secret || isBossBeaten("Don Yeti"));
 
 const DISPLAY = "Bangers, Impact, sans-serif";
 const PINK = "hsl(330,95%,62%)";

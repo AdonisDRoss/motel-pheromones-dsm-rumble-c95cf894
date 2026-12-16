@@ -3,7 +3,7 @@ import { playMusic } from "../../game/audio/music";
 import { getHost, hasStreamGuest, hostScene, hostStreamCanvas, stopHost } from "../../game/net";
 import { CharacterSelect } from "./CharacterSelect";
 import { ArcadeMap } from "./ArcadeMap";
-import { ARCADE_CONTINUES, BOSS_OPPONENT, buildLadder } from "../../game/arcade";
+import { ARCADE_CONTINUES, BOSS_OPPONENT, SECRET_OPPONENT, buildLadder } from "../../game/arcade";
 import { markBossBeaten } from "../../game/bosses";
 import { ContinueScreen } from "./ContinueScreen";
 import { ControlsScreen } from "./ControlsScreen";
@@ -202,6 +202,9 @@ export function SceneController() {
         }} onMatchEnd={(side) => {
           if (side === "P1" && arcadeLadder[arcade.index].opponent === BOSS_OPPONENT) {
             markBossBeaten(BOSS_OPPONENT);
+          }
+          if (side === "P1" && arcadeLadder[arcade.index].secret) {
+            markBossBeaten(SECRET_OPPONENT); // the Stadium joins the stage picker
           }
           setArcade((a) => {
             if (side === "P1") {

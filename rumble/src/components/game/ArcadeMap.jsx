@@ -20,10 +20,12 @@ import trainIcon from "../../assets/venues/train.webp";
 import bridgeIcon from "../../assets/venues/bridge.webp";
 import riverboatIcon from "../../assets/venues/riverboat.webp";
 import boggsIcon from "../../assets/venues/boggs.webp";
+import stadiumIcon from "../../assets/venues/stadium.webp";
 
 // venue icons, by venue id. Every venue has one now; a venue without one would keep its dot.
 const VENUE_ICONS = {
   boggs: boggsIcon,
+  stadium: stadiumIcon,
   skywalk: skywalkIcon,
   cum: cumIcon,
   basement: houseIcon,
@@ -88,6 +90,10 @@ function FaceSquare({ id, pt, dx, color, travel }) {
 
 export function ArcadeMap({ player, ladder, index, status, onFight, onQuit }) {
   const current = ladder[index];
+  // the secret 12th fight (Don Yeti at the Stadium) is hidden, pin and fight count, until Halvorsen has been beaten
+  const secretIdx = ladder.findIndex((f) => f.secret);
+  const secretShown = secretIdx >= 0 && index >= secretIdx;
+  const fightTotal = secretIdx >= 0 && !secretShown ? ladder.length - 1 : ladder.length;
   const venueNow = current?.venue ?? VENUES[0];
   const cleared = status === "clear";
   const fromVenue = status === "win" && index > 0 ? ladder[index - 1].venue : status === "lose" ? venueNow : null;
@@ -125,7 +131,7 @@ export function ArcadeMap({ player, ladder, index, status, onFight, onQuit }) {
   }, [ready, onFight, onQuit]);
 
   const banner = {
-    win: `VICTORY. Next stop: ${venueNow.name}`,
+    win: current?.secret ? `A NEW CHALLENGER APPROACHES. Next stop: ${venueNow.name}` : `VICTORY. Next stop: ${venueNow.name}`,
     lose: "GAME OVER. Try the same fight again",
     clear: `ARCADE CLEAR. ${player} beat the ladder`,
   }[status];
@@ -135,7 +141,7 @@ export function ArcadeMap({ player, ladder, index, status, onFight, onQuit }) {
     <div className="arcade-map w-full mx-auto flex flex-col gap-3 p-3 text-paper" style={{ maxWidth: 820 }}>
       <div className="arcade-map-head flex items-center justify-between">
         <h2 className="font-display text-3xl text-hot-pink">DES MOINES TOUR</h2>
-        <span className="font-display text-sm text-electric-yellow">FIGHT {Math.min(index + 1, ladder.length)} / {ladder.length}</span>
+        <span className="font-display text-sm text-electric-yellow">FIGHT {Math.min(index + 1, fightTotal)} / {fightTotal}</span>
       </div>
 
       {banner && <div className="arcade-map-banner font-display text-lg text-center bg-ink/80 border-2 border-hot-pink neon-edge py-1">{banner}</div>}
@@ -148,7 +154,7 @@ export function ArcadeMap({ player, ladder, index, status, onFight, onQuit }) {
           <div className="absolute -translate-x-1/2 -translate-y-1/2 font-display text-[10px] text-paper px-1" style={{ left: `${START.x}%`, top: `${START.y}%`, background: "rgba(8,8,8,0.7)" }}>START</div>
         )}
 
-        {MAP_VENUES.map((v) => {
+        {MAP_VENUES.filter((v) => v.id !== "stadium" || secretShown).map((v) => {
           const here = v.id === venueNow.id;
           const icon = VENUE_ICONS[v.id];
           return (

@@ -21,6 +21,7 @@ const SCENE_LIST = [
   { id: "J.E.D.", label: "J.E.D.", room: "Sold out show" },
   { id: "Johnny", label: "Johnny", room: "LMNOP, leaving" },
   { id: "Amber", label: "Amber", room: "LMNOP, the toast" },
+  { id: "Don Yeti", label: "Don Yeti", room: "The field at sunset" },
 ];
 // the list is two columns: the scenes fill them left then right, and BACK spans the bottom
 

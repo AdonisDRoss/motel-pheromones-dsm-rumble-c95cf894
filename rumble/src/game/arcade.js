@@ -42,13 +42,17 @@ export const MAP_ONLY_VENUES = [
 // the final fight: Halvorsen, on the Rider Way bridge. Beating him is what ends the run (the victory scene plays after it)
 // and what unlocks him in the roster.
 export const BOSS_OPPONENT = "Halvorsen";
+// the secret 12th fight: after Halvorsen is beaten, Don Yeti steps up at the Stadium (the pin sits at the arena on the map). The map hides
+// it, and the fight count, until then. Don Yeti has no path of his own to it: he is not in anyone's ladder until this fight.
+export const SECRET_OPPONENT = "Don Yeti";
+export const SECRET_VENUE = { id: "stadium", name: "The Stadium", stage: "stadium", x: 76, y: 13 };
 export const BOSS_VENUE = { id: "bridge", name: "Rider Way Bridge", stage: "bridge", x: 67, y: 70 };
 
 // regular fights before the boss
 export const ARCADE_FIGHTS = 10;
 
 // the playable roster: no locked fighters, no bosses (bosses only come at the end, below)
-const LADDER_POOL = BUILTIN_FIGHTERS.filter((id) => !LOCKED_FIGHTERS.has(id) && !BOSS_FIGHTERS.includes(id));
+const LADDER_POOL = BUILTIN_FIGHTERS.filter((id) => !LOCKED_FIGHTERS.has(id) && !BOSS_FIGHTERS.includes(id) && id !== SECRET_OPPONENT);
 
 // small seeded random number source (mulberry32), so the same name always gives the same numbers
 function seededRandom(seed) {
@@ -84,8 +88,11 @@ export function buildLadder(player) {
   if (player !== BOSS_OPPONENT) {
     fights.push({ opponent: BOSS_OPPONENT, venue: BOSS_VENUE, boss: true });
   }
+  if (player !== SECRET_OPPONENT) {
+    fights.push({ opponent: SECRET_OPPONENT, venue: SECRET_VENUE, boss: true, secret: true });
+  }
   return fights;
 }
 
 // every venue the map draws, the bridge included
-export const MAP_VENUES = [...VENUES, ...MAP_ONLY_VENUES, BOSS_VENUE];
+export const MAP_VENUES = [...VENUES, ...MAP_ONLY_VENUES, BOSS_VENUE, SECRET_VENUE];

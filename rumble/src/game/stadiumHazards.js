@@ -1,22 +1,24 @@
-// The Gym Ring's stage hazards: two pyro jets in the ring floor, like the ones at an arena show.
-// Each jet flickers on the mat (warn), then blasts a column of fire (blast). The jets take turns, so one
-// is always safe to stand next to. Anyone on the ring in the column is burned and launched; the gym floor is safe.
+// The Stadium's hazards: three pyro jets in the arena floor, like the ones at a rock show.
+// Each jet sputters and glows on the floor (warn), then blasts a column of fire (blast). They fire one at a time, in a
+// shuffled order, so there is always somewhere safe to stand. Anyone in the column is burned and launched.
 import { applyHit, rectsOverlap } from "./fighter";
 import { burstAt } from "./fx/particles";
 import { addTrauma } from "./fx/shake";
 import { pace } from "./hazardPace";
 import { markGround } from "./hazardZones";
-import { RING_TOP } from "./stages/Stage_05_Arena";
+import { STAGE_H } from "./types";
 
-const JET_XS = [345, 715];
-const COL_W = 46;
-const COL_H = 150;
+const RING_TOP = STAGE_H - 80; // the feet line on the arena floor
+
+const JET_XS = [210, 512, 814];
+const COL_W = 52;
+const COL_H = 170;
 const WARN = 50;
 const BLAST = 44;
 const rnd = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
 
-export function makeArenaHazards() {
-  return JET_XS.map((x, i) => ({ kind: "pyro", g: { x }, phase: "idle", t: 0, wait: pace(i === 0 ? 420 : 700), hit: [] }));
+export function makeStadiumHazards() {
+  return JET_XS.map((x, i) => ({ kind: "pyro", g: { x }, phase: "idle", t: 0, wait: pace(420 + i * 260), hit: [] }));
 }
 
 function tickJet(hz, fighters, out) {
@@ -54,12 +56,12 @@ function tickJet(hz, fighters, out) {
     if (hz.t > BLAST) {
       hz.phase = "idle";
       hz.t = 0;
-      hz.wait = pace(rnd(660, 900)); // the other jet fires in between
+      hz.wait = pace(rnd(780, 1000)); // the other two fire in between
     }
   }
 }
 
-export function tickArenaHazards(list, fighters) {
+export function tickStadiumHazards(list, fighters) {
   const out = [];
   for (const hz of list) {
     if (hz.kind === "pyro") {
@@ -93,7 +95,7 @@ function flame(ctx, x, base, w, h, t) {
   ctx.fill();
 }
 
-export function drawArenaHazards(ctx, list) {
+export function drawStadiumHazards(ctx, list) {
   for (const hz of list) {
     const x = hz.g.x;
     const y = RING_TOP;
