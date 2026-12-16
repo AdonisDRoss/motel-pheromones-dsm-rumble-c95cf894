@@ -25,6 +25,8 @@ export const STADIUM_STAGE = {
   platforms: [{ x: 0, y: FLOOR_TOP, w: STAGE_W, h: 80, passThrough: false }],
   platformIndex: { floor: 0 },
   draw,
+  // the stadium dressing is big next to the fighters, so they are drawn larger here (the same way Rooftop and Riverboat do it)
+  spriteScale: 1.2,
   // "Power" (music.js, stadium)
   music: "stadium",
   // TEST: unlocked in the stage picker for testing. Set to true before release so it stays hidden until Don Yeti is beaten in arcade.
