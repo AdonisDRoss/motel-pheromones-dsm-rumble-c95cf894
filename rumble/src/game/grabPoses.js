@@ -111,6 +111,15 @@ export const SLAM_SEQ = {
     ],
   },
   // J.E.D., back suplex (Y): lifted from the waist, arched over his head, dropped behind him (the jedSupplex sheet)
+  // Don Yeti: hurricanrana. He springs onto their shoulders, flips them over and drives them down in front
+  "Don Yeti:slamHurricanrana": {
+    impact: 4, land: 52, keys: [
+      { rot: 0, x: 34, y: -58 },
+      { rot: -70, x: 26, y: -90 },
+      { rot: -150, x: 34, y: -84 },
+      { rot: -180, x: 44, y: -52 },
+    ],
+  },
   "J.E.D.:jedSupplex": {
     impact: 4, land: -38, keys: [
       { rot: 0, x: 14, y: -40 },

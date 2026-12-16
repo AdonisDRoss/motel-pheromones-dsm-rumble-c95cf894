@@ -74,6 +74,12 @@ export const INTRO_LINES = {
     "I'm just happy to be here, you know? Let's go!",
   ],
   // computer programmer and guitarist: nerdy, computer-smart, talks like a 1950s rock 'n' roll kid
+  // cocky Led Zeppelin fanatic: a poet and a lover, extremely talented and he knows it
+  "Don Yeti": [
+    "Roses are red, my guitar is tuned. You're about to be a verse in a song.",
+    "I've been playing since before you could spell \"riff\". Try to keep up, darling.",
+    "Ramble on, friend. This one's going to be a classic.",
+  ],
   "Buddy Harley": [
     "Hello, world! Gee, it's swell to finally meet you, daddy-o.",
     "I coded every move I've got. Ones and zeros, cat. It's the bee's knees.",

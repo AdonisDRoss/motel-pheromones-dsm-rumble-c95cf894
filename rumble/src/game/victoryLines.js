@@ -91,6 +91,12 @@ export const VICTORY_LINES = {
     "I'm gonna go find my cardigan. Teen spirit can wait.",
   ],
   // computer programmer and guitarist: nerdy, computer-smart, talks like a 1950s rock 'n' roll kid
+  "Don Yeti": [
+    "That one goes in the notebook, sweetheart. Chapter one: you, on the floor.",
+    "Thank you, thank you. Please, hold your applause and your roses.",
+    "Zeppelin never lost a round either. Good game, friend.",
+    "Talented, cocky and right. You can't say I didn't warn you.",
+  ],
   "Buddy Harley": [
     "Gee whiz, you hit a bug and crashed right on schedule, daddy-o.",
     "Hello, world, and goodbye, you. Dig it, that was a clean round.",
