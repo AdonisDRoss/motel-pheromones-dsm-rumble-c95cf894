@@ -71,10 +71,10 @@ Don Yeti, "The Cold-Shoulder Crooner". Faction: Week Old Bread. Class: light (fa
 
 ## Specials (to decide)
 
-Proposed set, to confirm. Two projectiles (3 second cooldown each, as the others), one melee heavy, one back special, a rush and a spin.
+Proposed set, to confirm. One projectile (3 second cooldown, as the others), Donny's Spin Kick, one melee heavy, one back special, a rush and a spin.
 
 - **Strum Wave** (`donStrum`, ↓→ + A, projectile): a wide strum, a ring of sound rolls out. Caster pose only, no painted effect: the wave is its own projectile art.
-- **Pick Flick** (`donPickFlick`, ↓→ + X, projectile): a flick of a pick from the thumb. Caster pose only; the pick is its own projectile art.
+- **Spin Kick** (`spinKick`, ↓→ + X, 8 frames, dur 5, no loop): exactly Donny's spin kick (and Buddy's), same frame data and spin mechanics (moves.js: `makeMove("spinKick", 5, 24, 14, 14, 7, 54, 54, 6, 0.5)`, vx 6.4, vy -8.4, `spin: true`). Jumping spin kick, guitar swung out on its strap. Frame 1 crouch and take-off. Frames 2 and 3 rising, the body starting to turn. Frame 4 the mid-spin frame, drawn square to the camera with the guitar swung out (the game squeezes this frame to make the turn; set `spinFrames` once the art is in). Frames 5 and 6 airborne, the kick leading, a cream arc trailing the boot. Frames 7 and 8 landing on both feet. Feet on one baseline on the ground frames.
 - **Neck Thrust** (`special1`, ↓→ + B): a lunging two-handed thrust with the headstock.
 - **Capo Slide** (`special2`, ↓← + A): a low sliding step with the guitar held up behind him.
 - **Fretboard Rush** (`donRush`, →→ + A, 4 frames, dur 3): a lunge in and a strike with the guitar body.

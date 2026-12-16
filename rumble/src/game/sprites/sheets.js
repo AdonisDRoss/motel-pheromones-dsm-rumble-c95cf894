@@ -682,6 +682,8 @@ import trentRhythmBreakerImg from "../../assets/sprites/trent/rhythmBreaker.webp
 import trentBassDominanceImg from "../../assets/sprites/trent/bassDominance.webp";
 import trentLightAttack3Img from "../../assets/sprites/trent/lightAttack3.webp";
 import trentBassRushImg from "../../assets/sprites/trent/trentBassRush.webp";
+import donYetiIdleImg from "../../assets/sprites/don-yeti/idle.webp";
+import donYetiVictoryImg from "../../assets/sprites/don-yeti/victory.webp";
 import trentBassSpinImg from "../../assets/sprites/trent/trentBassSpin.webp";
 import trentVictoryImg from "../../assets/sprites/trent/victory.webp";
 import philIdleImg from "../../assets/sprites/phil/idle.webp";
@@ -1456,6 +1458,12 @@ let spritesInstalled = false;
 
 // Trent (locked on the select screen until his sheets are in). Cut by tools/sprites/trent/cut.py from the green-screen rows:
 // each standing figure is 222 px tall in a 232 px cell, feet on the same line.
+// Don Yeti (locked on the select screen until his sheets are in). Cut by tools/sprites/don-yeti/cut.py: the standing figure is 222 px in a 232 px cell.
+const DON_YETI_SHEETS = {
+  idle: { url: donYetiIdleImg, frames: 4, dur: 10, loop: true, w: 152, h: 232 },
+  victory: { url: donYetiVictoryImg, frames: 4, dur: 8, loop: false, w: 151, h: 232 },
+};
+
 const TRENT_SHEETS = {
   idle: { url: trentIdleImg, frames: 4, dur: 10, loop: true, w: 152, h: 232 },
   walk: { url: trentWalkImg, frames: 6, dur: 6, loop: true, w: 142, h: 232 },
@@ -1583,6 +1591,7 @@ function installSprites() {
     FIGHTER_ANIMS.Phil = PHIL_SHEETS;
     FIGHTER_ANIMS["J.E.D."] = JED_SHEETS;
     FIGHTER_ANIMS.Trent = TRENT_SHEETS;
+    FIGHTER_ANIMS["Don Yeti"] = DON_YETI_SHEETS;
     FIGHTER_ANIMS.Sam = SAM_SHEETS;
     FIGHTER_ANIMS.Zach = SPRITE_SHEETS.Zach;
     FIGHTER_ANIMS.Halvorsen = HALVORSEN_SHEETS;
