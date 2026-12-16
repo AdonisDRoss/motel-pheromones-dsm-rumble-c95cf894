@@ -117,8 +117,8 @@ Still unwired for Buddy:
 - Slow Retreat fighters unlock one at a time as they are beaten in arcade (not all at once). Members (user-confirmed): J.E.D., Trent, Phil, Sam.
   Each Game Plus run gets its own lineup drawn from the roster (repeats allowed, like buildLadder but a different seed).
   Every fight is on the opponent's own level (their venue/stage).
-- Second final boss (after the Slow Retreat): the player's own character, darkened (shadow/silhouette palette). Name of the reference
-  ("noon sabot") is unclear: CHECK WITH USER.
+- Second final boss (after the Slow Retreat): the player's own character as a shadow, in the style of Noob Saibot (Mortal Kombat):
+  darkened, silhouetted copy of the player's fighter.
 - Van: the "White Van" card (art supplied by the user, green background, needs keying) is the intro that starts Game Plus.
   Placeholder scene only for now (no real van animation yet).
 - Second clear: effect not yet decided (ending, title, or flag).
