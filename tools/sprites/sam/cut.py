@@ -55,6 +55,9 @@ SRC = {
     # Drum Solo (PROMPTS.md, Ultimate): the drum fall in the air and the stick spin after the landing
     "ultFall": ("/mnt/user-data/uploads/8d529b0b-image.jpg", 4),
     "ultSpin": ("/mnt/user-data/uploads/5cb5c699-image.png", 6),
+    # Sam's throw poses for Cymbal Toss and Stick Throw (PROMPTS.md, Throws)
+    "samCymbalThrow": ("/mnt/user-data/uploads/dc4f52eb-image.png", 3),
+    "samStickThrow": ("/mnt/user-data/uploads/d7802b86-image.png", 3),
     # batch 5: the rows still uploaded and unwired
     "jumpKick": ("/mnt/user-data/uploads/1a22f526-image.png", 3),
     "grab": ("/mnt/user-data/uploads/9168fbd3-image.png", 4),

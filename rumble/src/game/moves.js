@@ -354,9 +354,9 @@ const TRENT_SPECIALS = {
 const SAM_SPECIALS = {
   heavy: makeMove("special1", 9, 5, 22, 14, 9, 60, 80, -6, 0.8),
   // Cymbal Toss (↓→ + A): a spinning cymbal across the floor
-  light: { ...makeMove("lightAttack2", 8, 1, 22, 0, 0, 0, 0, 0, 0), proj: { anim: "samCymbal", speed: 7, dmg: 9, kb: 4.5, life: 90, w: 88, h: 64, yOff: 14 } },
+  light: { ...makeMove("samCymbalThrow", 8, 1, 22, 0, 0, 0, 0, 0, 0), proj: { anim: "samCymbal", speed: 7, dmg: 9, kb: 4.5, life: 90, w: 88, h: 64, yOff: 14 } },
   // Stick Throw (↓→ + X): a drumstick spinning end over end
-  kick: { ...makeMove("lightAttack3", 9, 1, 22, 0, 0, 0, 0, 0, 0), proj: { anim: "samStick", speed: 9, dmg: 8, kb: 4, life: 70, w: 64, h: 64, yOff: 14 } },
+  kick: { ...makeMove("samStickThrow", 9, 1, 22, 0, 0, 0, 0, 0, 0), proj: { anim: "samStick", speed: 9, dmg: 8, kb: 4, life: 70, w: 64, h: 64, yOff: 14 } },
 };
 
 export const SPECIALS = { Trent: TRENT_SPECIALS, Sam: SAM_SPECIALS, "J.E.D.": JED_SPECIALS, Phil: PHIL_SPECIALS,Dummy: DUMMY_SPECIALS, Halvorsen: HALVORSEN_SPECIALS, "Buddy Harley": BUDDY_SPECIALS, Zach: { light: { ...makeMove("special", 6, 1, 20, 0, 0, 0, 0, 0, 0), proj: { anim: "flame", speed: 7, dmg: 8, kb: 4, life: 70, w: 52, h: 44, yOff: 14 } }, kick: { ...makeMove("hairWhip", 9, 8, 20, 9, 5, 130, 52, 20, 0.2) }, heavy: { ...makeMove("stageDive", 6, 20, 22, 14, 7.5, 60, 50, 20, 0.5), vx: 7.2, vy: -7.5 } }, Bird: { light: { ...makeMove("micWhip", 9, 6, 18, 10, 5.5, 130, 40, 14, 0.3) }, heavy: { ...makeMove("cordSnag", 10, 6, 20, 6, -7, 155, 40, 16, 0) }, kick: { ...makeMove("stageDive", 6, 20, 22, 14, 7.5, 60, 50, 20, 0.5), vx: 7.2, vy: -7.5 } }, "Stan Lee": { light: { ...makeMove("blastBeat", 5, 14, 14, 13, 3.5, 62, 44, 16, 0.1) }, // Rolling Ruin: Stan crouches, tucks into a ball and bounces around the screen (projectile.ball, see projectiles.js).
