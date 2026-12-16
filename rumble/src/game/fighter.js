@@ -599,6 +599,14 @@ export function updateFighter(f, input) {
   if ((f.digitalCool ?? 0) > 0) {
     f.digitalCool--;
   }
+  // each projectile special's own cooldown (PROJ_COOLDOWN): one timer per projectile, counted down every frame
+  if (f.projCool) {
+    for (const k of Object.keys(f.projCool)) {
+      if (f.projCool[k] > 0) {
+        f.projCool[k]--;
+      }
+    }
+  }
   if (f.tagRush > 0) {
     f.tagRush--;
   }
@@ -818,10 +826,15 @@ export function updateFighter(f, input) {
             m = BACK_SPECIALS[f.id][btn];
             f.dirHist = [];
             rank = 4;
-          } else if (special && pos !== "air" && (special.motion === "rhythm" ? hasRhythm(f) : hasQcf(f))) {
+          } else if (special && pos !== "air" && !(special.proj && (f.projCool?.[special.proj.anim] ?? 0) > 0) && (special.motion === "rhythm" ? hasRhythm(f) : hasQcf(f))) {
+            // (a projectile special on its cooldown falls through to the ordinary move, as the back specials do)
             m = special;
             f.dirHist = [];
             rank = 4;
+            if (m.proj) {
+              f.projCool ??= {};
+              f.projCool[m.proj.anim] = PROJ_COOLDOWN;
+            }
           } else if (FORWARD_SPECIALS[f.id]?.[btn] && pos === "stand" && hasDoubleForward(f)) {
             // → → + K: Feedback (J.E.D., moves.js JED_FORWARD_SPECIALS)
             m = FORWARD_SPECIALS[f.id][btn];
@@ -1044,6 +1057,9 @@ const DIGITAL_COOLDOWN = 600;
 // Binary Time's cooldown on the attacker (same length as Format C's): it starts on every use, and after a hit it runs
 // until 10 seconds after the opponent's slow wears off
 const SLOW_COOLDOWN = 600;
+// a projectile special (moves.js, the move has proj) can't be thrown again for 3 seconds at 60 fps. The timer is kept per projectile
+// (f.projCool, keyed by proj.anim), so throwing a different projectile starts its own timer and doesn't wait on the first one
+const PROJ_COOLDOWN = 180;
 // the share of frames a slowed fighter acts on: 0.5 looked choppy (every other frame), so 0.7 is the smoother try
 const SLOW_RATE = 0.7;
 const FALL_DAMAGE = 10;
