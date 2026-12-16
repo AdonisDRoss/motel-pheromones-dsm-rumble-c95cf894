@@ -52,6 +52,9 @@ SRC = {
     "special1": ("/mnt/user-data/uploads/cd7c4ab0-image.png", 3),
     "special2": ("/mnt/user-data/uploads/9f418d5d-image.png", 3),
     "ultimate": ("/mnt/user-data/uploads/d04107d5-image.png", 4),
+    # Drum Solo (PROMPTS.md, Ultimate): the drum fall in the air and the stick spin after the landing
+    "ultFall": ("/mnt/user-data/uploads/8d529b0b-image.jpg", 4),
+    "ultSpin": ("/mnt/user-data/uploads/5cb5c699-image.png", 6),
     # batch 5: the rows still uploaded and unwired
     "jumpKick": ("/mnt/user-data/uploads/1a22f526-image.png", 3),
     "grab": ("/mnt/user-data/uploads/9168fbd3-image.png", 4),

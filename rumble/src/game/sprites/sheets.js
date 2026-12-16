@@ -640,6 +640,8 @@ import samLightAttack3Img from "../../assets/sprites/sam/lightAttack3.webp";
 import samSpecial1Img from "../../assets/sprites/sam/special1.webp";
 import samSpecial2Img from "../../assets/sprites/sam/special2.webp";
 import samUltimateImg from "../../assets/sprites/sam/ultimate.webp";
+import samUltFallImg from "../../assets/sprites/sam/ultFall.webp";
+import samUltSpinImg from "../../assets/sprites/sam/ultSpin.webp";
 import trentDashImg from "../../assets/sprites/trent/dash.webp";
 import trentBackDashImg from "../../assets/sprites/trent/backDash.webp";
 import trentHitHeavyImg from "../../assets/sprites/trent/hitHeavy.webp";
@@ -1541,6 +1543,9 @@ const SAM_SHEETS = {
   lightAttack2: { url: samLightAttack2Img, frames: 3, dur: 5, loop: false, w: 177, h: 232 },
   lightAttack3: { url: samLightAttack3Img, frames: 4, dur: 4, loop: false, w: 147, h: 232 },
   special1: { url: samSpecial1Img, frames: 3, dur: 4, loop: false, w: 176, h: 232, scale: 1.04 },
+  // Drum Solo's fall and stick spin (drumFall.js drives these frames by hand, so dur only matters if they play on their own)
+  ultFall: { url: samUltFallImg, frames: 4, dur: 4, loop: true, w: 130, h: 232 },
+  ultSpin: { url: samUltSpinImg, frames: 6, dur: 6, loop: false, w: 148, h: 232 },
   special2: { url: samSpecial2Img, frames: 3, dur: 4, loop: false, w: 172, h: 232 },
   ultimate: { url: samUltimateImg, frames: 4, dur: 5, loop: false, w: 141, h: 232 },
 };
