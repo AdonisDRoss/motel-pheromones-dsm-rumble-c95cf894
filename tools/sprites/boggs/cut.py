@@ -129,7 +129,8 @@ def zoom_room(room, x0):
 # off the right edge. Points are in the final background's coordinates (1024 px wide), and cords are drawn in the painting's coordinates
 # before the band is pasted, so the band covers the cord where they cross.
 CORD_RGB = (58, 76, 38)
-CORD_START = [(538, 402), (535, 420), (531, 437), (529, 470), (536, 492)]
+# from the singer's mic hand, down past the drum kit, over the stage front, then on the floor
+CORD_START = [(530, 358), (536, 380), (539, 400), (536, 420), (531, 437), (529, 470), (536, 492)]
 
 
 def cord_points():
@@ -147,7 +148,7 @@ def draw_singer_cord(room, x0):
     left = round(512 - (x0 + 512) * K)
     top = round(FLOOR_Y * (1 - K))
     pts = [((x - left) / K, (y - top) / K) for x, y in cord_points()]
-    ImageDraw.Draw(room).line(pts, fill=CORD_RGB + (255,), width=3, joint="curve")
+    ImageDraw.Draw(room).line(pts, fill=CORD_RGB + (255,), width=4, joint="curve")
 
 
 def build_bg():
@@ -163,8 +164,10 @@ def build_bg():
     bg = bg.resize((round(bg.width * scale), 576), Image.LANCZOS)
     x0 = round(910 * scale) - 512
     room = bg.convert("RGBA")
-    draw_singer_cord(room, x0)
     for name, cx, feet in BAND_LAYOUT:
+        if name == "guitar":
+            # the singer's mic cord goes after the drummer and the kit (in front of them) and before the singer (behind him)
+            draw_singer_cord(room, x0)
         s = sp[name]
         room.paste(s, (cx + x0 - s.width // 2, feet - s.height), s)
     return zoom_room(room.convert("RGB"), x0)
