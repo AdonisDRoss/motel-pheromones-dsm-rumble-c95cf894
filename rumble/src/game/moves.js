@@ -121,8 +121,15 @@ DON_MOVES.air.light = { ...DON_MOVES.air.light, anim: "jumpLight" };
 // fixed juggle (juggleFixed, like Buddy's kick and Hew's punch): the foe stays open for the punches, so they land, and
 // presses add no more. juggleStep is the punch it plays.
 const PHIL_JUGGLE_PUNCH = { ...makeMove("lightAttack", 3, 4, 6, 5, 3, 52, 40, 12, 0.3), launch: 7, juggle: true };
-const PHIL_UPPERCUT = { ...makeMove("uppercut", 4, 4, 8, 9, 6.5, 50, 70, -6, 1.1), launch: 10, juggleStart: true, juggleAuto: 2, juggleFixed: true, juggleStep: PHIL_JUGGLE_PUNCH };
+const PHIL_UPPERCUT = { ...makeMove("uppercut", 4, 4, 8, 9, 6.5, 50, 70, -6, 1.1), launch: 10, juggleStart: true, juggleAuto: 2, juggleFixed: true, juggleStep: PHIL_JUGGLE_PUNCH, treeLetter: "P" }; // treeLetter: the jab's automatic follow-up joins the press string (PP), see PHIL_COMBO_TREE
 const PHIL_JAB = { ...makeMove("lightAttack", 4, 4, 4, 5, 2.5, 46, 34, 18, 0.3), chain: [PHIL_UPPERCUT] };
+// Phil's combo chain (PROMPTS.md Round 12): the back kicks and the three heavy enders, played through PHIL_COMBO_TREE
+const PHIL_KICK = makeMove("kick", 6, 4, 13, 9, 5.4, 56, 28, 30, 0.15); // back kick, ground
+const PHIL_KICK2 = makeMove("philKick2", 6, 4, 12, 7, 5.6, 58, 28, 30, 0.2); // combo K, K: the second back kick
+const PHIL_KICK3 = makeMove("philKick3", 8, 4, 16, 9, 7, 60, 28, 30, 0.3); // combo K, K, K: the spinning back kick
+const PHIL_SHOULDER = makeMove("philShoulder", 9, 4, 18, 11, 9, 62, 40, 16, 0.4); // combo P, K, H: the shoulder charge
+const PHIL_HEADBUTT = makeMove("philHeadbutt", 8, 4, 16, 10, 8, 56, 52, 20, 0.2); // combo P, P, H: the headbutt
+const PHIL_HEEL_STOMP = makeMove("philHeelStomp", 10, 4, 20, 13, 9, 60, 30, 10, 0.5); // combo K, K, H: the heel stomp
 // Round 9: Phil's dash kick. Forward + X on the ground dashes and sweeps low on the sweep sheet (fighter.js dispatch).
 // Startup 12 so the leg reaches out (frame 2 of the sheet) on the first active frame; the hitbox is low, at the legs.
 export const PHIL_DASH_KICK = makeMove("sweep", 12, 4, 8, 8, 5, 62, 18, 52, 0.1);
@@ -135,7 +142,7 @@ export const PHIL_COINS = { dmg: 3, kb: 2, coins: { n: 5, gap: 5, w: 14, speed: 
 const PHIL_MOVES = {
   // balance pass: Phil's heavy was the lightest heavy in the roster (10) and the fastest (15 frames). Now 15 damage over 29 frames,
   // and his kick is 9 over 23 frames, so his damage per frame sits near the mid class (the light jab is left alone, it chains into the uppercut)
-  stand: { light: PHIL_JAB, heavy: makeMove("heavyAttack", 6, 4, 19, 15, 6, 60, 52, 12, 0.6), kick: makeMove("kick", 6, 4, 13, 9, 5.4, 56, 28, 30, 0.15), grab: GRAB },
+  stand: { light: { ...PHIL_JAB, comboTree: true }, heavy: { ...makeMove("heavyAttack", 6, 4, 19, 15, 6, 60, 52, 12, 0.6), comboTree: true }, kick: { ...PHIL_KICK, comboTree: true }, grab: GRAB },
   // Crouch + X: a low sweep on the sweep sheet (the same art as the dash kick).
   // Crouch + B: the Phildo Crusher. He headstomps up out of the crouch and spins across at them like a missile (vx, vy at the start).
   crouch: { light: makeMove("crouchLight", 4, 3, 5, 5, 3, 44, 26, 44, 0.3), heavy: { ...makeMove("phildoCrusher", 8, 10, 6, 13, 8, 70, 60, -10, 0.9), vx: 7.5, vy: -10.5 }, kick: makeMove("sweep", 7, 4, 12, 8, 4.5, 52, 18, 50, 0.1), grab: GRAB },
@@ -174,7 +181,17 @@ const JED_COMBO_TREE = {
   KKP: chainStep(JED_UPPERCUT, { knockdown: true }),
   KKH: chainStep(JED_LOW_SLAM, { knockdown: true }),
 };
-export const COMBO_TREES = { "J.E.D.": JED_COMBO_TREE };
+const PHIL_COMBO_TREE = {
+  P: chainStep(PHIL_JAB), // jab; the uppercut follows on its own (PP)
+  PK: chainStep(PHIL_KICK), // jab, then kick (the follow-up uppercut is dropped)
+  PKH: chainStep(PHIL_SHOULDER, { knockdown: true }), // jab, kick, heavy
+  PPH: chainStep(PHIL_HEADBUTT, { knockdown: true }), // jab, uppercut, heavy
+  K: chainStep(PHIL_KICK),
+  KK: chainStep(PHIL_KICK2),
+  KKK: chainStep(PHIL_KICK3, { knockdown: true }),
+  KKH: chainStep(PHIL_HEEL_STOMP, { knockdown: true }), // kick, kick, heavy
+};
+export const COMBO_TREES = { "J.E.D.": JED_COMBO_TREE, Phil: PHIL_COMBO_TREE };
 const JED_MOVES = {
   // comboTree: a stand light, kick or heavy that fighter.js runs through COMBO_TREES (the tree wins over pressChain)
   stand: { light: { ...JED_LEFT_HOOK, comboTree: true }, heavy: { ...makeMove("heavyAttack", 8, 4, 20, 15, 7, 62, 52, 10, 0.55), comboTree: true }, kick: { ...JED_STANDING_KICK, comboTree: true }, grab: GRAB },
@@ -549,7 +566,7 @@ export const SAM_ULTIMATE = { ...ULTIMATE, drumFall: true };
 
 export const ULTIMATE_BY_FIGHTER = { "Don Yeti": DON_ULTIMATE, Sam: SAM_ULTIMATE, Trent: TRENT_ULTIMATE, "J.E.D.": JED_ULTIMATE, Zach: ZACH_ULTIMATE,Bird: BIRD_ULTIMATE, Dummy: DUMMY_ULTIMATE,"Stan Lee": STAN_ULTIMATE,Donny: DONNY_ULTIMATE, Johnny: JOHNNY_ULTIMATE, Greg: GREG_ULTIMATE, Amber: AMBER_ULTIMATE, Jackson: JACKSON_ULTIMATE, Hew: HEW_ULTIMATE, "Buddy Harley": BUDDY_ULTIMATE };
 
-const PHIL_COMBOS = ["A  —  Jab, then the Uppercut (it always follows)", "B  —  Medium Swing", "X  —  Back Kick (leg up, low)", "Crouch + A / B  —  Low Guitar Swing / Phildo Crusher (headstomp, then a spinning missile across at them)","↓→A  —  Bonfire (throws a burning log)", "↓→B  —  Phildozer (charges and bulldozes through)", "↓→X / ↓←X  —  Guitar Strike / Unemployed (coin punch)","Up + A / B / X (jumping)  —  Rising Uppercut, Jump Swing, Jump Kick", "Carry, then B / X  —  Driver Slam (held overhead, driven down in front) / Powerbomb (hoisted, then dropped flat)"];
+const PHIL_COMBOS = ["A  —  Jab, then the Uppercut (it always follows)", "B  —  Medium Swing", "X  —  Back Kick (leg up, low)", "X, X  —  Second Back Kick", "X, X, X  —  Spinning Back Kick (knockdown)", "A, X  —  Jab, then Back Kick (the Uppercut drops out)", "A, X, B  —  Shoulder Charge (knockdown)", "A, then B after the Uppercut  —  Headbutt (knockdown)", "X, X, B  —  Heel Stomp (knockdown)", "Crouch + A / B  —  Low Guitar Swing / Phildo Crusher (headstomp, then a spinning missile across at them)","↓→A  —  Bonfire (throws a burning log)", "↓→B  —  Phildozer (charges and bulldozes through)", "↓→X / ↓←X  —  Guitar Strike / Unemployed (coin punch)","Up + A / B / X (jumping)  —  Rising Uppercut, Jump Swing, Jump Kick", "Carry, then B / X  —  Driver Slam (held overhead, driven down in front) / Powerbomb (hoisted, then dropped flat)"];
 
 const JED_COMBOS = ["A  —  Left Hook, Right Hook, Uppercut (press A after each hit that lands; the uppercut knocks them down)", "B  —  Overhead Chop", "X  —  Kick", "Crouch + A / B / X  —  Low Jab / Low Chop / Low Kick", "↑ + A / B / X  —  Rising Swing / Jumping Chop / Jump Kick", "↓→A  —  Profane Humor (he jeers and points)", "↓→B  —  Guitar Smash (a lunge into a big smash)", "↓→X  —  Spinning Backhand", "↓←B  —  Grasshoppers (emery grasshoppers, low across the screen)", "↓←X  —  Muddy Rails (a spit at their feet)", "→→B  —  Jedro Driver (a flying dive forward)", "Q  —  Southern Draw (ultimate)"];
 

@@ -1369,7 +1369,7 @@ const PHIL_SHEETS = {
   lightAttack2: { url: philLightAttack2Img, frames: 3, dur: 5, loop: false, w: 258, h: 264 },
   kick: { url: philKickImg, frames: 4, dur: 4, loop: false, w: 267, h: 232 }, // back kick, ground
   jumpKick: { url: philJumpKickImg, frames: 3, dur: 4, loop: false, w: 265, h: 237 }, // back kick, air (jump kick)
-  // Round 12 (the combo chain, PROMPTS.md Round 12). Cut at the standing 223 px, so no scale. The moves that play them come with Phil's combo pass
+  // Round 12 (the combo chain, PROMPTS.md Round 12). Cut at the standing 223 px, so no scale. Played by the Phil combo tree (moves.js, PHIL_COMBO_TREE)
   philKick2: { url: philKick2Img, frames: 3, dur: 4, loop: false, w: 268, h: 232 }, // second back kick (combo K, K): the back leg pulled in, kicked out behind him, back under him
   philKick3: { url: philKick3Img, frames: 4, dur: 4, loop: false, w: 271, h: 232 }, // spinning back kick, third hit (combo K, K, K): the wind-up, the turn over the front leg, full extension with a spark
   philHeadbutt: { url: philHeadbuttImg, frames: 4, dur: 4, loop: false, w: 193, h: 242 }, // headbutt heavy ender (combo P, P, H): head pulled back, the headbutt lands with a spark at the forehead

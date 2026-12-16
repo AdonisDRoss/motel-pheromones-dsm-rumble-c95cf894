@@ -486,6 +486,8 @@ export function updateFighter(f, input) {
   }
   if (f.attackCooldown === 0 && f.chain?.length) {
     const step = f.chain.shift();
+    // a tree step's automatic follow-up (Phil's uppercut after a landed jab) joins the press string, so a heavy after it is PPH
+    if (step.treeLetter && COMBO_TREES[f.id] && f.pressLanded) f.pressSeq = (f.pressSeq ?? "") + step.treeLetter;
     f.move = step;
     f.moveAnim = step.anim;
     f.attackKind = "heavy";
