@@ -716,6 +716,16 @@ import donYetiKickImg from "../../assets/sprites/don-yeti/kick.webp";
 import donYetiJumpLightImg from "../../assets/sprites/don-yeti/jumpLight.webp";
 import donYetiJumpAttackImg from "../../assets/sprites/don-yeti/jumpAttack.webp";
 import donYetiJumpKickImg from "../../assets/sprites/don-yeti/jumpKick.webp";
+import donYetiGrabImg from "../../assets/sprites/don-yeti/grab.webp";
+import donYetiCarryImg from "../../assets/sprites/don-yeti/carry.webp";
+import donYetiSlamHurricanranaImg from "../../assets/sprites/don-yeti/slamHurricanrana.webp";
+import donYetiSlamBackImg from "../../assets/sprites/don-yeti/slamBack.webp";
+import donYetiDonStrumImg from "../../assets/sprites/don-yeti/donStrum.webp";
+import donYetiSpinKickImg from "../../assets/sprites/don-yeti/spinKick.webp";
+import donYetiSpecial1Img from "../../assets/sprites/don-yeti/special1.webp";
+import donYetiSpecial2Img from "../../assets/sprites/don-yeti/special2.webp";
+import donYetiDonRushImg from "../../assets/sprites/don-yeti/donRush.webp";
+import donYetiDonSpinImg from "../../assets/sprites/don-yeti/donSpin.webp";
 import trentBassSpinImg from "../../assets/sprites/trent/trentBassSpin.webp";
 import trentVictoryImg from "../../assets/sprites/trent/victory.webp";
 import philIdleImg from "../../assets/sprites/phil/idle.webp";
@@ -1526,6 +1536,22 @@ const DON_YETI_SHEETS = {
   jumpLight: { url: donYetiJumpLightImg, frames: 3, dur: 3, loop: true, w: 208, h: 232 },
   jumpAttack: { url: donYetiJumpAttackImg, frames: 3, dur: 5, loop: false, w: 214, h: 232 },
   jumpKick: { url: donYetiJumpKickImg, frames: 3, dur: 4, loop: false, w: 239, h: 232 },
+  // Grabs and slams (batch 5). Slam 1 is the hurricanrana; slamBack is the slam behind him.
+  grab: { url: donYetiGrabImg, frames: 4, dur: 4, loop: false, w: 214, h: 232 },
+  carry: { url: donYetiCarryImg, frames: 4, dur: 8, loop: true, w: 175, h: 232 },
+  slamHurricanrana: { url: donYetiSlamHurricanranaImg, frames: 5, dur: 5, loop: false, w: 180, h: 232 },
+  slamBack: { url: donYetiSlamBackImg, frames: 4, dur: 6, loop: false, w: 210, h: 232, scale: 1.106 },
+  // Strum Wave caster (↓→ + A); the flying wave art is still to come
+  donStrum: { url: donYetiDonStrumImg, frames: 4, dur: 5, loop: false, w: 185, h: 232 },
+  // Spin Kick (↓→ + X). spinFrames is [wind-up, turn, landing, end] as 0-based strip indexes: the turn is the kick frame (index 4).
+  spinKick: { url: donYetiSpinKickImg, frames: 7, dur: 5, loop: false, w: 163, h: 232, scale: 1.02, spinFrames: [1, 4, 5, 6] },
+  // Neck Thrust (the first special1 art); the Spinning Uppercut (↓→ + B) art is still to come
+  special1: { url: donYetiSpecial1Img, frames: 4, dur: 5, loop: false, w: 262, h: 232 },
+  // Capo Slide (↓← + A)
+  special2: { url: donYetiSpecial2Img, frames: 4, dur: 5, loop: false, w: 219, h: 232 },
+  // Rush and spin, →→ + A and →→ + X
+  donRush: { url: donYetiDonRushImg, frames: 4, dur: 3, loop: false, w: 254, h: 232 },
+  donSpin: { url: donYetiDonSpinImg, frames: 6, dur: 3, loop: false, w: 156, h: 232 },
 };
 
 const TRENT_SHEETS = {

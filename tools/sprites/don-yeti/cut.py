@@ -62,6 +62,18 @@ SRC = {
     "jumpLight": ("/mnt/user-data/uploads/06c0bd82-image.png", 3, None, 0.225),
     "jumpAttack": ("/mnt/user-data/uploads/f6559c8d-image.png", 3, None, 0.225),
     "jumpKick": ("/mnt/user-data/uploads/b10a5987-image.png", 3, None, 0.225),
+    # --- batch 5: grabs, slams and specials ---
+    "grab": ("/mnt/user-data/uploads/126e46a0-image.png", 4, [1]),
+    "carry": ("/mnt/user-data/uploads/01af7e98-image.png", 4),
+    "slamHurricanrana": ("/mnt/user-data/uploads/593add77-image.png", 5, None, 0.232),
+    "slamBack": ("/mnt/user-data/uploads/9e4d10a6-image.png", 4, None, 0.231),
+    "donStrum": ("/mnt/user-data/uploads/86b52874-image.png", 4, [1, 4]),
+    "spinKick": ("/mnt/user-data/uploads/2f59e4da-image.png", 7, [7]),
+    # the Neck Thrust (the guitar neck jabbed out); the replacement uppercut is still to come
+    "special1": ("/mnt/user-data/uploads/63888ea4-image.png", 4, [4]),
+    "special2": ("/mnt/user-data/uploads/a50f05e9-image.png", 4, [4]),
+    "donRush": ("/mnt/user-data/uploads/f8e371bd-image.png", 4, [4]),
+    "donSpin": ("/mnt/user-data/uploads/96534af0-image.png", 6, [6]),
     # walk: 6 frames, an easy stride with the guitar across the body
     "walk": ("/mnt/user-data/uploads/adcb1d03-image.png", 6),
     # idle: 4 frames, guitar across the body, a loose sway
@@ -116,10 +128,76 @@ TALLEST = {"jumpStart": 222, "jumpAir": 222, "dash": 222, "hitHeavy": 222}
 MAIN_H = {}
 
 
+# rows whose figures touch or overlap sideways (a kick reaching into the next frame): cut by figure, not by column
+# spinKick: frames 5 and 6 overlap (frame 5's shoe sits on frame 6's guitar), so only frame 5 is kept, cut with a polygon along the shoe sole
+BY_FIGURE = {"spinKick": {"seeds": 7, "poly": {4: [(1360, 250), (1717, 250), (1717, 576), (1790, 578), (1852, 592), (1838, 640), (1805, 712), (1790, 740), (1790, 1000), (1360, 1000)]}}}
+
+
+def figure_owner(fg, n):
+    """Label every foreground pixel with the figure (0..n-1, left to right) it belongs to.
+    Seeds are the big blobs left after eroding the mask (this separates figures that only touch);
+    every other pixel (thin effects, hair tips, a headstock) goes to its nearest seed."""
+    for it in range(1, 31):
+        er = ndi.binary_erosion(fg, iterations=it)
+        lab, k = ndi.label(er)
+        if k == 0:
+            continue
+        sizes = ndi.sum(er, lab, range(1, k + 1))
+        seeds = [i + 1 for i in range(k) if sizes[i] > 3000]
+        if len(seeds) == n:
+            break
+    else:
+        raise SystemExit("figure_owner: could not find %d seeds" % n)
+    cx = {sd: ndi.center_of_mass(lab == sd)[1] for sd in seeds}
+    order = sorted(seeds, key=lambda sd: cx[sd])
+    # grow each seed back out through the original mask (so a thin guitar neck stays with its own figure)
+    own = np.zeros(fg.shape, dtype=np.int32)
+    for idx, sd in enumerate(order):
+        own[lab == sd] = idx + 1
+    while True:
+        grown = ndi.grey_dilation(own, size=(3, 3))
+        new = np.where((own == 0) & fg, grown, own)
+        if (new == own).all():
+            break
+        own = new
+    # an effect that touches no figure goes to the nearest one
+    left = fg & (own == 0)
+    if left.any():
+        _, (iy, ix) = ndi.distance_transform_edt(own == 0, return_indices=True)
+        own = np.where(left, own[iy, ix], own)
+    return np.where(fg, own - 1, -1)
+
+
+def extract_by_figure(name, a, fg, n):
+    cfg = BY_FIGURE[name]
+    own = figure_owner(fg, cfg["seeds"])
+    for idx, pts in cfg["poly"].items():
+        poly = Image.new("L", (fg.shape[1], fg.shape[0]), 0)
+        ImageDraw.Draw(poly).polygon(pts, fill=255)
+        own[(own == idx) & (np.asarray(poly) == 0)] = -1
+    n = cfg["seeds"]
+    frames = []
+    for i in range(n):
+        keep = own == i
+        ys, xs = np.where(keep)
+        y0, y1, xl, xr = ys.min(), ys.max(), xs.min(), xs.max()
+        MAIN_H.setdefault(name, []).append(int(y1 - y0 + 1))
+        rgb = a[y0:y1 + 1, xl:xr + 1].copy()
+        alpha = keep[y0:y1 + 1, xl:xr + 1].astype(np.uint8) * 255
+        r, g, b = rgb[..., 0], rgb[..., 1], rgb[..., 2]
+        spill = (alpha > 0) & (g > r + 12) & (g > b + 12)
+        rgb[..., 1] = np.where(spill, np.maximum(r, b) + 4, g)
+        frames.append(Image.fromarray(np.dstack([np.clip(rgb, 0, 255).astype(np.uint8), alpha]), "RGBA"))
+        print(name, "figure", i + 1, "x", xl, xr, "h", y1 - y0 + 1, "w", xr - xl + 1)
+    return frames
+
+
 def extract(name, path, n):
     im = Image.open(path).convert("RGB")
     a = np.asarray(im).astype(np.float32)
     fg = fg_mask(a)
+    if name in BY_FIGURE:
+        return extract_by_figure(name, a, fg, n)
     cuts = splits(fg, n)
     bounds = [0] + cuts + [a.shape[1]]
     frames = []
