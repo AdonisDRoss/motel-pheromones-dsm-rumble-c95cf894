@@ -728,6 +728,7 @@ import donYetiDonRushImg from "../../assets/sprites/don-yeti/donRush.webp";
 import donYetiDonSpinImg from "../../assets/sprites/don-yeti/donSpin.webp";
 import donYetiDonStrumWaveImg from "../../assets/sprites/don-yeti/donStrumWave.webp";
 import donYetiRecordPlayerImg from "../../assets/sprites/don-yeti/recordPlayer.webp";
+import donYetiUltimateImg from "../../assets/sprites/don-yeti/ultimate.webp";
 import trentBassSpinImg from "../../assets/sprites/trent/trentBassSpin.webp";
 import trentVictoryImg from "../../assets/sprites/trent/victory.webp";
 import philIdleImg from "../../assets/sprites/phil/idle.webp";
@@ -1556,6 +1557,8 @@ const DON_YETI_SHEETS = {
   donSpin: { url: donYetiDonSpinImg, frames: 6, dur: 3, loop: false, w: 156, h: 232 },
   // The Strum Wave projectile (flying art, centred in the cell, loops)
   donStrumWave: { url: donYetiDonStrumWaveImg, frames: 4, dur: 5, loop: true, w: 131, h: 232 },
+  // Circle of Fifths (ultimate): composed from his own frames by tools/sprites/don-yeti/ultimate_compose.py (strum flurry, Neck Thrust, then the rose finish). The ring FX is drawn over it.
+  ultimate: { url: donYetiUltimateImg, frames: 12, dur: 5, loop: false, w: 262, h: 232 },
   // Record Player (↓→ + B): a flying guitar spin. Stand-in art, to be redone. Spins like the spin kick (fighter.js): spinFrames is [wind-up, turn, landing, end], the turn is the centre frame.
   recordPlayer: { url: donYetiRecordPlayerImg, frames: 3, dur: 5, loop: false, w: 163, h: 232, spinFrames: [0, 1, 2, 2] },
 };
