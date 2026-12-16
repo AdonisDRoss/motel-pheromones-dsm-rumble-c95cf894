@@ -16,6 +16,8 @@ import { classStats, ultimateScale } from "./classes";
 
 // the launch: Sam's drum solo throws the foe straight up (GameCanvas.jsx sets their velocity from this), so they land where they were
 export const DRUM_LAUNCH_VY = -15;
+// each drum hit in the first part (the cinematic, GameCanvas.jsx) pops the foe up this far, so they are already in the air at the throw
+export const DRUM_HIT_POP = 12;
 // the first ticks in the air, Sam throws the foe up with his stick-throw pose (samStickThrow) before he drops onto them
 const THROW_TICKS = 10;
 export const HOP_TICKS = 20;

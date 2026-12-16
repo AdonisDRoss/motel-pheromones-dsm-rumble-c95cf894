@@ -18,7 +18,7 @@ import { FIRST_BREAK, FLOOR_BREAK, currentScreenPrompt, followBubble, resetBreak
 import { drawScreenPrompt } from "../../game/screenPrompt";
 import { drawSpeechBubble } from "../../game/speechBubble";
 import { tickOpenMic } from "../../game/openMic";
-import { DRUM_LAUNCH_VY, startDrumFall } from "../../game/drumFall";
+import { DRUM_HIT_POP, DRUM_LAUNCH_VY, startDrumFall } from "../../game/drumFall";
 import { tickCrashTest } from "../../game/crashTest";
 import { tickSouthernDraw } from "../../game/southernDraw";
 import { drawBassWhip, tickBassWhip } from "../../game/bassWhip";
@@ -933,6 +933,13 @@ export function GameCanvas({ p1Roster = ["JT", "Hew", "Donny"], p2Roster = ["Jac
             cine = null;
           }
         } else {
+          if (attacker.move?.drumFall && cine.n % 16 === 8 && cine.n < 90) {
+            // Sam's drum hits pop the foe up a step each time, so the throw at the end starts from the air (drumFall.js)
+            victim.y -= DRUM_HIT_POP;
+            victim.flashTimer = 4;
+            victim.flashStage = "white";
+            emitHit({ x: victim.x + victim.w / 2, y: victim.y + victim.h * 0.35, weight: "jab", victim: victim.id });
+          }
           // Sam's Drum Solo deals its damage on the last hit instead, when the foe lands (drumFall.js)
           if (cine.n % 16 === 8 && cine.n < 90 && !attacker.move?.drumFall) {
             const tick = victim.maxHp * 0.4 / 5 * ultimateScale(attacker.id);
