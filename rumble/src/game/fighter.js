@@ -774,6 +774,12 @@ export function updateFighter(f, input) {
     // Pressing the second grab button a hair late (touch screens!) turns a just-started normal into the grab.
     const grabInput = input.grabPressed || input.grabCarryPressed || input.grabThrowPressed;
     const lateGrab = grabInput && f.onGround && f.attackKind !== "grab" && f.attackStartup > 0 && !f.move?.ultimate && f.moveTotal - f.attackCooldown <= 6;
+    // a combo-tree press that continues a landed step (the tree's window, pressT) may start while that step is still in its recovery,
+    // not only on a cancel or once free: the press starts the next step, the same as it does at the end of the recovery
+    const treeLetterNow = input.lightPressed ? "P" : input.kickPressed ? "K" : input.heavyPressed ? "H" : null;
+    const treeStep = treeLetterNow && COMBO_TREES[f.id] ? COMBO_TREES[f.id][(f.pressSeq ?? "") + treeLetterNow] : undefined;
+    // a juggle-cancel step (Phil's uppercut line) may start in the air too: the uppercut's juggle has the fighter off the floor
+    const treeChain = !!treeStep && (f.onGround || !!treeStep.juggleCancel) && f.pressLanded && (f.pressT ?? 0) > 0 && !!f.pressSeq && (!f.juggleOn || !!treeStep.juggleCancel);
     if (f.carrying) {
       // while holding someone, the button picks the toss:
       //   A = quick shove, B = power slam, X = punt (kick them away), Y = toss behind you
@@ -791,7 +797,7 @@ export function updateFighter(f, input) {
         f.carrying.tossBtn = pickBtn;
         f.carrying.carryTimer = Math.min(f.carrying.carryTimer, COUNTER_WINDOW);
       }
-    } else if (free || canCancel || lateGrab) {
+    } else if (free || canCancel || lateGrab || treeChain) {
       // Grabs: Y or forward + Y = grab and carry, back + Y = over-the-shoulder throw (Y+B / Y+X still work too)
       const holdingBack = f.facing === 1 && input.left || f.facing === -1 && input.right;
       const grabKind = input.grabCarryPressed ? "carry" : input.grabThrowPressed ? "throw" : input.grabPressed ? holdingBack ? "throw" : "carry" : null;
@@ -799,7 +805,8 @@ export function updateFighter(f, input) {
       const laserArmed = (f.laser?.charges ?? 0) > 0;
       const ult = ultTap && (f.meterFull || laserArmed);
       const btn = grabKind ? "grab" : ult || input.heavyPressed ? "heavy" : input.kickPressed && (!(f.facing === 1 && input.left || f.facing === -1 && input.right) || BACK_SPECIALS[f.id]?.kick) ? "kick" : input.lightPressed || input.attackPressed ? "light" : null;
-      const pos = f.onGround ? f.crouching ? "crouch" : "stand" : "air";
+      // a juggle-cancel tree step (treeChain above) starts from the stand table even in the air, so it is the tree's step, not a jump attack
+      const pos = f.onGround ? f.crouching ? "crouch" : "stand" : treeChain && treeStep?.juggleCancel ? "stand" : "air";
       // while digital, no attack, grab or special starts (walking and jumping still do)
       if (btn && !isDigital(f) && !(btn === "grab" && pos === "air")) {
         let m = getMove(f.id, pos, btn);
@@ -936,8 +943,14 @@ export function updateFighter(f, input) {
           if (COMBO_TREES[f.id]) {
             // the step starts: the press string grows by this press (or restarts at it), and the next press follows only once this step lands.
             // Any attack that is not a tree step (a special, a jump-in, a heavy) clears the string
+            // a step that cancels the juggle (Phil's PPK, PPKH, PPH: moves.js juggleCancel) ends the uppercut's juggle when it starts
+            if (f.juggleOn && treeNode?.juggleCancel) {
+              f.juggleOn = false;
+              f.juggleQueued = false;
+            }
             f.pressSeq = treeNode ? (extendSeq ? f.pressSeq + pressLetter : pressLetter) : "";
-            f.pressLanded = false;
+            // a juggle-cancel step continues from the uppercut, which already landed (the juggle is that hit), so the tree window stays open for its next press
+            f.pressLanded = !!treeNode?.juggleCancel;
           } else if (pressIdx >= 0) {
             // the step starts: the next press of this button follows only once it lands
             f.pressIdx = pressIdx;

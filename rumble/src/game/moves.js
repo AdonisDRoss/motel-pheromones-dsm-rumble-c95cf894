@@ -185,11 +185,13 @@ const PHIL_COMBO_TREE = {
   P: chainStep(PHIL_JAB), // jab; the uppercut follows on its own (PP)
   PK: chainStep(PHIL_KICK), // jab, then kick (the follow-up uppercut is dropped)
   PKH: chainStep(PHIL_SHOULDER, { knockdown: true }), // jab, kick, heavy
-  PPH: chainStep(PHIL_HEADBUTT, { knockdown: true }), // jab, uppercut, heavy
+  PPH: chainStep(PHIL_HEADBUTT, { knockdown: true, juggleCancel: true }), // jab, uppercut, heavy (also in the air: the headbutt ends the juggle)
   K: chainStep(PHIL_KICK),
   KK: chainStep(PHIL_KICK2),
   KKK: chainStep(PHIL_KICK3, { knockdown: true }),
   KKH: chainStep(PHIL_HEEL_STOMP, { knockdown: true }), // kick, kick, heavy
+  PPK: chainStep(PHIL_KICK, { juggleCancel: true }), // jab, then kick while the uppercut is starting or in the air: the kick cancels the juggle
+  PPKH: chainStep(PHIL_SHOULDER, { knockdown: true, juggleCancel: true }), // jab, kick (as the uppercut starts or lands), heavy: the shoulder charge
 };
 export const COMBO_TREES = { "J.E.D.": JED_COMBO_TREE, Phil: PHIL_COMBO_TREE };
 const JED_MOVES = {

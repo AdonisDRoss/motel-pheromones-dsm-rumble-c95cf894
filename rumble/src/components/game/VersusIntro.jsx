@@ -78,6 +78,7 @@ function step(s) {
         // P1 taunts with A, P2 with B (groove sheet)
         side.tauntOn = true;
         f.tauntTimer = TAUNT_LEN;
+        f.tauntLen = TAUNT_LEN;
         if (side.id === "Phil") {
           sfxGiggle();
         }

@@ -19,6 +19,9 @@ export const setAnimState = (f, s) => {
   }
 };
 
+// fighters with an extra taunt pose: it plays in the second half of their versus-intro taunt (VersusIntro sets tauntLen), after the usual taunt
+const TAUNT_EXTRA = { Zach: "dingDingTaunt", Halvorsen: "hatOffTaunt" };
+
 function pickAnim(f) {
   if (f.ko) {
     return f.onGround ? "down" : "knockdown";
@@ -52,6 +55,10 @@ function pickAnim(f) {
     return arrowUltAnim(f);
   }
   if (f.tauntTimer > 0) {
+    const extra = TAUNT_EXTRA[f.id];
+    if (extra && f.tauntLen && f.tauntTimer <= f.tauntLen / 2) {
+      return extra;
+    }
     return f.grooveActive > 0 ? "tauntB" : "taunt";
   }
   // holding someone after a carry grab (Y / forward + Y)
