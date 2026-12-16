@@ -124,3 +124,6 @@ Still unwired for Buddy:
 - Second clear: same ending as the first clear, then the title screen (for now).
 - TESTING STATE: all fighters are currently unlocked (LOCKED_FIGHTERS is empty in CharacterSelect.jsx). Keep it this way while
   testing; re-lock the Slow Retreat fighters and gate them on arcade progress before release.
+
+- TEST STATE (stadium): the Stadium stage is unlocked in the stage picker (Stage_21_Stadium.js `secret: false`). Set it back to
+  `true` before release so it stays hidden until Don Yeti is beaten in arcade.

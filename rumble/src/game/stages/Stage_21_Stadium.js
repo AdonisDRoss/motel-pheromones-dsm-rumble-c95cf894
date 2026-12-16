@@ -27,6 +27,6 @@ export const STADIUM_STAGE = {
   draw,
   // "Power" (music.js, stadium)
   music: "stadium",
-  // hidden from the stage picker until Don Yeti has been beaten in arcade (index.js)
-  secret: true,
+  // TEST: unlocked in the stage picker for testing. Set to true before release so it stays hidden until Don Yeti is beaten in arcade.
+  secret: false,
 };
