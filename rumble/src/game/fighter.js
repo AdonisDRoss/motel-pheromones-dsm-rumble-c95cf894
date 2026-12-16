@@ -61,6 +61,9 @@ const TOSSES = {
   // guitar tick 15 (frame 3 starts at 14), supplex tick 20 (frame 4 starts at 21).
   slamGuitar: { anim: "jedSlam", dmg: 16, vx: 3, vy: -13, stun: 40, heavy: true, cd: 28, ride: true },
   slamSupplex: { anim: "jedSupplex", dmg: 16, vx: 3, vy: -13, stun: 40, heavy: true, cd: 28, ride: true },
+  // Sam's and Trent's carry slams: B = forward slam (their slamForward sheet), Y = slam behind them (slamBack sheet)
+  slamForward: { anim: "slamForward", dmg: 16, vx: 3, vy: -13, stun: 40, heavy: true, cd: 24, ride: true },
+  slamBack: { anim: "slamBack", dmg: 16, vx: 3, vy: -13, stun: 40, heavy: true, cd: 28, ride: true },
   punt: { anim: "kick", dmg: 12, vx: 12.5, vy: -7, stun: 34, heavy: true },
   behind: { anim: "throw", dmg: 12, vx: 8.5, vy: -9, stun: 32, behind: true, heavy: true },
   auto: { anim: "throw", dmg: 10, vx: 8.5, vy: -9, stun: 32 },
@@ -757,7 +760,9 @@ export function updateFighter(f, input) {
       const philSlams = f.id === "Phil";
       // J.E.D.: B = guitar slam, Y = back suplex (a suplex drops the foe behind him, the behind toss's place); A and X are unchanged
       const jedSlams = f.id === "J.E.D.";
-      const pick = pickBtn === null ? null : { light: zachSlams ? "slamBearHug" : "shove", heavy: philSlams ? "slamPhil" : jedSlams ? "slamGuitar" : "slam", kick: zachSlams ? "slamBackdrop" : philSlams ? "slamPowerbomb" : "punt", grab: jedSlams ? "slamSupplex" : "behind" }[pickBtn];
+      // Sam and Trent: B = forward slam, Y = slam behind them (their own slamForward and slamBack sheets)
+      const slamsWithSheets = f.id === "Sam" || f.id === "Trent";
+      const pick = pickBtn === null ? null : { light: zachSlams ? "slamBearHug" : "shove", heavy: philSlams ? "slamPhil" : jedSlams ? "slamGuitar" : slamsWithSheets ? "slamForward" : "slam", kick: zachSlams ? "slamBackdrop" : philSlams ? "slamPowerbomb" : "punt", grab: jedSlams ? "slamSupplex" : slamsWithSheets ? "slamBack" : "behind" }[pickBtn];
       if (pick && f.carrying.carryTimer > 1) {
         // armed: the victim has COUNTER_WINDOW frames to press the same button and block the toss (carriedEscape)
         f.carrying.tossKind = pick;
