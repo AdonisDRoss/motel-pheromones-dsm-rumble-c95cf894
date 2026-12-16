@@ -34,12 +34,9 @@ export const BOGGS_STAGE = {
   worldW: STAGE_W,
   // the two fighters start near the walls, so there is room between them (this stage only)
   spawn: [140, 884],
-  // the floor, and the pool table's top: a fighter can stand on the table (the table's top rail is at about y 420 in boggs-bg.webp)
-  platforms: [
-    { x: 0, y: FLOOR_TOP, w: STAGE_W, h: 80, passThrough: false },
-    { x: 712, y: 420, w: 212, h: 12, passThrough: true },
-  ],
-  platformIndex: { floor: 0, table: 1 },
+  // the floor only: the pool table is not a platform, so fighters walk in front of it at floor level
+  platforms: [{ x: 0, y: FLOOR_TOP, w: STAGE_W, h: 80, passThrough: false }],
+  platformIndex: { floor: 0 },
   draw: drawBack,
   drawFront,
   // the fighters are drawn bigger here, so a standing fighter is the same height as the band (the band is cut to 138 px, cut.py;
