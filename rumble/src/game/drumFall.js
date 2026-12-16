@@ -1,6 +1,8 @@
 // Sam's ultimate, Drum Solo (moves.js SAM_ULTIMATE). The ultimate runs as before: the hits come in, then at tick 96 the foe is launched
 // (GameCanvas.jsx). startDrumFall takes over from there. Sam hops up beside the foe, falls with them drumming on their body, and when
 // they land he steps back and spins a drumstick. updateFighter hands Sam to tickDrumFall instead of its own physics until it finishes.
+// No damage is dealt until the foe lands: the drumming in the air is for show (white flashes), and the landing is the last hit, which deals
+// the whole ultimate's damage (the same 40% of max health the other ultimates deal over their cinematic) and the KO if it is lethal.
 // The air part runs in slow motion (fx/slowmo.js) so the hits can be seen; it returns to normal speed once the foe lands.
 //   hop     the first HOP_TICKS: Sam hops up over the foe
 //   fall    he stays on the foe's body on the way down, drumming (ultFall row, 4 frames looping)
@@ -9,6 +11,8 @@ import { STAGE_W } from "./types";
 import { WORLD } from "./stages/current";
 import { slowmoStart, slowmoStop } from "./fx/slowmo";
 import { spawnDustCloud } from "./projectiles";
+import { emitHit } from "./events";
+import { classStats, ultimateScale } from "./classes";
 
 export const HOP_TICKS = 20;
 const HOP_H = 28;
@@ -22,6 +26,8 @@ const AIR_SCALE = 0.5;
 const AIR_SLOW_MS = 120;
 // if the foe is tagged out mid-air they stop falling in the main loop, so don't hover forever
 const LAND_TIMEOUT = 150;
+// a drum hit flashes the foe every this many ticks in the air (no damage)
+const DRUM_HIT_EVERY = 10;
 
 export function startDrumFall(a, v) {
   a.drumFall = { victim: v, t: 0, landedAt: -1 };
@@ -40,7 +46,17 @@ export function tickDrumFall(a) {
   if (d.landedAt < 0 && ((d.t > 4 && v.onGround) || d.t > LAND_TIMEOUT)) {
     d.landedAt = d.t;
     slowmoStop();
-    // the foe hits the floor: a cloud of dust kicks up under them
+    // the foe hits the floor: the last hit lands for the whole ultimate's damage, and a cloud of dust kicks up under them
+    const total = v.maxHp * 0.4 * ultimateScale(a.id) * classStats(v.id).dmgIn;
+    v.hp = Math.max(0, v.hp - total);
+    v.damage += total * 0.5 / classStats(v.id).dmgIn;
+    v.flashTimer = 8;
+    v.flashStage = "white";
+    v.damageOverlay = Math.min(1, v.damageOverlay + 0.5);
+    if (v.hp <= 0) {
+      v.ko = true;
+    }
+    emitHit({ x: v.x + v.w / 2, y: v.y + v.h / 2, weight: "special", victim: v.id });
     spawnDustCloud(v.x + v.w / 2, v.y + v.h, a);
   }
   const maxX = (WORLD.w ?? STAGE_W) - a.w;
@@ -53,6 +69,12 @@ export function tickDrumFall(a) {
     a.x = clampX(v.x + v.w / 2 - a.w / 2 - a.facing * v.w * 0.15);
     a.y = v.y + v.h * 0.2 - hop;
     a.pose = { anim: "ultFall", frame: Math.floor(d.t / DRUM_TICKS) % 4, rot: 0 };
+    // each drum hit flashes the foe, with no damage
+    if (d.t % DRUM_HIT_EVERY === 0) {
+      v.flashTimer = 4;
+      v.flashStage = "white";
+      emitHit({ x: v.x + v.w / 2, y: v.y + v.h * 0.35, weight: "jab", victim: v.id });
+    }
     return false;
   }
   // landed: back on the floor

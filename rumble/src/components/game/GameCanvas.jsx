@@ -882,7 +882,8 @@ export function GameCanvas({ p1Roster = ["JT", "Hew", "Donny"], p2Roster = ["Jac
             cine = null;
           }
         } else {
-          if (cine.n % 16 === 8 && cine.n < 90) {
+          // Sam's Drum Solo deals its damage on the last hit instead, when the foe lands (drumFall.js)
+          if (cine.n % 16 === 8 && cine.n < 90 && !attacker.move?.drumFall) {
             const tick = victim.maxHp * 0.4 / 5 * ultimateScale(attacker.id);
             victim.hp = Math.max(0, victim.hp - tick * classStats(victim.id).dmgIn);
             victim.damage += tick * 0.5;
@@ -897,7 +898,8 @@ export function GameCanvas({ p1Roster = ["JT", "Hew", "Donny"], p2Roster = ["Jac
             victim.hitstun = 42;
             victim.onGround = false;
             victim.invuln = 10;
-            if (victim.hp <= 0) {
+            // (a drum fall holds the KO until the landing hit)
+            if (victim.hp <= 0 && !attacker.move?.drumFall) {
               victim.ko = true;
             }
             attacker.attackCooldown = 10;
