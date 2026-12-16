@@ -12,7 +12,7 @@ const FLOOR_TOP = STAGE_H - 80;
 export const ARENA_BG_Y = FLOOR_TOP - 620 * ARENA_S;
 export const ARENA_W = Math.round(PAINT_W);
 // the ring's top surface: fighters stand on the front edge of the deck (painting y 510), not mid-deck, so they don't look like they float
-const RING_TOP = Math.round(ARENA_BG_Y + 510 * ARENA_S);
+export const RING_TOP = Math.round(ARENA_BG_Y + 510 * ARENA_S);
 const RING_LEFT = 250;
 const RING_RIGHT = 810;
 // ropes run between the front posts (painting x 488 and 1630) at three heights above the canvas
