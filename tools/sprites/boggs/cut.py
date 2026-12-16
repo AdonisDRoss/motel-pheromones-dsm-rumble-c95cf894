@@ -107,8 +107,8 @@ K = 122 / 185
 FLOOR_Y = 496
 # The band is cut to match the fighters: a fighter's visible figure is about 115 px (its 232 px sheet's 222 px figure at BODY 0.55,
 # or the 128 px sheets at BODY 1). The band cut at 174 px, times K, gives about 115 px on screen. The kit is cut at 150 px to match.
-BAND_H = 174
-KIT_H = 150
+BAND_H = 209  # 174 * 1.2: the fighters are drawn 1.2 bigger on this stage (Stage_20_Boggs.js spriteScale), so the band is too
+KIT_H = 180  # 150 * 1.2
 
 
 def zoom_room(room, x0):

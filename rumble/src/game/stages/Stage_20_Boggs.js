@@ -38,6 +38,8 @@ export const BOGGS_STAGE = {
   platformIndex: { floor: 0 },
   draw: drawBack,
   drawFront,
+  // the fighters are drawn 20% bigger here, to match the booths and the room (the band and the mosher are sized to match, cut.py and boggsHazards.js)
+  spriteScale: 1.2,
   // a fighter whose feet are lower on screen than the mosher's draws over him (boggsHazards.js)
   overFront: boggsOverFront,
   // Sam's level: "Hurt Me Plenty" (music.js, boggs)
