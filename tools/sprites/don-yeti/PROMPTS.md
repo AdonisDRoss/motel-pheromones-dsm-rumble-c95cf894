@@ -1,6 +1,6 @@
 # Don Yeti: sprite prompts
 
-Don Yeti, "The Cold-Shoulder Crooner". Faction: Week Old Bread. Class: light (fast, quick recovery, mid-class stats). Weapon: an acoustic guitar. Card: `rumble/src/assets/cards/don-yeti-card.jpg`.
+Don Yeti, "The Cold-Shoulder Crooner". Faction: Week Old Bread. Class: light (fast, quick recovery, mid-class stats). Weapon: an acoustic guitar. Personality: a Led Zeppelin fanatic, a gifted musician, cocky, and a poet and a lover at heart. His poses should read as confident showman: chin up, a smirk, a little swagger. (No band logos or lyrics in any art.) Card: `rumble/src/assets/cards/don-yeti-card.jpg`.
 
 ## Read first
 
@@ -37,8 +37,8 @@ Don Yeti, "The Cold-Shoulder Crooner". Faction: Week Old Bread. Class: light (fa
 - **Turn around** (`turn`, 4 frames, dur 6, loop): a quick pivot on the heels.
 - **Tag in** (`tagIn`, 2 frames, dur 6): a stride in, the guitar raised.
 - **Tag out** (`tagOut`, 2 frames, dur 6, loop): a wave and a backward step.
-- **Taunt** (`taunt`, 4 frames, dur 8, loop): a slow, cool strum, a half-smile under the cap.
-- **Victory** (`victory`, 4 frames, dur 8, no loop): the guitar raised overhead, then held up by the neck.
+- **Taunt** (`taunt`, 4 frames, dur 8, loop): a slow, cocky strum, chin up, a smirk under the cap, a beckoning hand.
+- **Victory** (`victory`, 4 frames, dur 8, no loop): a long-stemmed red rose held in his mouth by the stem, the thorns clear of his lips. Frame 1 he flips the rose up out of his pocket. Frame 2 he catches it in his teeth. Frame 3 he tips the cap brim with one hand, the guitar on its strap. Frame 4 he holds the pose: rose in mouth, a smirk around the stem, the guitar raised in one hand. Rose colours: deep red petals, dark green stem and leaves. Hold the last frame.
 
 ## Crouch
 
