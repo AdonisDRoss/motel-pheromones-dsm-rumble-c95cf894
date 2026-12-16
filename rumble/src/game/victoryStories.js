@@ -69,6 +69,17 @@ const STORIES = {
     "The rooms got bigger. Then the clubs stopped fitting the crowds, and the marquees started reading SOLD OUT. He kept the same gold Les Paul and the same scowl, and he never once said thanks for the cheering. He didn't need to.",
     "Years later, the kids who first saw him in that basement still tell the story. J.E.D. made punk loud again, and he never sold out the sign on the door. Raise hell. Spill beer. Smack gear. Let me be free.",
   ],
+  Sam: [
+    "Sam had seen every show in town, so the tournament was just another Friday to him. He walked back into the Tavern the next night with his sticks in his back pocket and nobody asked him about the trophy.",
+    "The band ran through the set with the same easy nod he gave everything. Up front, the mosh pit went round and round, and Sam kept the beat without once looking at the floor. He had been through worse pits than this one.",
+    "After the last song he sat at the bar with a cold one and a grin that said he had already won the thing that mattered. The bartender asked how it went. Sam said he had shown up, and that's the whole trick.",
+  ],
+
+  Trent: [
+    "Trent didn't celebrate after the tournament. He drove the bass home, unloaded it, and wrote the next three set lists on the back of an envelope while the coffee went cold.",
+    "The Slow Retreat met in the rehearsal room on Tuesday. Trent laid out the plan one bar at a time, and the crew nodded along, because it was the same plan he had laid out before the tournament, and it had worked.",
+    "When the session ended, Trent put the bass back on its stand and checked the strings twice. He never rushed the work. He pulled the door shut, flipped off the light, and went home to get some sleep before the next gig.",
+  ],
 };
 
 const DEFAULT_STORY = [
