@@ -1,8 +1,8 @@
 // The Tavern: the mosher, one guy running round a circle in the mosh pit on the floor in front of the band. Every thirty seconds
 // he runs one full lap, starting and ending at 9 o'clock (the left end of the ring), the same ring as the upload art
 // (tools/sprites/boggs/cut.py). Back at 9 o'clock he runs off the left of the screen, then is off screen until the next lap.
-// He is drawn at the fighters' size (no depth scaling). The ring is flattened so its front stays above the floor's squared-off
-// edge at the bottom of the room (about y 549 in boggs-bg.webp), so his feet never go below it.
+// He is drawn at the fighters' size (no depth scaling), and the front of the ring runs off the bottom of the screen. The floor
+// below the painting is mirrored (cut.py), so the checker carries on there instead of squaring off at about y 549.
 // Depth: a fighter whose feet are lower on screen than the mosher's draws over him; a fighter higher up draws behind him.
 // At the left and right of the screen, a standing fighter who touches him drops to a knee: no damage, and they can't act until the knee hold runs out. He keeps going round.
 // The knee is a hit-stun hold, not a kneel frame, because the sprite sets have no kneel yet.
@@ -49,8 +49,8 @@ const FRAME_RATE = 8; // the mosher's animation, frames a second
 // the ring (the same numbers the pit preview used): the centre and the two radii
 const CX = 395;
 const RX = 405;
-const CY = 505; // the ring's centre: the front of the ring is CY + RY = 545, above the floor's edge (about 549)
-const RY = 40;
+const CY = 540;
+const RY = 85;
 
 const KNEE_TICKS = 40; // how long a touched fighter stays on the knee (can't act)
 const KB = 1.5;

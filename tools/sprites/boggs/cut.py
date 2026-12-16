@@ -121,7 +121,11 @@ def zoom_room(room, x0):
     start = -left
     assert left <= 0 and nw - start >= 1024, (left, nw)
     window = small[:, start:start + 1024]
-    out = np.pad(window, ((top, 576 - top - nh), (0, 0), (0, 0)), mode="edge")
+    # The strip below the painting is the floor carried on: the last rows are mirrored, so the checker keeps going instead of
+    # stretching into streaks (the repeated-row fill that squared the floor off at the bottom). The strip above, under the HUD, is
+    # the top row repeated.
+    below = np.pad(window, ((0, 576 - top - nh), (0, 0), (0, 0)), mode="reflect")[:576 - top]
+    out = np.pad(below, ((top, 0), (0, 0), (0, 0)), mode="edge")
     return Image.fromarray(out.astype(np.uint8), "RGB")
 
 
