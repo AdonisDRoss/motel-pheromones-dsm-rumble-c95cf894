@@ -700,6 +700,14 @@ import donYetiBackDashImg from "../../assets/sprites/don-yeti/backDash.webp";
 import donYetiTurnImg from "../../assets/sprites/don-yeti/turn.webp";
 import donYetiTagInImg from "../../assets/sprites/don-yeti/tagIn.webp";
 import donYetiTagOutImg from "../../assets/sprites/don-yeti/tagOut.webp";
+import donYetiTauntImg from "../../assets/sprites/don-yeti/taunt.webp";
+import donYetiTauntBImg from "../../assets/sprites/don-yeti/tauntB.webp";
+import donYetiCrouchEnterImg from "../../assets/sprites/don-yeti/crouchEnter.webp";
+import donYetiCrouchIdleImg from "../../assets/sprites/don-yeti/crouchIdle.webp";
+import donYetiCrouchExitImg from "../../assets/sprites/don-yeti/crouchExit.webp";
+import donYetiCrouchLightImg from "../../assets/sprites/don-yeti/crouchLight.webp";
+import donYetiCrouchHeavyImg from "../../assets/sprites/don-yeti/crouchHeavy.webp";
+import donYetiCrouchKickImg from "../../assets/sprites/don-yeti/crouchKick.webp";
 import trentBassSpinImg from "../../assets/sprites/trent/trentBassSpin.webp";
 import trentVictoryImg from "../../assets/sprites/trent/victory.webp";
 import philIdleImg from "../../assets/sprites/phil/idle.webp";
@@ -1494,6 +1502,14 @@ const DON_YETI_SHEETS = {
   turn: { url: donYetiTurnImg, frames: 4, dur: 6, loop: true, w: 152, h: 232 },
   tagIn: { url: donYetiTagInImg, frames: 2, dur: 6, loop: false, w: 189, h: 232, scale: 1.14 },
   tagOut: { url: donYetiTagOutImg, frames: 2, dur: 6, loop: true, w: 153, h: 232 },
+  taunt: { url: donYetiTauntImg, frames: 4, dur: 8, loop: true, w: 153, h: 232 },
+  tauntB: { url: donYetiTauntBImg, frames: 3, dur: 8, loop: true, w: 173, h: 232 },
+  crouchEnter: { url: donYetiCrouchEnterImg, frames: 2, dur: 4, loop: false, w: 155, h: 232 },
+  crouchIdle: { url: donYetiCrouchIdleImg, frames: 2, dur: 12, loop: true, w: 159, h: 232 },
+  crouchExit: { url: donYetiCrouchExitImg, frames: 2, dur: 4, loop: false, w: 160, h: 232 },
+  crouchLight: { url: donYetiCrouchLightImg, frames: 3, dur: 4, loop: false, w: 158, h: 232 },
+  crouchHeavy: { url: donYetiCrouchHeavyImg, frames: 3, dur: 5, loop: false, w: 153, h: 232 },
+  crouchKick: { url: donYetiCrouchKickImg, frames: 3, dur: 4, loop: false, w: 166, h: 232 },
 };
 
 const TRENT_SHEETS = {

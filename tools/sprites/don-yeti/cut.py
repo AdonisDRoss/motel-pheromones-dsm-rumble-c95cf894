@@ -42,6 +42,16 @@ SRC = {
     "tagIn": ("/mnt/user-data/uploads/f28f963e-image.png", 2, None, 0.2),
     # tagOut: 2 frames, a wave and a step back, the guitar on his back
     "tagOut": ("/mnt/user-data/uploads/e4288043-image.png", 2),
+    # --- batch 3 ---
+    "taunt": ("/mnt/user-data/uploads/5a3ebc75-image.png", 4),
+    "tauntB": ("/mnt/user-data/uploads/37fa180c-image.png", 3),
+    # crouch rows: drawn larger than the standing rows, so a fixed scale (crouch about 150 px, like Sam's)
+    "crouchEnter": ("/mnt/user-data/uploads/2eb4c3d7-image.png", 2, None, 0.198),
+    "crouchIdle": ("/mnt/user-data/uploads/3c04d341-image.png", 2, None, 0.148),
+    "crouchExit": ("/mnt/user-data/uploads/7e2f3742-image.png", 2, [2]),
+    "crouchLight": ("/mnt/user-data/uploads/1bdf8d8c-image.png", 3, None, 0.148),
+    "crouchHeavy": ("/mnt/user-data/uploads/b537c1d5-image.png", 3, None, 0.148),
+    "crouchKick": ("/mnt/user-data/uploads/e5a818b0-image.png", 3, None, 0.148),
     # walk: 6 frames, an easy stride with the guitar across the body
     "walk": ("/mnt/user-data/uploads/adcb1d03-image.png", 6),
     # idle: 4 frames, guitar across the body, a loose sway
