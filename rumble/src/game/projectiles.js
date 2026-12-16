@@ -18,6 +18,8 @@ import inkGlobArt from "../assets/sprites/greg/inkGlob.webp";
 import riffWaveArt from "../assets/sprites/johnny/riffWaveFx.webp";
 import cigFlyArt from "../assets/sprites/johnny/cigaretteFly.webp";
 import cigBurstArt from "../assets/sprites/johnny/cigBurst.webp";
+import philBurningLogArt from "../assets/sprites/phil/burningLog.webp";
+import philBonfireFireArt from "../assets/sprites/phil/bonfireFire.webp";
 import guitarTossArt from "../assets/sprites/hew/guitarToss.png";
 import needlesArt from "../assets/sprites/amber/needlesFx.webp";
 import trophyArt from "../assets/sprites/amber/trophyFx.webp";
@@ -42,6 +44,8 @@ const ART = { shirt: { img: loadImg(shirtArt), frames: 4, w: 58, every: 4 }, ink
   // Johnny: a green sound wave, and a lit cigarette that blows up where it lands
   riffWave: { img: loadImg(riffWaveArt), frames: 4, w: 66, every: 4 },
   cigarette: { img: loadImg(cigFlyArt), frames: 4, w: 30, every: 3, burst: { img: loadImg(cigBurstArt), frames: 2, w: 58, every: 7 } },
+  // Phil's Bonfire (↓→ + A): the burning log flies on its own sheet, and bursts into the bonfire fire where it hits (bonfireFire: a blast, then the fire settles)
+  burningLog: { img: loadImg(philBurningLogArt), frames: 1, w: 84, every: 99, burst: { img: loadImg(philBonfireFireArt), frames: 2, w: 150, every: 8 } },
   // Amber: a fan of glowing sewing needles, a lobbed trophy that shatters, and a rolling embroidery hoop
   needles: { img: loadImg(needlesArt), frames: 1, w: 66, every: 99 },
   trophy: { img: loadImg(trophyArt), frames: 1, w: 40, every: 99, spin: 0.22, burst: { img: loadImg(trophyBurstArt), frames: 1, w: 70, every: 12 } },

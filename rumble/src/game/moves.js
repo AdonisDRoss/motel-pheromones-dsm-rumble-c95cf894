@@ -267,7 +267,10 @@ const JED_BACK_SPECIALS = {
   kick: makeMove("muddyRails", 12, 12, 24, 4, 3, 46, 30, 40, 0.1),
 };
 
+// Halvorsen's Hat Off (↓← + A): tips his hat into the foe's face (the hatOff sheet). Numbers are a first-pass guess.
+const HALVORSEN_HAT_OFF = makeMove("hatOff", 6, 4, 14, 7, 4.5, 52, 56, 20, 0.2);
 export const BACK_SPECIALS = {
+  Halvorsen: { light: HALVORSEN_HAT_OFF },
   "J.E.D.": JED_BACK_SPECIALS,
   // Don Yeti: Capo Slide (↓← + A), a low slide with the leg out; Flip Kick (↓← + B), the hurricanrana flip into a kick (Donny's Backflip Kick numbers)
   "Don Yeti": {
@@ -400,7 +403,11 @@ const TRENT_BASS_RUSH = { ...makeMove("trentBassRush", 10, 3, 20, 10, 5, 62, 60,
 // Spinning Bass Swing (→→ + X): one full turn with the bass, sweeping the foe and launching them
 const TRENT_BASS_SPIN = { ...makeMove("trentBassSpin", 9, 6, 22, 16, 8, 70, 60, 10, 0.3), vx: 3 };
 
-export const FORWARD_SPECIALS = { "Don Yeti": { light: DON_RUSH, kick: DON_SPIN }, "J.E.D.": JED_FORWARD_SPECIALS, Sam: { light: SAM_DRUM_RUSH, kick: SAM_CYMBAL_SPIN }, Trent: { light: TRENT_BASS_RUSH, kick: TRENT_BASS_SPIN } };
+// Donny's Encore Dash (→→ + X): a rush forward with the guitar trail (the encoreDash sheet). Numbers are a first-pass guess.
+const DONNY_ENCORE_DASH = { ...makeMove("encoreDash", 5, 4, 14, 8, 6, 64, 50, 22, 0.2), vx: 6 };
+// Zach's Ding Ding (→→ + A): a strum swung out in front (the dingDing sheet). Numbers are a first-pass guess.
+const ZACH_DING_DING = makeMove("dingDing", 7, 4, 16, 9, 6, 58, 56, 14, 0.3);
+export const FORWARD_SPECIALS = { "Don Yeti": { light: DON_RUSH, kick: DON_SPIN }, "J.E.D.": JED_FORWARD_SPECIALS, Sam: { light: SAM_DRUM_RUSH, kick: SAM_CYMBAL_SPIN }, Trent: { light: TRENT_BASS_RUSH, kick: TRENT_BASS_SPIN }, Donny: { kick: DONNY_ENCORE_DASH }, Zach: { light: ZACH_DING_DING } };
 
 // Trent: two projectile specials, a rhythm-motion heavy, and the back specials above (BACK_SPECIALS)
 const TRENT_SPECIALS = {
