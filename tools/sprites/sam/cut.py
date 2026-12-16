@@ -58,6 +58,9 @@ SRC = {
     # Sam's throw poses for Cymbal Toss and Stick Throw (PROMPTS.md, Throws)
     "samCymbalThrow": ("/mnt/user-data/uploads/dc4f52eb-image.png", 3),
     "samStickThrow": ("/mnt/user-data/uploads/d7802b86-image.png", 3),
+    # Sam's rush and spin (PROMPTS.md, Rushes and spins): Drum Rush (→→ + A) and Cymbal Spin (→→ + X)
+    "samDrumRush": ("/mnt/user-data/uploads/a125f208-image.png", 4),
+    "samCymbalSpin": ("/mnt/user-data/uploads/6eef0958-image.png", 6),
     # batch 5: the rows still uploaded and unwired
     "jumpKick": ("/mnt/user-data/uploads/1a22f526-image.png", 3),
     "grab": ("/mnt/user-data/uploads/9168fbd3-image.png", 4),

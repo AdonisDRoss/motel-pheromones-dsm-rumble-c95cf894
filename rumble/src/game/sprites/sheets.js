@@ -644,6 +644,8 @@ import samUltFallImg from "../../assets/sprites/sam/ultFall.webp";
 import samUltSpinImg from "../../assets/sprites/sam/ultSpin.webp";
 import samCymbalThrowImg from "../../assets/sprites/sam/samCymbalThrow.webp";
 import samStickThrowImg from "../../assets/sprites/sam/samStickThrow.webp";
+import samDrumRushImg from "../../assets/sprites/sam/samDrumRush.webp";
+import samCymbalSpinImg from "../../assets/sprites/sam/samCymbalSpin.webp";
 import trentDashImg from "../../assets/sprites/trent/dash.webp";
 import trentBackDashImg from "../../assets/sprites/trent/backDash.webp";
 import trentHitHeavyImg from "../../assets/sprites/trent/hitHeavy.webp";
@@ -1551,6 +1553,9 @@ const SAM_SHEETS = {
   // Throw poses for Cymbal Toss and Stick Throw (moves.js SAM_SPECIALS)
   samCymbalThrow: { url: samCymbalThrowImg, frames: 3, dur: 4, loop: false, w: 262, h: 232 },
   samStickThrow: { url: samStickThrowImg, frames: 3, dur: 4, loop: false, w: 173, h: 232 },
+  // Rush and spin, →→ + A and →→ + X (moves.js FORWARD_SPECIALS)
+  samDrumRush: { url: samDrumRushImg, frames: 4, dur: 3, loop: false, w: 198, h: 232 },
+  samCymbalSpin: { url: samCymbalSpinImg, frames: 6, dur: 3, loop: false, w: 190, h: 232 },
   special2: { url: samSpecial2Img, frames: 3, dur: 4, loop: false, w: 172, h: 232 },
   ultimate: { url: samUltimateImg, frames: 4, dur: 5, loop: false, w: 141, h: 232 },
 };

@@ -339,7 +339,13 @@ const JED_FORWARD_SPECIALS = {
   kick: { ...makeMove("grasshopperShot", 20, 2, 8, 0, 0, 0, 0, 0, 0), proj: { anim: "feedback", speed: 7, dmg: 6, kb: 3, life: 100, w: 60, h: 60, yOff: -10, drawW: 132, artDy: -22 } },
 };
 
-export const FORWARD_SPECIALS = { "J.E.D.": JED_FORWARD_SPECIALS };
+// Sam's rush and spin, double-forward + button (fighter.js hasDoubleForward)
+// Drum Rush (→→ + A): he rushes in and finishes with a crash (rush closes the gap; the strike stays on the foe)
+const SAM_DRUM_RUSH = { ...makeMove("samDrumRush", 10, 3, 20, 10, 5, 62, 60, 10, 0.2), rush: true };
+// Cymbal Spin (→→ + X): one full turn with the cymbal, sweeping the foe and launching them
+const SAM_CYMBAL_SPIN = { ...makeMove("samCymbalSpin", 9, 6, 22, 16, 8, 70, 60, 10, 0.3), vx: 3 };
+
+export const FORWARD_SPECIALS = { "J.E.D.": JED_FORWARD_SPECIALS, Sam: { light: SAM_DRUM_RUSH, kick: SAM_CYMBAL_SPIN } };
 
 // Trent: two projectile specials, a rhythm-motion heavy, and the back specials above (BACK_SPECIALS)
 const TRENT_SPECIALS = {
