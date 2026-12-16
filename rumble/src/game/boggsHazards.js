@@ -1,6 +1,7 @@
-// The Tavern: the mosher, one guy running round a circle in the mosh pit on the floor in front of the band. He runs one lap
-// every ten seconds, the same ring as the upload art (tools/sprites/boggs/cut.py). He is drawn at the fighters' size (no depth
-// scaling), and the front of the ring runs off the bottom of the screen.
+// The Tavern: the mosher, one guy running round a circle in the mosh pit on the floor in front of the band. Every thirty seconds
+// he runs one full lap, starting and ending at 9 o'clock (the left end of the ring), the same ring as the upload art
+// (tools/sprites/boggs/cut.py). Back at 9 o'clock he runs off the left of the screen, then is off screen until the next lap.
+// He is drawn at the fighters' size (no depth scaling), and the front of the ring runs off the bottom of the screen.
 // Depth: a fighter whose feet are lower on screen than the mosher's draws over him; a fighter higher up draws behind him.
 // At the left and right of the screen, a standing fighter who touches him drops to a knee: no damage, and they can't act until the knee hold runs out. He keeps going round.
 // The knee is a hit-stun hold, not a kneel frame, because the sprite sets have no kneel yet.
@@ -36,7 +37,11 @@ const HIT_W = 36 * SCALE; // his hit strip, centred on the figure
 const SIDE_LEFT = 256;
 const SIDE_RIGHT = 768;
 
-const LAP_TICKS = 600; // one lap of the ring: ten seconds at 60 ticks a second
+// the cycle, in ticks at 60 a second: a lap of the ring, then the run off the right, then off screen until the next lap
+const LAP_TICKS = 600; // the full lap: ten seconds
+const RUN_TICKS = 150; // the run from 9 o'clock off the left of the screen: two and a half seconds
+const CYCLE_TICKS = 1800; // thirty seconds from one lap to the next
+const RUN_END_X = -60; // he's off the left edge once he's past this
 const FRAME_RATE = 8; // the mosher's animation, frames a second
 
 // the ring (the same numbers the pit preview used): the centre and the two radii
@@ -74,8 +79,19 @@ function ringAt(p) {
   return { x, y, face };
 }
 
+// where he is this tick: on the ring for the lap (starting at 9 o'clock, p = 0.5), then running left off the screen from
+// 9 o'clock, then off screen (visible false) for the rest of the thirty seconds
 function mosherAt(hz) {
-  return ringAt((hz.t / LAP_TICKS) % 1);
+  const phase = hz.t % CYCLE_TICKS;
+  if (phase < LAP_TICKS) {
+    return { ...ringAt(0.5 + phase / LAP_TICKS), visible: true };
+  }
+  if (phase < LAP_TICKS + RUN_TICKS) {
+    const start = CX - RX; // 9 o'clock, the left end of the ring
+    const k = (phase - LAP_TICKS) / RUN_TICKS;
+    return { x: start + (RUN_END_X - start) * k, y: CY, face: "left", visible: true };
+  }
+  return { x: 0, y: CY, face: "left", visible: false };
 }
 
 // the depth rule the stage uses: a fighter whose feet are lower than his draws over him, otherwise behind him
@@ -86,7 +102,7 @@ export function boggsOverFront(f) {
 // called from drawHazards, which runs before the fighters are drawn: sets the feet height the depth test reads
 export function setBoggsDepth(list) {
   for (const hz of list) {
-    if (hz.kind === "pit") {
+    if (hz.kind === "pit" && mosherAt(hz).visible) {
       mosherFeetY = mosherAt(hz).y;
     }
   }
@@ -94,6 +110,9 @@ export function setBoggsDepth(list) {
 
 function kneelFighters(hz, fighters) {
   const m = mosherAt(hz);
+  if (!m.visible) {
+    return;
+  }
   markGround(m.x - HIT_W / 2, m.y - FIG_H, HIT_W, FIG_H);
   if (m.x > SIDE_LEFT && m.x < SIDE_RIGHT) {
     return;
@@ -131,7 +150,7 @@ export function drawBoggsMosher(ctx, list) {
     }
     const m = mosherAt(hz);
     const img = MOSHER_IMG[m.face];
-    if (!ready(img)) {
+    if (!m.visible || !ready(img)) {
       continue;
     }
     const frame = Math.floor((hz.t * FRAME_RATE) / 60) % FRAMES;
