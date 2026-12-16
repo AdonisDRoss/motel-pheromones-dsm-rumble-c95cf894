@@ -11,6 +11,20 @@ FEET_Y = 227     # feet sit on this line inside the cell
 PAD = 12         # horizontal padding per cell
 
 SRC = {
+    # run: 4 frames, a lean-forward jog
+    "run": ("/mnt/user-data/uploads/4485af7b-image.png", 4),
+    # block: 2 frames, the guitar raised like a shield
+    "block": ("/mnt/user-data/uploads/38ee21d3-image.png", 2),
+    # jumpStart: 2 frames, the crouch and the push off
+    "jumpStart": ("/mnt/user-data/uploads/4bc8c3f2-image.png", 2),
+    # jumpAir: 3 frames, knees tucked, in the air
+    "jumpAir": ("/mnt/user-data/uploads/a56f6e51-image.png", 3),
+    # dash: 6 frames, a low lunge
+    "dash": ("/mnt/user-data/uploads/2993aa9a-image.png", 6),
+    # hitLight: 2 frames, the head snap and the stagger
+    "hitLight": ("/mnt/user-data/uploads/2fe374b9-image.png", 2),
+    # hitHeavy: 4 frames, the cap flying off, thrown back
+    "hitHeavy": ("/mnt/user-data/uploads/4ad93fbe-image.png", 4),
     # walk: 6 frames, an easy stride with the guitar across the body
     "walk": ("/mnt/user-data/uploads/adcb1d03-image.png", 6),
     # idle: 4 frames, guitar across the body, a loose sway
@@ -32,18 +46,37 @@ def splits(fg, n):
     prof = fg.sum(axis=0).astype(float)
     sm = np.convolve(prof, np.ones(31) / 31, mode="same")
     w = fg.shape[1]
+    nz = np.where(prof > 0)[0]
+    x0, x1 = (int(nz.min()), int(nz.max()) + 1) if len(nz) else (0, w)
     cuts = []
     for i in range(1, n):
-        c = int(i * w / n)
-        half = w // (2 * n)
+        # split the span that holds figures (not the empty margins) into n windows
+        c = int(x0 + i * (x1 - x0) / n)
+        half = (x1 - x0) // (2 * n)
         lo, hi = max(0, c - half), min(w, c + half)
-        cuts.append(lo + int(np.argmin(sm[lo:hi])))
+        win = sm[lo:hi]
+        # the centre of the widest empty gap in the window (rows with a few figures and big margins), else the lowest point
+        empty = win <= max(1.0, win.min() + 1.0)
+        best, run0, best_len, run_len = None, 0, 0, 0
+        for x, e in enumerate(list(empty) + [False]):
+            if e:
+                if run_len == 0:
+                    run0 = x
+                run_len += 1
+            else:
+                if run_len > best_len:
+                    best, best_len = run0 + run_len // 2, run_len
+                run_len = 0
+        cuts.append(lo + (best if best is not None else int(np.argmin(win))))
     return cuts
 
 
 # sheets whose blue effects (sonic rings, groove lines) float apart from the figure: keep them too
 EFFECTS = set()
-KEEP_ALL = {"victory"}
+KEEP_ALL = {"victory", "hitHeavy"}
+# rows with no standing figure are sized by their tallest main figure (the cap and the rose are not counted): that frame draws at this height
+TALLEST = {"jumpStart": 222, "jumpAir": 222, "dash": 222, "hitHeavy": 222}
+MAIN_H = {}
 
 
 def extract(name, path, n):
@@ -59,6 +92,7 @@ def extract(name, path, n):
         lab, nlab = ndi.label(m)
         sizes = ndi.sum(m, lab, range(1, nlab + 1))
         keep = lab == (1 + int(np.argmax(sizes)))
+        MAIN_H.setdefault(name, []).append(int(np.ptp(np.where(keep.any(axis=1))[0]) + 1))
         if name in KEEP_ALL:
             # the rose floats clear of the figure in frame 1: keep every sizeable piece
             for k in range(1, nlab + 1):
@@ -96,7 +130,10 @@ def build(name, n):
     ref_h = [heights[i - 1] for i in ref] if ref else heights
     # a fixed scale (4th entry) is for a sheet with no standing figure
     fixed = SRC[name][3] if len(SRC[name]) > 3 else None
-    base = fixed if fixed is not None else STAND / float(np.median(ref_h))
+    if name in TALLEST:
+        base = TALLEST[name] / float(max(MAIN_H[name]))
+    else:
+        base = fixed if fixed is not None else STAND / float(np.median(ref_h))
     # feet sit on FEET_Y, so no frame may be taller than FEET_Y or its top is clipped
     s = min(base, FEET_Y / float(max(heights)))
     scaled = []

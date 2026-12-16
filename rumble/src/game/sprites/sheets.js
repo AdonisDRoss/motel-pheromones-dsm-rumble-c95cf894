@@ -685,6 +685,13 @@ import trentBassRushImg from "../../assets/sprites/trent/trentBassRush.webp";
 import donYetiIdleImg from "../../assets/sprites/don-yeti/idle.webp";
 import donYetiWalkImg from "../../assets/sprites/don-yeti/walk.webp";
 import donYetiVictoryImg from "../../assets/sprites/don-yeti/victory.webp";
+import donYetiRunImg from "../../assets/sprites/don-yeti/run.webp";
+import donYetiBlockImg from "../../assets/sprites/don-yeti/block.webp";
+import donYetiJumpStartImg from "../../assets/sprites/don-yeti/jumpStart.webp";
+import donYetiJumpAirImg from "../../assets/sprites/don-yeti/jumpAir.webp";
+import donYetiDashImg from "../../assets/sprites/don-yeti/dash.webp";
+import donYetiHitLightImg from "../../assets/sprites/don-yeti/hitLight.webp";
+import donYetiHitHeavyImg from "../../assets/sprites/don-yeti/hitHeavy.webp";
 import trentBassSpinImg from "../../assets/sprites/trent/trentBassSpin.webp";
 import trentVictoryImg from "../../assets/sprites/trent/victory.webp";
 import philIdleImg from "../../assets/sprites/phil/idle.webp";
@@ -1464,6 +1471,13 @@ const DON_YETI_SHEETS = {
   idle: { url: donYetiIdleImg, frames: 4, dur: 10, loop: true, w: 152, h: 232 },
   walk: { url: donYetiWalkImg, frames: 6, dur: 6, loop: true, w: 142, h: 232 },
   victory: { url: donYetiVictoryImg, frames: 4, dur: 8, loop: false, w: 151, h: 232 },
+  run: { url: donYetiRunImg, frames: 4, dur: 4, loop: true, w: 163, h: 232 },
+  block: { url: donYetiBlockImg, frames: 2, dur: 8, loop: true, w: 128, h: 232 },
+  jumpStart: { url: donYetiJumpStartImg, frames: 2, dur: 6, loop: false, w: 153, h: 232 },
+  jumpAir: { url: donYetiJumpAirImg, frames: 3, dur: 7, loop: true, w: 196, h: 232 },
+  dash: { url: donYetiDashImg, frames: 6, dur: 4, loop: false, w: 196, h: 232 },
+  hitLight: { url: donYetiHitLightImg, frames: 2, dur: 6, loop: false, w: 154, h: 232 },
+  hitHeavy: { url: donYetiHitHeavyImg, frames: 4, dur: 4, loop: false, w: 203, h: 232 },
 };
 
 const TRENT_SHEETS = {
