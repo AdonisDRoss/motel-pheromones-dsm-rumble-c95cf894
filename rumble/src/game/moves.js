@@ -345,7 +345,13 @@ const SAM_DRUM_RUSH = { ...makeMove("samDrumRush", 10, 3, 20, 10, 5, 62, 60, 10,
 // Cymbal Spin (→→ + X): one full turn with the cymbal, sweeping the foe and launching them
 const SAM_CYMBAL_SPIN = { ...makeMove("samCymbalSpin", 9, 6, 22, 16, 8, 70, 60, 10, 0.3), vx: 3 };
 
-export const FORWARD_SPECIALS = { "J.E.D.": JED_FORWARD_SPECIALS, Sam: { light: SAM_DRUM_RUSH, kick: SAM_CYMBAL_SPIN } };
+// Trent's rush and spin, double-forward + button, the same shape as Sam's
+// Bass Rush (→→ + A): he lunges in and strikes with the bass (rush closes the gap; the strike stays on the foe)
+const TRENT_BASS_RUSH = { ...makeMove("trentBassRush", 10, 3, 20, 10, 5, 62, 60, 10, 0.2), rush: true };
+// Spinning Bass Swing (→→ + X): one full turn with the bass, sweeping the foe and launching them
+const TRENT_BASS_SPIN = { ...makeMove("trentBassSpin", 9, 6, 22, 16, 8, 70, 60, 10, 0.3), vx: 3 };
+
+export const FORWARD_SPECIALS = { "J.E.D.": JED_FORWARD_SPECIALS, Sam: { light: SAM_DRUM_RUSH, kick: SAM_CYMBAL_SPIN }, Trent: { light: TRENT_BASS_RUSH, kick: TRENT_BASS_SPIN } };
 
 // Trent: two projectile specials, a rhythm-motion heavy, and the back specials above (BACK_SPECIALS)
 const TRENT_SPECIALS = {

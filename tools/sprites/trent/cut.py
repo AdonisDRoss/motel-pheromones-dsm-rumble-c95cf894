@@ -56,6 +56,9 @@ SRC = {
     "bassSlide": ("/mnt/user-data/uploads/3bfc9dec-image.png", 4, [1, 4]),
     "bassPop": ("/mnt/user-data/uploads/9ab1eb27-image.png", 3),
     "rhythmBreaker": ("/mnt/user-data/uploads/ec9a0122-image.png", 4),
+    # Bass Rush (→→ + A): 4 frames, the lunge and the strike with its spark; Spinning Bass Swing (→→ + X): 6 frames with the blue arcs
+    "trentBassRush": ("/mnt/user-data/uploads/a0aa097f-image.png", 4),
+    "trentBassSpin": ("/mnt/user-data/uploads/26efff2e-image.png", 6),
     "bassDominance": ("/mnt/user-data/uploads/2b6863f7-image.png", 10),
     # the third hit of the A chain: the bass is raised over the shoulder in frame 1
     "lightAttack3": ("/mnt/user-data/uploads/427d2c07-image.png", 4),
@@ -85,7 +88,7 @@ def splits(fg, n):
 
 
 # sheets whose blue effects (sonic rings, groove lines) float apart from the figure: keep them too
-EFFECTS = {"bassPulse", "bassSlide", "groovePull", "bassPop", "rhythmBreaker", "bassDominance"}
+EFFECTS = {"bassPulse", "bassSlide", "groovePull", "bassPop", "rhythmBreaker", "bassDominance", "trentBassRush", "trentBassSpin"}
 
 
 def extract(name, path, n):
