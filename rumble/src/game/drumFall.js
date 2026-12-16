@@ -61,6 +61,16 @@ export function startDrumFall(a, v) {
   slowmoStart(AIR_SLOW_MS, AIR_SCALE);
 }
 
+// a round can end while the drum fall is still going (GameCanvas newRound resets the fighters): drop it, with the slow-mo it keeps running,
+// so the fall can't carry on into the next round and drum on the fresh foe
+export function clearDrumFall(f) {
+  if (f.drumFall) {
+    f.drumFall = null;
+    f.pose = null;
+    slowmoStop();
+  }
+}
+
 // called once a tick in place of Sam's own physics; returns true when the drum fall is over
 export function tickDrumFall(a) {
   const d = a.drumFall;

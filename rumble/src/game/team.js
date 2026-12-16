@@ -161,6 +161,11 @@ export function resetTeam(team, side, { keepMeter = false, feet = WORLD.spawnFee
     f.offstage = false;
     f.finaleDir = 0;
     f.chain = null;
+    // a round can end in the middle of an ultimate: its leftovers (a KO hold, Don's note freeze and attack lock) must not carry into the next round
+    f.floorTimer = 0;
+    f.hypnoT = 0;
+    f.hypnoBy = null;
+    f.volleyT = 0;
     const meter = f.meter;
     const meterFull = f.meterFull;
     resetMeters(f);
