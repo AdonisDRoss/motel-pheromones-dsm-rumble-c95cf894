@@ -70,14 +70,14 @@ const STORIES = {
     "Years later, the kids who first saw him in that basement still tell the story. J.E.D. made punk loud again, and he never sold out the sign on the door. Raise hell. Spill beer. Smack gear. Let me be free.",
   ],
   Sam: [
-    "The band had packed up, but the stage lights were still on over the empty boards behind him. Sam sat alone at the bar with a bottle in front of him and his sticks tucked in his back pocket.",
+    "The band had packed up, but the stage lights were still on over the empty boards behind him. Sam sat alone at the bar with a bottle in front of him and the tournament winnings folded in his jacket. It was more money than he had ever won at one time, and he still didn't look impressed.",
     "He pulled the sticks out and started tapping a slow beat on the wood. A hand came in from the side and set a fresh bottle down beside him, and Sam kept the beat going without looking up.",
-    "When he stood, the room was empty except for the ceiling fan turning overhead and the chairs on the tables. He walked to the middle of the floor and stopped, and tapped one last beat on his leg. Keep time.",
+    "When he stood, the room was empty except for the ceiling fan turning overhead and the chairs on the tables. He walked to the middle of the floor with the prize money in his pocket and stopped, and tapped one last beat on his leg. Keep time.",
   ],
 
   Trent: [
-    "Trent held his red bass up by the neck in the back room, under a poster of a guitar and a window full of city lights. He checked the tuning before the meeting, one string at a time.",
-    "The Slow Retreat sat around the table with their coffee. Trent stood at the whiteboard, marker in hand, pointing at the plan while the crew listened.",
+    "Trent held his red bass up by the neck in the back room, under a poster of a guitar and a window full of city lights. The tournament had paid out big, and he wasn't going to spend a cent before the tuning was right.",
+    "The Slow Retreat sat around the table with their coffee and the prize money stacked at the edge of it. Trent stood at the whiteboard, marker in hand, pointing at the plan while the crew listened.",
     "When it was over he carried the bass to the door, and the light went out behind him. He stepped into the doorway and looked out at the dark street, where one streetlight glowed. Stay loyal. Stay sharp.",
   ],
 };
