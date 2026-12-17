@@ -67,7 +67,7 @@ export function GauntletRound({ round, ninja, boss, name, fightNo, total, watch,
         {boss ? "FINAL BOSS" : `ROUND ${round}`}
       </div>
       <div style={{ fontFamily: BANGERS, fontSize: 26, letterSpacing: 1, color: "rgba(245,240,225,0.85)" }}>
-        ROUND {round} · NINJA {ninja} OF {round}
+        NINJA {ninja} OF {round}
       </div>
       <div style={{ fontFamily: BANGERS, fontSize: boss ? 52 : 40, letterSpacing: 2, color: boss ? "#ffffff" : PAPER, textShadow: "3px 3px 0 #000" }}>{name}</div>
       <div style={{ fontFamily: "monospace", fontSize: 14, color: "rgba(245,240,225,0.7)" }}>FIGHT {fightNo} OF {total}</div>
@@ -110,8 +110,9 @@ export function GauntletLose({ round, ninja, boss, name, watch, onRestart, onMai
       <div style={{ fontFamily: BANGERS, fontSize: 22, letterSpacing: 1, color: "rgba(245,240,225,0.85)" }}>
         BEATEN BY {name}
       </div>
+      <div style={{ fontFamily: "monospace", fontSize: 14, color: "rgba(245,240,225,0.7)" }}>ROUND {round}</div>
       <div style={{ fontFamily: "monospace", fontSize: 14, color: "rgba(245,240,225,0.7)" }}>
-        ROUND {round} · NINJA {ninja} OF {round}{boss ? " · FINAL BOSS" : ""}
+        NINJA {ninja} OF {round}{boss ? " · FINAL BOSS" : ""}
       </div>
       <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 12, marginTop: 8 }}>
         {choices.map((c, i) => (
