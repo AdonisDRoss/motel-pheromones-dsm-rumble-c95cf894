@@ -604,6 +604,11 @@ import samIdleImg from "../../assets/sprites/sam/idle.webp";
 import samWalkImg from "../../assets/sprites/sam/walk.webp";
 import samRunImg from "../../assets/sprites/sam/run.webp";
 import samBlockImg from "../../assets/sprites/sam/block.webp";
+// Ninja (tools/sprites/ninja): the first four rows, cut at a 222 px standing figure in 232 px cells
+import ninjaIdleImg from "../../assets/sprites/ninja/idle.webp";
+import ninjaWalkImg from "../../assets/sprites/ninja/walk.webp";
+import ninjaRunImg from "../../assets/sprites/ninja/run.webp";
+import ninjaBlockImg from "../../assets/sprites/ninja/block.webp";
 import samLightAttackImg from "../../assets/sprites/sam/lightAttack.webp";
 import samHeavyAttackImg from "../../assets/sprites/sam/heavyAttack.webp";
 import samKickImg from "../../assets/sprites/sam/kick.webp";
@@ -1683,6 +1688,15 @@ const SAM_SHEETS = {
   ultimate: { url: samUltimateImg, frames: 4, dur: 5, loop: false, w: 141, h: 232 },
 };
 
+// Ninja is not a roster fighter yet (playable or gauntlet-only is still open), so the sheets are registered
+// but not in the preload list. Add "Ninja" to that list when the fighter is added to the roster.
+const NINJA_SHEETS = {
+  idle: { url: ninjaIdleImg, frames: 4, dur: 10, loop: true, w: 174, h: 232 },
+  walk: { url: ninjaWalkImg, frames: 6, dur: 6, loop: true, w: 175, h: 232 },
+  run: { url: ninjaRunImg, frames: 4, dur: 5, loop: true, w: 227, h: 232 },
+  block: { url: ninjaBlockImg, frames: 2, dur: 8, loop: true, w: 191, h: 232 },
+};
+
 function installSprites() {
   if (!spritesInstalled) {
     spritesInstalled = true;
@@ -1703,6 +1717,7 @@ function installSprites() {
     FIGHTER_ANIMS.Trent = TRENT_SHEETS;
     FIGHTER_ANIMS["Don Yeti"] = DON_YETI_SHEETS;
     FIGHTER_ANIMS.Sam = SAM_SHEETS;
+    FIGHTER_ANIMS.Ninja = NINJA_SHEETS;
     FIGHTER_ANIMS.Zach = SPRITE_SHEETS.Zach;
     FIGHTER_ANIMS.Halvorsen = HALVORSEN_SHEETS;
     ["JT", "Hew", "Donny", "Dummy", "Jackson", "Greg", "Johnny", "Amber", "Stan Lee", "Bird", "Zach", "Buddy Harley", "Phil", "J.E.D.", "Trent", "Sam", "Don Yeti"].forEach((id) => preloadFighter(id));
