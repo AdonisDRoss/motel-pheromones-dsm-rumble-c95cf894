@@ -76,13 +76,13 @@ export function GauntletRound({ round, ninja, boss, name, fightNo, total, watch,
   );
 }
 
-// the run is over: restart the gauntlet, go to the main menu, or pick a fighter again (a spectated run has no character select)
+// the run is over: restart the gauntlet, go to the main menu, or pick a fighter again
 export function GauntletLose({ round, ninja, boss, name, watch, onRestart, onMainMenu, onCharacterSelect }) {
   const armed = useArmed();
   const choices = [
     { label: watch ? "RESTART" : "RESTART GAUNTLET", run: onRestart },
     { label: "MAIN MENU", run: onMainMenu },
-    ...(watch ? [] : [{ label: "CHARACTER SELECT", run: onCharacterSelect }]),
+    { label: "CHARACTER SELECT", run: onCharacterSelect },
   ];
   const [sel, setSel] = useState(0);
   useEffect(() => {

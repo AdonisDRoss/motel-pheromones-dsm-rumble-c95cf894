@@ -71,7 +71,7 @@ function drawDebugBoxes(ctx, fighters) {
   ctx.restore();
 }
 
-export function GameCanvas({ p1Roster = ["JT", "Hew", "Donny"], p2Roster = ["Jackson", "Amber", "Johnny"], aiOpponent = true, training = false, spectate = false, stageId = "leftys", onExit, onMatchEnd }) {
+export function GameCanvas({ p1Roster = ["JT", "Hew", "Donny"], p2Roster = ["Jackson", "Amber", "Johnny"], aiOpponent = true, training = false, spectate = false, stageId = "leftys", music = null, onExit, onMatchEnd }) {
   // the game loop is set up once per roster, so it calls the latest callback through this ref
   const matchEndRef = useRef(onMatchEnd);
   matchEndRef.current = onMatchEnd;
@@ -316,7 +316,7 @@ export function GameCanvas({ p1Roster = ["JT", "Hew", "Donny"], p2Roster = ["Jac
     } };
     // a boss fight (Halvorsen) plays the boss track over the stage's own music
     const bossFight = [...teamP1.fighters, ...teamP2.fighters].some((f) => BOSS_FIGHTERS.includes(f.id));
-    playMusic(bossFight ? "boss" : WORLD.music);
+    playMusic(music ?? (bossFight ? "boss" : WORLD.music));
     TRAINING.on = training;
     TRAINING.dummyOn = true;
     TRAINING.mode = "teach";

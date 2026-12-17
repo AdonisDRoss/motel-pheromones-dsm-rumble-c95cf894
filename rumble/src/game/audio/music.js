@@ -21,9 +21,12 @@ import cumAndStayTheme from "../../assets/audio/cum-and-stay.mp3";
 import riverboatSunset from "../../assets/audio/riverboat-sunset.mp3";
 import stadiumPower from "../../assets/audio/arena-power.mp3";
 import boggsTavern from "../../assets/audio/boggs-tavern.mp3";
+import gauntletRush from "../../assets/audio/gauntlet-rush.mp3";
 
 const TRACKS = {
   title: { url: titleTheme, volume: 0.55 },
+  // the gauntlet, while it is spectated: the "Rush" soundtrack
+  gauntlet: { url: gauntletRush, volume: 0.42 },
   // versus intro (stage preview, VS, slams, taunts)
   intro: { url: versusIntro, volume: 0.5 },
   // Lefty's out front (the rooftop)

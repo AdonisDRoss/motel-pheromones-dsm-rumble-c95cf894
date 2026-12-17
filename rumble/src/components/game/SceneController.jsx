@@ -1,12 +1,12 @@
 import { useEffect, useState } from "react";
 import { playMusic } from "../../game/audio/music";
 import { getHost, hasStreamGuest, hostScene, hostStreamCanvas, stopHost } from "../../game/net";
-import { CharacterSelect, BUILTIN_FIGHTERS } from "./CharacterSelect";
+import { CharacterSelect } from "./CharacterSelect";
 import { GauntletRound, GauntletLose, GauntletWin } from "./GauntletScreens";
 import { ArcadeMap } from "./ArcadeMap";
 import { ARCADE_CONTINUES, BOSS_OPPONENT, SECRET_OPPONENT, buildLadder } from "../../game/arcade";
-import { isBossHidden, markBossBeaten } from "../../game/bosses";
-import { GAUNTLET_FIGHTER, GAUNTLET_FIGHTS, GAUNTLET_STAGE, fightName, markGauntletWon, opponentFor } from "../../game/gauntlet";
+import { markBossBeaten } from "../../game/bosses";
+import { GAUNTLET_FIGHTS, GAUNTLET_STAGE, fightName, markGauntletWon, opponentFor } from "../../game/gauntlet";
 import { ContinueScreen } from "./ContinueScreen";
 import { InviteScene } from "./InviteScene";
 import { ControlsScreen } from "./ControlsScreen";
@@ -34,11 +34,8 @@ export function SceneController() {
   const [arcade, setArcade] = useState(null);
   // the gauntlet run: the fighter (the player's, or a CPU's when spectating), the fight number, the ninja's name, and whether it is spectated
   const [gauntlet, setGauntlet] = useState(null);
-  // a random roster fighter for a spectated gauntlet (never the ninjas or a hidden fighter)
-  const pickWatcher = () => {
-    const pool = BUILTIN_FIGHTERS.filter((id) => id !== GAUNTLET_FIGHTER && !isBossHidden(id));
-    return pool[Math.floor(Math.random() * pool.length)];
-  };
+  // the gauntlet opened from the spectate menu: the CPU plays the fighter picked on character select
+  const [gauntletPick, setGauntletPick] = useState(false);
   const gauntletStart = (player, watch) => setGauntlet({ player, watch, index: 0, name: fightName(GAUNTLET_FIGHTS[0], null) });
   const gauntletNext = () => setGauntlet((g) => {
     const index = g.index + 1;
@@ -58,10 +55,13 @@ export function SceneController() {
   const arcadeVenue = arcade && arcadeLadder[arcade.index] ? arcadeLadder[arcade.index].venue : null;
   // title theme everywhere outside a fight; the stage starts its own track
   useEffect(() => {
-    if (scene !== "fight" && scene !== "gauntletFight") {
+    // a spectated gauntlet plays its own track from the round card to the end; a player's fight plays its stage track
+    if (gauntlet?.watch && scene.startsWith("gauntlet") && scene !== "gauntletSelect") {
+      playMusic("gauntlet");
+    } else if (scene !== "fight" && scene !== "gauntletFight") {
       playMusic("title");
     }
-  }, [scene]);
+  }, [scene, gauntlet?.watch]);
   // keep room guests in step with the host's screen, and stream the fight canvas
   useEffect(() => {
     if (!getHost()) {
@@ -106,13 +106,9 @@ export function SceneController() {
         stopHost();
         setVersus(false);
         setOnline(false);
-        if (watch) {
-          gauntletStart(pickWatcher(), true);
-          setScene("gauntletRound");
-        } else {
-          setGauntlet(null);
-          setScene("gauntletSelect");
-        }
+        setGauntletPick(watch);
+        setGauntlet(null);
+        setScene("gauntletSelect");
       }} onArcade={() => {
         stopHost();
         setVersus(false);
@@ -154,7 +150,7 @@ export function SceneController() {
   // gauntlet: pick a fighter, then ten rounds of ninjas (round r has r of them). The final fight is the White Ninja
   if (scene === "gauntletSelect") {
     return <CharacterSelect mode="1v1" solo onBack={() => setScene("title")} onConfirm={(picked) => {
-        gauntletStart(picked[0], false);
+        gauntletStart(picked[0], gauntletPick);
         setScene("gauntletRound");
       }} />;
   }
@@ -164,7 +160,7 @@ export function SceneController() {
   }
   if (scene === "gauntletFight" && gauntlet) {
     const fight = GAUNTLET_FIGHTS[gauntlet.index];
-    return <GameCanvas key={`gauntlet-${gauntlet.index}`} p1Roster={[gauntlet.player]} p2Roster={[opponentFor(fight)]} stageId={GAUNTLET_STAGE} training={false} spectate={gauntlet.watch} aiOpponent onExit={() => {
+    return <GameCanvas key={`gauntlet-${gauntlet.index}`} p1Roster={[gauntlet.player]} p2Roster={[opponentFor(fight)]} stageId={GAUNTLET_STAGE} training={false} spectate={gauntlet.watch} aiOpponent music={gauntlet.watch ? "gauntlet" : undefined} onExit={() => {
         setGauntlet(null);
         setScene("title");
       }} onMatchEnd={(side) => {
@@ -184,7 +180,7 @@ export function SceneController() {
   if (scene === "gauntletLose" && gauntlet) {
     const fight = GAUNTLET_FIGHTS[gauntlet.index];
     return <GauntletLose round={fight.round} ninja={fight.ninja} boss={fight.boss} name={gauntlet.name} watch={gauntlet.watch} onRestart={() => {
-        gauntletStart(gauntlet.watch ? pickWatcher() : gauntlet.player, gauntlet.watch);
+        gauntletStart(gauntlet.player, gauntlet.watch);
         setScene("gauntletRound");
       }} onMainMenu={() => {
         setGauntlet(null);
