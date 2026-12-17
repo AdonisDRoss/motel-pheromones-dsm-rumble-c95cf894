@@ -265,7 +265,10 @@ const JED_BACK_SPECIALS = {
   // The bottle sheet sits low in its cell, so artDy -68 lifts the art onto the hitbox centre; drawW 40 scales it to about 30 px tall.
   // The wind-up is jedBottleThrow (3 frames). The bottle leaves when startup ends, so startup 18 (frames 1 and 2 of the wind-up) puts the release on frame 3; the total stays 28 ticks
   light: { ...makeMove("jedBottleThrow", 18, 2, 8, 0, 0, 0, 0, 0, 0), proj: { anim: "bottleToss", speed: 8, dmg: 5, kb: 2, life: 90, w: 22, h: 30, yOff: -16, drawW: 40, artDy: -68 } },
-  heavy: { ...makeMove("grasshopperShot", 8, 2, 18, 0, 0, 0, 0, 0, 0), proj: { anim: "grasshopper", speed: 7, dmg: 6, kb: 3, life: 120, w: 56, h: 30, yOff: 40, drawW: 60 } },
+  // Grasshoppers: the swarm flies at 4.5 px a tick (it was 7, too quick to follow), and life 186 keeps the same reach (about 840 px).
+  // The swarm is drawn 90 px wide (the art brief's width). The sheet sits its feet on the cell's bottom edge, so artDy -81 lands that edge on the floor
+  // line (the hitbox's feet, 17 px below its centre) instead of letting the swarm dip under the ground.
+  heavy: { ...makeMove("grasshopperShot", 8, 2, 18, 0, 0, 0, 0, 0, 0), proj: { anim: "grasshopper", speed: 4.5, dmg: 6, kb: 3, life: 186, w: 56, h: 30, yOff: 40, drawW: 90, artDy: -81 } },
   kick: makeMove("muddyRails", 12, 12, 24, 4, 3, 46, 30, 40, 0.1),
 };
 

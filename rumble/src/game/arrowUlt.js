@@ -1,7 +1,7 @@
 // Phil's ultimate, Arrow Retreat. Full meter + the ultimate button (Q) and he:
 //   1. back dashes (the backDash sprite set), carried back a few steps,
 //   2. locks in with a pink energy bow (ultLock),
-//   3. aims for 0.8 real seconds, in slow motion (fx/slowmo.js): Up = high, neutral = mid, Down = low (ultAim frames),
+//   3. aims for 2 real seconds, in slow motion (fx/slowmo.js): Up = high, neutral = mid, Down = low (ultAim frames),
 //   4. fires with A (ultFire). The fire prompt lights up over his head from the start. If A is still not pressed when the
 //      window runs out, the arrow fires in the direction he was aiming.
 // Low slides along the floor and is jumped. Mid flies straight at chest height, above a crouch, so ducking clears it.
@@ -10,7 +10,7 @@
 import { spawnProjectile } from "./projectiles";
 import { slowmoLeft, slowmoStart, slowmoStop } from "./fx/slowmo";
 
-export const ARROW_AIM_MS = 800;
+export const ARROW_AIM_MS = 2000;
 export const ARROW_PROMPT_MS = 0;
 const AIM_SCALE = 0.3;                  // world speed while aiming
 const DASH_TICKS = 24;                  // backDash: 6 frames x 4 ticks
