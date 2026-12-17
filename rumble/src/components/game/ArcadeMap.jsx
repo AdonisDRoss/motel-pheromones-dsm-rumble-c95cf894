@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { MAP_VENUES, VENUES } from "../../game/arcade";
+import { MAP_VENUES, VENUES, SECRET_VENUE, RONNY_VENUE } from "../../game/arcade";
 import { PORTRAIT_ART } from "../../game/sprites/manifest";
 import mapArt from "../../assets/stages/arcade-map.jpg";
 import skywalkIcon from "../../assets/venues/skywalk.webp";
@@ -90,10 +90,16 @@ function FaceSquare({ id, pt, dx, color, travel }) {
 
 export function ArcadeMap({ player, ladder, index, status, onFight, onQuit }) {
   const current = ladder[index];
-  // the secret 12th fight (Don Yeti at the Stadium) is hidden, pin and fight count, until Halvorsen has been beaten
-  const secretIdx = ladder.findIndex((f) => f.secret);
-  const secretShown = secretIdx >= 0 && index >= secretIdx;
-  const fightTotal = secretIdx >= 0 && !secretShown ? ladder.length - 1 : ladder.length;
+  // the hidden fights (Don Yeti at the Stadium, then Ronny) are hidden, pin and fight count, until the player reaches them
+  const hiddenVenueIds = [SECRET_VENUE.id, RONNY_VENUE.id];
+  const venueShown = (v) => {
+    if (!hiddenVenueIds.includes(v.id)) {
+      return true;
+    }
+    const i = ladder.findIndex((f) => f.secret && f.venue.id === v.id);
+    return i >= 0 && index >= i;
+  };
+  const fightTotal = ladder.length - ladder.filter((f, i) => f.secret && index < i).length;
   const venueNow = current?.venue ?? VENUES[0];
   const cleared = status === "clear";
   const fromVenue = status === "win" && index > 0 ? ladder[index - 1].venue : status === "lose" ? venueNow : null;
@@ -154,7 +160,7 @@ export function ArcadeMap({ player, ladder, index, status, onFight, onQuit }) {
           <div className="absolute -translate-x-1/2 -translate-y-1/2 font-display text-[10px] text-paper px-1" style={{ left: `${START.x}%`, top: `${START.y}%`, background: "rgba(8,8,8,0.7)" }}>START</div>
         )}
 
-        {MAP_VENUES.filter((v) => v.id !== "stadium" || secretShown).map((v) => {
+        {MAP_VENUES.filter(venueShown).map((v) => {
           const here = v.id === venueNow.id;
           const icon = VENUE_ICONS[v.id];
           return (

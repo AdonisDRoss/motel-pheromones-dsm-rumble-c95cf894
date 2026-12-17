@@ -47,13 +47,17 @@ export const BOSS_OPPONENT = "Halvorsen";
 // it, and the fight count, until then. Don Yeti has no path of his own to it: he is not in anyone's ladder until this fight.
 export const SECRET_OPPONENT = "Don Yeti";
 export const SECRET_VENUE = { id: "stadium", name: "The Stadium", stage: "stadium", x: 76, y: 13 };
+// the hidden 13th fight, after Don Yeti: Ronny (Donny's evil twin) at a hidden level. Placeholder until that level is made: the
+// Dojo's stage and a best-guess pin (move it if it should sit elsewhere). Hidden on the map until the player reaches him.
+export const RONNY_OPPONENT = "Ronny";
+export const RONNY_VENUE = { id: "back-office", name: "The Back Office", stage: "dojo", x: 40, y: 12 };
 export const BOSS_VENUE = { id: "bridge", name: "Rider Way Bridge", stage: "bridge", x: 67, y: 70 };
 
 // regular fights before the boss
 export const ARCADE_FIGHTS = 10;
 
 // the playable roster: no locked fighters, no bosses (bosses only come at the end, below)
-const LADDER_POOL = BUILTIN_FIGHTERS.filter((id) => !LOCKED_FIGHTERS.has(id) && !BOSS_FIGHTERS.includes(id) && id !== SECRET_OPPONENT && id !== GAUNTLET_FIGHTER);
+const LADDER_POOL = BUILTIN_FIGHTERS.filter((id) => !LOCKED_FIGHTERS.has(id) && !BOSS_FIGHTERS.includes(id) && id !== SECRET_OPPONENT && id !== RONNY_OPPONENT && id !== GAUNTLET_FIGHTER);
 
 // small seeded random number source (mulberry32), so the same name always gives the same numbers
 function seededRandom(seed) {
@@ -122,8 +126,11 @@ export function buildLadder(player) {
   if (player !== SECRET_OPPONENT) {
     fights.push({ opponent: SECRET_OPPONENT, venue: SECRET_VENUE, boss: true, secret: true });
   }
+  if (player !== RONNY_OPPONENT) {
+    fights.push({ opponent: RONNY_OPPONENT, venue: RONNY_VENUE, boss: true, secret: true });
+  }
   return fights;
 }
 
 // every venue the map draws, the bridge included
-export const MAP_VENUES = [...VENUES, ...MAP_ONLY_VENUES, BOSS_VENUE, SECRET_VENUE];
+export const MAP_VENUES = [...VENUES, ...MAP_ONLY_VENUES, BOSS_VENUE, SECRET_VENUE, RONNY_VENUE];

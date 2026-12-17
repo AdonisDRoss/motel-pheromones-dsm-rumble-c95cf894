@@ -122,7 +122,7 @@ export function gauntletDifficulty(tier) {
   };
 }
 // Halvorsen (the final boss) and Don Yeti (the secret 12th fight, and the hardest fighter to beat) play at boss level
-const BOSS_IDS = ["Halvorsen", "Don Yeti", "White Ninja"];
+const BOSS_IDS = ["Halvorsen", "Don Yeti", "White Ninja", "Ronny"];
 // frames a knocked-down CPU lies there before it presses to get up
 const DOWN_REACTION_FRAMES = 20;
 

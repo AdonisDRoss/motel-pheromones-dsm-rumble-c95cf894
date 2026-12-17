@@ -4,7 +4,7 @@ import { getHost, hasStreamGuest, hostScene, hostStreamCanvas, stopHost } from "
 import { CharacterSelect } from "./CharacterSelect";
 import { GauntletRound, GauntletLose, GauntletWin } from "./GauntletScreens";
 import { ArcadeMap } from "./ArcadeMap";
-import { ARCADE_CONTINUES, BOSS_OPPONENT, SECRET_OPPONENT, buildLadder } from "../../game/arcade";
+import { ARCADE_CONTINUES, BOSS_OPPONENT, buildLadder } from "../../game/arcade";
 import { markBossBeaten } from "../../game/bosses";
 import { GAUNTLET_FIGHTER, GAUNTLET_ROUNDS, GAUNTLET_STAGE, isBossRound, markGauntletWon, roundNames, roundRoster } from "../../game/gauntlet";
 import { ContinueScreen } from "./ContinueScreen";
@@ -277,7 +277,7 @@ export function SceneController() {
             markBossBeaten(BOSS_OPPONENT);
           }
           if (side === "P1" && arcadeLadder[arcade.index].secret) {
-            markBossBeaten(SECRET_OPPONENT); // the Stadium joins the stage picker
+            markBossBeaten(arcadeLadder[arcade.index].opponent); // a hidden fight beaten: Don Yeti's win joins the Stadium to the stage picker
           }
           setArcade((a) => {
             if (side === "P1") {
