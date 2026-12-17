@@ -24,10 +24,12 @@ function labelFor(id) {
 }
 
 // solo: only this player's side is picked here (online play: the other side picks on their own device)
-export function CharacterSelect({ onConfirm, onBack, mode = "3v3", training = false, spectate = false, solo = false }) {
+export function CharacterSelect({ onConfirm, onBack, mode = "3v3", training = false, spectate = false, solo = false, opponent = null }) {
   const PICKS = mode === "1v1" ? 1 : 3;
+  // the side that is already filled and cannot be changed: the training dummy, or the opponent a solo mode fights (the gauntlet's ninja)
+  const fixedP2 = training ? "Dummy" : opponent;
   const [p1, setP1] = useState([]);
-  const [p2, setP2] = useState(training ? ["Dummy"] : []);
+  const [p2, setP2] = useState(fixedP2 ? [fixedP2] : []);
   const [active, setActive] = useState("P1");
   const [importOpen, setImportOpen] = useState(false);
   const [customs, setCustoms] = useState(() => listCustomFighters());
@@ -47,7 +49,7 @@ export function CharacterSelect({ onConfirm, onBack, mode = "3v3", training = fa
     if (LOCKED_FIGHTERS.has(id)) {
       return;
     }
-    if (training && active === "P2") {
+    if (fixedP2 && active === "P2") {
       return;
     }
     const cur = active === "P1" ? p1 : p2;
@@ -68,7 +70,7 @@ export function CharacterSelect({ onConfirm, onBack, mode = "3v3", training = fa
   };
   const reset = () => {
     setP1([]);
-    setP2(training ? ["Dummy"] : []);
+    setP2(fixedP2 ? [fixedP2] : []);
     setActive("P1");
   };
   const start = () => {
@@ -80,10 +82,10 @@ export function CharacterSelect({ onConfirm, onBack, mode = "3v3", training = fa
     // B / Esc takes back the last pick; with nothing picked it goes back to the title
     const mine = active === "P1" ? p1 : p2;
     const other = active === "P1" ? p2 : p1;
-    const lockedOther = training && active === "P1";
-    if (mine.length && !(training && active === "P2")) {
+    const lockedOther = fixedP2 && active === "P1";
+    if (mine.length && !(fixedP2 && active === "P2")) {
       (active === "P1" ? setP1 : setP2)(mine.slice(0, -1));
-    } else if (other.length && !lockedOther && !(training && active === "P1")) {
+    } else if (other.length && !lockedOther && !(fixedP2 && active === "P1")) {
       setActive(active === "P1" ? "P2" : "P1");
       (active === "P1" ? setP2 : setP1)(other.slice(0, -1));
     } else {

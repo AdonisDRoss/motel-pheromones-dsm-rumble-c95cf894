@@ -6,7 +6,7 @@ import { GauntletRound, GauntletLose, GauntletWin } from "./GauntletScreens";
 import { ArcadeMap } from "./ArcadeMap";
 import { ARCADE_CONTINUES, BOSS_OPPONENT, SECRET_OPPONENT, buildLadder } from "../../game/arcade";
 import { markBossBeaten } from "../../game/bosses";
-import { GAUNTLET_FIGHTS, GAUNTLET_STAGE, fightName, markGauntletWon, opponentFor } from "../../game/gauntlet";
+import { GAUNTLET_FIGHTER, GAUNTLET_FIGHTS, GAUNTLET_STAGE, fightName, markGauntletWon, opponentFor } from "../../game/gauntlet";
 import { ContinueScreen } from "./ContinueScreen";
 import { InviteScene } from "./InviteScene";
 import { ControlsScreen } from "./ControlsScreen";
@@ -149,7 +149,7 @@ export function SceneController() {
   }
   // gauntlet: pick a fighter, then ten rounds of ninjas (round r has r of them). The final fight is the White Ninja
   if (scene === "gauntletSelect") {
-    return <CharacterSelect mode="1v1" solo onBack={() => setScene("title")} onConfirm={(picked) => {
+    return <CharacterSelect mode="1v1" solo opponent={GAUNTLET_FIGHTER} onBack={() => setScene("title")} onConfirm={(picked) => {
         gauntletStart(picked[0], gauntletPick);
         setScene("gauntletRound");
       }} />;
