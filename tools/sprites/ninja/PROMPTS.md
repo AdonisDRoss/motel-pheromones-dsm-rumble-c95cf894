@@ -65,7 +65,7 @@ A ninja of the clan. Quick and quiet, all in black, a katana. Class: light (to c
 ## Grab and throws
 
 - **Grab** (`grab`, 4 frames, dur 5, no loop): an arm hooked around the foe, the blade hand held back.
-- **Carry** (`carry`, 4 frames, dur 6, loop): the foe over one shoulder.
+- **Carry** (`carry`, 4 frames, dur 6, loop): the carry hold with no foe on the shoulder. The fist is raised at the shoulder and the katana stays low.
 - **Forward throw, carry + B** (`slamForward`, 3 frames, dur 4): a shove forward.
 - **Back throw, carry + X** (`slamBack`, 4 frames, dur 6): a backward drop.
 
