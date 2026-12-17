@@ -63,10 +63,11 @@ SRC = {
     "slamBack": ("/mnt/user-data/uploads/62bf9c42-image.png", 4),
     "ninjaShuriken": ("/mnt/user-data/uploads/ed79464b-image.png", 3),
     "ninjaSmoke": ("/mnt/user-data/uploads/eb3c4f84-image.png", 4),
-    "ninjaBlinkCut": ("/mnt/user-data/uploads/4720605b-image.png", 4),
-    "ninjaSpinCut": ("/mnt/user-data/uploads/e85c1125-image.png", 6),
-    "ninjaBladeStorm": ("/mnt/user-data/uploads/6bbcff78-image.png", 6),
+    "ninjaBlinkCut": ("/mnt/user-data/uploads/4a9117dd-image.png", 4),
+    "ninjaSpinCut": ("/mnt/user-data/uploads/479beb94-image.png", 6),
+    "ninjaBladeStorm": ("/mnt/user-data/uploads/2751a3f7-image.png", 6),
 }
+# batch 8 redrew ninjaBlinkCut, ninjaSpinCut and ninjaBladeStorm; the earlier uploads stay in git history
 # rows drawn low (lying down, crouching, or the dash lunge) keep the idle scale: a low pose's height says nothing about the character's size
 LOW = {"knockdown", "down", "dash", "getUp", "crouchEnter", "crouchIdle", "crouchKick"}
 # rows where something reaches above or around the figure (a katana or dagger overhead, a blade arc, a smoke cloud):

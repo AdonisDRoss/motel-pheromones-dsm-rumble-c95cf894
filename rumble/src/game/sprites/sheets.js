@@ -1760,9 +1760,9 @@ const NINJA_SHEETS = {
   ninjaShuriken: { url: ninjaShurikenImg, frames: 3, dur: 4, loop: false, w: 242, h: 232 },
   slamBack: { url: ninjaSlamBackImg, frames: 4, dur: 6, loop: false, w: 249, h: 259 },
   ninjaSmoke: { url: ninjaSmokeImg, frames: 4, dur: 4, loop: false, w: 242, h: 265 },
-  ninjaBlinkCut: { url: ninjaBlinkCutImg, frames: 4, dur: 3, loop: false, w: 332, h: 301 },
-  ninjaSpinCut: { url: ninjaSpinCutImg, frames: 6, dur: 3, loop: false, w: 234, h: 237 },
-  ninjaBladeStorm: { url: ninjaBladeStormImg, frames: 6, dur: 3, loop: false, w: 285, h: 286 },
+  ninjaBlinkCut: { url: ninjaBlinkCutImg, frames: 4, dur: 3, loop: false, w: 322, h: 260 },
+  ninjaSpinCut: { url: ninjaSpinCutImg, frames: 6, dur: 3, loop: false, w: 197, h: 236 },
+  ninjaBladeStorm: { url: ninjaBladeStormImg, frames: 6, dur: 3, loop: false, w: 223, h: 274 },
 };
 
 function installSprites() {
