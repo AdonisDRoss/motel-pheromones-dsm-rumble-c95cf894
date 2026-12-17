@@ -1914,7 +1914,7 @@ export function drawFighter(ctx, f) {
   ctx.fillStyle = "hsl(0, 0%, 8%)";
   ctx.fillRect(f.x + f.w / 2 - 38, nameRowY, 76, 22);
   ctx.fillStyle = f.color;
-  ctx.fillText(f.id.toUpperCase(), f.x + f.w / 2, nameRowY + 16);
+  ctx.fillText((f.displayName ?? f.id).toUpperCase(), f.x + f.w / 2, nameRowY + 16);
   ctx.fillStyle = "hsl(0, 0%, 8%)";
   ctx.fillRect(f.x + f.w / 2 - 28, dmgRowY, 56, 14);
   ctx.fillStyle = damageColor(f.damage);

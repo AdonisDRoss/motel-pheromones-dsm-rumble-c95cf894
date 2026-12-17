@@ -71,7 +71,7 @@ function drawDebugBoxes(ctx, fighters) {
   ctx.restore();
 }
 
-export function GameCanvas({ p1Roster = ["JT", "Hew", "Donny"], p2Roster = ["Jackson", "Amber", "Johnny"], aiOpponent = true, training = false, spectate = false, stageId = "leftys", music = null, gauntletTier = null, onExit, onMatchEnd }) {
+export function GameCanvas({ p1Roster = ["JT", "Hew", "Donny"], p2Roster = ["Jackson", "Amber", "Johnny"], aiOpponent = true, training = false, spectate = false, stageId = "leftys", music = null, gauntletTier = null, gauntletName = null, onExit, onMatchEnd }) {
   // the game loop is set up once per roster, so it calls the latest callback through this ref
   const matchEndRef = useRef(onMatchEnd);
   matchEndRef.current = onMatchEnd;
@@ -301,6 +301,9 @@ export function GameCanvas({ p1Roster = ["JT", "Hew", "Donny"], p2Roster = ["Jac
     const teamP1 = makeTeam("P1", p1Roster);
     const teamP2 = makeTeam("P2", p2Roster);
     // a gauntlet ninja gets harder each round: more health and harder hits (classes.js), and a sharper CPU (ai.js)
+    if (gauntletName) {
+      for (const f of teamP2.fighters) f.displayName = gauntletName;
+    }
     if (gauntletTier !== null) {
       const healthMul = 1 + 0.05 * gauntletTier;
       for (const f of teamP2.fighters) {

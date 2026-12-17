@@ -116,7 +116,7 @@ function drawSideBars(ctx, team, side, x, y, w, hpH, grooveH, gap, nameH) {
   ctx.fillStyle = side === "left" ? "hsl(330, 95%, 65%)" : "hsl(200, 90%, 70%)";
   ctx.textAlign = side;
   const nameX = side === "left" ? x : x + w;
-  ctx.fillText(`${team.side} \xB7 ${f.id.toUpperCase()}`, nameX, y + 10);
+  ctx.fillText(`${team.side} \xB7 ${(f.displayName ?? f.id).toUpperCase()}`, nameX, y + 10);
   ctx.font = "bold 12px 'Special Elite', monospace";
   ctx.fillStyle = "hsl(45,25%,94%)";
   ctx.textAlign = side === "left" ? "right" : "left";
