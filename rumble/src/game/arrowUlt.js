@@ -1,16 +1,17 @@
 // Phil's ultimate, Arrow Retreat. Full meter + the ultimate button (Q) and he:
 //   1. back dashes (the backDash sprite set), carried back a few steps,
 //   2. locks in with a pink energy bow (ultLock),
-//   3. aims for four real seconds, in slow motion (fx/slowmo.js): Up = high, neutral = mid, Down = low (ultAim frames),
-//   4. fires with A (ultFire). After three seconds a prompt lights up over his head. If A is still not pressed when the
-//      four seconds run out, the arrow fires in the direction he was aiming.
-// Low slides along the floor. Mid flies straight at chest height. High leaves at 50 degrees and arcs down.
+//   3. aims for 0.8 real seconds, in slow motion (fx/slowmo.js): Up = high, neutral = mid, Down = low (ultAim frames),
+//   4. fires with A (ultFire). The fire prompt lights up over his head from the start. If A is still not pressed when the
+//      window runs out, the arrow fires in the direction he was aiming.
+// Low slides along the floor and is jumped. Mid flies straight at chest height, above a crouch, so ducking clears it.
+// High leaves at 50 degrees and arcs down: it passes over a standing or crouching foe and can catch a jump in the air.
 // While this runs it owns the fighter: walking, jumping and buttons are read here, not by updateFighter's input block.
 import { spawnProjectile } from "./projectiles";
 import { slowmoLeft, slowmoStart, slowmoStop } from "./fx/slowmo";
 
-export const ARROW_AIM_MS = 4000;
-export const ARROW_PROMPT_MS = 3000;
+export const ARROW_AIM_MS = 800;
+export const ARROW_PROMPT_MS = 0;
 const AIM_SCALE = 0.3;                  // world speed while aiming
 const DASH_TICKS = 24;                  // backDash: 6 frames x 4 ticks
 const DASH_MOVE_TICKS = 14;             // the dash carries him back for this long, then he stops
@@ -66,7 +67,8 @@ function release(f, aim) {
   if (aim === 0) {
     spawnProjectile(f, { ...common, floor: true, speed: 14, life: 90 });
   } else if (aim === 1) {
-    spawnProjectile(f, { ...common, yOff: 24, speed: 16, life: 70 });
+    // 16 px: the arrow's underside sits about 46 px off the floor, just above the crouch box's top (about 43 px)
+    spawnProjectile(f, { ...common, yOff: 16, speed: 16, life: 70 });
   } else {
     spawnProjectile(f, { ...common, yOff: 14, speed: 13, angle: HIGH_ANGLE, grav: 0.35, life: 140 });
   }
