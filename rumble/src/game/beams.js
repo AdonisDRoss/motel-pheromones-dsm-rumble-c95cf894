@@ -1,5 +1,7 @@
 
 
+import { ULT_SHARE } from "./classes";
+
 const beams = [];
 
 export const resetBeams = () => {
@@ -38,7 +40,7 @@ export function updateBeams(fighters, onHit, hurtboxOf) {
         const py = b.y0 + b.dy * along;
         if (Math.hypot(cx - px, cy - py) < hb.h / 2 + 26) {
           b.hit.add(f);
-          onHit(b.owner, f, { x: cx, y: cy, w: 4, h: 4, damage: Math.round(f.maxHp * 0.4), knockback: 9, angle: Math.atan2(b.dy, b.dx), owner: b.owner });
+          onHit(b.owner, f, { x: cx, y: cy, w: 4, h: 4, damage: Math.round(f.maxHp * ULT_SHARE), share: ULT_SHARE, knockback: 9, angle: Math.atan2(b.dy, b.dx), owner: b.owner });
         }
       }
     }

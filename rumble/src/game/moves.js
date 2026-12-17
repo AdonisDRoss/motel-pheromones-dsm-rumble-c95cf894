@@ -1,4 +1,5 @@
 import { DIGITAL_FRAMES } from "./digitalEffect";
+import { ULT_SHARE } from "./classes";
 import { NINJA_STAR_SPEC } from "./shuriken";
 
 const DEFAULT_PROFILE = { walk: 1, back: 0.85, jumpVy: -12.5, gravity: 0.6, drift: 1 };
@@ -224,6 +225,26 @@ export const profileFor = (id) => PROFILES[id] ?? DEFAULT_PROFILE;
 
 const FALLBACK_MOVES = { light: makeMove("lightAttack", 0, 8, 14, 6, 4.2, 46, 36, 18, 0.45), heavy: makeMove("heavyAttack", 0, 12, 22, 14, 7.8, 64, 44, 14, 0.55), kick: makeMove("kick", 0, 10, 16, 9, 5.4, 56, 28, 30, 0.15), grab: makeMove("grab", 0, 8, 22, 4, 1.5, 32, 56, 8, 0) };
 
+// balance pass: each basic move's damage is set here, so no fighter's damage per frame sits far from the mid-class average.
+// Only the damage changes (frames, reach and knockback stay). FALLBACK_MOVES is the table for Sam and Trent.
+const setDamage = (table, btn, dmg) => {
+  table.stand = { ...table.stand, [btn]: { ...table.stand[btn], damage: dmg } };
+};
+setDamage(GREG_MOVES, "light", 7);
+setDamage(BIRD_MOVES, "kick", 8.1);
+setDamage(JACKSON_MOVES, "kick", 7.5);
+setDamage(JED_MOVES, "light", 5.5);
+setDamage(JED_MOVES, "heavy", 14);
+setDamage(PHIL_MOVES, "light", 4.2);
+setDamage(PHIL_MOVES, "heavy", 13);
+setDamage(AMBER_MOVES, "heavy", 15);
+setDamage(AMBER_MOVES, "kick", 9);
+setDamage(JOHNNY_MOVES, "heavy", 15);
+setDamage(DON_MOVES, "light", 7);
+setDamage(DON_MOVES, "heavy", 16);
+setDamage(DON_MOVES, "kick", 8);
+FALLBACK_MOVES.light = { ...FALLBACK_MOVES.light, damage: 7 };
+
 export function getMove(id, pos, btn) {
   const table = MOVES[id];
   if (!table) {
@@ -385,7 +406,7 @@ const DON_SPIN = { ...makeMove("donSpin", 9, 6, 22, 16, 8, 70, 60, 10, 0.3), vx:
 // Don's ultimate: he hypnotizes the opponent (a frozen hearts halo) and sends gold music notes at them, one damage each.
 // 26 notes is 26 damage, a little more than Donny's fire spit (20). The notes are spaced past the post-hit invulnerability (9 frames), and
 // they can't be blocked (like the ultimate that sends them: the volley comes after that ultimate has ended)
-export const DON_ULTIMATE = { ...ULTIMATE, anim: "ultimate", startup: 35, active: 5, recovery: 20, proj: { notes: true, n: 26, gap: 9, dmg: 1, kb: 0.3, speed: 9, unblockable: true } };
+export const DON_ULTIMATE = { ...ULTIMATE, anim: "ultimate", startup: 35, active: 5, recovery: 20, proj: { notes: true, n: 26, gap: 9, dmgFrac: ULT_SHARE / 26, kb: 0.3, speed: 9, unblockable: true } };
 
 // Phil's down-forward specials. Bonfire (↓→ + A): a burning log thrown forward (the flying log is the burningLog sheet, its fire the bonfire sheet).
 // Phildozer (↓→ + B): a charge that bulldozes forward through the crowd.
@@ -506,11 +527,11 @@ export function lessonMoveList(id) {
 
 export const ULTIMATE = { ...makeMove("special2", 16, 8, 30, 0, 0, 110, 70, 2, 0.3), ultimate: true };
 // Ninja's Blade Storm: a short flurry of blades in front of him. The White Ninja's version hits harder.
-export const NINJA_ULTIMATE = { ...ULTIMATE, anim: "ninjaBladeStorm", startup: 18, active: 14, recovery: 26, damage: 22, knockback: 6, reach: 100, h: 70, yOff: 2 };
-export const WHITE_NINJA_ULTIMATE = { ...NINJA_ULTIMATE, damage: 30, knockback: 7 };
+export const NINJA_ULTIMATE = { ...ULTIMATE, anim: "ninjaBladeStorm", startup: 18, active: 14, recovery: 26, share: ULT_SHARE, knockback: 6, reach: 100, h: 70, yOff: 2 };
+export const WHITE_NINJA_ULTIMATE = { ...NINJA_ULTIMATE, share: 0.45, knockback: 7 };
 
 // Zach's Ego Drain: the same ultimate, plus a sound ring rolling out in front of him (egoDrain.js runs the cinematic after it hits)
-export const ZACH_ULTIMATE = { ...ULTIMATE, egoDrain: true, proj: { anim: "soundRing", speed: 6, dmg: 24, kb: 7, life: 70, w: 96, h: 96, yOff: 6 } };
+export const ZACH_ULTIMATE = { ...ULTIMATE, egoDrain: true, proj: { anim: "soundRing", speed: 6, dmgFrac: 0.15, kb: 7, life: 70, w: 96, h: 96, yOff: 6 } };
 
 // Bird's Open Mic: the same ultimate hit; openMic.js runs the cinematic after it connects
 export const BIRD_ULTIMATE = { ...ULTIMATE, openMic: true };
@@ -522,27 +543,27 @@ export const JED_ULTIMATE = { ...ULTIMATE, anim: "southernDraw", startup: 18, ac
 // Stan's ultimate: Rolling Ruin. He tucks into a ball and bounces around the stage; the left stick steers it.
 // Hits 1-3 are bounces; the 4th is a stick hit that sends them flying. He keeps bouncing afterwards.
 // No `ultimate` flag: the bounces are plain hits, so they don't start the ULTIMATE cinematic each time.
-const ROLLING_BALL = { anim: "rollingBall", ball: true, speed: 9, hop: 11, life: 300, w: 64, h: 80, dmg: 5, kb: 5, stickDmg: 9, stickKb: 16, hitCd: 18, standUp: makeMove("rollingRuinUp", 14, 0, 0, 0, 0, 0, 0, 0, 0) };
+const ROLLING_BALL = { anim: "rollingBall", ball: true, speed: 9, hop: 11, life: 300, w: 64, h: 80, dmgFrac: 0.1, kb: 5, stickShare: 0.1, stickKb: 16, hitCd: 18, budget: ULT_SHARE, standUp: makeMove("rollingRuinUp", 14, 0, 0, 0, 0, 0, 0, 0, 0) };
 export const STAN_ULTIMATE = { ...makeMove("rollingRuinWindup", 18, 0, 0, 0, 0, 0, 0, 0, 0), proj: ROLLING_BALL };
 // Donny: Rock It Fuel. He drinks, lights the zippo and spits a stream of fire (drawn in code, see projectiles.js)
-export const DONNY_ULTIMATE = { ...ULTIMATE, anim: "rockItFuel", startup: 40, active: 8, recovery: 4, spit: { from: 10, to: 1 }, proj: { anim: "fireSpit", speed: 9, dmg: 20, kb: 6, life: 40, w: 150, h: 70, yOff: -40, pierce: true } };
+export const DONNY_ULTIMATE = { ...ULTIMATE, anim: "rockItFuel", startup: 40, active: 8, recovery: 4, spit: { from: 10, to: 1 }, proj: { anim: "fireSpit", speed: 9, dmgFrac: ULT_SHARE, kb: 6, life: 40, w: 150, h: 70, yOff: -40, pierce: true } };
 // Johnny: Rampage. He rocks out in front of the opponent, reappears behind them, drops in from above, drags on his cigarette
 // and uppercuts them. Each step is an ordinary hit (no cinematic), and he can't be interrupted until the last step ends.
 // The engine chains the steps (fighter.js): "at" says where he appears, "center" centers the box under him.
-const RAMPAGE_FRONT = { ...makeMove("rampHeavy", 10, 6, 6, 6, 3, 60, 60, 14, 0.2), at: "front", rampage: true };
-const RAMPAGE_BEHIND = { ...makeMove("rampKick", 8, 6, 6, 6, 3, 60, 60, 14, 0.2), at: "behind", rampage: true };
-const RAMPAGE_ABOVE = { ...makeMove("rampDrop", 10, 8, 6, 9, 4, 70, 60, 60, -0.6), at: "above", rampage: true, center: true };
+const RAMPAGE_FRONT = { ...makeMove("rampHeavy", 10, 6, 6, 6, 3, 60, 60, 14, 0.2), at: "front", rampage: true, share: 0.069 };
+const RAMPAGE_BEHIND = { ...makeMove("rampKick", 8, 6, 6, 6, 3, 60, 60, 14, 0.2), at: "behind", rampage: true, share: 0.069 };
+const RAMPAGE_ABOVE = { ...makeMove("rampDrop", 10, 8, 6, 9, 4, 70, 60, 60, -0.6), at: "above", rampage: true, center: true, share: 0.103 };
 const RAMPAGE_DRAG = { ...makeMove("rampCig", 22, 0, 0, 0, 0, 0, 0, 0, 0), at: "front", rampage: true };
-const RAMPAGE_UPPERCUT = { ...makeMove("rampRise", 6, 8, 20, 14, 12, 54, 80, 0, 0.9), at: "front", rampage: true };
+const RAMPAGE_UPPERCUT = { ...makeMove("rampRise", 6, 8, 20, 14, 12, 54, 80, 0, 0.9), at: "front", rampage: true, share: 0.159 };
 export const JOHNNY_ULTIMATE = { ...RAMPAGE_FRONT, chain: [RAMPAGE_BEHIND, RAMPAGE_ABOVE, RAMPAGE_DRAG, RAMPAGE_UPPERCUT] };
 
 // Greg: Spray and Pray. He hoists a pressure washer and blasts the opponent (a water jet, drawn in code) into the wall,
 // then rushes in and finishes with a massive bass strike. Each step is an ordinary hit; he can't be interrupted until the last one ends.
 // The spray's long recovery covers the jet's flight and the slide to the wall. "rush" closes in, "snap" keeps him on the opponent.
-const SPRAY_STEP = { ...makeMove("sprayWash", 16, 0, 44, 0, 0, 0, 0, 0, 0), proj: { anim: "sprayJet", speed: 14, dmg: 6, kb: 20, life: 40, w: 200, h: 40, yOff: 26 }, rampage: true };
+const SPRAY_STEP = { ...makeMove("sprayWash", 16, 0, 44, 0, 0, 0, 0, 0, 0), proj: { anim: "sprayJet", speed: 14, dmgFrac: 0.086, kb: 20, life: 40, w: 200, h: 40, yOff: 26 }, rampage: true };
 const RUSH_STEP = { ...makeMove("rushDrop", 16, 0, 6, 0, 0, 0, 0, 0, 0), rush: true, rampage: true };
 // the strike launches them straight up (launch = their rise speed), then Greg juggles them: see JUGGLE_HIT and fighter.js
-const STRIKE_STEP = { ...makeMove("bassStrike", 8, 10, 24, 22, 16, 90, 110, 10, 0.25), snap: true, rampage: true, launch: 14, juggleStart: true };
+const STRIKE_STEP = { ...makeMove("bassStrike", 8, 10, 24, 22, 16, 90, 110, 10, 0.25), snap: true, rampage: true, launch: 14, juggleStart: true, share: 0.314 };
 // a juggle swing: Greg rises beside them and swings in the air (his jumpAttack swing). Two come on their own;
 // any more need a press on time (fighter.js, JUGGLE_WINDOW)
 export const JUGGLE_HIT = { ...makeMove("jumpAttack", 6, 4, 8, 5, 4, 70, 56, 8, 0), rampage: true, launch: 11, juggle: true };
@@ -551,7 +572,7 @@ export const GREG_ULTIMATE = { ...SPRAY_STEP, chain: [RUSH_STEP, STRIKE_STEP] };
 // Amber: Best in Show, then a finisher if it lands. She leaps up over them (jumpAir) and rains needles straight down.
 // The volley is a projectile, so the needles hit with their own damage; the leap and the drop keep her art (blonde hair included).
 const AMBER_LEAP = { ...makeMove("jumpAir", 10, 0, 6, 0, 0, 0, 0, 0, 0), rise: true, rampage: true };
-const AMBER_NEEDLES = { ...makeMove("needleToss", 14, 0, 52, 0, 0, 0, 0, 0, 0), hover: true, rampage: true, proj: { anim: "needleRain", drop: true, count: 5, gap: 10, spread: 30, vy: 12, dmg: 6, kb: 2, life: 34, w: 26, h: 44 } };
+const AMBER_NEEDLES = { ...makeMove("needleToss", 14, 0, 52, 0, 0, 0, 0, 0, 0), hover: true, rampage: true, proj: { anim: "needleRain", drop: true, count: 5, gap: 10, spread: 30, vy: 12, dmgFrac: ULT_SHARE / 5, kb: 2, life: 34, w: 26, h: 44 } };
 export const AMBER_ULTIMATE = { ...ULTIMATE, followUp: true, chain: [AMBER_LEAP, AMBER_NEEDLES] };
 
 // Jackson: Echo Pedal. He kneels, opens a suitcase on the floor and clicks the pedalboard with his foot. Ghost copies of him
@@ -560,20 +581,20 @@ export const AMBER_ULTIMATE = { ...ULTIMATE, followUp: true, chain: [AMBER_LEAP,
 export const JACKSON_ULTIMATE = {
   ...makeMove("echoWindup", 40, 0, 20, 0, 0, 0, 0, 0, 0),
   rampage: true,
-  proj: { anim: "echoGhost", echo: true, count: 6, gap: 9, dmg: 5, kb: 3, life: 170, w: 40, h: 90, speed: 11, hop: 9, slow: 16 },
+  proj: { anim: "echoGhost", echo: true, count: 6, gap: 9, dmgFrac: ULT_SHARE / 6, kb: 3, life: 170, w: 40, h: 90, speed: 11, hop: 9, slow: 16 },
 };
 
 // Hew: Sold-Out Tour. A biker bassist who practices hard and sells the band's merch: he rides in at the opponent,
 // drills a flurry of licks, then tosses a volley of band tees down on them from above. Each step is an ordinary hit;
 // he can't be interrupted until the last one ends. "rush" closes in, "hover" keeps him above the opponent for the toss.
 const HEW_RUSH = { ...makeMove("hewRush", 14, 0, 6, 0, 0, 0, 0, 0, 0), rush: true, rampage: true };
-const HEW_DRILL = { ...makeMove("hewDrill", 8, 5, 10, 5, 3, 60, 60, 10, 0), rampage: true };
-const HEW_MERCH = { ...makeMove("throw", 14, 0, 52, 0, 0, 0, 0, 0, 0), hover: true, rampage: true, proj: { anim: "hewMerchTee", drop: true, count: 6, gap: 10, spread: 44, vy: 11, dmg: 6, kb: 2, life: 34, w: 30, h: 30 } };
+const HEW_DRILL = { ...makeMove("hewDrill", 8, 5, 10, 5, 3, 60, 60, 10, 0), rampage: true, share: 0.036 };
+const HEW_MERCH = { ...makeMove("throw", 14, 0, 52, 0, 0, 0, 0, 0, 0), hover: true, rampage: true, proj: { anim: "hewMerchTee", drop: true, count: 6, gap: 10, spread: 44, vy: 11, dmgFrac: 0.0436, kb: 2, life: 34, w: 30, h: 30 } };
 // the finale after the toss: he runs off the side he's on and leaves the opponent flat on the floor; a black bike rides in
 // from the far side, runs them over and rides off the same side he left by; then he runs back on from that side on foot
 // (fighter.js placeFinale / tickFinale drive these. The steps' own startup/active are unused: they run on their own timing)
 const FINALE_EXIT = { ...makeMove("hewRush", 0, 0, 2, 0, 0, 0, 0, 0, 0), rampage: true, finale: "exit" };
-const FINALE_BIKE = { ...makeMove("hewRush", 0, 0, 2, 0, 0, 0, 0, 0, 0), rampage: true, finale: "bike", bike: { speed: 13, w: 170, h: 105, dmg: 14, kb: 4, life: 110 } };
+const FINALE_BIKE = { ...makeMove("hewRush", 0, 0, 2, 0, 0, 0, 0, 0, 0), rampage: true, finale: "bike", bike: { speed: 13, w: 170, h: 105, dmgFrac: 0.102, kb: 4, life: 110 } };
 const FINALE_BACK = { ...makeMove("tagIn", 0, 0, 2, 0, 0, 0, 0, 0, 0), rampage: true, finale: "back" };
 export const HEW_ULTIMATE = { ...HEW_RUSH, chain: [HEW_DRILL, HEW_MERCH, FINALE_EXIT, FINALE_BIKE, FINALE_BACK] };
 
@@ -605,7 +626,7 @@ export const TRENT_ULTIMATE = { ...ULTIMATE, anim: "bassDominance", startup: 30,
 // Sam's Drum Solo: the same hits as the generic ultimate; at the launch, drumFall.js takes Sam down through the air with the foe (GameCanvas.jsx)
 export const SAM_ULTIMATE = { ...ULTIMATE, drumFall: true };
 
-export const ULTIMATE_BY_FIGHTER = { Ninja: NINJA_ULTIMATE, "White Ninja": WHITE_NINJA_ULTIMATE, "Don Yeti": DON_ULTIMATE, Sam: SAM_ULTIMATE, Trent: TRENT_ULTIMATE, "J.E.D.": JED_ULTIMATE, Zach: ZACH_ULTIMATE,Bird: BIRD_ULTIMATE, Dummy: DUMMY_ULTIMATE,"Stan Lee": STAN_ULTIMATE,Donny: DONNY_ULTIMATE, Johnny: JOHNNY_ULTIMATE, Greg: GREG_ULTIMATE, Amber: AMBER_ULTIMATE, Jackson: JACKSON_ULTIMATE, Hew: HEW_ULTIMATE, "Buddy Harley": BUDDY_ULTIMATE };
+export const ULTIMATE_BY_FIGHTER = { Halvorsen: { ...ULTIMATE, share: ULT_SHARE }, Ninja: NINJA_ULTIMATE, "White Ninja": WHITE_NINJA_ULTIMATE, "Don Yeti": DON_ULTIMATE, Sam: SAM_ULTIMATE, Trent: TRENT_ULTIMATE, "J.E.D.": JED_ULTIMATE, Zach: ZACH_ULTIMATE,Bird: BIRD_ULTIMATE, Dummy: DUMMY_ULTIMATE,"Stan Lee": STAN_ULTIMATE,Donny: DONNY_ULTIMATE, Johnny: JOHNNY_ULTIMATE, Greg: GREG_ULTIMATE, Amber: AMBER_ULTIMATE, Jackson: JACKSON_ULTIMATE, Hew: HEW_ULTIMATE, "Buddy Harley": BUDDY_ULTIMATE };
 
 const PHIL_COMBOS = ["A  —  Jab, then the Uppercut (it always follows)", "B  —  Medium Swing", "X  —  Back Kick (leg up, low)", "X, X  —  Second Back Kick", "X, X, X  —  Spinning Back Kick (knockdown)", "A, X  —  Jab, then Back Kick (the Uppercut drops out)", "A, X, B  —  Shoulder Charge (knockdown)", "A, then B after the Uppercut  —  Headbutt (knockdown)", "X, X, B  —  Heel Stomp (knockdown)", "Crouch + A / B  —  Low Guitar Swing / Phildo Crusher (headstomp, then a spinning missile across at them)","↓→A  —  Bonfire (throws a burning log)", "↓→B  —  Phildozer (charges and bulldozes through)", "↓→X / ↓←X  —  Guitar Strike / Unemployed (coin punch)","Up + A / B / X (jumping)  —  Rising Uppercut, Jump Swing, Jump Kick", "Carry, then B / X  —  Driver Slam (held overhead, driven down in front) / Powerbomb (hoisted, then dropped flat)"];
 

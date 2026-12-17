@@ -1367,7 +1367,7 @@ export function getActiveHitbox(f) {
     angle = f.facing === 1 ? Math.PI + 1 : -1;
   }
   const hx = m.center ? f.x + f.w / 2 - reach / 2 : f.facing === 1 ? f.x + f.w - 6 : f.x - reach + 6;
-  return { x: hx, y: f.y + yOff, w: reach, h, damage: dmg, knockback: kb, angle, owner: f, launch: m.launch };
+  return { x: hx, y: f.y + yOff, w: reach, h, damage: dmg, share: m.share, knockback: kb, angle, owner: f, launch: m.launch };
 }
 
 export function getHurtbox(f) {

@@ -19,9 +19,11 @@ export const CLASS_STATS = {
 export const classOf = (id) => CLASS_BY_FIGHTER[id] ?? "mid";
 export const classStats = (id) => CLASS_STATS[classOf(id)];
 
-// the shared ultimate lands the same whoever throws it, so heavies get their own dial:
-// their ultimate's damage (the cinematic ticks and the block chip) is scaled by this
-export const ULT_DMG_BY_CLASS = { heavy: 0.85 };
+// every ultimate takes ULT_SHARE of the foe's max health when all of its hits connect, whoever throws it. The White Ninja's
+// share is set in moves.js. Hits that carry a share skip the class scaling (classDamage), so the number is the same for all.
+export const ULT_SHARE = 0.4;
+// no class dial is left on ultimates: the share does the balancing (the block chip still reads this)
+export const ULT_DMG_BY_CLASS = {};
 export const ultimateScale = (id) => ULT_DMG_BY_CLASS[classOf(id)] ?? 1;
 
 // extra outgoing damage for individual fighters, on top of their class: a bit more than a plain mid,
@@ -39,6 +41,9 @@ export const meterGainOf = (id) => classStats(id).meterGain * (METER_GAIN_BY_FIG
 
 // damage a hitbox does to a target after both fighters' classes
 export function classDamage(hb, target) {
+  if (hb.share !== undefined) {
+    return target.maxHp * hb.share * (hb.owner?.dmgTier ?? 1);
+  }
   const id = hb.owner?.id;
   const out = classStats(id).dmgOut * (DMG_OUT_BY_FIGHTER[id] ?? 1) * (hb.owner?.dmgTier ?? 1);
   const tin = classStats(target.id);

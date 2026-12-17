@@ -12,7 +12,7 @@ import { WORLD } from "./stages/current";
 import { slowmoStart, slowmoStop } from "./fx/slowmo";
 import { spawnDustCloud } from "./projectiles";
 import { emitHit } from "./events";
-import { classStats, ultimateScale } from "./classes";
+import { classStats, ultimateScale, ULT_SHARE } from "./classes";
 
 // the launch: Sam's drum solo throws the foe straight up (GameCanvas.jsx sets their velocity from this), so they land where they were
 export const DRUM_LAUNCH_VY = -15;
@@ -43,17 +43,16 @@ const LAND_TIMEOUT = 150;
 const DRUM_HIT_EVERY = 10;
 // the damage, as a share of the foe's max health: each air hit, and the landing (most of the total)
 const DRUM_AIR_HIT = 0.03;
-const DRUM_LAND_HIT = 0.28;
 
 // the damage a drum hit does to the foe: a share of their max health, scaled the way the ultimate's damage is
 function drumHurt(a, v, share) {
-  const total = v.maxHp * share * ultimateScale(a.id) * classStats(v.id).dmgIn;
+  const total = v.maxHp * share;
   v.hp = Math.max(0, v.hp - total);
-  v.damage += total * 0.5 / classStats(v.id).dmgIn;
+  v.damage += total * 0.5;
 }
 
 export function startDrumFall(a, v) {
-  a.drumFall = { victim: v, t: 0, landedAt: -1 };
+  a.drumFall = { victim: v, t: 0, landedAt: -1, airDealt: 0 };
   a.vx = 0;
   a.vy = 0;
   a.onGround = false;
@@ -80,7 +79,7 @@ export function tickDrumFall(a) {
     d.landedAt = d.t;
     slowmoStop();
     // the foe hits the floor: the last hit lands for the whole ultimate's damage, and a cloud of dust kicks up under them
-    drumHurt(a, v, DRUM_LAND_HIT);
+    drumHurt(a, v, Math.max(0, ULT_SHARE - d.airDealt));
     v.flashTimer = 8;
     v.flashStage = "white";
     v.damageOverlay = Math.min(1, v.damageOverlay + 0.5);
@@ -106,7 +105,10 @@ export function tickDrumFall(a) {
       : { anim: "ultFall", frame: Math.floor(d.t / DRUM_TICKS) % 4, rot: 0 };
     // each drum hit damages the foe a little and flashes them
     if (d.t % DRUM_HIT_EVERY === 0) {
-      drumHurt(a, v, DRUM_AIR_HIT);
+      // the air hits use up their part of the share and no more; the landing takes what is left
+      const air = Math.max(0, Math.min(DRUM_AIR_HIT, ULT_SHARE - d.airDealt));
+      d.airDealt += air;
+      drumHurt(a, v, air);
       v.damageOverlay = Math.min(1, v.damageOverlay + 0.1);
       v.flashTimer = 4;
       v.flashStage = "white";

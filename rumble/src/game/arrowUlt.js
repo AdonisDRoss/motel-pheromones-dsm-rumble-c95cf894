@@ -8,6 +8,7 @@
 // High leaves at 50 degrees and arcs down: it passes over a standing or crouching foe and can catch a jump in the air.
 // While this runs it owns the fighter: walking, jumping and buttons are read here, not by updateFighter's input block.
 import { spawnProjectile } from "./projectiles";
+import { ULT_SHARE } from "./classes";
 import { slowmoLeft, slowmoStart, slowmoStop } from "./fx/slowmo";
 
 export const ARROW_AIM_MS = 2000;
@@ -24,7 +25,7 @@ const AIM_NAMES = ["LOW", "MID", "HIGH"];
 // the arrow is drawn at the figures' sheet-to-world scale (0.4766, see projectiles.js ECHO_WORLD); its hitbox matches it
 const ARROW_W = 54;
 const ARROW_H = 10;
-const ARROW_DMG_FRAC = 1; // of the target's full health bar (maxHp): an instant kill. It can't be blocked, so jump it or duck it
+const ARROW_DMG_FRAC = ULT_SHARE; // of the target's max health (maxHp), like every ultimate. It can't be blocked, so jump it or duck it
 const ARROW_KB = 6;
 
 export function startArrowUlt(f) {

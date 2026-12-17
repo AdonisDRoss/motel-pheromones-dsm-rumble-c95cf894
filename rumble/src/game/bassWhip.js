@@ -18,9 +18,10 @@ export const SLAM_R_START = 78;
 export const SLAM_R_HIT = 94;
 export const BASS_END = 112;
 
-const WAVE_PCT = 0.07;
-const SLAM_L_PCT = 0.1;
-const SLAM_R_PCT = 0.12;
+// the three hits add up to ULT_SHARE (0.10 + 0.13 + 0.17 = 0.40)
+const WAVE_PCT = 0.1;
+const SLAM_L_PCT = 0.13;
+const SLAM_R_PCT = 0.17;
 
 // the cinematic that is playing now, for drawBassWhip (null when there is none)
 let live = null;
@@ -31,7 +32,7 @@ const clamp01 = (t) => Math.max(0, Math.min(1, t));
 
 // the foe takes a share of their max HP from the cinematic (the same scaling as the other ultimates)
 function hurt(attacker, victim, pct) {
-  const dmg = victim.maxHp * pct * ultimateScale(attacker.id) * classStats(victim.id).dmgIn;
+  const dmg = victim.maxHp * pct;
   victim.hp = Math.max(0, victim.hp - dmg);
   victim.damage += dmg * 0.5;
   victim.flashTimer = 6;

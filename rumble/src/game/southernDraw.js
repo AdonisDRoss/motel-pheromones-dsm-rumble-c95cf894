@@ -6,7 +6,7 @@
 //   n 80            the last bolt has landed: the foe is launched away from him, and he drinks a beer and smashes the can on his head (beerSmash)
 //   n 120           the cinematic ends
 import { spawnProjectile } from "./projectiles";
-import { ultimateScale } from "./classes";
+import { ULT_SHARE } from "./classes";
 import { STAGE_H } from "./types";
 
 export const SD_BOLT_TICKS = [16, 32, 48];
@@ -14,7 +14,8 @@ export const SD_LAUNCH_TICK = 80;
 export const SD_END_TICK = 120;
 
 // the bolts together do about 41% of the foe's max HP (3 x 16% x 0.85), the same total the old tick-by-tick cinematic did
-const BOLT_PCT = 0.16;
+// three bolts make up the whole share
+const BOLT_PCT = ULT_SHARE / 3;
 const BOLT_KB = 6;
 const BOLT_SPEED = 12;
 const BOLT_LIFE = 80;
@@ -51,8 +52,7 @@ export function tickSouthernDraw(cine) {
     attacker.attackCooldown = Math.max(attacker.attackCooldown, 30);
   }
   if (SD_BOLT_TICKS.includes(n)) {
-    const dmg = Math.round(victim.maxHp * BOLT_PCT * ultimateScale(attacker.id));
-    spawnProjectile(attacker, { anim: "southernBolt", w: 56, h: 44, speed: BOLT_SPEED, yOff: -4, dmg, kb: BOLT_KB, life: BOLT_LIFE, noCine: true, drawW: 96 });
+    spawnProjectile(attacker, { anim: "southernBolt", w: 56, h: 44, speed: BOLT_SPEED, yOff: -4, dmgFrac: BOLT_PCT, kb: BOLT_KB, life: BOLT_LIFE, noCine: true, drawW: 96 });
   }
   if (n === SD_LAUNCH_TICK) {
     victim.kneelT = 0;

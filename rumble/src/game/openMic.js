@@ -1,4 +1,4 @@
-import { classStats, ultimateScale } from "./classes";
+import { ULT_SHARE } from "./classes";
 import { emitHit } from "./events";
 import { WORLD } from "./stages/current";
 import { STAGE_H, STAGE_W } from "./types";
@@ -106,8 +106,8 @@ function fallTo(victim, floorY) {
 
 // one hit's worth of damage, the same share the generic ULTIMATE drains per tick (40% of max HP over five hits)
 function hitVictim(bird, victim) {
-  const tick = victim.maxHp * 0.4 / 5 * ultimateScale(bird.id);
-  victim.hp = Math.max(0, victim.hp - tick * classStats(victim.id).dmgIn);
+  const tick = victim.maxHp * ULT_SHARE / 5;
+  victim.hp = Math.max(0, victim.hp - tick);
   victim.damage += tick * 0.5;
   victim.flashTimer = 6;
   victim.flashStage = "white";

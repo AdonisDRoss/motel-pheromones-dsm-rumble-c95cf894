@@ -182,6 +182,7 @@ export function spawnBike(owner, spec, dir) {
     grav: 0,
     floorY: 1e9,
     damage: spec.dmg,
+    dmgFrac: spec.dmgFrac,
     knockback: spec.kb,
     life: spec.life,
     age: 0,
@@ -612,7 +613,7 @@ export function updateProjectiles(fighters, onHit, hurtboxOf) {
             if (!p.hitFoes.has(f)) {
               p.hitFoes.add(f);
               const angle = p.vx > 0 ? -0.35 : Math.PI + 0.35;
-              onHit(p.owner, f, { x: p.x, y: p.y, w: p.w, h: p.h, damage: hitDamage(p, f), knockback: p.knockback, angle, owner: p.owner, spec: p.spec });
+              onHit(p.owner, f, { x: p.x, y: p.y, w: p.w, h: p.h, damage: hitDamage(p, f), share: p.dmgFrac, knockback: p.knockback, angle, owner: p.owner, spec: p.spec });
             }
             continue;
           }
@@ -624,7 +625,7 @@ export function updateProjectiles(fighters, onHit, hurtboxOf) {
               p.hitFoes.add(f);
               // a radial burst (Punk Rock 101's shove) pushes each body away from Buddy's middle; otherwise the push follows the projectile's direction
               const angle = p.radial ? (f.x + f.w / 2 >= p.owner.x + p.owner.w / 2 ? -0.35 : Math.PI + 0.35) : (p.vx > 0 ? -0.35 : Math.PI + 0.35);
-              onHit(p.owner, f, { x: p.x, y: p.y, w: p.w, h: p.h, damage: hitDamage(p, f), knockback: p.knockback, angle, owner: p.owner, spec: p.spec });
+              onHit(p.owner, f, { x: p.x, y: p.y, w: p.w, h: p.h, damage: hitDamage(p, f), share: p.dmgFrac, knockback: p.knockback, angle, owner: p.owner, spec: p.spec });
             }
             continue;
           }
@@ -633,8 +634,16 @@ export function updateProjectiles(fighters, onHit, hurtboxOf) {
           }
           // Stan's ball: every 4th hit is a stick hit that launches them upward
           const stick = !!p.ball && (p.hits + 1) % 4 === 0;
+          // Stan's ball: its hits add up to the spec's budget (a share of max health); once that is spent it stops doing damage
+          let shareHit = stick ? p.spec.stickShare : p.dmgFrac;
+          if (p.ball && p.spec.budget !== undefined) {
+            const left = Math.max(0, p.spec.budget - (p.dealt ?? 0));
+            if (left <= 0) break;
+            shareHit = Math.min(shareHit, left);
+            p.dealt = (p.dealt ?? 0) + shareHit;
+          }
           const angle = stick ? (p.vx > 0 ? -0.9 : Math.PI + 0.9) : (p.vx > 0 ? -0.35 : Math.PI + 0.35);
-          onHit(p.owner, f, { x: p.x, y: p.y, w: p.w, h: p.h, damage: stick ? p.spec.stickDmg : hitDamage(p, f), knockback: stick ? p.spec.stickKb : p.knockback, angle, owner: p.owner, spec: p.spec, ball: !!p.ball, stick });
+          onHit(p.owner, f, { x: p.x, y: p.y, w: p.w, h: p.h, damage: shareHit !== undefined ? Math.round(f.maxHp * shareHit) : (stick ? p.spec.stickDmg : hitDamage(p, f)), share: shareHit, knockback: stick ? p.spec.stickKb : p.knockback, angle, owner: p.owner, spec: p.spec, ball: !!p.ball, stick });
           if (p.ball) {
             p.hits++;
             p.hitCd = p.spec.hitCd;

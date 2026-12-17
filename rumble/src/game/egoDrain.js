@@ -1,4 +1,6 @@
 import { classStats, ultimateScale } from "./classes";
+// the drain's share of the foe's max health (the sound ring adds 15%, moves.js ZACH_ULTIMATE)
+const DRAIN_SHARE = 0.25;
 import { emitHit } from "./events";
 import { WORLD } from "./stages/current";
 import { floorLineY } from "./stages/floorLine";
@@ -19,8 +21,8 @@ export function tickEgoDrain(cine) {
 
   // the drain: a tick of damage with the hit FX every 16 frames
   if (n % 16 === 8 && n < 90) {
-    const tick = victim.maxHp * 0.4 / 5 * ultimateScale(attacker.id);
-    victim.hp = Math.max(0, victim.hp - tick * classStats(victim.id).dmgIn);
+    const tick = victim.maxHp * DRAIN_SHARE / 5;
+    victim.hp = Math.max(0, victim.hp - tick);
     victim.damage += tick * 0.5;
     victim.flashTimer = 6;
     victim.flashStage = "white";
