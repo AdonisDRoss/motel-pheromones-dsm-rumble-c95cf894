@@ -1932,6 +1932,8 @@ function installSprites() {
       taunt: { url: ronnyTauntImg, frames: 4, dur: 8, loop: true, w: 142, h: 256 },
       // the second half of the intro taunt (animator.js TAUNT_EXTRA): one standing pose
       ronnyTaunt: { url: ronnyTauntPoseImg, frames: 1, dur: 8, loop: true, w: 142, h: 256 },
+      // Coin Toss (↓← + A): placeholder frames until his coin toss sheet is cut
+      ronnyCoinToss: SPRITE_SHEETS.Donny.lightAttack,
     };
     FIGHTER_ANIMS.Dummy = SPRITE_SHEETS.Dummy;
     FIGHTER_ANIMS.Jackson = SPRITE_SHEETS.Jackson;
