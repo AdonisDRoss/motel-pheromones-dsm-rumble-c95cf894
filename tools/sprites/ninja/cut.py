@@ -26,7 +26,20 @@ SRC = {
     "walk": ("/mnt/user-data/uploads/46e355c0-image.png", 6),
     "run": ("/mnt/user-data/uploads/e3adfb25-image.png", 4),
     "block": ("/mnt/user-data/uploads/2af1e9c6-image.png", 2),
+    # batch 2: the movement and hit rows, in the order of the Standing and movement list
+    "jumpStart": ("/mnt/user-data/uploads/6c032932-image.png", 2),
+    "jumpAir": ("/mnt/user-data/uploads/eab0afab-image.png", 3),
+    "jumpLand": ("/mnt/user-data/uploads/42a035b0-image.png", 1),
+    "dash": ("/mnt/user-data/uploads/875b74d5-image.png", 6),
+    "hitLight": ("/mnt/user-data/uploads/c5aff369-image.png", 2),
+    "hitHeavy": ("/mnt/user-data/uploads/8efdf442-image.png", 4),
+    "knockdown": ("/mnt/user-data/uploads/e4053de8-image.png", 2),
+    "down": ("/mnt/user-data/uploads/4e9de2de-image.png", 1),
 }
+# rows drawn low (lying down, or the dash lunge) keep the idle scale: a low pose's height says nothing about the character's size
+LYING = {"knockdown", "down", "dash"}
+# jumpAir holds the katana overhead, so its scale is measured on the dark body, not the katana
+BODY_MEASURE = {"jumpAir"}
 OUT = "/home/claude/ninja_out"
 os.makedirs(OUT, exist_ok=True)
 
@@ -82,6 +95,7 @@ def extract(path, n):
     bounds = [0] + cuts + [a.shape[1]]
     frames = []
     mains = []
+    bodies = []
     for i in range(n):
         x0, x1 = bounds[i], bounds[i + 1]
         m = fg[:, x0:x1]
@@ -97,6 +111,9 @@ def extract(path, n):
         by = np.where(big.any(1))[0]
         mains.append(int(by.max() - by.min() + 1))
         ys, xs = np.where(keep)
+        dk = (a[:, x0:x1].max(axis=2) < 110) & keep
+        dy = np.where(dk.any(1))[0]
+        bodies.append(int(dy.max() - dy.min() + 1))
         y0, y1, xl, xr = ys.min(), ys.max(), xs.min(), xs.max()
         rgb = a[:, x0:x1][y0:y1 + 1, xl:xr + 1].copy()
         alpha = keep[y0:y1 + 1, xl:xr + 1].astype(np.uint8) * 255
@@ -107,13 +124,24 @@ def extract(path, n):
         rgba = np.dstack([np.clip(rgb, 0, 255).astype(np.uint8), alpha])
         frames.append(Image.fromarray(rgba, "RGBA"))
         print("  frame", i + 1, "h", y1 - y0 + 1, "figure", mains[-1], "w", xr - xl + 1)
-    return frames, mains
+    return frames, mains, bodies
+
+
+def idle_scale():
+    # the idle figure's scale, which the lying rows keep
+    _, mains, _ = extract(SRC["idle"][0], SRC["idle"][1])
+    return STAND / float(np.median(mains))
 
 
 def build(name, n):
     print(name)
-    frames, mains = extract(SRC[name][0], n)
-    base = STAND / float(np.median(mains))
+    frames, mains, bodies = extract(SRC[name][0], n)
+    if name in LYING:
+        base = idle_scale()
+    elif name in BODY_MEASURE:
+        base = STAND / float(np.median(bodies))
+    else:
+        base = STAND / float(np.median(mains))
     # feet sit on FEET_Y, so no figure may be taller than FEET_Y or its top is clipped
     s = min(base, FEET_Y / float(max(mains)))
     scaled = []

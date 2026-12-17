@@ -609,6 +609,14 @@ import ninjaIdleImg from "../../assets/sprites/ninja/idle.webp";
 import ninjaWalkImg from "../../assets/sprites/ninja/walk.webp";
 import ninjaRunImg from "../../assets/sprites/ninja/run.webp";
 import ninjaBlockImg from "../../assets/sprites/ninja/block.webp";
+import ninjaJumpStartImg from "../../assets/sprites/ninja/jumpStart.webp";
+import ninjaJumpAirImg from "../../assets/sprites/ninja/jumpAir.webp";
+import ninjaJumpLandImg from "../../assets/sprites/ninja/jumpLand.webp";
+import ninjaDashImg from "../../assets/sprites/ninja/dash.webp";
+import ninjaHitLightImg from "../../assets/sprites/ninja/hitLight.webp";
+import ninjaHitHeavyImg from "../../assets/sprites/ninja/hitHeavy.webp";
+import ninjaKnockdownImg from "../../assets/sprites/ninja/knockdown.webp";
+import ninjaDownImg from "../../assets/sprites/ninja/down.webp";
 import samLightAttackImg from "../../assets/sprites/sam/lightAttack.webp";
 import samHeavyAttackImg from "../../assets/sprites/sam/heavyAttack.webp";
 import samKickImg from "../../assets/sprites/sam/kick.webp";
@@ -1695,6 +1703,14 @@ const NINJA_SHEETS = {
   walk: { url: ninjaWalkImg, frames: 6, dur: 6, loop: true, w: 175, h: 232 },
   run: { url: ninjaRunImg, frames: 4, dur: 5, loop: true, w: 227, h: 232 },
   block: { url: ninjaBlockImg, frames: 2, dur: 8, loop: true, w: 191, h: 232 },
+  jumpStart: { url: ninjaJumpStartImg, frames: 2, dur: 5, loop: false, w: 173, h: 232 },
+  jumpAir: { url: ninjaJumpAirImg, frames: 3, dur: 6, loop: true, w: 208, h: 232 },
+  jumpLand: { url: ninjaJumpLandImg, frames: 1, dur: 4, loop: false, w: 237, h: 232 },
+  dash: { url: ninjaDashImg, frames: 6, dur: 3, loop: false, w: 177, h: 232 },
+  hitLight: { url: ninjaHitLightImg, frames: 2, dur: 5, loop: false, w: 183, h: 232 },
+  hitHeavy: { url: ninjaHitHeavyImg, frames: 4, dur: 4, loop: false, w: 240, h: 232 },
+  knockdown: { url: ninjaKnockdownImg, frames: 2, dur: 6, loop: false, w: 336, h: 232 },
+  down: { url: ninjaDownImg, frames: 1, dur: 6, loop: false, w: 584, h: 232 },
 };
 
 function installSprites() {
