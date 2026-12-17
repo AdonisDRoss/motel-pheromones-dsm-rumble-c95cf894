@@ -48,6 +48,16 @@ SRC = {
     "kick": ("/mnt/user-data/uploads/78d895ae-image.png", 3),
     # ronnyNoise (noise ordinance): 4 frames, the keytar drawn back, the staff thrust, extended, recovering
     "ronnyNoise": ("/mnt/user-data/uploads/aaeb86e1-image.png", 4),
+    # ronnyZoning (zoning violation): 4 frames, the windup, the belly lunge with the spark on impact, the scream, recovering
+    "ronnyZoning": ("/mnt/user-data/uploads/9353e65d-image.png", 4),
+    # ronnyClosure (venue closure, the ultimate): 6 frames, the keytar raised overhead, the smash into the floor, then the notice held up
+    "ronnyClosure": ("/mnt/user-data/uploads/165ac731-image.png", 6),
+    # ronnyDividend (dividend drop): 4 frames, the windup, the reach, the high kick, standing ready
+    "ronnyDividend": ("/mnt/user-data/uploads/27fe23e9-image.png", 4),
+    # ronnyLevitate (executive levitation, loops): 4 frames, arms out in flight, the fist forward, a sideways glide, a diving frame
+    "ronnyLevitate": ("/mnt/user-data/uploads/687795b0-image.png", 4),
+    # ronnyTornado (tornado eviction): 8 frames, crouch, wind-up, jump off, the kick turning in the air, the kick extended, landing, recovering
+    "ronnyTornado": ("/mnt/user-data/uploads/1f674459-image.png", 8),
 }
 
 # how each row sets its size:
@@ -72,10 +82,16 @@ RULE = {
     "heavyAttack": ("median", None),
     "kick": ("median", None),
     "ronnyNoise": ("median", None),
+    "ronnyZoning": ("median", None),
+    "ronnyClosure": ("median", None),
+    "ronnyDividend": ("median", None),
+    "ronnyLevitate": ("tallest", None),
+    "ronnyTornado": ("median", None),
 }
 # rows where a loose piece of the same frame (the flying cap, the keytar on the floor) stays with the figure
 KEEP_ALL = {"jumpAir", "hitLight", "hitHeavy", "knockdown", "down", "getUp",
-            "lightAttack", "lightAttack2", "lightAttack3", "heavyAttack", "kick", "ronnyNoise"}
+            "lightAttack", "lightAttack2", "lightAttack3", "heavyAttack", "kick", "ronnyNoise",
+            "ronnyZoning", "ronnyClosure", "ronnyDividend"}
 OUT = "/home/claude/ronny_work/out"
 MAIN_H = {}
 MAIN_W = {}

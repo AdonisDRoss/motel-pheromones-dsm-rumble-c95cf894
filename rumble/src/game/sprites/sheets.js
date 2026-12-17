@@ -834,6 +834,11 @@ import ronnyLightAttack3Img from "../../assets/sprites/ronny/lightAttack3.webp";
 import ronnyHeavyAttackImg from "../../assets/sprites/ronny/heavyAttack.webp";
 import ronnyKickImg from "../../assets/sprites/ronny/kick.webp";
 import ronnyNoiseImg from "../../assets/sprites/ronny/ronnyNoise.webp";
+import ronnyZoningImg from "../../assets/sprites/ronny/ronnyZoning.webp";
+import ronnyClosureImg from "../../assets/sprites/ronny/ronnyClosure.webp";
+import ronnyDividendImg from "../../assets/sprites/ronny/ronnyDividend.webp";
+import ronnyLevitateImg from "../../assets/sprites/ronny/ronnyLevitate.webp";
+import ronnyTornadoImg from "../../assets/sprites/ronny/ronnyTornado.webp";
 import trentBassSpinImg from "../../assets/sprites/trent/trentBassSpin.webp";
 import trentVictoryImg from "../../assets/sprites/trent/victory.webp";
 import philIdleImg from "../../assets/sprites/phil/idle.webp";
@@ -1893,7 +1898,7 @@ function installSprites() {
     FIGHTER_ANIMS.Hew = SPRITE_SHEETS.Hew;
     FIGHTER_ANIMS.Donny = SPRITE_SHEETS.Donny;
     // Ronny: his own cut sheets (tools/sprites/ronny/cut.py). 256 px cells like Donny's, so he draws at Donny's size with BODY_SCALE 0.585.
-    // Donny's frames stand in for the rest until they are cut; the move anim keys are Ronny's own (see the Ronny prompts).
+    // Every move key is on his own sheet now; the move anim keys are his own (see the Ronny prompts).
     FIGHTER_ANIMS.Ronny = {
       ...SPRITE_SHEETS.Donny,
       idle: { url: ronnyIdleImg, frames: 4, dur: 10, loop: true, w: 137, h: 256 },
@@ -1912,12 +1917,12 @@ function installSprites() {
       heavyAttack: { url: ronnyHeavyAttackImg, frames: 3, dur: 4, loop: false, w: 170, h: 256 },
       kick: { url: ronnyKickImg, frames: 3, dur: 4, loop: false, w: 190, h: 256 },
       ronnyNoise: { url: ronnyNoiseImg, frames: 4, dur: 4, loop: false, w: 211, h: 256 },
-      ronnyZoning: SPRITE_SHEETS.Donny.heavyAttack,
-      // Tornado Eviction: Donny's spin kick frames until Ronny's own 8-frame tornado sheet is cut
-      ronnyTornado: SPRITE_SHEETS.Donny.spinKick,
-      ronnyLevitate: SPRITE_SHEETS.Donny.idle,
-      ronnyDividend: SPRITE_SHEETS.Donny.heavyAttack,
-      ronnyClosure: SPRITE_SHEETS.Donny.rockItFuel,
+      ronnyZoning: { url: ronnyZoningImg, frames: 4, dur: 4, loop: false, w: 165, h: 256 },
+      ronnyClosure: { url: ronnyClosureImg, frames: 6, dur: 4, loop: false, w: 163, h: 256 },
+      ronnyDividend: { url: ronnyDividendImg, frames: 4, dur: 4, loop: false, w: 210, h: 256 },
+      ronnyLevitate: { url: ronnyLevitateImg, frames: 4, dur: 6, loop: true, w: 210, h: 256 },
+      // Tornado Eviction: the spin is the wind-up (1), the kick turning in the air (3), coming down (6), recovering (7)
+      ronnyTornado: { url: ronnyTornadoImg, frames: 8, dur: 5, loop: false, w: 155, h: 256, spinFrames: [1, 3, 6, 7] },
     };
     FIGHTER_ANIMS.Dummy = SPRITE_SHEETS.Dummy;
     FIGHTER_ANIMS.Jackson = SPRITE_SHEETS.Jackson;

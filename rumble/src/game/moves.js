@@ -490,8 +490,7 @@ const SAM_SPECIALS = {
 const NINJA_SPECIALS = {
   light: { ...makeMove("ninjaShuriken", 6, 1, 0, 0, 0, 0, 0, 0, 0), proj: NINJA_STAR_SPEC },
 };
-// Ronny's down-forward specials (SPECIALS). The keytar and belly, with kung fu in the kick. Placeholder art: Donny's frames
-// until Ronny's own sheets are cut (the anim names are his own, so they show Donny's frames only where they exist).
+// Ronny's down-forward specials (SPECIALS). The keytar and belly, with kung fu in the kick. Each has his own sheet (sheets.js).
 const RONNY_SPECIALS = {
   // Keytar Staff Strike: the keytar swung like a bo staff, a long poke
   light: makeMove("ronnyNoise", 6, 4, 16, 8, 5.5, 74, 60, 14, 0.2),
