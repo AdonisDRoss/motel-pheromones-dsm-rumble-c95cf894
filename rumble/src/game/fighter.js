@@ -1718,8 +1718,8 @@ export function drawFighter(ctx, f) {
     let sx = frame.sx;
     let spinScale = 1;
     let bob = 0;
-    // the spin only runs on a real spinKick strip (or Don Yeti's recordPlayer): a fighter with no such art shows its fallback frame whole
-    if ((f.moveAnim === "spinKick" || f.moveAnim === "recordPlayer") && frame.key === f.moveAnim && f.attackKind !== "none" && f.moveTotal > 0) {
+    // the spin only runs on a real spinKick strip (or Don Yeti's recordPlayer, Ronny's Tornado Eviction): a fighter with no such art shows its fallback frame whole
+    if ((f.moveAnim === "spinKick" || f.moveAnim === "recordPlayer" || f.moveAnim === "ronnyTornado") && frame.key === f.moveAnim && f.attackKind !== "none" && f.moveTotal > 0) {
       // which strip frames show, as [wind-up, turn, landing, end]. Donny's default turns on frame 4 (1, 3, 6, 7); Buddy's turns on frame 6 (sheets.js)
       const [wind, turn, land, end] = frame.spinFrames ?? [1, 3, 6, 7];
       const prog = 1 - f.attackCooldown / f.moveTotal;

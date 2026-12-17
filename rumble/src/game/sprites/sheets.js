@@ -818,6 +818,14 @@ import donYetiDonStrumWaveImg from "../../assets/sprites/don-yeti/donStrumWave.w
 import donYetiRecordPlayerImg from "../../assets/sprites/don-yeti/recordPlayer.webp";
 import donYetiUltimateImg from "../../assets/sprites/don-yeti/ultimate.webp";
 import donYetiFlipKickImg from "../../assets/sprites/don-yeti/flipKick.webp";
+import ronnyIdleImg from "../../assets/sprites/ronny/idle.webp";
+import ronnyWalkImg from "../../assets/sprites/ronny/walk.webp";
+import ronnyJumpAirImg from "../../assets/sprites/ronny/jumpAir.webp";
+import ronnyHitLightImg from "../../assets/sprites/ronny/hitLight.webp";
+import ronnyHitHeavyImg from "../../assets/sprites/ronny/hitHeavy.webp";
+import ronnyKnockdownImg from "../../assets/sprites/ronny/knockdown.webp";
+import ronnyDownImg from "../../assets/sprites/ronny/down.webp";
+import ronnyGetUpImg from "../../assets/sprites/ronny/getUp.webp";
 import trentBassSpinImg from "../../assets/sprites/trent/trentBassSpin.webp";
 import trentVictoryImg from "../../assets/sprites/trent/victory.webp";
 import philIdleImg from "../../assets/sprites/phil/idle.webp";
@@ -1876,12 +1884,22 @@ function installSprites() {
     Object.assign(FIGHTER_ANIMS.JT, SPRITE_SHEETS.JT);
     FIGHTER_ANIMS.Hew = SPRITE_SHEETS.Hew;
     FIGHTER_ANIMS.Donny = SPRITE_SHEETS.Donny;
-    // Ronny: Donny's frames stand in for his own sheets until they are cut (his anim keys are his own: see the Ronny prompts)
+    // Ronny: his own cut sheets (tools/sprites/ronny/cut.py). 256 px cells like Donny's, so he draws at Donny's size with BODY_SCALE 0.585.
+    // Donny's frames stand in for the rest until they are cut; the move anim keys are Ronny's own (see the Ronny prompts).
     FIGHTER_ANIMS.Ronny = {
       ...SPRITE_SHEETS.Donny,
+      idle: { url: ronnyIdleImg, frames: 4, dur: 10, loop: true, w: 137, h: 256 },
+      walk: { url: ronnyWalkImg, frames: 6, dur: 6, loop: true, w: 120, h: 256 },
+      jumpAir: { url: ronnyJumpAirImg, frames: 3, dur: 7, loop: true, w: 169, h: 256 },
+      hitLight: { url: ronnyHitLightImg, frames: 2, dur: 6, loop: false, w: 173, h: 256 },
+      hitHeavy: { url: ronnyHitHeavyImg, frames: 2, dur: 4, loop: false, w: 192, h: 256 },
+      knockdown: { url: ronnyKnockdownImg, frames: 2, dur: 6, loop: false, w: 194, h: 256 },
+      down: { url: ronnyDownImg, frames: 1, dur: 6, loop: false, w: 200, h: 256 },
+      getUp: { url: ronnyGetUpImg, frames: 3, dur: 4, loop: false, w: 184, h: 256 },
       ronnyNoise: SPRITE_SHEETS.Donny.lightAttack,
       ronnyZoning: SPRITE_SHEETS.Donny.heavyAttack,
-      ronnyEviction: SPRITE_SHEETS.Donny.kick,
+      // Tornado Eviction: Donny's spin kick frames until Ronny's own 8-frame tornado sheet is cut
+      ronnyTornado: SPRITE_SHEETS.Donny.spinKick,
       ronnyLevitate: SPRITE_SHEETS.Donny.idle,
       ronnyDividend: SPRITE_SHEETS.Donny.heavyAttack,
       ronnyClosure: SPRITE_SHEETS.Donny.rockItFuel,

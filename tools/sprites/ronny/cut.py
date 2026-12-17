@@ -1,0 +1,172 @@
+# Ronny's cut sheets: the green-screen uploads -> one 232 px row per animation.
+# Same pipeline as don-yeti/cut.py: the standing figure is STAND px tall in a CELL_H row, feet on FEET_Y.
+# Lying rows (knockdown, down) are sized so the lying body is LYING_LEN px long, as Don Yeti's lying rows are.
+# Usage: python3 cut.py [name ...]   (no names = all). Output goes to OUT; copy the webps to rumble/src/assets/sprites/ronny/.
+import os
+import sys
+
+import numpy as np
+from PIL import Image, ImageDraw
+from scipy import ndimage as ndi
+
+STAND = 184      # standing figure height (Donny's figure is 184 px in his 256 px cell, so Ronny draws at his size)
+CELL_H = 256     # row height: Donny's cells are 256 px, so the animator draws both at the same size
+FEET_Y = 247     # feet sit on this line (Donny's idle feet sit on row 247)
+PAD = 12         # horizontal padding per cell
+LYING_LEN = 170  # lying body length: the same ratio to the standing figure as Don Yeti's 205 to 222
+
+SRC = {
+    # idle: 4 frames, a loose sway with the keytar across the belly
+    "idle": ("/mnt/user-data/uploads/3404c455-image.png", 4),
+    # walk: 6 frames, a swagger, the belly bouncing
+    "walk": ("/mnt/user-data/uploads/b1658f2a-image.png", 6),
+    # jumpAir: 3 frames, rising from a crouch, the top of the jump, coming down
+    "jumpAir": ("/mnt/user-data/uploads/a14f7c61-image.png", 3),
+    # hitLight: 2 frames, the head snaps back and the cap goes askew, then the recovery
+    "hitLight": ("/mnt/user-data/uploads/638fbb56-image.png", 2),
+    # hitHeavy: 2 frames, leaning in from the hit, then a hand to the belly
+    "hitHeavy": ("/mnt/user-data/uploads/7e24db10-image.png", 2),
+    # knockdown: 2 frames, thrown back with the cap flying, then flat on his back
+    "knockdown": ("/mnt/user-data/uploads/f8217de9-image.png", 2),
+    # down: 1 frame, flat on his back, the cap and the keytar on the floor beside him
+    "down": ("/mnt/user-data/uploads/d1383059-image.png", 1),
+    # getUp: 3 frames, up on one elbow, on one knee, then standing
+    "getUp": ("/mnt/user-data/uploads/39eacadf-image.png", 3),
+}
+
+# how each row sets its size:
+#   median  = the median height of every frame
+#   tallest = the tallest main figure (the cap and the keytar are not counted)
+#   ref     = the median of the standing frames (1-based list; the others lie or fall)
+#   lying   = the body length of the lying frames (1-based list) is LYING_LEN
+RULE = {
+    "idle": ("median", None),
+    "walk": ("median", None),
+    "jumpAir": ("tallest", None),
+    "hitLight": ("median", None),
+    "hitHeavy": ("tallest", None),
+    "knockdown": ("lying", [2]),
+    "down": ("lying", [1]),
+    "getUp": ("ref", [3]),
+}
+# rows where a loose piece of the same frame (the flying cap, the keytar on the floor) stays with the figure
+KEEP_ALL = {"jumpAir", "hitLight", "hitHeavy", "knockdown", "down", "getUp"}
+OUT = "/home/claude/ronny_work/out"
+MAIN_H = {}
+MAIN_W = {}
+
+
+def fg_mask(a):
+    r, g, b = a[..., 0], a[..., 1], a[..., 2]
+    # only the bright #00FF00 screen is background
+    return ~((g > r + 50) & (g > b + 50) & (g > 170))
+
+
+def splits(fg, n):
+    prof = fg.sum(axis=0).astype(float)
+    sm = np.convolve(prof, np.ones(31) / 31, mode="same")
+    w = fg.shape[1]
+    nz = np.where(prof > 0)[0]
+    x0, x1 = (int(nz.min()), int(nz.max()) + 1) if len(nz) else (0, w)
+    cuts = []
+    for i in range(1, n):
+        # split the span that holds figures (not the empty margins) into n windows
+        c = int(x0 + i * (x1 - x0) / n)
+        half = (x1 - x0) // (2 * n)
+        lo, hi = max(0, c - half), min(w, c + half)
+        win = sm[lo:hi]
+        # the centre of the widest empty gap in the window, else the lowest point
+        empty = win <= max(1.0, win.min() + 1.0)
+        best, run0, best_len, run_len = None, 0, 0, 0
+        for x, e in enumerate(list(empty) + [False]):
+            if e:
+                if run_len == 0:
+                    run0 = x
+                run_len += 1
+            else:
+                if run_len > best_len:
+                    best, best_len = run0 + run_len // 2, run_len
+                run_len = 0
+        cuts.append(lo + (best if best is not None else int(np.argmin(win))))
+    return cuts
+
+
+def extract(name, path, n):
+    im = Image.open(path).convert("RGB")
+    a = np.asarray(im).astype(np.float32)
+    fg = fg_mask(a)
+    cuts = splits(fg, n)
+    bounds = [0] + cuts + [a.shape[1]]
+    frames = []
+    for i in range(n):
+        x0, x1 = bounds[i], bounds[i + 1]
+        m = fg[:, x0:x1]
+        lab, nlab = ndi.label(m)
+        sizes = ndi.sum(m, lab, range(1, nlab + 1))
+        keep = lab == (1 + int(np.argmax(sizes)))
+        ys_main = np.where(keep.any(axis=1))[0]
+        xs_main = np.where(keep.any(axis=0))[0]
+        MAIN_H.setdefault(name, []).append(int(ys_main[-1] - ys_main[0] + 1))
+        MAIN_W.setdefault(name, []).append(int(xs_main[-1] - xs_main[0] + 1))
+        if name in KEEP_ALL:
+            for k in range(1, nlab + 1):
+                if sizes[k - 1] >= 120:
+                    keep |= lab == k
+        ys, xs = np.where(keep)
+        y0, y1, xl, xr = ys.min(), ys.max(), xs.min(), xs.max()
+        rgb = a[:, x0:x1][y0:y1 + 1, xl:xr + 1].copy()
+        alpha = keep[y0:y1 + 1, xl:xr + 1].astype(np.uint8) * 255
+        # despill green on the edge pixels
+        r, g, b = rgb[..., 0], rgb[..., 1], rgb[..., 2]
+        spill = (alpha > 0) & (g > r + 12) & (g > b + 12)
+        rgb[..., 1] = np.where(spill, np.maximum(r, b) + 4, g)
+        frames.append(Image.fromarray(np.dstack([np.clip(rgb, 0, 255).astype(np.uint8), alpha]), "RGBA"))
+        print(name, "frame", i + 1, "x", x0 + xl, x0 + xr, "h", y1 - y0 + 1, "w", xr - xl + 1,
+              "main h", MAIN_H[name][-1], "main w", MAIN_W[name][-1])
+    return frames
+
+
+def build(name, n):
+    frames = extract(name, SRC[name][0], n)
+    heights = [f.height for f in frames]
+    rule, ref = RULE[name]
+    if rule == "median":
+        base = STAND / float(np.median(heights))
+    elif rule == "tallest":
+        base = STAND / float(max(MAIN_H[name]))
+    elif rule == "ref":
+        base = STAND / float(np.median([heights[i - 1] for i in ref]))
+    else:  # lying
+        base = LYING_LEN / float(np.median([MAIN_W[name][i - 1] for i in ref]))
+    # the feet sit on FEET_Y, so no frame may be taller than that or its top is clipped
+    s = min(base, FEET_Y / float(max(heights)))
+    scaled = []
+    for f in frames:
+        nw, nh = max(1, round(f.width * s)), max(1, round(f.height * s))
+        scaled.append(f.convert("RGBa").resize((nw, nh), Image.LANCZOS).convert("RGBA"))
+    cw = max(f.width for f in scaled) + 2 * PAD
+    sheet = Image.new("RGBA", (cw * n, CELL_H), (0, 0, 0, 0))
+    for i, f in enumerate(scaled):
+        left = i * cw + (cw - f.width) // 2
+        top = FEET_Y - f.height
+        sheet.alpha_composite(f, (left, top))
+    os.makedirs(OUT, exist_ok=True)
+    out = os.path.join(OUT, name + ".webp")
+    sheet.save(out, "WEBP", quality=92, method=6)
+    # preview on a checker background
+    prev = Image.new("RGBA", sheet.size, (60, 60, 60, 255))
+    d = ImageDraw.Draw(prev)
+    for y in range(0, sheet.height, 16):
+        for x in range(0, sheet.width, 16):
+            if (x // 16 + y // 16) % 2:
+                d.rectangle([x, y, x + 15, y + 15], fill=(90, 90, 90, 255))
+    prev.alpha_composite(sheet)
+    prev.convert("RGB").save(os.path.join(OUT, name + "_preview.png"))
+    print(name, "scale", round(s, 4), "frames", n, "cell", cw, "x", CELL_H,
+          "figure heights", [f.height for f in scaled])
+    return out, cw, s
+
+
+if __name__ == "__main__":
+    for nm in sys.argv[1:] or list(SRC):
+        build(nm, SRC[nm][1])
