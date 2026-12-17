@@ -642,7 +642,7 @@ import ninjaSlamBackImg from "../../assets/sprites/ninja/slamBack.webp";
 import ninjaSmokeImg from "../../assets/sprites/ninja/ninjaSmoke.webp";
 import ninjaBlinkCutImg from "../../assets/sprites/ninja/ninjaBlinkCut.webp";
 import ninjaSpinCutImg from "../../assets/sprites/ninja/ninjaSpinCut.webp";
-import ninjaBladeStormImg from "../../assets/sprites/ninja/ninjaBladeStorm.webp";
+import ninjaBladeStormImg from "../../assets/sprites/ninja/ninjaBladeStormLoop.webp";
 import ninjaCrouchLightImg from "../../assets/sprites/ninja/crouchLight.webp";
 import ninjaCrouchExitImg from "../../assets/sprites/ninja/crouchExit.webp";
 import ninjaCrouchHeavyImg from "../../assets/sprites/ninja/crouchHeavy.webp";
@@ -684,7 +684,8 @@ import ninjaWhiteSlamBackImg from "../../assets/sprites/ninja-white/slamBack.web
 import ninjaWhiteSmokeImg from "../../assets/sprites/ninja-white/ninjaSmoke.webp";
 import ninjaWhiteBlinkCutImg from "../../assets/sprites/ninja-white/ninjaBlinkCut.webp";
 import ninjaWhiteSpinCutImg from "../../assets/sprites/ninja-white/ninjaSpinCut.webp";
-import ninjaWhiteBladeStormImg from "../../assets/sprites/ninja-white/ninjaBladeStorm.webp";
+import ninjaWhiteBladeStormImg from "../../assets/sprites/ninja-white/ninjaBladeStormLoop.webp";
+import ninjaWhiteStormImg from "../../assets/sprites/ninja-white/ninjaBlinkStorm.webp";
 import ninjaWhiteCrouchLightImg from "../../assets/sprites/ninja-white/crouchLight.webp";
 import ninjaWhiteCrouchExitImg from "../../assets/sprites/ninja-white/crouchExit.webp";
 import ninjaWhiteCrouchHeavyImg from "../../assets/sprites/ninja-white/crouchHeavy.webp";
@@ -1808,7 +1809,10 @@ const NINJA_SHEETS = {
   ninjaSmoke: { url: ninjaSmokeImg, frames: 4, dur: 4, loop: false, w: 242, h: 265 },
   ninjaBlinkCut: { url: ninjaBlinkCutImg, frames: 4, dur: 3, loop: false, w: 322, h: 260 },
   ninjaSpinCut: { url: ninjaSpinCutImg, frames: 6, dur: 3, loop: false, w: 197, h: 236 },
-  ninjaBladeStorm: { url: ninjaBladeStormImg, frames: 6, dur: 3, loop: false, w: 223, h: 274 },
+  // Blade Storm plays its six frames forward and back (11 steps), so the 58-tick move has enough motion
+  ninjaBladeStorm: { url: ninjaBladeStormImg, frames: 11, dur: 3, loop: false, w: 223, h: 274 },
+  // White Ninja's own ultimate, White Storm: the blink-cut frames played forward and back (7 steps)
+  ninjaWhiteStorm: { url: ninjaWhiteStormImg, frames: 7, dur: 3, loop: false, w: 322, h: 260 },
   crouchLight: { url: ninjaCrouchLightImg, frames: 3, dur: 4, loop: false, w: 312, h: 232 },
   crouchExit: { url: ninjaCrouchExitImg, frames: 2, dur: 4, loop: false, w: 177, h: 232 },
   crouchHeavy: { url: ninjaCrouchHeavyImg, frames: 3, dur: 5, loop: false, w: 290, h: 232 },
@@ -1855,6 +1859,7 @@ const NINJA_WHITE_URLS = {
   ninjaBlinkCut: ninjaWhiteBlinkCutImg,
   ninjaSpinCut: ninjaWhiteSpinCutImg,
   ninjaBladeStorm: ninjaWhiteBladeStormImg,
+  ninjaWhiteStorm: ninjaWhiteStormImg,
   crouchLight: ninjaWhiteCrouchLightImg,
   crouchExit: ninjaWhiteCrouchExitImg,
   crouchHeavy: ninjaWhiteCrouchHeavyImg,
