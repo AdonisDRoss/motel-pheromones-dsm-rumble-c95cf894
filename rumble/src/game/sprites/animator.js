@@ -20,7 +20,7 @@ export const setAnimState = (f, s) => {
 };
 
 // fighters with an extra taunt pose: it plays in the second half of their versus-intro taunt (VersusIntro sets tauntLen), after the usual taunt
-const TAUNT_EXTRA = { Zach: "dingDingTaunt", Halvorsen: "hatOffTaunt" };
+const TAUNT_EXTRA = { Zach: "dingDingTaunt", Halvorsen: "hatOffTaunt", Ronny: "ronnyTaunt" };
 
 function pickAnim(f) {
   if (f.ko) {

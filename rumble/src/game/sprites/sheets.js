@@ -839,6 +839,9 @@ import ronnyClosureImg from "../../assets/sprites/ronny/ronnyClosure.webp";
 import ronnyDividendImg from "../../assets/sprites/ronny/ronnyDividend.webp";
 import ronnyLevitateImg from "../../assets/sprites/ronny/ronnyLevitate.webp";
 import ronnyTornadoImg from "../../assets/sprites/ronny/ronnyTornado.webp";
+import ronnyGrabImg from "../../assets/sprites/ronny/grab.webp";
+import ronnyTauntImg from "../../assets/sprites/ronny/taunt.webp";
+import ronnyTauntPoseImg from "../../assets/sprites/ronny/ronnyTaunt.webp";
 import trentBassSpinImg from "../../assets/sprites/trent/trentBassSpin.webp";
 import trentVictoryImg from "../../assets/sprites/trent/victory.webp";
 import philIdleImg from "../../assets/sprites/phil/idle.webp";
@@ -1923,6 +1926,12 @@ function installSprites() {
       ronnyLevitate: { url: ronnyLevitateImg, frames: 4, dur: 6, loop: true, w: 210, h: 256 },
       // Tornado Eviction: the spin is the wind-up (1), the kick turning in the air (3), coming down (6), recovering (7)
       ronnyTornado: { url: ronnyTornadoImg, frames: 8, dur: 5, loop: false, w: 155, h: 256, spinFrames: [1, 3, 6, 7] },
+      // the throw (the grab move plays the grab key): arms out to take hold, the hold, the throw, back out
+      grab: { url: ronnyGrabImg, frames: 4, dur: 4, loop: false, w: 164, h: 256 },
+      // the taunt: the base intro taunt, a smug sway with the keytar
+      taunt: { url: ronnyTauntImg, frames: 4, dur: 8, loop: true, w: 142, h: 256 },
+      // the second half of the intro taunt (animator.js TAUNT_EXTRA): one standing pose
+      ronnyTaunt: { url: ronnyTauntPoseImg, frames: 1, dur: 8, loop: true, w: 142, h: 256 },
     };
     FIGHTER_ANIMS.Dummy = SPRITE_SHEETS.Dummy;
     FIGHTER_ANIMS.Jackson = SPRITE_SHEETS.Jackson;

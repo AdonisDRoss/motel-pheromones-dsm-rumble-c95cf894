@@ -58,6 +58,12 @@ SRC = {
     "ronnyLevitate": ("/mnt/user-data/uploads/687795b0-image.png", 4),
     # ronnyTornado (tornado eviction): 8 frames, crouch, wind-up, jump off, the kick turning in the air, the kick extended, landing, recovering
     "ronnyTornado": ("/mnt/user-data/uploads/1f674459-image.png", 8),
+    # grab (the throw, away): 4 frames, the arms out to take hold, the hold, the throw, the arms back out
+    "grab": ("/mnt/user-data/uploads/94789104-image.png", 4),
+    # taunt (the base intro taunt): 4 frames, standing, the keytar in hand, a smug sway
+    "taunt": ("/mnt/user-data/uploads/c6f687e5-image.png", 4),
+    # ronnyTaunt (the second-half intro pose): one standing figure, the keytar across the body
+    "ronnyTaunt": ("/mnt/user-data/uploads/e2a628f0-image.png", 1),
 }
 
 # how each row sets its size:
@@ -87,11 +93,14 @@ RULE = {
     "ronnyDividend": ("median", None),
     "ronnyLevitate": ("tallest", None),
     "ronnyTornado": ("median", None),
+    "grab": ("median", None),
+    "taunt": ("median", None),
+    "ronnyTaunt": ("median", None),
 }
 # rows where a loose piece of the same frame (the flying cap, the keytar on the floor) stays with the figure
 KEEP_ALL = {"jumpAir", "hitLight", "hitHeavy", "knockdown", "down", "getUp",
             "lightAttack", "lightAttack2", "lightAttack3", "heavyAttack", "kick", "ronnyNoise",
-            "ronnyZoning", "ronnyClosure", "ronnyDividend"}
+            "ronnyZoning", "ronnyClosure", "ronnyDividend", "grab"}
 OUT = "/home/claude/ronny_work/out"
 MAIN_H = {}
 MAIN_W = {}
