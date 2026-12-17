@@ -56,6 +56,10 @@ SRC = {
     "jumpLight": ("/mnt/user-data/uploads/36da2d8d-image.png", 3),
     "jumpAttack": ("/mnt/user-data/uploads/ec992618-image.png", 3),
     "jumpKick": ("/mnt/user-data/uploads/ddcfa029-image.png", 3),
+    # batch 6: the grab, carry and shuriken rows, in the order of the Grab and Specials lists
+    "grab": ("/mnt/user-data/uploads/ee3cec3f-image.png", 4),
+    "carry": ("/mnt/user-data/uploads/6667d42c-image.png", 4),
+    "ninjaShuriken": ("/mnt/user-data/uploads/0c73b915-image.png", 3),
 }
 # rows drawn low (lying down, crouching, or the dash lunge) keep the idle scale: a low pose's height says nothing about the character's size
 LOW = {"knockdown", "down", "dash", "getUp", "crouchEnter", "crouchIdle", "crouchKick"}
