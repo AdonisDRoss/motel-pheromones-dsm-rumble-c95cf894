@@ -16,6 +16,7 @@ import jacksonCard from "../../assets/cards/jackson-card.jpg";
 import gregCard from "../../assets/cards/greg-card.jpg";
 import johnnyCard from "../../assets/cards/johnny-card.jpg";
 import halvorsenCard from "../../assets/cards/halvorsen-card.jpg";
+import ninjaCard from "../../assets/cards/ninja-card.jpg";
 import jtFace from "../../assets/portraits/jt.jpg";
 import donnyFace from "../../assets/portraits/donny.jpg";
 import hewFace from "../../assets/portraits/hew.jpg";
@@ -29,6 +30,7 @@ import birdFace from "../../assets/portraits/bird.jpg";
 import dummyFace from "../../assets/portraits/dummy.jpg";
 import buddyFace from "../../assets/portraits/buddy.jpg";
 import halvorsenFace from "../../assets/portraits/halvorsen.jpg";
+import ninjaFace from "../../assets/portraits/ninja.jpg";
 import jedFace from "../../assets/portraits/jed.jpg";
 import trentFace from "../../assets/portraits/trent.jpg";
 import samFace from "../../assets/portraits/sam.jpg";
@@ -36,10 +38,10 @@ import donYetiFace from "../../assets/portraits/don-yeti.jpg";
 import factionMP from "../../assets/factions/motel-pheromones.jpg";
 import factionLM from "../../assets/factions/lmnop.jpg";
 
-export const CARD_ART = { JT: jtCard, Donny: donnyCard, Hew: hewCard, Jackson: jacksonCard, Greg: gregCard, Johnny: johnnyCard, Dummy: dummyCard, Zach: zachCard, Phil: philCard, "J.E.D.": jedCard, Trent: trentCard, Sam: samCard, "Buddy Harley": buddyCard, "Don Yeti": donYetiCard, Bird: birdCard, Amber: amberCard, "Stan Lee": stanCard, Halvorsen: halvorsenCard };
+export const CARD_ART = { JT: jtCard, Donny: donnyCard, Hew: hewCard, Jackson: jacksonCard, Greg: gregCard, Johnny: johnnyCard, Dummy: dummyCard, Zach: zachCard, Phil: philCard, "J.E.D.": jedCard, Trent: trentCard, Sam: samCard, "Buddy Harley": buddyCard, "Don Yeti": donYetiCard, Bird: birdCard, Amber: amberCard, "Stan Lee": stanCard, Halvorsen: halvorsenCard, Ninja: ninjaCard };
 
 // square face crops from the cards, drawn next to the health bars
-export const PORTRAIT_ART = { "J.E.D.": jedFace, Phil: philCard, Trent: trentFace, Sam: samFace, "Don Yeti": donYetiFace, JT: jtFace,Donny: donnyFace, Hew: hewFace, Jackson: jacksonFace, Greg: gregFace, Johnny: johnnyFace, Amber: amberFace, "Stan Lee": stanFace, Bird: birdFace, Dummy: dummyFace, Zach: zachFace, "Buddy Harley": buddyFace, Halvorsen: halvorsenFace };
+export const PORTRAIT_ART = { "J.E.D.": jedFace, Phil: philCard, Trent: trentFace, Sam: samFace, "Don Yeti": donYetiFace, JT: jtFace,Donny: donnyFace, Hew: hewFace, Jackson: jacksonFace, Greg: gregFace, Johnny: johnnyFace, Amber: amberFace, "Stan Lee": stanFace, Bird: birdFace, Dummy: dummyFace, Zach: zachFace, "Buddy Harley": buddyFace, Halvorsen: halvorsenFace, Ninja: ninjaFace };
 
 export const FIGHTER_ANIMS = { JT: {}, Donny: {}, Hew: {}, Jackson: {}, Greg: {}, Johnny: {}, Bird: {}, Amber: {}, "Stan Lee": {}, Zach: {} };
 
