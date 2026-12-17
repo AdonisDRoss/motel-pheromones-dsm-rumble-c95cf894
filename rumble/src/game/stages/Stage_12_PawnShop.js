@@ -3,6 +3,7 @@ import { STAGE_H, STAGE_W } from "../types";
 import pawnBg from "../../assets/stages/pawn-shop-bg.webp";
 import ownerArt from "../../assets/stages/owner-stan.webp";
 import { PAWN_FLOOR_Y, PAWN_ROOM, artWalls, drawRoom, drawRoomPart, roomPt } from "./roomPaint";
+import { drawPawnTrampoline, drawShopCeilingOpening } from "../floorBreak";
 
 const loadImage = (src) => {
   const img = typeof Image !== "undefined" ? new Image() : null;
@@ -35,6 +36,8 @@ function draw(ctx) {
     return;
   }
   drawRoom(ctx, bg.img, "#1a0f0a", PAWN_ROOM);
+  drawShopCeilingOpening(ctx);
+  drawPawnTrampoline(ctx);
   if (owner.ready.ok) {
     const p = roomPt(OWNER_PT.x, OWNER_PT.y, PAWN_ROOM);
     ctx.drawImage(owner.img, p.x - OWNER_W / 2, p.y, OWNER_W, OWNER_H);

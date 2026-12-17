@@ -3,9 +3,8 @@
 // cage door in its left wall: it breaks with smoke and sparks, then the open frame shows, and the fight moves to the
 // alley. An open door is a straight pass for any knock. At the outside's left edge a fighter who can act sees a prompt
 // (a flashing arrow and PRESS TAG); the tag button there changes screens, and they come back in on the inside's far edge.
-// The pawn shop and the apartment above it: a knock up into the shop's ceiling breaks the apartment floor once per match
-// (floorBreak.js), with the replay. After that the hole stays open for the match: a knock up through it takes a fighter up
-// into the apartment, and a knock down through it drops them back into the shop. Only fighters count: a hit or a projectile
+// The pawn shop and the apartment above it: a gap in the apartment floor is open all match. A trampoline on the shop floor
+// throws a fighter up through the gap (floorBreak.js), and a fighter who falls down it drops back into the shop. Only fighters count: a hit or a projectile
 // that runs off screen does not switch anything. Whoever goes through a break is followed: the other fighter appears beside
 // them, says a line, then jumps through after them.
 import { setStage, WORLD } from "./stages/current";
@@ -14,7 +13,7 @@ import { CRESTWOOD_OUTSIDE_STAGE } from "./stages/Stage_10_CrestwoodOutside";
 import { PAWN_SHOP_STAGE } from "./stages/Stage_12_PawnShop";
 import { APARTMENT_STAGE } from "./stages/Stage_13_Apartment";
 import { PAWN_ROOM, roomPt } from "./stages/roomPaint";
-import { breakFloorAt, holeAt, inFloorSpan, resetHoles, tickHoles } from "./floorBreak";
+import { holeAt, onTrampoline, overOpening, TRAMP_KICK, TRAMP_VY } from "./floorBreak";
 import { pickIntroLine } from "./introLines";
 import { floorLineY } from "./stages/floorLine";
 import { INDOOR_BAR_STAGE, barDoor, BAR_DOOR_EDGE_X, BAR_DOOR_BREAK } from "./stages/Stage_11_IndoorBar";
@@ -30,10 +29,9 @@ const PAIRS = [
   { inside: CRESTWOOD_STAGE, outside: CRESTWOOD_OUTSIDE_STAGE, door: crestwoodDoor, doorEdge: DOOR_EDGE_X, openAt: 24, switchAt: 30, hold: true, fx: CRESTWOOD_DOOR_BREAK.impact, pieces: CRESTWOOD_DOOR_BREAK },
   { inside: INDOOR_BAR_STAGE, outside: LEFTYS_ALLEY_STAGE, door: barDoor, doorEdge: BAR_DOOR_EDGE_X, openAt: 24, switchAt: 30, hold: true, fx: BAR_DOOR_BREAK },
 ];
-// the launch for a fighter who breaks a door or the floor, in px per frame (up is negative)
+// the launch for a fighter who breaks a door, in px per frame (up is negative)
 const FLY_DOOR_VX = -14;
 const FLY_DOOR_VY = -6;
-const FLY_FLOOR_VY = -12;
 // frames after a switch before a fighter at the outside's left edge can send them back (no bouncing)
 const COOL_FRAMES = 60;
 // the pawn shop's ceiling, world px: a fighter knocked up past this line reaches the apartment floor
@@ -49,7 +47,6 @@ const EDGE_REACH = 0.5;
 const ENTRY_GAP = 8;
 
 let pending = null; // { pair, fighter, t, x, y }: a fighter has broken the closed door and is going through
-let floorBroke = false; // the apartment floor has broken this match (there is one hole per match)
 let cool = 0;
 let brokeThisRound = false;
 let follow = null; // { f, hero, t, line }: the other fighter, after a break
@@ -59,7 +56,7 @@ let promptT = 0; // frames that prompt has been up (it flashes)
 
 // tickBreakout's return value on the first door break of a round (the game plays its slow-motion replay then)
 export const FIRST_BREAK = "first-break";
-// tickBreakout's return value on the knock into the shop's ceiling that breaks the apartment floor (the replay plays then)
+// no longer returned: the apartment's gap is open from the start, so nothing breaks. GameCanvas still imports this name.
 export const FLOOR_BREAK = "floor-break";
 
 // the follower's speech bubble while they say their line, or null
@@ -70,11 +67,8 @@ export function followBubble() {
   return { fighter: follow.f, text: follow.line, t: follow.t };
 }
 
-// a new match: the apartment floor is whole again, and the ceiling can break once more
-export function resetMatchBreaks() {
-  floorBroke = false;
-  resetHoles();
-}
+// a new match: the apartment's gap is open from the start, so there is nothing to reset
+export function resetMatchBreaks() {}
 
 // a new round starts in the studio with the door shut (the apartment's hole, if any, stays for the match)
 export function resetBreakout() {
@@ -105,6 +99,7 @@ function place(f, x) {
   f.onGround = true;
   f.hitstun = 0;
   f.breakHit = false;
+  f.prevVyBreak = 0; // a fighter placed on a floor has not just landed on a trampoline
   f.invuln = Math.max(f.invuln, 20);
 }
 
@@ -209,17 +204,31 @@ function tickFollow() {
 }
 
 // called once per frame of play: fighters are the two active fighters, inputs their button state this frame.
-// Returns FIRST_BREAK on the frame the round's first door break starts, FLOOR_BREAK on the frame the match's floor
-// breaks (the replay plays then), otherwise null.
+// Returns FIRST_BREAK on the frame the round's first door break starts, otherwise null.
 export function tickBreakout(fighters, inputs) {
   lastFighters = fighters;
   promptFighter = fighters.find((f) => edgeReady(f)) ?? null;
   promptT = promptFighter ? promptT + 1 : 0;
-  tickHoles();
   tickDoorFx();
   tickDoorPieces();
   tickFollow();
   tickFlights(fighters);
+  // the trampoline: a fighter who comes down on its mat from a fall is thrown up, kicked toward the room's middle. prevVyBreak is last
+  // frame's vy, so a fighter who was falling and is now standing on the mat has just landed on it.
+  if (WORLD.id === PAWN_SHOP_STAGE.id) {
+    for (const f of fighters) {
+      if (f && f.onGround && f.prevVyBreak > 0 && !f.ko && onTrampoline(f)) {
+        f.onGround = false;
+        f.vy = TRAMP_VY;
+        f.vx = TRAMP_KICK;
+      }
+    }
+  }
+  for (const f of fighters) {
+    if (f) {
+      f.prevVyBreak = f.vy;
+    }
+  }
   if (cool > 0) {
     cool--;
   }
@@ -255,25 +264,14 @@ export function tickBreakout(fighters, inputs) {
     if (f.hitstun <= 0) {
       f.breakHit = false;
     }
-    // the pawn shop's ceiling: a knock up into it breaks the apartment floor, and the fighter flies up through the gap (the replay plays).
-    // After that the hole is open: a knock up at its place flies up through it; a knock elsewhere does nothing.
-    // Only a knock up over the apartment floor (between its walls) counts; the shop's ceiling past those walls is just a ceiling.
-    if (WORLD.id === PAWN_SHOP_STAGE.id && f.hitstun > 0 && f.vy < 0 && f.y <= CEILING_Y && inFloorSpan(f.x + f.w / 2)) {
-      if (floorBroke) {
-        if (holeAt(f.x + f.w / 2)) {
-          switchFlying(APARTMENT_STAGE, f);
-          return null;
-        }
-      } else {
-        floorBroke = true;
-        breakFloorAt(f.x + f.w / 2);
-        f.vy = Math.min(f.vy, FLY_FLOOR_VY);
-        switchFlying(APARTMENT_STAGE, f);
-        return FLOOR_BREAK;
-      }
+    // the pawn shop's ceiling: a fighter rising over the gap goes up through it into the apartment and keeps their flight. A jump from the
+    // floor can't reach the ceiling (about 130 px up); the trampoline's launch and a knock up can. The shop's ceiling elsewhere is just a ceiling.
+    if (WORLD.id === PAWN_SHOP_STAGE.id && f.vy < 0 && f.y <= CEILING_Y && overOpening(f.x + f.w / 2)) {
+      switchFlying(APARTMENT_STAGE, f);
+      return null;
     }
-    // the apartment: a knock while over the open hole drops the fighter back down into the shop (a flying fighter lands first)
-    if (WORLD.id === APARTMENT_STAGE.id && f.hitstun > 0 && !f.flying && holeAt(f.x + f.w / 2)) {
+    // the apartment: a fighter falling down the gap drops back into the shop (a flying fighter lands first)
+    if (WORLD.id === APARTMENT_STAGE.id && !f.flying && f.vy > 0 && holeAt(f.x + f.w / 2)) {
       switchTo(PAWN_SHOP_STAGE, f, f.x);
       return null;
     }

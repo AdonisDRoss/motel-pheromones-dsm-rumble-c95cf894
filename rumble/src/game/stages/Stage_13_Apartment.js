@@ -1,10 +1,10 @@
 // The apartment above the pawn shop: a wood-panelled living room with a couch, two TVs, a kitchen counter and a window at night.
-// It is the upper half of the pawn shop level, not a stage of its own: a knock up into the shop's ceiling breaks this floor
-// (floorBreak.js), and the sludge drips from the beams fall here. The two TVs blink white.
+// It is the upper half of the pawn shop level, not a stage of its own. The floor has a gap in it, open all match, where a trampoline
+// in the shop throws fighters up (floorBreak.js). The sludge drips from the beams fall here. The two TVs blink white.
 import { STAGE_H, STAGE_W } from "../types";
 import apartmentBg from "../../assets/stages/apartment-bg.webp";
 import { APARTMENT_FLOOR_Y, APARTMENT_ROOM, APARTMENT_WALLS, drawRoom, roomPt } from "./roomPaint";
-import { drawHoles } from "../floorBreak";
+import { OPENING_W, OPENING_X, drawApartmentOpening } from "../floorBreak";
 
 const loadImage = (src) => {
   const img = typeof Image !== "undefined" ? new Image() : null;
@@ -70,7 +70,7 @@ function draw(ctx) {
   tvFrame++;
   const white = Math.floor(tvFrame / TV_BLINK) % 2 === 0;
   drawRoom(ctx, white && blinkCopy ? blinkCopy : bg.img, "#1a0f0a", APARTMENT_ROOM);
-  drawHoles(ctx);
+  drawApartmentOpening(ctx);
 }
 
 export const APARTMENT_STAGE = {
@@ -81,7 +81,11 @@ export const APARTMENT_STAGE = {
   walls: APARTMENT_WALLS,
   // the right fighter starts just past the kitchen TV's stand (picture x 1306, by the door)
   spawn: [APARTMENT_FLOOR_SPAN.lo + 12, roomPt(1306, 0, APARTMENT_ROOM).x],
-  platforms: [{ x: 0, y: APARTMENT_FLOOR_Y, w: STAGE_W, h: STAGE_H - APARTMENT_FLOOR_Y, passThrough: false }],
+  // the floor is split around the gap: a fighter who comes down beside it lands on a side, and one who falls into it drops through
+  platforms: [
+    { x: 0, y: APARTMENT_FLOOR_Y, w: OPENING_X - OPENING_W / 2, h: STAGE_H - APARTMENT_FLOOR_Y, passThrough: false },
+    { x: OPENING_X + OPENING_W / 2, y: APARTMENT_FLOOR_Y, w: STAGE_W - (OPENING_X + OPENING_W / 2), h: STAGE_H - APARTMENT_FLOOR_Y, passThrough: false },
+  ],
   spawnFeet: APARTMENT_FLOOR_Y,
   platformIndex: { floor: 0 },
   draw,
