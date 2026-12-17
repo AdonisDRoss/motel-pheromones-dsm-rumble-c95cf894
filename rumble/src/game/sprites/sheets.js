@@ -1756,7 +1756,7 @@ const NINJA_SHEETS = {
   jumpAttack: { url: ninjaJumpAttackImg, frames: 3, dur: 5, loop: false, w: 232, h: 272 },
   jumpKick: { url: ninjaJumpKickImg, frames: 3, dur: 4, loop: false, w: 290, h: 232 },
   grab: { url: ninjaGrabImg, frames: 4, dur: 5, loop: false, w: 211, h: 232 },
-  carry: { url: ninjaCarryImg, frames: 4, dur: 6, loop: true, w: 175, h: 232 },
+  carry: { url: ninjaCarryImg, frames: 4, dur: 6, loop: true, w: 172, h: 232 },
   ninjaShuriken: { url: ninjaShurikenImg, frames: 3, dur: 4, loop: false, w: 242, h: 232 },
   slamBack: { url: ninjaSlamBackImg, frames: 4, dur: 6, loop: false, w: 249, h: 259 },
   ninjaSmoke: { url: ninjaSmokeImg, frames: 4, dur: 4, loop: false, w: 242, h: 265 },

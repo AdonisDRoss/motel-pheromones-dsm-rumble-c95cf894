@@ -58,7 +58,7 @@ SRC = {
     "jumpKick": ("/mnt/user-data/uploads/ddcfa029-image.png", 3),
     # batch 6: the grab, carry and shuriken rows, in the order of the Grab and Specials lists
     "grab": ("/mnt/user-data/uploads/ee3cec3f-image.png", 4),
-    "carry": ("/mnt/user-data/uploads/6667d42c-image.png", 4),
+    "carry": ("/mnt/user-data/uploads/9b3a8029-image.png", 4),  # batch 9 redraw; the batch-6 upload (6667d42c) stays in git history
     # batch 7: the back throw, shuriken (redrawn with a visible star), smoke, blink cut, spin cut and blade storm rows
     "slamBack": ("/mnt/user-data/uploads/62bf9c42-image.png", 4),
     "ninjaShuriken": ("/mnt/user-data/uploads/ed79464b-image.png", 3),
