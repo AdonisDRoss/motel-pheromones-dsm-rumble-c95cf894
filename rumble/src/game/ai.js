@@ -133,7 +133,7 @@ const DEFAULT_STYLE = {
 };
 
 export function makeAiBrain() {
-  return { plan: [], wait: 20, frame: 0, lastPlan: "" };
+  return { plan: [], wait: 20, frame: 0, lastPlan: "", hazardDecided: false, braveT: 0 };
 }
 
 function clearAll(into) {
@@ -539,12 +539,18 @@ function navigateGap(brain, me, foe, into, meBusy) {
 //   - does not walk off the edge of a solid platform. The one exception is a gap jump it makes on purpose (navigateGap).
 const ZONE_LOOK = 36; // a ground zone is avoided this far ahead (a walk slides about 18 px after the key is let go)
 const LIP_LOOK = 30; // the lip is held this far from the edge
+// the CPU isn't scared of every hazard: when one comes into play it rolls once whether to walk through it. If it does, the zones stop
+// steering it until it is clear of them (the ledge rule still does), with a cap so it can't stay brave in a hazard forever.
+// A CPU that avoids everything isn't fun to fight.
+const BRAVE_CHANCE = 0.5;
+const BRAVE_TICKS = 150; // two and a half seconds at most
 const bodyOf = (f) => ({ x: f.x + 4, y: f.y + 6, w: f.w - 8, h: f.h - 8 }); // the body the hazards hit (hazards.js tryHit)
 const overlaps = (a, z) => a.x < z.x + z.w && a.x + a.w > z.x && a.y < z.y + z.h && a.y + a.h > z.y;
 
-function mindHazards(brain, me, into) {
-  const zones = currentZones();
-  const b = bodyOf(me);
+// what the zones make the CPU hold back this frame (written to `out`). threatened: a zone is in play, whether or not it steers.
+// escaping: it is standing in a ground zone and is steering out of it.
+function zoneRules(me, zones, b, out) {
+  let threatened = false;
   if (zones.overhead.length > 0) {
     const reach = airDistance(me);
     const under = zones.overhead.some((z) => {
@@ -552,23 +558,25 @@ function mindHazards(brain, me, into) {
       return gap <= reach;
     });
     if (under) {
-      into.up = false;
-      into.upPressed = false;
+      threatened = true;
+      out.up = false;
+      out.upPressed = false;
     }
   }
   if (!me.onGround) {
-    return;
+    return { threatened, escaping: false };
   }
   let escaping = false;
   const inside = zones.ground.find((z) => overlaps(b, z));
   if (inside) {
     // standing in a hazard: out by the nearer edge
+    threatened = true;
     escaping = true;
     const outLeft = b.x + b.w - inside.x;
     const outRight = inside.x + inside.w - b.x;
     const dir = outLeft <= outRight ? "left" : "right";
-    into.left = dir === "left";
-    into.right = dir === "right";
+    out.left = dir === "left";
+    out.right = dir === "right";
   } else {
     for (const z of zones.ground) {
       if (b.y >= z.y + z.h || b.y + b.h <= z.y) {
@@ -576,13 +584,39 @@ function mindHazards(brain, me, into) {
       }
       const toRight = z.x - (b.x + b.w);
       if (toRight >= 0 && toRight <= ZONE_LOOK) {
-        into.right = false;
+        threatened = true;
+        out.right = false;
       }
       const toLeft = b.x - (z.x + z.w);
       if (toLeft >= 0 && toLeft <= ZONE_LOOK) {
-        into.left = false;
+        threatened = true;
+        out.left = false;
       }
     }
+  }
+  return { threatened, escaping };
+}
+
+function mindHazards(brain, me, into) {
+  const zones = currentZones();
+  const b = bodyOf(me);
+  // the first frame a hazard is in play, the CPU rolls once whether to walk through it; the roll holds until it is clear of the hazard
+  const threatened = zoneRules(me, zones, b, {}).threatened;
+  if (!threatened) {
+    brain.hazardDecided = false;
+    brain.braveT = 0;
+  } else if (!brain.hazardDecided) {
+    brain.hazardDecided = true;
+    brain.braveT = Math.random() < BRAVE_CHANCE ? BRAVE_TICKS : 0;
+  }
+  let escaping = false;
+  if (brain.braveT > 0) {
+    brain.braveT--;
+  } else {
+    escaping = zoneRules(me, zones, b, into).escaping;
+  }
+  if (!me.onGround) {
+    return;
   }
   // the lip of a solid platform, unless it is getting out of a hazard or crossing a gap on purpose
   const p = ledgeUnder(me);
