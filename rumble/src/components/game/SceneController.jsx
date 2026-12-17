@@ -6,6 +6,7 @@ import { ArcadeMap } from "./ArcadeMap";
 import { ARCADE_CONTINUES, BOSS_OPPONENT, SECRET_OPPONENT, buildLadder } from "../../game/arcade";
 import { markBossBeaten } from "../../game/bosses";
 import { ContinueScreen } from "./ContinueScreen";
+import { InviteScene } from "./InviteScene";
 import { ControlsScreen } from "./ControlsScreen";
 import { GameCanvas } from "./GameCanvas";
 import { HostLobby, JoinScreen, WaitForGuest } from "./Multiplayer";
@@ -98,8 +99,12 @@ export function SceneController() {
   if (scene === "arcadeSelect") {
     return <CharacterSelect mode="1v1" solo onBack={() => setScene("title")} onConfirm={(picked) => {
         setArcade({ player: picked[0], index: 0, status: "map", continues: ARCADE_CONTINUES });
-        setScene("arcadeMap");
+        setScene("arcadeInvite");
       }} />;
+  }
+  // the arcade invite plays once per run, after character select, and then the map opens
+  if (scene === "arcadeInvite") {
+    return <InviteScene onDone={() => setScene("arcadeMap")} />;
   }
   if (scene === "arcadeMap" && arcade && arcade.status === "lose") {
     // a lost fight: CONTINUE replays the same fight (ARCADE_CONTINUES per run); TITLE, or the countdown running out, ends the run

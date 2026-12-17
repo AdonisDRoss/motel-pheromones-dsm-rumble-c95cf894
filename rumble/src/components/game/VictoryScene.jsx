@@ -163,8 +163,9 @@ function Ride({ ride, room, go, onEnd }) {
 }
 
 // the story: it scrolls up under the room and stops with its last line showing. `seconds` times the whole crawl (used when
-// the scene is timed); otherwise it scrolls at CRAWL_PX_PER_S.
-function Crawl({ paragraphs, go, seconds, width, onFinish }) {
+// the scene is timed); otherwise it scrolls at CRAWL_PX_PER_S. `fill`: the box is the whole height of its parent. `exitTop`: the story
+// scrolls until it is fully above the top, not just until its last line shows (the arcade invite uses both).
+export function Crawl({ paragraphs, go, seconds, width, onFinish, fill = false, exitTop = false }) {
   const boxRef = useRef(null);
   const textRef = useRef(null);
   // the latest onFinish, read when the crawl ends (kept out of the effect's deps so a re-render doesn't restart the scroll)
@@ -184,7 +185,7 @@ function Crawl({ paragraphs, go, seconds, width, onFinish }) {
       // long one stops with its last line just above the faded bottom
       const pad = Math.max(CRAWL_END_PAD, from * 0.1);
       const room = from - text.offsetHeight;
-      const to = room >= 2 * pad ? room / 2 : room - pad;
+      const to = exitTop ? -text.offsetHeight : (room >= 2 * pad ? room / 2 : room - pad);
       if (!go) {
         text.style.transform = `translateY(${from}px)`;
         raf = requestAnimationFrame(frame);
@@ -206,7 +207,7 @@ function Crawl({ paragraphs, go, seconds, width, onFinish }) {
     return () => cancelAnimationFrame(raf);
   }, [go, paragraphs, seconds]);
   return (
-    <div ref={boxRef} className="relative overflow-hidden" style={{ width, height: "clamp(150px, 32vh, 280px)", WebkitMaskImage: CRAWL_MASK, maskImage: CRAWL_MASK }}>
+    <div ref={boxRef} className="relative overflow-hidden" style={{ width, height: fill ? "100%" : "clamp(150px, 32vh, 280px)", WebkitMaskImage: CRAWL_MASK, maskImage: CRAWL_MASK }}>
       <div ref={textRef} className="absolute left-0 right-0 top-0 text-center text-paper leading-relaxed" style={{ transform: "translateY(100%)" }}>
         {paragraphs.map((p, i) => (
           <p key={i} style={{ margin: "0 0 0.8em" }}>
