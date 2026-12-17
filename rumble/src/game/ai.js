@@ -102,6 +102,25 @@ const STYLES = {
 // always presses forward, and fires his ultimate whenever he can. In the red third of his health he turns defensive and heals,
 // like any CPU (see tickAi). smart: he also reads the fight (see the notes above habitShare)
 export const BOSS_DIFFICULTY = { id: "boss", label: "BOSS", react: 2.5, delay: 0, patience: 0.4, aggro: 1.5, ult: 1, slip: 0, chase: 1, smart: true };
+// the gauntlet's ninjas: round 1 plays at the player's CPU level, and each round moves further toward the boss level
+// (tier 0 in round 1, tier 9 in round 10). The brain carries the result as diffOverride (GameCanvas sets it).
+export function gauntletDifficulty(tier) {
+  const base = difficultyProfile();
+  const t = Math.max(0, Math.min(1, tier / 9));
+  const mix = (a, b) => a + (b - a) * t;
+  const B = BOSS_DIFFICULTY;
+  return {
+    ...base,
+    react: mix(base.react, B.react),
+    delay: mix(base.delay, B.delay),
+    patience: mix(base.patience, B.patience),
+    aggro: mix(base.aggro, B.aggro),
+    ult: mix(base.ult, B.ult),
+    slip: mix(base.slip, B.slip),
+    chase: mix(base.chase, B.chase),
+    smart: t >= 0.8,
+  };
+}
 // Halvorsen (the final boss) and Don Yeti (the secret 12th fight, and the hardest fighter to beat) play at boss level
 const BOSS_IDS = ["Halvorsen", "Don Yeti", "White Ninja"];
 // frames a knocked-down CPU lies there before it presses to get up
@@ -657,7 +676,7 @@ function tickAiPlan(brain, selfTeam, enemyTeam, into) {
     brain.plan = [];
     return;
   }
-  const diff = BOSS_IDS.includes(me.id) ? BOSS_DIFFICULTY : difficultyProfile();
+  const diff = brain.diffOverride ?? (BOSS_IDS.includes(me.id) ? BOSS_DIFFICULTY : difficultyProfile());
   const style = STYLES[brain.styleId ?? me.id] ?? DEFAULT_STYLE;
   const chance = (p) => Math.min(0.97, p * diff.react);
   const dx = foe.x + foe.w / 2 - (me.x + me.w / 2);

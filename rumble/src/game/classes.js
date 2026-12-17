@@ -40,7 +40,7 @@ export const meterGainOf = (id) => classStats(id).meterGain * (METER_GAIN_BY_FIG
 // damage a hitbox does to a target after both fighters' classes
 export function classDamage(hb, target) {
   const id = hb.owner?.id;
-  const out = classStats(id).dmgOut * (DMG_OUT_BY_FIGHTER[id] ?? 1);
+  const out = classStats(id).dmgOut * (DMG_OUT_BY_FIGHTER[id] ?? 1) * (hb.owner?.dmgTier ?? 1);
   const tin = classStats(target.id);
   const kind = hb.owner?.attackKind;
   const vsLightKick = kind === "light" || kind === "kick";

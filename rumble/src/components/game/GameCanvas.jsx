@@ -2,7 +2,7 @@ import { useRef, useState, useEffect } from "react";
 import { Bug, Maximize2, Minimize2, Volume2, VolumeX } from "./icons";
 import { MobileGamepad } from "./MobileGamepad";
 import { isGamepadConnected, onGamepadChange } from "../../game/gamepad";
-import { makeAiBrain, tickAi } from "../../game/ai";
+import { gauntletDifficulty, makeAiBrain, tickAi } from "../../game/ai";
 import { DifficultyPicker } from "./OptionsScreen";
 import { isMuted, setMuted, sfxBell, sfxDoorBreak, sfxGrunt, sfxImpact, sfxJump, sfxAnnounce, sfxKO, sfxLand, sfxRoundCall, sfxMeterFull, sfxSpecial, sfxSuper, sfxSwing, sfxTag, sfxUltimate, unlockAudio } from "../../game/audio/sfx";
 import { drawBeams, resetBeams, snapshotBeams, updateBeams } from "../../game/beams";
@@ -71,7 +71,7 @@ function drawDebugBoxes(ctx, fighters) {
   ctx.restore();
 }
 
-export function GameCanvas({ p1Roster = ["JT", "Hew", "Donny"], p2Roster = ["Jackson", "Amber", "Johnny"], aiOpponent = true, training = false, spectate = false, stageId = "leftys", music = null, onExit, onMatchEnd }) {
+export function GameCanvas({ p1Roster = ["JT", "Hew", "Donny"], p2Roster = ["Jackson", "Amber", "Johnny"], aiOpponent = true, training = false, spectate = false, stageId = "leftys", music = null, gauntletTier = null, onExit, onMatchEnd }) {
   // the game loop is set up once per roster, so it calls the latest callback through this ref
   const matchEndRef = useRef(onMatchEnd);
   matchEndRef.current = onMatchEnd;
@@ -300,6 +300,16 @@ export function GameCanvas({ p1Roster = ["JT", "Hew", "Donny"], p2Roster = ["Jac
     selectStage(stageId); // before teams/hazards so spawns, platforms and size match the level
     const teamP1 = makeTeam("P1", p1Roster);
     const teamP2 = makeTeam("P2", p2Roster);
+    // a gauntlet ninja gets harder each round: more health and harder hits (classes.js), and a sharper CPU (ai.js)
+    if (gauntletTier !== null) {
+      const healthMul = 1 + 0.05 * gauntletTier;
+      for (const f of teamP2.fighters) {
+        f.healthTier = healthMul;
+        f.dmgTier = 1 + 0.035 * gauntletTier;
+        f.maxHp = Math.round(f.maxHp * healthMul);
+        f.hp = f.maxHp;
+      }
+    }
     // debug handle for automated tests / console tinkering: window.__mpr.teamP1.fighters[0].x = 400
     window.__mpr = { teamP1, teamP2, get arrows() {
       return getProjectiles().filter((p) => p.anim === "arrow");
@@ -340,6 +350,9 @@ export function GameCanvas({ p1Roster = ["JT", "Hew", "Donny"], p2Roster = ["Jac
     const i1 = makeInputState();
     const i2 = makeInputState();
     const aiBrainP2 = makeAiBrain();
+    if (gauntletTier !== null) {
+      aiBrainP2.diffOverride = gauntletDifficulty(gauntletTier);
+    }
     const aiBrainP1 = makeAiBrain(); // spectator mode: P1 plays itself too
     let matchEndN = 0;
     const camera = makeCamera();

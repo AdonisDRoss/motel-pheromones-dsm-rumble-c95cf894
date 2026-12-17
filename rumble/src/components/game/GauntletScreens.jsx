@@ -11,16 +11,24 @@ const BANGERS = "Bangers, Impact, sans-serif";
 const ARM_MS = 600;
 const CONFIRM_KEYS = ["Enter", "Space", "KeyF", "KeyJ", "KeyG", "KeyK"];
 
+// the screen fills the viewport and scrolls if its content is taller (a phone in landscape); the content sits in the middle when it fits
 const screenStyle = {
-  minHeight: 520,
+  height: "100vh",
+  boxSizing: "border-box",
+  overflowY: "auto",
+  display: "flex",
+  flexDirection: "column",
+  padding: "clamp(12px, 3vh, 24px)",
+  color: PAPER,
+  background: "radial-gradient(ellipse at center, #1f1030 0%, #0a0a12 70%)",
+};
+
+const contentStyle = {
+  margin: "auto",
   display: "flex",
   flexDirection: "column",
   alignItems: "center",
-  justifyContent: "center",
-  gap: 14,
-  padding: 24,
-  color: PAPER,
-  background: "radial-gradient(ellipse at center, #1f1030 0%, #0a0a12 70%)",
+  gap: "clamp(6px, 1.8vh, 14px)",
 };
 
 const choiceStyle = (on) => ({
@@ -60,10 +68,11 @@ export function GauntletRound({ round, ninja, boss, name, fightNo, total, watch,
   }, [armed, onFight]);
   return (
     <div style={screenStyle}>
+      <div style={contentStyle}>
       {watch && (
         <div style={{ fontFamily: "monospace", fontSize: 13, letterSpacing: 2, color: "rgba(245,240,225,0.7)" }}>SPECTATING · CPU VS CPU</div>
       )}
-      <div style={{ fontFamily: BANGERS, fontSize: "clamp(44px, 8vw, 84px)", lineHeight: 1, letterSpacing: 2, color: boss ? PINK : YELLOW, textShadow: "4px 4px 0 #000" }}>
+      <div style={{ fontFamily: BANGERS, fontSize: "clamp(36px, min(8vw, 14vh), 84px)", lineHeight: 1, letterSpacing: 2, color: boss ? PINK : YELLOW, textShadow: "4px 4px 0 #000" }}>
         {boss ? "FINAL BOSS" : `ROUND ${round}`}
       </div>
       <div style={{ fontFamily: BANGERS, fontSize: 26, letterSpacing: 1, color: "rgba(245,240,225,0.85)" }}>
@@ -72,6 +81,7 @@ export function GauntletRound({ round, ninja, boss, name, fightNo, total, watch,
       <div style={{ fontFamily: BANGERS, fontSize: boss ? 52 : 40, letterSpacing: 2, color: boss ? "#ffffff" : PAPER, textShadow: "3px 3px 0 #000" }}>{name}</div>
       <div style={{ fontFamily: "monospace", fontSize: 14, color: "rgba(245,240,225,0.7)" }}>FIGHT {fightNo} OF {total}</div>
       <button type="button" onClick={() => armed && onFight()} className="neon-edge" style={{ ...choiceStyle(true), marginTop: 8 }}>FIGHT</button>
+      </div>
     </div>
   );
 }
@@ -104,7 +114,8 @@ export function GauntletLose({ round, ninja, boss, name, watch, onRestart, onMai
   });
   return (
     <div style={screenStyle}>
-      <div style={{ fontFamily: BANGERS, fontSize: "clamp(44px, 8vw, 84px)", lineHeight: 1, letterSpacing: 2, color: PINK, textShadow: "4px 4px 0 #000" }}>
+      <div style={contentStyle}>
+      <div style={{ fontFamily: BANGERS, fontSize: "clamp(36px, min(8vw, 14vh), 84px)", lineHeight: 1, letterSpacing: 2, color: PINK, textShadow: "4px 4px 0 #000" }}>
         GAUNTLET OVER
       </div>
       <div style={{ fontFamily: BANGERS, fontSize: 22, letterSpacing: 1, color: "rgba(245,240,225,0.85)" }}>
@@ -128,6 +139,7 @@ export function GauntletLose({ round, ninja, boss, name, watch, onRestart, onMai
           </button>
         ))}
       </div>
+      </div>
     </div>
   );
 }
@@ -147,13 +159,15 @@ export function GauntletWin({ watch, onDone }) {
   }, [armed, onDone]);
   return (
     <div style={screenStyle}>
-      <div style={{ fontFamily: BANGERS, fontSize: "clamp(44px, 8vw, 84px)", lineHeight: 1, letterSpacing: 2, color: YELLOW, textShadow: "4px 4px 0 #000" }}>
+      <div style={contentStyle}>
+      <div style={{ fontFamily: BANGERS, fontSize: "clamp(36px, min(8vw, 14vh), 84px)", lineHeight: 1, letterSpacing: 2, color: YELLOW, textShadow: "4px 4px 0 #000" }}>
         GAUNTLET CLEARED
       </div>
       <div style={{ fontFamily: BANGERS, fontSize: 26, letterSpacing: 1, color: "rgba(245,240,225,0.85)" }}>
         {watch ? "THE CPU BEAT THE WHITE NINJA" : "THE WHITE NINJA IS DOWN · NINJA IS UNLOCKED"}
       </div>
       <button type="button" onClick={() => armed && onDone()} className="neon-edge" style={{ ...choiceStyle(true), marginTop: 8 }}>TITLE</button>
+      </div>
     </div>
   );
 }

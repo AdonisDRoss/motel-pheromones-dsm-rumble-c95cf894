@@ -160,7 +160,7 @@ export function SceneController() {
   }
   if (scene === "gauntletFight" && gauntlet) {
     const fight = GAUNTLET_FIGHTS[gauntlet.index];
-    return <GameCanvas key={`gauntlet-${gauntlet.index}`} p1Roster={[gauntlet.player]} p2Roster={[opponentFor(fight)]} stageId={GAUNTLET_STAGE} training={false} spectate={gauntlet.watch} aiOpponent music={gauntlet.watch ? "gauntlet" : undefined} onExit={() => {
+    return <GameCanvas key={`gauntlet-${gauntlet.index}`} p1Roster={[gauntlet.player]} p2Roster={[opponentFor(fight)]} stageId={GAUNTLET_STAGE} training={false} spectate={gauntlet.watch} aiOpponent music={gauntlet.watch ? "gauntlet" : undefined} gauntletTier={fight.round - 1} onExit={() => {
         setGauntlet(null);
         setScene("title");
       }} onMatchEnd={(side) => {

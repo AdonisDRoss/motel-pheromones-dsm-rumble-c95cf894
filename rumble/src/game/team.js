@@ -132,8 +132,8 @@ export function resetTeam(team, side, { keepMeter = false, feet = WORLD.spawnFee
     f.vy = 0;
     f.facing = facing;
     f.fallBounce = null;
-    f.hp = maxHpFor(f.id);
-    f.maxHp = maxHpFor(f.id);
+    f.maxHp = Math.round(maxHpFor(f.id) * (f.healthTier ?? 1));
+    f.hp = f.maxHp;
     f.hpLayers = hpLayersFor(f.id);
     f.damage = 0;
     f.hitstun = 0;
