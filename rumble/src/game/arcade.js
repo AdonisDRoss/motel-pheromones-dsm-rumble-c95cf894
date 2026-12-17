@@ -1,5 +1,5 @@
 // Arcade (single-player) ladder: pick a fighter, beat ARCADE_FIGHTS of the others in that fighter's own order, then the boss.
-// Each fight happens at the next venue on the map, cycling through the venues.
+// Each fight happens at the opponent's own venue (FIGHTER_VENUE, below), so the fighter you face brings their level with them.
 import { BUILTIN_FIGHTERS, LOCKED_FIGHTERS } from "../components/game/CharacterSelect";
 import { BOSS_FIGHTERS } from "./bosses";
 
@@ -77,13 +77,43 @@ function orderFor(player, pool) {
   return order;
 }
 
-// the player's path: ARCADE_FIGHTS fights against other playable fighters in that player's order, each at the next venue,
+// the venue each fighter's level is, by venue id (MAP_VENUES, below). The fight takes place at the opponent's venue.
+// A fighter's own stage notes say where they belong (Jackson's Skywalk, J.E.D.'s Riverboat, Trent's Rooftop, Sam's Tavern,
+// Stan's Pawn Shop); the rest come from their victory scenes. The guesses (no clear level in the notes) are marked.
+export const FIGHTER_VENUE = {
+  JT: "crestwood", // victory: back at Crestwood Studios
+  Hew: "train", // guess: "Out of town, NOW LEAVING DES MOINES"
+  Donny: "bar", // guess: "the bar, then the boxcar"; the bar is where his story starts
+  "Stan Lee": "pawn", // his shop: Stan stands behind the counter
+  Jackson: "skywalk", // Jackson's stage
+  Bird: "coop", // the Chicken coop scene
+  Zach: "cum", // guess: a road-trip stop, the gas station on the highway
+  Greg: "lmnop", // LMNOP, the band
+  Johnny: "lmnop", // LMNOP, leaving
+  Amber: "lmnop", // LMNOP, the toast
+  Dummy: "dojo", // the dojo
+  "Buddy Harley": "bar", // guess: the jukebox in the bar
+  Phil: "basement", // guess: the bonfire on the backyard deck
+  Sam: "boggs", // Sam's gig at the Tavern
+  Trent: "rooftop", // Trent's level
+  "J.E.D.": "riverboat", // J.E.D.'s home ground (a map-only venue)
+  "Don Yeti": "stadium", // Don Yeti's level (the secret fight)
+  Halvorsen: "bridge", // the boss bridge
+};
+
+// the venue an opponent's fight is at: their own, or (a fighter with no entry) the next venue in the rotation
+function venueFor(opponent, i) {
+  const home = FIGHTER_VENUE[opponent];
+  return MAP_VENUES.find((v) => v.id === home) ?? VENUES[i % VENUES.length];
+}
+
+// the player's path: ARCADE_FIGHTS fights against other playable fighters in that player's order, each at the opponent's venue,
 // then the boss. Every playable fighter is on at least one other fighter's path (checked when these orders were set).
 export function buildLadder(player) {
   const pool = LADDER_POOL.filter((id) => id !== player);
   const fights = orderFor(player, pool).slice(0, ARCADE_FIGHTS).map((opponent, i) => ({
     opponent,
-    venue: VENUES[i % VENUES.length],
+    venue: venueFor(opponent, i),
   }));
   if (player !== BOSS_OPPONENT) {
     fights.push({ opponent: BOSS_OPPONENT, venue: BOSS_VENUE, boss: true });
