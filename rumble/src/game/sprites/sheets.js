@@ -624,6 +624,11 @@ import ninjaTagOutImg from "../../assets/sprites/ninja/tagOut.webp";
 import ninjaTauntImg from "../../assets/sprites/ninja/taunt.webp";
 import ninjaTauntBImg from "../../assets/sprites/ninja/tauntB.webp";
 import ninjaVictoryImg from "../../assets/sprites/ninja/victory.webp";
+import ninjaCrouchEnterImg from "../../assets/sprites/ninja/crouchEnter.webp";
+import ninjaCrouchIdleImg from "../../assets/sprites/ninja/crouchIdle.webp";
+import ninjaCrouchKickImg from "../../assets/sprites/ninja/crouchKick.webp";
+import ninjaLightAttackImg from "../../assets/sprites/ninja/lightAttack.webp";
+import ninjaLightAttack2Img from "../../assets/sprites/ninja/lightAttack2.webp";
 import samLightAttackImg from "../../assets/sprites/sam/lightAttack.webp";
 import samHeavyAttackImg from "../../assets/sprites/sam/heavyAttack.webp";
 import samKickImg from "../../assets/sprites/sam/kick.webp";
@@ -1725,6 +1730,11 @@ const NINJA_SHEETS = {
   taunt: { url: ninjaTauntImg, frames: 4, dur: 8, loop: true, w: 177, h: 257 },
   tauntB: { url: ninjaTauntBImg, frames: 3, dur: 8, loop: true, w: 132, h: 279 },
   victory: { url: ninjaVictoryImg, frames: 4, dur: 8, loop: false, w: 161, h: 232 },
+  crouchEnter: { url: ninjaCrouchEnterImg, frames: 2, dur: 4, loop: false, w: 190, h: 232 },
+  crouchIdle: { url: ninjaCrouchIdleImg, frames: 2, dur: 12, loop: true, w: 216, h: 232 },
+  crouchKick: { url: ninjaCrouchKickImg, frames: 3, dur: 4, loop: false, w: 315, h: 232 },
+  lightAttack: { url: ninjaLightAttackImg, frames: 3, dur: 3, loop: false, w: 409, h: 232 },
+  lightAttack2: { url: ninjaLightAttack2Img, frames: 3, dur: 4, loop: false, w: 349, h: 232 },
 };
 
 function installSprites() {

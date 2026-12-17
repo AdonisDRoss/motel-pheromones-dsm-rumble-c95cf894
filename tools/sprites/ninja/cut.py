@@ -43,9 +43,15 @@ SRC = {
     "taunt": ("/mnt/user-data/uploads/fd2e321d-image.png", 4),
     "tauntB": ("/mnt/user-data/uploads/82a3564e-image.png", 3),
     "victory": ("/mnt/user-data/uploads/38a56b2d-image.png", 4),
+    # batch 4: the crouch and standing attack rows, in the order of the Crouch and Standing attacks list
+    "crouchEnter": ("/mnt/user-data/uploads/41ed9a0f-image.png", 2),
+    "crouchIdle": ("/mnt/user-data/uploads/0df561d4-image.png", 2),
+    "lightAttack": ("/mnt/user-data/uploads/81e43cc4-image.png", 3),
+    "lightAttack2": ("/mnt/user-data/uploads/789283b8-image.png", 3),
+    "crouchKick": ("/mnt/user-data/uploads/ab6d476d-image.png", 3),
 }
-# rows drawn low (lying down, or the dash lunge) keep the idle scale: a low pose's height says nothing about the character's size
-LYING = {"knockdown", "down", "dash", "getUp"}
+# rows drawn low (lying down, crouching, or the dash lunge) keep the idle scale: a low pose's height says nothing about the character's size
+LOW = {"knockdown", "down", "dash", "getUp", "crouchEnter", "crouchIdle", "crouchKick"}
 # rows that hold the katana overhead (jumpAir, tagIn, taunt, tauntB): the scale is measured on the dark body, not the katana
 BODY_MEASURE = {"jumpAir", "tagIn", "taunt", "tauntB"}
 OUT = "/home/claude/ninja_out"
@@ -137,7 +143,7 @@ def extract(path, n):
 
 
 def idle_scale():
-    # the idle figure's scale, which the lying rows keep
+    # the idle figure's scale, which the low rows keep
     _, mains, _ = extract(SRC["idle"][0], SRC["idle"][1])
     return STAND / float(np.median(mains))
 
@@ -145,7 +151,7 @@ def idle_scale():
 def build(name, n):
     print(name)
     frames, mains, bodies = extract(SRC[name][0], n)
-    if name in LYING:
+    if name in LOW:
         base = idle_scale()
     elif name in BODY_MEASURE:
         base = STAND / float(np.median(bodies))
