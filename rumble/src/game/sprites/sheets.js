@@ -1876,6 +1876,7 @@ function installSprites() {
     Object.assign(FIGHTER_ANIMS.JT, SPRITE_SHEETS.JT);
     FIGHTER_ANIMS.Hew = SPRITE_SHEETS.Hew;
     FIGHTER_ANIMS.Donny = SPRITE_SHEETS.Donny;
+    FIGHTER_ANIMS.Ronny = SPRITE_SHEETS.Donny; // placeholder: Donny's frames until Ronny's sheets are cut
     FIGHTER_ANIMS.Dummy = SPRITE_SHEETS.Dummy;
     FIGHTER_ANIMS.Jackson = SPRITE_SHEETS.Jackson;
     FIGHTER_ANIMS.Greg = SPRITE_SHEETS.Greg;

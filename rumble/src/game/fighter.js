@@ -21,6 +21,7 @@ import { TRAINING } from "./training";
 import { drawOpenMicCord, drawOpenMicWrap } from "./openMic";
 import { tickDrumFall } from "./drumFall";
 import { drawCircleOfFifths } from "./circleFifths";
+import { drawLevitateFx } from "./levitateFx";
 import { noteLessonHit } from "./lessons";
 import { AIR_FRICTION, FRICTION, GET_UP_FRAMES, HEAL_HOLD, MAX_FALL, METER_KIND_BY_FIGHTER, STAGE_H, STAGE_W, WALK_MAX, hpLayersFor, maxHpFor } from "./types";
 
@@ -39,7 +40,7 @@ export const REVERSE_FLASH_FRAMES = 42;
 // Per-fighter body scale so everyone stands the same height on screen.
 // The Dummy is the reference (1.0); the others were measured head-to-toe
 // in their idle pose and matched to it (Dummy ~103px tall at 1x).
-export const BODY_SCALE = { Dummy: 1, Zach: 1, Hew: 0.595, Donny: 0.585, JT: 0.83, Jackson: 0.5, Greg: 0.5, Johnny: 0.5, Amber: 0.5, "Stan Lee": 0.5, Bird: 0.5, "Buddy Harley": 0.5, Phil: 0.5, "J.E.D.": 0.5, Trent: 0.5, Sam: 0.53, "Don Yeti": 0.5, Ninja: 0.46, "White Ninja": 0.55, Halvorsen: 1.2 }; // Sam's sheets are 232 px tall (the others' are 128), so 0.57 draws his standing figure a touch shorter than 0.6, about Zach's height on The Tavern. Jackson's art is cut at 2x for sharpness. Halvorsen (the final boss) is 20% bigger than the rest
+export const BODY_SCALE = { Dummy: 1, Ronny: 0.585, Zach: 1, Hew: 0.595, Donny: 0.585, JT: 0.83, Jackson: 0.5, Greg: 0.5, Johnny: 0.5, Amber: 0.5, "Stan Lee": 0.5, Bird: 0.5, "Buddy Harley": 0.5, Phil: 0.5, "J.E.D.": 0.5, Trent: 0.5, Sam: 0.53, "Don Yeti": 0.5, Ninja: 0.46, "White Ninja": 0.55, Halvorsen: 1.2 }; // Sam's sheets are 232 px tall (the others' are 128), so 0.57 draws his standing figure a touch shorter than 0.6, about Zach's height on The Tavern. Jackson's art is cut at 2x for sharpness. Halvorsen (the final boss) is 20% bigger than the rest
 
 export const FIGHTER_COLORS = { Johnny: "hsl(110, 90%, 50%)", Greg: "hsl(210, 90%, 60%)", Dummy: "hsl(48, 100%, 55%)", JT: "hsl(330, 95%, 58%)", Bird: "hsl(200, 90%, 60%)", Hew: "hsl(90, 80%, 55%)", Amber: "hsl(35, 100%, 58%)", Donny: "hsl(280, 70%, 60%)", Jackson: "hsl(4, 85%, 58%)", "Stan Lee": "hsl(0, 85%, 58%)" };
 
@@ -1818,6 +1819,7 @@ export function drawFighter(ctx, f) {
     }
     // Don Yeti's Circle of Fifths: the glowing wheel behind him
     drawCircleOfFifths(ctx, f, drawH, dy);
+    drawLevitateFx(ctx, f, drawH, dy);
     ctx.save();
     // idle breathing stretches the figure ±1.4%; a digital fighter holds still so his size never pulses
     const breathe = frame.key === "idle" && !isDigital(f) ? Math.sin(performance.now() / 380) * 0.014 : 0;
