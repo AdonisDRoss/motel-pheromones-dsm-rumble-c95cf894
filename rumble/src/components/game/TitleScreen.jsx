@@ -5,7 +5,7 @@ import { getSettings, onSettingsChange, toggleVoice } from "../../game/settings"
 // the PRESS START gate shows once per page load (a controller only starts sending input after a press on the page)
 let gateDone = false;
 
-export function TitleScreen({ onStart, onControls, onOptions, onMulti, onArcade }) {
+export function TitleScreen({ onStart, onControls, onOptions, onMulti, onArcade, onGauntlet }) {
   // SPECTATE opens a second menu: CPU vs CPU as a 3v3 or a 1v1
   const [sub, setSub] = useState(null);
   const [selected, setSelected] = useState(0);
@@ -21,10 +21,10 @@ export function TitleScreen({ onStart, onControls, onOptions, onMulti, onArcade 
     setSub(null);
     setSelected(n);
   };
-  const items = sub === "multi" ? [{ label: "SAME SCREEN 1V1", run: () => onMulti("local1v1") }, { label: "SAME SCREEN 3V3", run: () => onMulti("local3v3") }, { label: "HOST A ROOM", run: () => onMulti("host") }, { label: "JOIN A ROOM", run: () => onMulti("join") }, { label: "\u25C0 BACK", run: back(2) }] : sub === "spectate" ? [{ label: "3V3 RUMBLE", run: () => onStart("3v3", true) }, { label: "1V1 DUEL", run: () => onStart("1v1", true) }, { label: "\u25C0 BACK", run: () => {
+  const items = sub === "multi" ? [{ label: "SAME SCREEN 1V1", run: () => onMulti("local1v1") }, { label: "SAME SCREEN 3V3", run: () => onMulti("local3v3") }, { label: "HOST A ROOM", run: () => onMulti("host") }, { label: "JOIN A ROOM", run: () => onMulti("join") }, { label: "\u25C0 BACK", run: back(2) }] : sub === "spectate" ? [{ label: "3V3 RUMBLE", run: () => onStart("3v3", true) }, { label: "1V1 DUEL", run: () => onStart("1v1", true) }, ...onGauntlet ? [{ label: "GAUNTLET", run: () => onGauntlet(true) }] : [], { label: "\u25C0 BACK", run: () => {
       setSub(null);
       setSelected(3);
-    } }] : [{ label: "3V3 RUMBLE", run: () => onStart("3v3") }, { label: "1V1 DUEL", run: () => onStart("1v1") }, ...onArcade ? [{ label: "ARCADE", run: onArcade }] : [], ...onMulti ? [{ label: "MULTIPLAYER", run: () => {
+    } }] : [{ label: "3V3 RUMBLE", run: () => onStart("3v3") }, { label: "1V1 DUEL", run: () => onStart("1v1") }, ...onArcade ? [{ label: "ARCADE", run: onArcade }] : [], ...onGauntlet ? [{ label: "GAUNTLET", run: () => onGauntlet(false) }] : [], ...onMulti ? [{ label: "MULTIPLAYER", run: () => {
       setSub("multi");
       setSelected(0);
     } }] : [], { label: "SPECTATE", run: () => {

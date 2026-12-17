@@ -6,7 +6,7 @@
 export const CLASS_BY_FIGHTER = {
   Donny: "mid", Jackson: "mid", Johnny: "mid", JT: "mid",
   Hew: "heavy", Greg: "heavy", "Stan Lee": "heavy", Dummy: "heavy", Zach: "mid",
-  Amber: "light", Bird: "light",
+  Amber: "light", Bird: "light", Ninja: "light", "White Ninja": "light",
   Phil: "mid", "J.E.D.": "heavy", Trent: "mid", Sam: "heavy", "Buddy Harley": "mid", "Don Yeti": "light",
 };
 

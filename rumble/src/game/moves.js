@@ -202,7 +202,13 @@ const JED_MOVES = {
   air: { light: makeMove("jumpAttack", 3, 6, 6, 6, 3.8, 44, 40, 14, 0.3), heavy: makeMove("jumpAttack", 7, 6, 8, 13, 7, 60, 46, 10, 0.2), kick: makeMove("jedAirKick", 5, 6, 6, 9, 5.4, 54, 30, 34, 0.1), grab: GRAB },
 };
 
-const MOVES = { "J.E.D.": JED_MOVES, Phil: PHIL_MOVES,Halvorsen: HALVORSEN_MOVES, Zach: ZACH_MOVES, Bird: BIRD_MOVES, "Stan Lee": STAN_MOVES, Amber: AMBER_MOVES, Donny: DONNY_MOVES, Dummy: DUMMY_MOVES, Hew: HEW_MOVES, JT: JT_MOVES, Jackson: JACKSON_MOVES, Greg: GREG_MOVES, Johnny: JOHNNY_MOVES, "Buddy Harley": BUDDY_MOVES, "Don Yeti": DON_MOVES };
+// Ninja is light: Donny's table, a frame quicker, with his sweep and air punch swapped for the sheets' crouch kick and jump light.
+// The White Ninja (the final gauntlet boss) is Ninja a frame quicker again, with harder hits.
+const NINJA_MOVES = scaleMoves(DONNY_MOVES, { s: -1, r: 0, dmg: 1, kb: 1 });
+NINJA_MOVES.crouch = { ...NINJA_MOVES.crouch, kick: { ...NINJA_MOVES.crouch.kick, anim: "crouchKick" } };
+NINJA_MOVES.air = { ...NINJA_MOVES.air, light: { ...NINJA_MOVES.air.light, anim: "jumpLight" } };
+const WHITE_NINJA_MOVES = scaleMoves(NINJA_MOVES, { s: -1, r: -1, dmg: 1.2, kb: 1.1 });
+const MOVES = { Ninja: NINJA_MOVES, "White Ninja": WHITE_NINJA_MOVES, "J.E.D.": JED_MOVES, Phil: PHIL_MOVES,Halvorsen: HALVORSEN_MOVES, Zach: ZACH_MOVES, Bird: BIRD_MOVES, "Stan Lee": STAN_MOVES, Amber: AMBER_MOVES, Donny: DONNY_MOVES, Dummy: DUMMY_MOVES, Hew: HEW_MOVES, JT: JT_MOVES, Jackson: JACKSON_MOVES, Greg: GREG_MOVES, Johnny: JOHNNY_MOVES, "Buddy Harley": BUDDY_MOVES, "Don Yeti": DON_MOVES };
 
 // Press light combos (A, stand) for the fighters with three light moves that use A alone (their lightAttack, lightAttack2 and
 // lightAttack3 sheets). Jackson, Donny, JT and Hew mix B into their three-hit combos, Dummy has no A combo yet, and Phil and Buddy
@@ -212,7 +218,7 @@ for (const id of ["Zach", "Halvorsen", "Bird", "Stan Lee", "Amber", "Johnny", "G
 }
 
 // Sam and J.E.D. are HEAVY class, so they move at Stan Lee's heavy speed (walk 0.86, jump -12.2), not the default mid profile
-const PROFILES = { "Don Yeti": { walk: 1.16, back: 0.96, jumpVy: -13.5, gravity: 0.62, drift: 1.1 }, Sam: { walk: 0.86, back: 0.72, jumpVy: -12.2, gravity: 0.66, drift: 0.88 }, "J.E.D.": { walk: 0.86, back: 0.72, jumpVy: -12.2, gravity: 0.66, drift: 0.88 }, Halvorsen: { walk: 0.9, back: 0.75, jumpVy: -12.2, gravity: 0.64, drift: 0.9 }, Bird: { walk: 1.16, back: 0.96, jumpVy: -13.5, gravity: 0.62, drift: 1.1 }, "Stan Lee": { walk: 0.86, back: 0.72, jumpVy: -12.2, gravity: 0.66, drift: 0.88 }, Amber: { walk: 1.16, back: 0.96, jumpVy: -13.5, gravity: 0.62, drift: 1.1 }, Donny: { walk: 1, back: 0.8, jumpVy: -13, gravity: 0.62, drift: 1 }, Hew: { walk: 0.82, back: 0.7, jumpVy: -12.2, gravity: 0.66, drift: 0.85 }, JT: { walk: 1, back: 0.8, jumpVy: -12.8, gravity: 0.62, drift: 1 }, Jackson: { walk: 1.02, back: 0.82, jumpVy: -12.8, gravity: 0.62, drift: 1 }, Greg: { walk: 0.86, back: 0.72, jumpVy: -12.3, gravity: 0.66, drift: 0.88 }, Johnny: { walk: 1.04, back: 0.85, jumpVy: -13, gravity: 0.62, drift: 1.02 }, "Buddy Harley": { walk: 1.16, back: 0.96, jumpVy: -13.5, gravity: 0.62, drift: 1.1 } }; // Buddy: LIGHT's speed (same as Bird and Amber)
+const PROFILES = { Ninja: { walk: 1.12, back: 0.94, jumpVy: -13.2, gravity: 0.6, drift: 1.1 }, "White Ninja": { walk: 1.2, back: 1, jumpVy: -13.6, gravity: 0.6, drift: 1.15 }, "Don Yeti": { walk: 1.16, back: 0.96, jumpVy: -13.5, gravity: 0.62, drift: 1.1 }, Sam: { walk: 0.86, back: 0.72, jumpVy: -12.2, gravity: 0.66, drift: 0.88 }, "J.E.D.": { walk: 0.86, back: 0.72, jumpVy: -12.2, gravity: 0.66, drift: 0.88 }, Halvorsen: { walk: 0.9, back: 0.75, jumpVy: -12.2, gravity: 0.64, drift: 0.9 }, Bird: { walk: 1.16, back: 0.96, jumpVy: -13.5, gravity: 0.62, drift: 1.1 }, "Stan Lee": { walk: 0.86, back: 0.72, jumpVy: -12.2, gravity: 0.66, drift: 0.88 }, Amber: { walk: 1.16, back: 0.96, jumpVy: -13.5, gravity: 0.62, drift: 1.1 }, Donny: { walk: 1, back: 0.8, jumpVy: -13, gravity: 0.62, drift: 1 }, Hew: { walk: 0.82, back: 0.7, jumpVy: -12.2, gravity: 0.66, drift: 0.85 }, JT: { walk: 1, back: 0.8, jumpVy: -12.8, gravity: 0.62, drift: 1 }, Jackson: { walk: 1.02, back: 0.82, jumpVy: -12.8, gravity: 0.62, drift: 1 }, Greg: { walk: 0.86, back: 0.72, jumpVy: -12.3, gravity: 0.66, drift: 0.88 }, Johnny: { walk: 1.04, back: 0.85, jumpVy: -13, gravity: 0.62, drift: 1.02 }, "Buddy Harley": { walk: 1.16, back: 0.96, jumpVy: -13.5, gravity: 0.62, drift: 1.1 } }; // Buddy: LIGHT's speed (same as Bird and Amber)
 
 export const profileFor = (id) => PROFILES[id] ?? DEFAULT_PROFILE;
 
@@ -241,6 +247,13 @@ const DUMMY_SPECIALS = {
   // Bumper Check: a lunging kick that shoves them back (down-forward + X)
   kick: { ...makeMove("kick", 9, 5, 20, 13, 13, 70, 36, 26, 0.3), vx: 3 },
 };
+// Ninja's rushes and smoke, read by FORWARD_SPECIALS and BACK_SPECIALS below
+const NINJA_BLINK_CUT = { ...makeMove("ninjaBlinkCut", 9, 3, 20, 10, 5, 62, 60, 10, 0.2), rush: true };
+const NINJA_SPIN_CUT = { ...makeMove("ninjaSpinCut", 8, 6, 22, 16, 8, 70, 60, 10, 0.3), vx: 3 };
+const NINJA_FORWARD = { light: NINJA_BLINK_CUT, kick: NINJA_SPIN_CUT };
+// smoke does no damage yet: the cloud is not drawn and nothing is hit
+const NINJA_SMOKE = makeMove("ninjaSmoke", 8, 1, 20, 0, 0, 0, 0, 0, 0);
+const NINJA_BACK = { light: NINJA_SMOKE };
 const DUMMY_BACK_SPECIALS = {
   // Crash Fall: falls back flat and slides out of reach, the airbag shoves them off (down-back + A)
   light: { ...makeMove("tagOut", 8, 10, 22, 6, 12, 40, 40, 18, 0.1), vx: -6 },
@@ -279,7 +292,7 @@ const JED_BACK_SPECIALS = {
 
 // Halvorsen's Hat Off (↓← + A): tips his hat into the foe's face (the hatOff sheet). Numbers are a first-pass guess.
 const HALVORSEN_HAT_OFF = makeMove("hatOff", 6, 4, 14, 7, 4.5, 52, 56, 20, 0.2);
-export const BACK_SPECIALS = {
+export const BACK_SPECIALS = { Ninja: NINJA_BACK, "White Ninja": NINJA_BACK,
   Halvorsen: { light: HALVORSEN_HAT_OFF },
   "J.E.D.": JED_BACK_SPECIALS,
   // Don Yeti: Capo Slide (↓← + A), a low slide with the leg out; Flip Kick (↓← + B), the hurricanrana flip into a kick (Donny's Backflip Kick numbers)
@@ -417,7 +430,7 @@ const TRENT_BASS_SPIN = { ...makeMove("trentBassSpin", 9, 6, 22, 16, 8, 70, 60, 
 const DONNY_ENCORE_DASH = { ...makeMove("encoreDash", 5, 4, 14, 8, 6, 64, 50, 22, 0.2), vx: 6 };
 // Zach's Ding Ding (→→ + A): a strum swung out in front (the dingDing sheet). Numbers are a first-pass guess.
 const ZACH_DING_DING = makeMove("dingDing", 7, 4, 16, 9, 6, 58, 56, 14, 0.3);
-export const FORWARD_SPECIALS = { "Don Yeti": { light: DON_RUSH, kick: DON_SPIN }, "J.E.D.": JED_FORWARD_SPECIALS, Sam: { light: SAM_DRUM_RUSH, kick: SAM_CYMBAL_SPIN }, Trent: { light: TRENT_BASS_RUSH, kick: TRENT_BASS_SPIN }, Donny: { kick: DONNY_ENCORE_DASH }, Zach: { light: ZACH_DING_DING } };
+export const FORWARD_SPECIALS = { Ninja: NINJA_FORWARD, "White Ninja": NINJA_FORWARD, "Don Yeti": { light: DON_RUSH, kick: DON_SPIN }, "J.E.D.": JED_FORWARD_SPECIALS, Sam: { light: SAM_DRUM_RUSH, kick: SAM_CYMBAL_SPIN }, Trent: { light: TRENT_BASS_RUSH, kick: TRENT_BASS_SPIN }, Donny: { kick: DONNY_ENCORE_DASH }, Zach: { light: ZACH_DING_DING } };
 
 // Trent: two projectile specials, a rhythm-motion heavy, and the back specials above (BACK_SPECIALS)
 const TRENT_SPECIALS = {
@@ -441,7 +454,7 @@ const SAM_SPECIALS = {
 const NINJA_SPECIALS = {
   light: { ...makeMove("ninjaShuriken", 6, 1, 0, 0, 0, 0, 0, 0, 0), proj: NINJA_STAR_SPEC },
 };
-export const SPECIALS = { "Don Yeti": DON_SPECIALS, Ninja: NINJA_SPECIALS, Trent: TRENT_SPECIALS, Sam: SAM_SPECIALS, "J.E.D.": JED_SPECIALS, Phil: PHIL_SPECIALS,Dummy: DUMMY_SPECIALS, Halvorsen: HALVORSEN_SPECIALS, "Buddy Harley": BUDDY_SPECIALS, Zach: { light: { ...makeMove("special", 6, 1, 20, 0, 0, 0, 0, 0, 0), proj: { anim: "flame", speed: 7, dmg: 8, kb: 4, life: 70, w: 52, h: 44, yOff: 14 } }, kick: { ...makeMove("hairWhip", 9, 8, 20, 9, 5, 130, 52, 20, 0.2) }, heavy: { ...makeMove("stageDive", 6, 20, 22, 14, 7.5, 60, 50, 20, 0.5), vx: 7.2, vy: -7.5 } }, Bird: { light: { ...makeMove("micWhip", 9, 6, 18, 10, 5.5, 130, 40, 14, 0.3) }, heavy: { ...makeMove("cordSnag", 10, 6, 20, 6, -7, 155, 40, 16, 0) }, kick: { ...makeMove("stageDive", 6, 20, 22, 14, 7.5, 60, 50, 20, 0.5), vx: 7.2, vy: -7.5 } }, "Stan Lee": { light: { ...makeMove("blastBeat", 5, 14, 14, 13, 3.5, 62, 44, 16, 0.1) }, // Rolling Ruin: Stan crouches, tucks into a ball and bounces around the screen (projectile.ball, see projectiles.js).
+export const SPECIALS = { "Don Yeti": DON_SPECIALS, "White Ninja": NINJA_SPECIALS, Ninja: NINJA_SPECIALS, Trent: TRENT_SPECIALS, Sam: SAM_SPECIALS, "J.E.D.": JED_SPECIALS, Phil: PHIL_SPECIALS,Dummy: DUMMY_SPECIALS, Halvorsen: HALVORSEN_SPECIALS, "Buddy Harley": BUDDY_SPECIALS, Zach: { light: { ...makeMove("special", 6, 1, 20, 0, 0, 0, 0, 0, 0), proj: { anim: "flame", speed: 7, dmg: 8, kb: 4, life: 70, w: 52, h: 44, yOff: 14 } }, kick: { ...makeMove("hairWhip", 9, 8, 20, 9, 5, 130, 52, 20, 0.2) }, heavy: { ...makeMove("stageDive", 6, 20, 22, 14, 7.5, 60, 50, 20, 0.5), vx: 7.2, vy: -7.5 } }, Bird: { light: { ...makeMove("micWhip", 9, 6, 18, 10, 5.5, 130, 40, 14, 0.3) }, heavy: { ...makeMove("cordSnag", 10, 6, 20, 6, -7, 155, 40, 16, 0) }, kick: { ...makeMove("stageDive", 6, 20, 22, 14, 7.5, 60, 50, 20, 0.5), vx: 7.2, vy: -7.5 } }, "Stan Lee": { light: { ...makeMove("blastBeat", 5, 14, 14, 13, 3.5, 62, 44, 16, 0.1) }, // Rolling Ruin: Stan crouches, tucks into a ball and bounces around the screen (projectile.ball, see projectiles.js).
 heavy: { ...makeMove("rollingRuin", 9, 20, 18, 14, 7.5, 58, 46, 26, 0.4), vx: 8.4 }, kick: { ...makeMove("floorTom", 15, 1, 20, 0, 0, 0, 0, 0, 0), proj: { anim: "tomRing", speed: 6, dmg: 12, kb: 6.5, life: 70, w: 70, h: 30, yOff: 44, floor: true } } }, Amber: { light: { ...makeMove("needleToss", 9, 1, 15, 0, 0, 0, 0, 0, 0), proj: { anim: "needles", speed: 9.5, dmg: 7, kb: 3.5, life: 80, w: 56, h: 20, yOff: 22 } }, heavy: { ...makeMove("trophyWife", 13, 1, 18, 0, 0, 0, 0, 0, 0), proj: { anim: "trophy", speed: 5.6, dmg: 11, kb: 6, life: 120, w: 34, h: 40, yOff: 8, vy: -4.6, grav: 0.32 } }, kick: { ...makeMove("hemmedIn", 13, 1, 20, 0, 0, 0, 0, 0, 0), proj: { anim: "hoop", speed: 5.6, dmg: 6, kb: 1.5, life: 110, w: 34, h: 32, floor: true, stitch: 75 } } }, Johnny: { light: { ...makeMove("riffWave", 12, 1, 18, 0, 0, 0, 0, 0, 0), proj: { anim: "riffWave", speed: 7.4, dmg: 9, kb: 5, life: 85, w: 62, h: 34, yOff: 20 } }, heavy: { ...makeMove("cigFlick", 14, 1, 16, 0, 0, 0, 0, 0, 0), proj: { anim: "cigarette", speed: 6.4, dmg: 8, kb: 4.5, life: 110, w: 30, h: 22, yOff: 14 } }, kick: { ...makeMove("whammySlide", 6, 18, 16, 12, 6.5, 60, 40, 26, 0.3), vx: 6.2 } }, Greg: { light: { ...makeMove("madeToOrder", 11, 1, 18, 0, 0, 0, 0, 0, 0), proj: { anim: "shirt", speed: 5.6, dmg: 9, kb: 5, life: 120, w: 46, h: 44, yOff: 18 } }, heavy: { ...makeMove("inkSplash", 12, 1, 20, 0, 0, 0, 0, 0, 0), proj: { anim: "inkGlob", speed: 7.5, dmg: 7, kb: 3.5, life: 80, w: 54, h: 24, yOff: 26, ink: true } }, kick: { ...makeMove("bassBlast", 13, 1, 22, 0, 0, 0, 0, 0, 0), proj: { anim: "shockwave", speed: 6.2, dmg: 10, kb: 5.5, life: 80, w: 56, h: 34, yOff: 40, hue: 275 } } }, Jackson: { light: { ...makeMove("pickShot", 7, 1, 14, 0, 0, 0, 0, 0, 0), proj: { anim: "pick", speed: 9, dmg: 6, kb: 3.5, life: 80, w: 26, h: 20, yOff: 26 } }, heavy: { ...makeMove("slapbackEcho", 13, 1, 20, 0, 0, 0, 0, 0, 0), proj: { anim: "echo", speed: 6, dmg: 10, kb: 5.5, life: 85, w: 50, h: 70, yOff: 4 } }, kick: { ...makeMove("duckWalk", 6, 18, 16, 12, 6.5, 56, 40, 20, 0.3), vx: 5.6 } }, Donny: { kick: { ...makeMove("spinKick", 5, 24, 14, 14, 7, 54, 54, 6, 0.5), vx: 6.4, vy: -8.4, spin: true }, light: { ...makeMove("hatThrow", 10, 1, 18, 0, 0, 0, 0, 0, 0), proj: { anim: "hat", speed: 4.4, dmg: 8, kb: 4.5, life: 150, w: 44, h: 38, yOff: 20 } }, heavy: { ...makeMove("scream", 12, 1, 18, 0, 0, 0, 0, 0, 0), proj: { anim: "wave", speed: 7.5, dmg: 9, kb: 5, life: 80, w: 56, h: 74, yOff: 6 } } }, JT: { light: { ...makeMove("stickThrow", 10, 1, 18, 0, 0, 0, 0, 0, 0), proj: { anim: "drumstick", speed: 7.2, dmg: 8, kb: 4.5, life: 90, w: 40, h: 14, yOff: 28 } }, heavy: { ...makeMove("crashSlam", 14, 1, 22, 0, 0, 0, 0, 0, 0), proj: { anim: "shockwave", speed: 6.5, dmg: 11, kb: 6, life: 75, w: 56, h: 34, yOff: 40 } }, kick: { ...makeMove("kickRush", 6, 14, 18, 13, 7.5, 58, 34, 22, 0.35), vx: 7.5 } }, Hew: { light: { ...makeMove("bassToss", 10, 1, 18, 0, 0, 0, 0, 0, 0), proj: { anim: "bassToss", speed: 6.2, dmg: 9, kb: 5, life: 140, w: 60, h: 40, yOff: 24 } }, heavy: makeMove("groundSlam", 12, 6, 24, 18, 9.5, 78, 36, 38, 1.42), kick: { ...makeMove("bassSpin", 9, 20, 18, 14, 7, 74, 56, 8, 0.6), vx: 3.4 } } };
 
 export const GRAB_CARRY = { ...makeMove("grab", 6, 6, 12, 3, 0, 72, 60, 6, 0), throwKind: "carry" };
@@ -488,6 +501,9 @@ export function lessonMoveList(id) {
 }
 
 export const ULTIMATE = { ...makeMove("special2", 16, 8, 30, 0, 0, 110, 70, 2, 0.3), ultimate: true };
+// Ninja's Blade Storm: a short flurry of blades in front of him. The White Ninja's version hits harder.
+export const NINJA_ULTIMATE = { ...ULTIMATE, anim: "ninjaBladeStorm", startup: 18, active: 14, recovery: 26, damage: 22, knockback: 6, reach: 100, h: 70, yOff: 2 };
+export const WHITE_NINJA_ULTIMATE = { ...NINJA_ULTIMATE, damage: 30, knockback: 7 };
 
 // Zach's Ego Drain: the same ultimate, plus a sound ring rolling out in front of him (egoDrain.js runs the cinematic after it hits)
 export const ZACH_ULTIMATE = { ...ULTIMATE, egoDrain: true, proj: { anim: "soundRing", speed: 6, dmg: 24, kb: 7, life: 70, w: 96, h: 96, yOff: 6 } };
@@ -575,7 +591,7 @@ export const BUDDY_LASER_SHOT = { ...LASER_PRESS, chain: [LASER_FIRE] };
 
 // ultimates that throw a projectile instead of a plain melee box; everyone else uses ULTIMATE
 // the name shown when an ultimate starts (fighter.js sets f.ultBanner; GameCanvas draws it, whether it hits, is blocked or misses)
-export const ULTIMATE_NAMES = { "J.E.D.": "Southern Draw", Halvorsen: "Final Notice",Zach: "Ego Drain", Bird: "Open Mic", "Stan Lee": "Rolling Ruin", Donny: "Rock It Fuel", JT: "Holy Light", Johnny: "Rampage", Greg: "Spray and Pray", Amber: "Best in Show", Jackson: "Echo Pedal", Hew: "Sold-Out Tour", Dummy: "Crash Test", "Buddy Harley": "Satellite Hijack", Sam: "Drum Solo", "Don Yeti": "Circle of Fifths", Phil: "Arrow Retreat", Trent: "Bassline Dominance" };
+export const ULTIMATE_NAMES = { Ninja: "Blade Storm", "White Ninja": "White Storm", "J.E.D.": "Southern Draw", Halvorsen: "Final Notice",Zach: "Ego Drain", Bird: "Open Mic", "Stan Lee": "Rolling Ruin", Donny: "Rock It Fuel", JT: "Holy Light", Johnny: "Rampage", Greg: "Spray and Pray", Amber: "Best in Show", Jackson: "Echo Pedal", Hew: "Sold-Out Tour", Dummy: "Crash Test", "Buddy Harley": "Satellite Hijack", Sam: "Drum Solo", "Don Yeti": "Circle of Fifths", Phil: "Arrow Retreat", Trent: "Bassline Dominance" };
 
 // Trent's ultimate: Bassline Dominance. The 10-frame solo (sheet dur 5, so 50 ticks): 6 frames of build-up (30 ticks), the bass waves
 // out on frames 7 and 8 (10 ticks of active), then the recovery frames (10 ticks).
@@ -585,7 +601,7 @@ export const TRENT_ULTIMATE = { ...ULTIMATE, anim: "bassDominance", startup: 30,
 // Sam's Drum Solo: the same hits as the generic ultimate; at the launch, drumFall.js takes Sam down through the air with the foe (GameCanvas.jsx)
 export const SAM_ULTIMATE = { ...ULTIMATE, drumFall: true };
 
-export const ULTIMATE_BY_FIGHTER = { "Don Yeti": DON_ULTIMATE, Sam: SAM_ULTIMATE, Trent: TRENT_ULTIMATE, "J.E.D.": JED_ULTIMATE, Zach: ZACH_ULTIMATE,Bird: BIRD_ULTIMATE, Dummy: DUMMY_ULTIMATE,"Stan Lee": STAN_ULTIMATE,Donny: DONNY_ULTIMATE, Johnny: JOHNNY_ULTIMATE, Greg: GREG_ULTIMATE, Amber: AMBER_ULTIMATE, Jackson: JACKSON_ULTIMATE, Hew: HEW_ULTIMATE, "Buddy Harley": BUDDY_ULTIMATE };
+export const ULTIMATE_BY_FIGHTER = { Ninja: NINJA_ULTIMATE, "White Ninja": WHITE_NINJA_ULTIMATE, "Don Yeti": DON_ULTIMATE, Sam: SAM_ULTIMATE, Trent: TRENT_ULTIMATE, "J.E.D.": JED_ULTIMATE, Zach: ZACH_ULTIMATE,Bird: BIRD_ULTIMATE, Dummy: DUMMY_ULTIMATE,"Stan Lee": STAN_ULTIMATE,Donny: DONNY_ULTIMATE, Johnny: JOHNNY_ULTIMATE, Greg: GREG_ULTIMATE, Amber: AMBER_ULTIMATE, Jackson: JACKSON_ULTIMATE, Hew: HEW_ULTIMATE, "Buddy Harley": BUDDY_ULTIMATE };
 
 const PHIL_COMBOS = ["A  —  Jab, then the Uppercut (it always follows)", "B  —  Medium Swing", "X  —  Back Kick (leg up, low)", "X, X  —  Second Back Kick", "X, X, X  —  Spinning Back Kick (knockdown)", "A, X  —  Jab, then Back Kick (the Uppercut drops out)", "A, X, B  —  Shoulder Charge (knockdown)", "A, then B after the Uppercut  —  Headbutt (knockdown)", "X, X, B  —  Heel Stomp (knockdown)", "Crouch + A / B  —  Low Guitar Swing / Phildo Crusher (headstomp, then a spinning missile across at them)","↓→A  —  Bonfire (throws a burning log)", "↓→B  —  Phildozer (charges and bulldozes through)", "↓→X / ↓←X  —  Guitar Strike / Unemployed (coin punch)","Up + A / B / X (jumping)  —  Rising Uppercut, Jump Swing, Jump Kick", "Carry, then B / X  —  Driver Slam (held overhead, driven down in front) / Powerbomb (hoisted, then dropped flat)"];
 

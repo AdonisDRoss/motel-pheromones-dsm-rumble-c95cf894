@@ -2,6 +2,7 @@
 // Each fight happens at the opponent's own venue (FIGHTER_VENUE, below), so the fighter you face brings their level with them.
 import { BUILTIN_FIGHTERS, LOCKED_FIGHTERS } from "../components/game/CharacterSelect";
 import { BOSS_FIGHTERS } from "./bosses";
+import { GAUNTLET_FIGHTER } from "./gauntlet";
 
 // continues per arcade run: losing a fight offers CONTINUE (replays that fight) until these are used up
 export const ARCADE_CONTINUES = 3;
@@ -52,7 +53,7 @@ export const BOSS_VENUE = { id: "bridge", name: "Rider Way Bridge", stage: "brid
 export const ARCADE_FIGHTS = 10;
 
 // the playable roster: no locked fighters, no bosses (bosses only come at the end, below)
-const LADDER_POOL = BUILTIN_FIGHTERS.filter((id) => !LOCKED_FIGHTERS.has(id) && !BOSS_FIGHTERS.includes(id) && id !== SECRET_OPPONENT);
+const LADDER_POOL = BUILTIN_FIGHTERS.filter((id) => !LOCKED_FIGHTERS.has(id) && !BOSS_FIGHTERS.includes(id) && id !== SECRET_OPPONENT && id !== GAUNTLET_FIGHTER);
 
 // small seeded random number source (mulberry32), so the same name always gives the same numbers
 function seededRandom(seed) {

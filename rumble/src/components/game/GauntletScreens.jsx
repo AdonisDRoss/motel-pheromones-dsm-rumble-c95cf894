@@ -1,0 +1,158 @@
+import { useEffect, useState } from "react";
+
+// the gauntlet's screens: the card before each fight (round, ninja and name), the lose screen with its choices,
+// and the win screen that unlocks Ninja. A spectated run (watch) has no unlock and no character select.
+
+const PINK = "hsl(330 95% 58%)";
+const YELLOW = "hsl(52 100% 55%)";
+const PAPER = "#f5f0e1";
+const BANGERS = "Bangers, Impact, sans-serif";
+// the confirm keys wait a beat, so a button still held from the fight does not skip the screen
+const ARM_MS = 600;
+const CONFIRM_KEYS = ["Enter", "Space", "KeyF", "KeyJ", "KeyG", "KeyK"];
+
+const screenStyle = {
+  minHeight: 520,
+  display: "flex",
+  flexDirection: "column",
+  alignItems: "center",
+  justifyContent: "center",
+  gap: 14,
+  padding: 24,
+  color: PAPER,
+  background: "radial-gradient(ellipse at center, #1f1030 0%, #0a0a12 70%)",
+};
+
+const choiceStyle = (on) => ({
+  width: 320,
+  padding: "12px 0",
+  fontFamily: BANGERS,
+  fontSize: 30,
+  letterSpacing: 2,
+  whiteSpace: "nowrap",
+  background: on ? YELLOW : "#141414",
+  color: on ? "#0a0a0a" : PAPER,
+  border: `3px solid ${on ? PINK : "rgba(245,240,225,0.5)"}`,
+  cursor: "pointer",
+});
+
+function useArmed() {
+  const [armed, setArmed] = useState(false);
+  useEffect(() => {
+    const t = setTimeout(() => setArmed(true), ARM_MS);
+    return () => clearTimeout(t);
+  }, []);
+  return armed;
+}
+
+// the card before every fight: the round, the ninja's number in it, and its name. The final fight is the White Ninja
+export function GauntletRound({ round, ninja, boss, name, fightNo, total, watch, onFight }) {
+  const armed = useArmed();
+  useEffect(() => {
+    const onKey = (e) => {
+      if (armed && CONFIRM_KEYS.includes(e.code)) {
+        e.preventDefault();
+        onFight();
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [armed, onFight]);
+  return (
+    <div style={screenStyle}>
+      {watch && (
+        <div style={{ fontFamily: "monospace", fontSize: 13, letterSpacing: 2, color: "rgba(245,240,225,0.7)" }}>SPECTATING · CPU VS CPU</div>
+      )}
+      <div style={{ fontFamily: BANGERS, fontSize: "clamp(44px, 8vw, 84px)", lineHeight: 1, letterSpacing: 2, color: boss ? PINK : YELLOW, textShadow: "4px 4px 0 #000" }}>
+        {boss ? "FINAL BOSS" : `ROUND ${round}`}
+      </div>
+      <div style={{ fontFamily: BANGERS, fontSize: 26, letterSpacing: 1, color: "rgba(245,240,225,0.85)" }}>
+        ROUND {round} · NINJA {ninja} OF {round}
+      </div>
+      <div style={{ fontFamily: BANGERS, fontSize: boss ? 52 : 40, letterSpacing: 2, color: boss ? "#ffffff" : PAPER, textShadow: "3px 3px 0 #000" }}>{name}</div>
+      <div style={{ fontFamily: "monospace", fontSize: 14, color: "rgba(245,240,225,0.7)" }}>FIGHT {fightNo} OF {total}</div>
+      <button type="button" onClick={() => armed && onFight()} className="neon-edge" style={{ ...choiceStyle(true), marginTop: 8 }}>FIGHT</button>
+    </div>
+  );
+}
+
+// the run is over: restart the gauntlet, go to the main menu, or pick a fighter again (a spectated run has no character select)
+export function GauntletLose({ round, ninja, boss, name, watch, onRestart, onMainMenu, onCharacterSelect }) {
+  const armed = useArmed();
+  const choices = [
+    { label: watch ? "RESTART" : "RESTART GAUNTLET", run: onRestart },
+    { label: "MAIN MENU", run: onMainMenu },
+    ...(watch ? [] : [{ label: "CHARACTER SELECT", run: onCharacterSelect }]),
+  ];
+  const [sel, setSel] = useState(0);
+  useEffect(() => {
+    const onKey = (e) => {
+      if (["ArrowUp", "KeyW"].includes(e.code)) {
+        e.preventDefault();
+        setSel((v) => (v + choices.length - 1) % choices.length);
+      } else if (["ArrowDown", "KeyS"].includes(e.code)) {
+        e.preventDefault();
+        setSel((v) => (v + 1) % choices.length);
+      } else if (armed && CONFIRM_KEYS.includes(e.code)) {
+        e.preventDefault();
+        choices[sel].run();
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+    // choices is rebuilt each render, so the listener always sees the latest callbacks
+  });
+  return (
+    <div style={screenStyle}>
+      <div style={{ fontFamily: BANGERS, fontSize: "clamp(44px, 8vw, 84px)", lineHeight: 1, letterSpacing: 2, color: PINK, textShadow: "4px 4px 0 #000" }}>
+        GAUNTLET OVER
+      </div>
+      <div style={{ fontFamily: BANGERS, fontSize: 22, letterSpacing: 1, color: "rgba(245,240,225,0.85)" }}>
+        BEATEN BY {name}
+      </div>
+      <div style={{ fontFamily: "monospace", fontSize: 14, color: "rgba(245,240,225,0.7)" }}>
+        ROUND {round} · NINJA {ninja} OF {round}{boss ? " · FINAL BOSS" : ""}
+      </div>
+      <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 12, marginTop: 8 }}>
+        {choices.map((c, i) => (
+          <button
+            key={c.label}
+            type="button"
+            onClick={() => armed && c.run()}
+            onPointerEnter={() => setSel(i)}
+            className={sel === i ? "neon-edge" : undefined}
+            style={choiceStyle(sel === i)}
+          >
+            {c.label}
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+// the final fight is won: the gauntlet is cleared, and a player's clear unlocks Ninja
+export function GauntletWin({ watch, onDone }) {
+  const armed = useArmed();
+  useEffect(() => {
+    const onKey = (e) => {
+      if (armed && CONFIRM_KEYS.includes(e.code)) {
+        e.preventDefault();
+        onDone();
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [armed, onDone]);
+  return (
+    <div style={screenStyle}>
+      <div style={{ fontFamily: BANGERS, fontSize: "clamp(44px, 8vw, 84px)", lineHeight: 1, letterSpacing: 2, color: YELLOW, textShadow: "4px 4px 0 #000" }}>
+        GAUNTLET CLEARED
+      </div>
+      <div style={{ fontFamily: BANGERS, fontSize: 26, letterSpacing: 1, color: "rgba(245,240,225,0.85)" }}>
+        {watch ? "THE CPU BEAT THE WHITE NINJA" : "THE WHITE NINJA IS DOWN · NINJA IS UNLOCKED"}
+      </div>
+      <button type="button" onClick={() => armed && onDone()} className="neon-edge" style={{ ...choiceStyle(true), marginTop: 8 }}>TITLE</button>
+    </div>
+  );
+}

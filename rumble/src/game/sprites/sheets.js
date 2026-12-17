@@ -647,6 +647,48 @@ import ninjaCrouchLightImg from "../../assets/sprites/ninja/crouchLight.webp";
 import ninjaCrouchExitImg from "../../assets/sprites/ninja/crouchExit.webp";
 import ninjaCrouchHeavyImg from "../../assets/sprites/ninja/crouchHeavy.webp";
 import ninjaSlamForwardImg from "../../assets/sprites/ninja/slamForward.webp";
+import ninjaWhiteIdleImg from "../../assets/sprites/ninja-white/idle.webp";
+import ninjaWhiteWalkImg from "../../assets/sprites/ninja-white/walk.webp";
+import ninjaWhiteRunImg from "../../assets/sprites/ninja-white/run.webp";
+import ninjaWhiteBlockImg from "../../assets/sprites/ninja-white/block.webp";
+import ninjaWhiteJumpStartImg from "../../assets/sprites/ninja-white/jumpStart.webp";
+import ninjaWhiteJumpAirImg from "../../assets/sprites/ninja-white/jumpAir.webp";
+import ninjaWhiteJumpLandImg from "../../assets/sprites/ninja-white/jumpLand.webp";
+import ninjaWhiteDashImg from "../../assets/sprites/ninja-white/dash.webp";
+import ninjaWhiteHitLightImg from "../../assets/sprites/ninja-white/hitLight.webp";
+import ninjaWhiteHitHeavyImg from "../../assets/sprites/ninja-white/hitHeavy.webp";
+import ninjaWhiteKnockdownImg from "../../assets/sprites/ninja-white/knockdown.webp";
+import ninjaWhiteDownImg from "../../assets/sprites/ninja-white/down.webp";
+import ninjaWhiteGetUpImg from "../../assets/sprites/ninja-white/getUp.webp";
+import ninjaWhiteTurnImg from "../../assets/sprites/ninja-white/turn.webp";
+import ninjaWhiteTagInImg from "../../assets/sprites/ninja-white/tagIn.webp";
+import ninjaWhiteTagOutImg from "../../assets/sprites/ninja-white/tagOut.webp";
+import ninjaWhiteTauntImg from "../../assets/sprites/ninja-white/taunt.webp";
+import ninjaWhiteTauntBImg from "../../assets/sprites/ninja-white/tauntB.webp";
+import ninjaWhiteVictoryImg from "../../assets/sprites/ninja-white/victory.webp";
+import ninjaWhiteCrouchEnterImg from "../../assets/sprites/ninja-white/crouchEnter.webp";
+import ninjaWhiteCrouchIdleImg from "../../assets/sprites/ninja-white/crouchIdle.webp";
+import ninjaWhiteCrouchKickImg from "../../assets/sprites/ninja-white/crouchKick.webp";
+import ninjaWhiteLightAttackImg from "../../assets/sprites/ninja-white/lightAttack.webp";
+import ninjaWhiteLightAttack2Img from "../../assets/sprites/ninja-white/lightAttack2.webp";
+import ninjaWhiteLightAttack3Img from "../../assets/sprites/ninja-white/lightAttack3.webp";
+import ninjaWhiteHeavyAttackImg from "../../assets/sprites/ninja-white/heavyAttack.webp";
+import ninjaWhiteKickImg from "../../assets/sprites/ninja-white/kick.webp";
+import ninjaWhiteJumpLightImg from "../../assets/sprites/ninja-white/jumpLight.webp";
+import ninjaWhiteJumpAttackImg from "../../assets/sprites/ninja-white/jumpAttack.webp";
+import ninjaWhiteJumpKickImg from "../../assets/sprites/ninja-white/jumpKick.webp";
+import ninjaWhiteGrabImg from "../../assets/sprites/ninja-white/grab.webp";
+import ninjaWhiteCarryImg from "../../assets/sprites/ninja-white/carry.webp";
+import ninjaWhiteShurikenImg from "../../assets/sprites/ninja-white/ninjaShuriken.webp";
+import ninjaWhiteSlamBackImg from "../../assets/sprites/ninja-white/slamBack.webp";
+import ninjaWhiteSmokeImg from "../../assets/sprites/ninja-white/ninjaSmoke.webp";
+import ninjaWhiteBlinkCutImg from "../../assets/sprites/ninja-white/ninjaBlinkCut.webp";
+import ninjaWhiteSpinCutImg from "../../assets/sprites/ninja-white/ninjaSpinCut.webp";
+import ninjaWhiteBladeStormImg from "../../assets/sprites/ninja-white/ninjaBladeStorm.webp";
+import ninjaWhiteCrouchLightImg from "../../assets/sprites/ninja-white/crouchLight.webp";
+import ninjaWhiteCrouchExitImg from "../../assets/sprites/ninja-white/crouchExit.webp";
+import ninjaWhiteCrouchHeavyImg from "../../assets/sprites/ninja-white/crouchHeavy.webp";
+import ninjaWhiteSlamForwardImg from "../../assets/sprites/ninja-white/slamForward.webp";
 import samLightAttackImg from "../../assets/sprites/sam/lightAttack.webp";
 import samHeavyAttackImg from "../../assets/sprites/sam/heavyAttack.webp";
 import samKickImg from "../../assets/sprites/sam/kick.webp";
@@ -1773,6 +1815,55 @@ const NINJA_SHEETS = {
   slamForward: { url: ninjaSlamForwardImg, frames: 3, dur: 4, loop: false, w: 222, h: 232 },
 };
 
+// the White Ninja (the final gauntlet boss): the same frames as NINJA_SHEETS with the outfit recoloured white
+const NINJA_WHITE_URLS = {
+  idle: ninjaWhiteIdleImg,
+  walk: ninjaWhiteWalkImg,
+  run: ninjaWhiteRunImg,
+  block: ninjaWhiteBlockImg,
+  jumpStart: ninjaWhiteJumpStartImg,
+  jumpAir: ninjaWhiteJumpAirImg,
+  jumpLand: ninjaWhiteJumpLandImg,
+  dash: ninjaWhiteDashImg,
+  hitLight: ninjaWhiteHitLightImg,
+  hitHeavy: ninjaWhiteHitHeavyImg,
+  knockdown: ninjaWhiteKnockdownImg,
+  down: ninjaWhiteDownImg,
+  getUp: ninjaWhiteGetUpImg,
+  turn: ninjaWhiteTurnImg,
+  tagIn: ninjaWhiteTagInImg,
+  tagOut: ninjaWhiteTagOutImg,
+  taunt: ninjaWhiteTauntImg,
+  tauntB: ninjaWhiteTauntBImg,
+  victory: ninjaWhiteVictoryImg,
+  crouchEnter: ninjaWhiteCrouchEnterImg,
+  crouchIdle: ninjaWhiteCrouchIdleImg,
+  crouchKick: ninjaWhiteCrouchKickImg,
+  lightAttack: ninjaWhiteLightAttackImg,
+  lightAttack2: ninjaWhiteLightAttack2Img,
+  lightAttack3: ninjaWhiteLightAttack3Img,
+  heavyAttack: ninjaWhiteHeavyAttackImg,
+  kick: ninjaWhiteKickImg,
+  jumpLight: ninjaWhiteJumpLightImg,
+  jumpAttack: ninjaWhiteJumpAttackImg,
+  jumpKick: ninjaWhiteJumpKickImg,
+  grab: ninjaWhiteGrabImg,
+  carry: ninjaWhiteCarryImg,
+  ninjaShuriken: ninjaWhiteShurikenImg,
+  slamBack: ninjaWhiteSlamBackImg,
+  ninjaSmoke: ninjaWhiteSmokeImg,
+  ninjaBlinkCut: ninjaWhiteBlinkCutImg,
+  ninjaSpinCut: ninjaWhiteSpinCutImg,
+  ninjaBladeStorm: ninjaWhiteBladeStormImg,
+  crouchLight: ninjaWhiteCrouchLightImg,
+  crouchExit: ninjaWhiteCrouchExitImg,
+  crouchHeavy: ninjaWhiteCrouchHeavyImg,
+  slamForward: ninjaWhiteSlamForwardImg,
+};
+const NINJA_WHITE_SHEETS = Object.fromEntries(
+  Object.entries(NINJA_SHEETS).map(([anim, s]) => [anim, { ...s, url: NINJA_WHITE_URLS[anim] }]),
+);
+
 function installSprites() {
   if (!spritesInstalled) {
     spritesInstalled = true;
@@ -1794,9 +1885,10 @@ function installSprites() {
     FIGHTER_ANIMS["Don Yeti"] = DON_YETI_SHEETS;
     FIGHTER_ANIMS.Sam = SAM_SHEETS;
     FIGHTER_ANIMS.Ninja = NINJA_SHEETS;
+    FIGHTER_ANIMS["White Ninja"] = NINJA_WHITE_SHEETS;
     FIGHTER_ANIMS.Zach = SPRITE_SHEETS.Zach;
     FIGHTER_ANIMS.Halvorsen = HALVORSEN_SHEETS;
-    ["JT", "Hew", "Donny", "Dummy", "Jackson", "Greg", "Johnny", "Amber", "Stan Lee", "Bird", "Zach", "Buddy Harley", "Phil", "J.E.D.", "Trent", "Sam", "Don Yeti"].forEach((id) => preloadFighter(id));
+    ["JT", "Hew", "Donny", "Dummy", "Jackson", "Greg", "Johnny", "Amber", "Stan Lee", "Bird", "Zach", "Buddy Harley", "Phil", "J.E.D.", "Trent", "Sam", "Don Yeti", "Ninja", "White Ninja"].forEach((id) => preloadFighter(id));
   }
 }
 

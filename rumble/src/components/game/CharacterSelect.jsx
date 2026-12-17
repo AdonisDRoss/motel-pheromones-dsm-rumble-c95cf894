@@ -6,9 +6,10 @@ import { ImportFighterDialog } from "./ImportFighterDialog";
 import { deleteCustomFighter } from "../../game/sprites/customFightersStore";
 import { isGamepadConnected } from "../../game/gamepad";
 import { isBossHidden } from "../../game/bosses";
+import { isNinjaHidden } from "../../game/gauntlet";
 import { CARD_ART, TEAM_FACTIONS, isCustomFighter, listCustomFighters, onCustomFightersChange } from "../../game/sprites/manifest";
 
-export const BUILTIN_FIGHTERS = ["JT", "Hew", "Donny", "Jackson", "Greg", "Johnny", "Bird", "Amber", "Stan Lee", "Dummy", "Zach", "Phil", "J.E.D.", "Trent", "Sam", "Buddy Harley", "Don Yeti", "Halvorsen"];
+export const BUILTIN_FIGHTERS = ["JT", "Hew", "Donny", "Jackson", "Greg", "Johnny", "Bird", "Amber", "Stan Lee", "Dummy", "Zach", "Phil", "J.E.D.", "Trent", "Sam", "Buddy Harley", "Don Yeti", "Halvorsen", "Ninja"];
 // shown greyed out and not pickable until their sprite sets are in. Halvorsen is not in here: he is hidden until beaten
 // in arcade (bosses.js), then he is a normal pick.
 // Fighters shown as COMING SOON on the select screen (none now: Don Yeti was unlocked)
@@ -35,7 +36,7 @@ export function CharacterSelect({ onConfirm, onBack, mode = "3v3", training = fa
     refresh();
     return onCustomFightersChange(refresh);
   }, []);
-  const allFighters = [...BUILTIN_FIGHTERS, ...customs.map((cf) => cf.id)].filter((id) => !isBossHidden(id));
+  const allFighters = [...BUILTIN_FIGHTERS, ...customs.map((cf) => cf.id)].filter((id) => !isBossHidden(id) && !isNinjaHidden(id));
   const ready = p1.length === PICKS && (solo || p2.length === PICKS);
   // keyboard / controller cursor over the fighter grid (3 columns)
   const [cur, setCur] = useState(0);
