@@ -826,6 +826,14 @@ import ronnyHitHeavyImg from "../../assets/sprites/ronny/hitHeavy.webp";
 import ronnyKnockdownImg from "../../assets/sprites/ronny/knockdown.webp";
 import ronnyDownImg from "../../assets/sprites/ronny/down.webp";
 import ronnyGetUpImg from "../../assets/sprites/ronny/getUp.webp";
+import ronnyBlockImg from "../../assets/sprites/ronny/block.webp";
+import ronnyVictoryImg from "../../assets/sprites/ronny/victory.webp";
+import ronnyLightAttackImg from "../../assets/sprites/ronny/lightAttack.webp";
+import ronnyLightAttack2Img from "../../assets/sprites/ronny/lightAttack2.webp";
+import ronnyLightAttack3Img from "../../assets/sprites/ronny/lightAttack3.webp";
+import ronnyHeavyAttackImg from "../../assets/sprites/ronny/heavyAttack.webp";
+import ronnyKickImg from "../../assets/sprites/ronny/kick.webp";
+import ronnyNoiseImg from "../../assets/sprites/ronny/ronnyNoise.webp";
 import trentBassSpinImg from "../../assets/sprites/trent/trentBassSpin.webp";
 import trentVictoryImg from "../../assets/sprites/trent/victory.webp";
 import philIdleImg from "../../assets/sprites/phil/idle.webp";
@@ -1896,7 +1904,14 @@ function installSprites() {
       knockdown: { url: ronnyKnockdownImg, frames: 2, dur: 6, loop: false, w: 194, h: 256 },
       down: { url: ronnyDownImg, frames: 1, dur: 6, loop: false, w: 200, h: 256 },
       getUp: { url: ronnyGetUpImg, frames: 3, dur: 4, loop: false, w: 184, h: 256 },
-      ronnyNoise: SPRITE_SHEETS.Donny.lightAttack,
+      block: { url: ronnyBlockImg, frames: 2, dur: 8, loop: true, w: 169, h: 256 },
+      victory: { url: ronnyVictoryImg, frames: 2, dur: 16, loop: true, w: 149, h: 256 },
+      lightAttack: { url: ronnyLightAttackImg, frames: 3, dur: 4, loop: false, w: 179, h: 256 },
+      lightAttack2: { url: ronnyLightAttack2Img, frames: 3, dur: 4, loop: false, w: 184, h: 256 },
+      lightAttack3: { url: ronnyLightAttack3Img, frames: 3, dur: 4, loop: false, w: 193, h: 256 },
+      heavyAttack: { url: ronnyHeavyAttackImg, frames: 3, dur: 4, loop: false, w: 170, h: 256 },
+      kick: { url: ronnyKickImg, frames: 3, dur: 4, loop: false, w: 190, h: 256 },
+      ronnyNoise: { url: ronnyNoiseImg, frames: 4, dur: 4, loop: false, w: 211, h: 256 },
       ronnyZoning: SPRITE_SHEETS.Donny.heavyAttack,
       // Tornado Eviction: Donny's spin kick frames until Ronny's own 8-frame tornado sheet is cut
       ronnyTornado: SPRITE_SHEETS.Donny.spinKick,

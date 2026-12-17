@@ -32,6 +32,22 @@ SRC = {
     "down": ("/mnt/user-data/uploads/d1383059-image.png", 1),
     # getUp: 3 frames, up on one elbow, on one knee, then standing
     "getUp": ("/mnt/user-data/uploads/39eacadf-image.png", 3),
+    # block: 2 frames, arms up in front of the face, the keytar as a shield
+    "block": ("/mnt/user-data/uploads/162ef536-image.png", 2),
+    # victory: 2 frames, hand on hip with the keytar raised, then a fist up and a wink
+    "victory": ("/mnt/user-data/uploads/339e51c1-image.png", 2),
+    # lightAttack (compliance jabs 1): 3 frames, rear hand back, jab out, back in guard
+    "lightAttack": ("/mnt/user-data/uploads/259a5530-image.png", 3),
+    # lightAttack2 (compliance jabs 2): 3 frames, the second jab
+    "lightAttack2": ("/mnt/user-data/uploads/fbfc900d-image.png", 3),
+    # lightAttack3 (compliance jabs 3): 3 frames, the third jab with a bigger lean
+    "lightAttack3": ("/mnt/user-data/uploads/6ed40ded-image.png", 3),
+    # heavyAttack (budget cut): 3 frames, belly drawn in, the belly shove, recovering
+    "heavyAttack": ("/mnt/user-data/uploads/994e0be7-image.png", 3),
+    # kick (cease and desist): 3 frames, knee up, the side kick out, the foot pulled back
+    "kick": ("/mnt/user-data/uploads/78d895ae-image.png", 3),
+    # ronnyNoise (noise ordinance): 4 frames, the keytar drawn back, the staff thrust, extended, recovering
+    "ronnyNoise": ("/mnt/user-data/uploads/aaeb86e1-image.png", 4),
 }
 
 # how each row sets its size:
@@ -48,9 +64,18 @@ RULE = {
     "knockdown": ("lying", [2]),
     "down": ("lying", [1]),
     "getUp": ("ref", [3]),
+    "block": ("median", None),
+    "victory": ("median", None),
+    "lightAttack": ("median", None),
+    "lightAttack2": ("median", None),
+    "lightAttack3": ("median", None),
+    "heavyAttack": ("median", None),
+    "kick": ("median", None),
+    "ronnyNoise": ("median", None),
 }
 # rows where a loose piece of the same frame (the flying cap, the keytar on the floor) stays with the figure
-KEEP_ALL = {"jumpAir", "hitLight", "hitHeavy", "knockdown", "down", "getUp"}
+KEEP_ALL = {"jumpAir", "hitLight", "hitHeavy", "knockdown", "down", "getUp",
+            "lightAttack", "lightAttack2", "lightAttack3", "heavyAttack", "kick", "ronnyNoise"}
 OUT = "/home/claude/ronny_work/out"
 MAIN_H = {}
 MAIN_W = {}
