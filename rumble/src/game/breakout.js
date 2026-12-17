@@ -37,7 +37,7 @@ const FLY_FLOOR_VY = -12;
 // frames after a switch before a fighter at the outside's left edge can send them back (no bouncing)
 const COOL_FRAMES = 60;
 // the pawn shop's ceiling, world px: a fighter knocked up past this line reaches the apartment floor
-const CEILING_Y = roomPt(0, 60, PAWN_ROOM).y;
+const CEILING_Y = roomPt(0, 0, PAWN_ROOM).y;
 // the follower: they stand and say their line for FOLLOW_SAY frames, then jump after the fighter who went through
 const FOLLOW_SAY = 80;
 const FOLLOW_JUMP_VY = -13;

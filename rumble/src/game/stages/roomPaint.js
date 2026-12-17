@@ -21,12 +21,21 @@ export function makeRoom(S, wide = 1) {
 // Crestwood studio. Props that live in the painting shrink with it; the people (the owner, the bar girl, the party goers) keep their size.
 export const ROOM_S = 0.5;
 export const ROOM = makeRoom(ROOM_S);
-// the pawn level (the shop and the apartment above it) is drawn at 0.36: its counter, fridge and TVs read smaller beside the fighters
-export const PAWN_ROOM_S = 0.36;
-// the pawn level is drawn 1.4 times wider than its painting (about as wide as Lefty's inside), so the shop and the apartment have
-// room for the fighters. This stands in until the wider art is made; the painting is stretched until then.
-export const PAWN_ROOM_WIDE = 1.4;
-export const PAWN_ROOM = makeRoom(PAWN_ROOM_S, PAWN_ROOM_WIDE);
+// The apartment and the pawn shop are the two levels of one picture (1672 x 941 px). The apartment is its top 500 rows and the pawn
+// shop its rows 500 to 941. Both are drawn at LEVELS_S world px per painting px, so their props sit at the same size beside the fighters.
+export const LEVELS_S = 0.56;
+// the picture's centre (x) sits at the centre of the screen
+const LEVELS_CX = 836;
+const LEVEL_W = 1672 * LEVELS_S;
+const LEVEL_X0 = STAGE_W / 2 - LEVELS_CX * LEVELS_S;
+// the fighters' floor in each level (world px)
+const PAWN_FLOOR_WORLD = 519;
+const APARTMENT_FLOOR_WORLD = 539;
+export const PAWN_ROOM_S = LEVELS_S;
+// the pawn shop's level: its painting starts at the ceiling (the slab's underside, picture y 500), and its front floor is at level y 355
+export const PAWN_ROOM = { S: LEVELS_S, SX: LEVELS_S, wide: 1, X0: LEVEL_X0, Y0: PAWN_FLOOR_WORLD - 355 * LEVELS_S, W: LEVEL_W, H: 441 * LEVELS_S };
+// the apartment's level: its painting starts at the top of the picture, and its floor (the wood's front edge, picture y 425) is the fighters' floor
+export const APARTMENT_ROOM = { S: LEVELS_S, SX: LEVELS_S, wide: 1, X0: LEVEL_X0, Y0: APARTMENT_FLOOR_WORLD - 425 * LEVELS_S, W: LEVEL_W, H: 500 * LEVELS_S };
 // the painting's left and right edges fade into the dark ground over this many world px (see drawRoom)
 export const ROOM_FADE = 36;
 // the walls of a room: where the visible art starts and ends, past the fade, so no fighter can stand in the black
@@ -34,13 +43,11 @@ export function artWalls(room) {
   return { l: room.X0 + ROOM_FADE, r: room.X0 + room.W - ROOM_FADE };
 }
 // the apartment's walls are the art's edges (the apartment floor, and the breaks in it, stop at these too)
-export const APARTMENT_WALLS = artWalls(PAWN_ROOM);
-// the pawn level's floor: the painting's front floor (painting y 624) sits on the fighters' feet
-export const PAWN_FLOOR_Y = roomPt(0, 624, PAWN_ROOM).y;
-// the apartment's floor is lower (painting y 680), so the fighters stand in front of the TV stands rather than on them. The sprite has
-// about 5 px of empty space under its feet, so the shoes are drawn about 15 painting px above this line: at about y 665, on the room's
-// front edge (the dark frame starts at about y 664) and in front of the left stand's base (y 648)
-export const APARTMENT_FLOOR_Y = roomPt(0, 680, PAWN_ROOM).y;
+export const APARTMENT_WALLS = artWalls(APARTMENT_ROOM);
+// the pawn level's floor: the picture's front floor (level y 355) sits on the fighters' feet
+export const PAWN_FLOOR_Y = roomPt(0, 355, PAWN_ROOM).y;
+// the apartment's floor: the front edge of the wood (picture y 425). The fighters stand on it, in front of the TV stands
+export const APARTMENT_FLOOR_Y = roomPt(0, 425, APARTMENT_ROOM).y;
 export const ROOM_X0 = ROOM.X0;
 export const ROOM_Y0 = ROOM.Y0;
 export const ROOM_W = ROOM.W;

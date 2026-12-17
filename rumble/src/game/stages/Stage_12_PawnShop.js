@@ -18,15 +18,15 @@ const loadImage = (src) => {
 const bg = loadImage(pawnBg);
 const owner = loadImage(ownerArt);
 
-// the owner: his sprite is 358 x 399, drawn 52 px tall (his head is about a third of the sprite). The room is drawn at about 170 painting px
-// to the metre, so his head top (painting y 236, about 1.6 m above the floor) sits just under the fridge's top (y 215) and above the counter.
+// the owner: his sprite is 358 x 399, drawn 52 px tall (his head is about a third of the sprite). In the pawn level's painting, his head
+// top (y 140, picture y 640) sits level with the fridge's top, about 1.8 m above the floor, and he stands at the middle of the counter.
 const OWNER_H = 52;
 const OWNER_W = (358 / 399) * OWNER_H;
-// the sales counter in painting px (the glass display counter in the middle of the room): its glass top is at y 375, its base at y 525.
-// Stan stands behind the seam between the two cases, so his head and shoulders show above the glass. His bottom edge (painting y ~380) is
-// under the glass, so the counter hides it.
-const COUNTER = { x: 318, y: 375, w: 645, h: 150 };
-const OWNER_PT = { x: 640, y: 236 };
+// the sales counter in the pawn level's painting px (the glass display counter in the middle of the room): its glass top is at y 211,
+// its base at y 335. Stan stands behind it, so his head and shoulders show above the glass. His bottom edge (y ~243) is under the glass,
+// so the counter hides it.
+const COUNTER = { x: 568, y: 208, w: 604, h: 135 };
+const OWNER_PT = { x: 870, y: 140 };
 
 function draw(ctx) {
   if (!bg.ready.ok) {

@@ -19,7 +19,7 @@ import { pace } from "./hazardPace";
 import { WORLD } from "./stages/current";
 import { holeAt } from "./floorBreak";
 import { floorLineY } from "./stages/floorLine";
-import { PAWN_ROOM, ROOM_W, ROOM_X0, roomPt } from "./stages/roomPaint";
+import { APARTMENT_ROOM, PAWN_ROOM, ROOM_W, ROOM_X0, roomPt } from "./stages/roomPaint";
 import { APARTMENT_FLOOR_SPAN } from "./stages/Stage_13_Apartment";
 import { STAGE_H } from "./types";
 import bottleUpArt from "../assets/stages/bar-bottle-a.webp";
@@ -89,13 +89,13 @@ const WATER_CHANCE = 0.25; // share of throws that are water instead of beer
 // the bottle's centre when it lands on the floor
 const BOTTLE_LAND_Y = FLOOR_TOP - BOTTLE_H / 2;
 
-// the pawn shop's cooler, in painting px: its left edge, the floor it stands on (y 480, hidden behind the counter), and its height from the top (y 213)
-const FRIDGE_PAINT = { x: 748, base: 480, h: 267 };
+// the pawn shop's cooler, in the pawn level's painting px: its left edge (x 1387), the floor it stands on (its base, y 320), and its height (170)
+const FRIDGE_PAINT = { x: 1387, base: 320, h: 170 };
 const FRIDGE_X = roomPt(FRIDGE_PAINT.x, 0, PAWN_ROOM).x;
 const FRIDGE_BASE = roomPt(0, FRIDGE_PAINT.base, PAWN_ROOM).y;
 const FRIDGE_H = FRIDGE_PAINT.h * PAWN_ROOM.S;
 const FRIDGE_K = FRIDGE_H / FRIDGE_SPRITE_H;
-// the painting's fridge is stretched sideways with the pawn level (PAWN_ROOM_WIDE), so the fridge sprite is too
+// the pawn level is drawn at one scale both ways (its wide is 1), so the fridge sprite keeps its own shape
 const FRIDGE_CLOSED_WORLD_W = FRIDGE_CLOSED_W * FRIDGE_K * PAWN_ROOM.wide;
 const FRIDGE_OPEN_WORLD_W = FRIDGE_OPEN_W * FRIDGE_K * PAWN_ROOM.wide;
 const FRIDGE_CYCLE = pace(540);
@@ -140,7 +140,7 @@ const JUNK_COOL = 60; // frames between drops
 const JUNK_RESPAWN = 480; // frames before a dropped piece goes back on the shelf
 
 // the pawn shop's sludge: the drips fall from the ceiling beams, and the pools are where they land
-const SLUDGE_TOP = 262; // the ceiling beams, world px
+const SLUDGE_TOP = roomPt(0, 40, APARTMENT_ROOM).y; // the ceiling beams (picture y 40), world px
 // the drips fall over the apartment's open floor, between the TVs (so none lands on a TV's stand), 20 px in from each end
 const DRIP_X0 = APARTMENT_FLOOR_SPAN.lo + 20;
 const DRIP_X1 = APARTMENT_FLOOR_SPAN.hi - 20;
