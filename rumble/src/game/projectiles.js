@@ -163,7 +163,9 @@ export function spawnProjectile(owner, spec) {
     projectiles.push({ x: cx - r, y: cy - r, w: r * 2, h: r * 2, vx: 0, vy: 0, grav: 0, floorY: 1e9, damage: spec.push.dmg ?? 0, knockback: spec.push.kb, life: 5, age: 0, owner, spec, anim: "punkBurst", pierce: true, radial: true });
   }
   // spec.angle (radians, up from flat) aims the shot: speed splits into vx and vy (Phil's high arrow, arrowUlt.js)
-  projectiles.push({ x: dir === 1 ? owner.x + owner.w : owner.x - spec.w, y: spec.floor ? floorY - spec.h : owner.y + spec.yOff, w: spec.w, h: spec.h, vx: dir * spec.speed * Math.cos(spec.angle ?? 0), vy: spec.angle !== undefined ? -spec.speed * Math.sin(spec.angle) : (spec.vy ?? 0), letter: spec.pool ? spec.pool[Math.floor(Math.random() * spec.pool.length)] : undefined, grav: spec.grav ?? 0, floorY, damage: spec.dmg ?? 0, dmgFrac: spec.dmgFrac, knockback: spec.kb, life: spec.life, age: 0, owner, spec, anim: spec.anim, ink: spec.ink, stitch: spec.stitch, snare: spec.snare, hue: spec.hue, fx: spec.fx, pierce: spec.pierce, grow: spec.grow, ice: spec.ice });
+  // a floor shot (Phil's Low arrow, the beer puddle) lands on the stage floor, not the owner's feet: a fighter hopping
+  // as the move comes out (Muddy Rails has a little lift) would otherwise drop it in the air
+  projectiles.push({ x: dir === 1 ? owner.x + owner.w : owner.x - spec.w, y: spec.floor ? floorLineY() - spec.h : owner.y + spec.yOff, w: spec.w, h: spec.h, vx: dir * spec.speed * Math.cos(spec.angle ?? 0), vy: spec.angle !== undefined ? -spec.speed * Math.sin(spec.angle) : (spec.vy ?? 0), letter: spec.pool ? spec.pool[Math.floor(Math.random() * spec.pool.length)] : undefined, grav: spec.grav ?? 0, floorY, damage: spec.dmg ?? 0, dmgFrac: spec.dmgFrac, knockback: spec.kb, life: spec.life, age: 0, owner, spec, anim: spec.anim, ink: spec.ink, stitch: spec.stitch, snare: spec.snare, hue: spec.hue, fx: spec.fx, pierce: spec.pierce, grow: spec.grow, ice: spec.ice });
 }
 
 // Hew's finale bike (moves.js FINALE_BIKE): it rides in from the far side at floor level, toward the edge `dir` points at.
@@ -214,6 +216,7 @@ function drawBike(ctx, p) {
 const ECHO_WORLD = 0.4766;
 const ECHO_BOARD_DX = 24;   // the pedalboard sits just in front of Jackson, where the case is in the windup sheet
 const ECHO_GRAV = 0.6;      // ghost hop gravity
+const BEER_SLOW_TICKS = 360; // Muddy Rails' beer puddle slows a foe for six seconds after they stand in it (the puddle itself lasts four)
 const ECHO_SLOW = 0.3;      // speed while the ghosts pop out in slow time
 
 function spawnEchoVolley(owner, spec) {
@@ -585,6 +588,15 @@ export function updateProjectiles(fighters, onHit, hurtboxOf) {
       dead = true;
       if (ART[p.anim]?.burst) {
         bursts.push({ x: p.x + p.w / 2, y: p.floorY - 20, age: 0, art: ART[p.anim].burst, flip: p.vx < 0 });
+      }
+    }
+    // the beer puddle (Muddy Rails' hazard, moves.js): a foe standing on the ground in it is slowed for BEER_SLOW_TICKS, and each
+    // step in it starts that count again. It does no damage (fx below), so it only slows
+    if (!dead && p.spec?.puddle) {
+      for (const f of fighters) {
+        if (f !== p.owner && !f.ko && f.onGround && f.x + f.w > p.x && f.x < p.x + p.w) {
+          f.beerSlowT = BEER_SLOW_TICKS;
+        }
       }
     }
     // fx projectiles are seen, not felt (no hits); the ring itself is a normal damaging projectile
@@ -1369,7 +1381,9 @@ export function drawProjectiles(ctx, list = projectiles) {
     const fw = Math.floor(img.width / anim.frames);
     const fh = img.height;
     // a sheet marked loop cycles (the bottle, the feedback rings, the bolt); any other sheet holds its last frame
-    const frame = anim.loop ? Math.floor(p.age / 4) % anim.frames : Math.min(anim.frames - 1, Math.floor(p.age / 4));
+    // spec.frameTicks sets how long each frame shows (the beer puddle's four frames take a second each); the default is 4 ticks
+    const perFrame = p.spec?.frameTicks ?? 4;
+    const frame = anim.loop ? Math.floor(p.age / perFrame) % anim.frames : Math.min(anim.frames - 1, Math.floor(p.age / perFrame));
     // a spec can ask for its own on-screen width (drawW, the grasshopper swarm); the frame keeps its shape at that width
     const dhDefault = 150 * Math.max(1, fh / 128);
     const dw = p.spec?.drawW ?? dhDefault * (fw / fh);

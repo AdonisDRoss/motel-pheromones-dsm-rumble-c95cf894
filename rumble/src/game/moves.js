@@ -269,7 +269,10 @@ const JED_BACK_SPECIALS = {
   // The swarm is drawn 90 px wide (the art brief's width). The sheet sits its feet on the cell's bottom edge, so artDy -81 lands that edge on the floor
   // line (the hitbox's feet, 17 px below its centre) instead of letting the swarm dip under the ground.
   heavy: { ...makeMove("grasshopperShot", 8, 2, 18, 0, 0, 0, 0, 0, 0), proj: { anim: "grasshopper", speed: 4.5, dmg: 6, kb: 3, life: 186, w: 56, h: 30, yOff: 40, drawW: 90, artDy: -81 } },
-  kick: makeMove("muddyRails", 12, 12, 24, 4, 3, 46, 30, 40, 0.1),
+  // Muddy Rails: the spit lands on the active frames, and the beer puddle it leaves comes out at the same moment (sideProj, so the melee
+  // box still hits). It lasts 240 ticks (four seconds), a second a frame, and does no damage: a foe who stands in it is slowed for six seconds.
+  // The puddle is drawn 140 px wide; artDy -92 lifts its baseline from the cell's bottom to the floor line.
+  kick: { ...makeMove("muddyRails", 12, 12, 24, 4, 3, 46, 30, 40, 0.1), sideProj: { anim: "beerPuddle", floor: true, speed: 0, life: 240, w: 140, h: 20, fx: true, puddle: true, frameTicks: 60, drawW: 140, artDy: -92 } },
 };
 
 // Halvorsen's Hat Off (↓← + A): tips his hat into the foe's face (the hatOff sheet). Numbers are a first-pass guess.

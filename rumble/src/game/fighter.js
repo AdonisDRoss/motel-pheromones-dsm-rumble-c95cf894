@@ -402,6 +402,9 @@ export function updateFighter(f, input) {
   if (f.gregInk > 0) {
     f.gregInk--;
   }
+  if (f.beerSlowT > 0) {
+    f.beerSlowT--;
+  }
   if (f.stitched > 0) {
     f.stitched--;
   }
@@ -740,7 +743,7 @@ export function updateFighter(f, input) {
       if (!f.foe) {
         f.facing = dir;
       }
-      const speed = WALK_MAX * (backing ? prof.back : prof.walk) * (f.dashTimer > 0 ? 1.7 : 1) * (f.gregInk > 0 ? 0.7 : 1) * (f.stitched > 0 ? 0 : 1);
+      const speed = WALK_MAX * (backing ? prof.back : prof.walk) * (f.dashTimer > 0 ? 1.7 : 1) * (f.gregInk > 0 ? 0.7 : 1) * (f.beerSlowT > 0 ? 0.5 : 1) * (f.stitched > 0 ? 0 : 1);
       f.vx = dir * speed;
     }
     if (input.upPressed && f.jumpsLeft > 0 && f.onGround && !locked && !f.crouching && !(f.stitched > 0)) {

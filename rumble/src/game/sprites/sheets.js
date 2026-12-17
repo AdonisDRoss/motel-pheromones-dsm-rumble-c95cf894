@@ -742,6 +742,7 @@ import jedHeavyAttackImg from "../../assets/sprites/jed/heavyAttack.webp";
 import jedGuitarSmashImg from "../../assets/sprites/jed/guitarSmash.webp";
 import jedJumpAttackImg from "../../assets/sprites/jed/jumpAttack.webp";
 import jedGrasshopperImg from "../../assets/sprites/jed/grasshopper.webp";
+import jedBeerPuddleImg from "../../assets/sprites/jed/beerPuddle.webp";
 import jedProfaneHumorImg from "../../assets/sprites/jed/profaneHumor.webp";
 import jedSouthernDrawImg from "../../assets/sprites/jed/southernDraw.webp";
 import jedSpinningBackhandImg from "../../assets/sprites/jed/spinningBackhand.webp";
@@ -1451,6 +1452,7 @@ const JED_SHEETS = {
   guitarSmash: { url: jedGuitarSmashImg, frames: 4, dur: 5, loop: false, w: 325, h: 232 }, // the big smash: raised high, driven down with sparks, lifted back up
   jumpAttack: { url: jedJumpAttackImg, frames: 3, dur: 5, loop: false, w: 282, h: 232 }, // the air swing: leap with the guitar up, swing down, land on the hit
   grasshopper: { url: jedGrasshopperImg, frames: 4, dur: 4, loop: true, w: 102, h: 232 }, // the Grasshoppers projectile (↓← + B): a low swarm that hops. projectiles.js draws it from this sheet
+  beerPuddle: { url: jedBeerPuddleImg, frames: 4, dur: 60, loop: false, w: 152, h: 232 }, // Muddy Rails' beer puddle (the hazard): splash, full, glossy rim, drying. projectiles.js plays it at spec.frameTicks a frame
   profaneHumor: { url: jedProfaneHumorImg, frames: 6, dur: 6, loop: false, w: 241, h: 232 }, // the point and laugh (↓→ + A): arm out on frames 2 to 3, gold sparkles on frames 5 and 6 (baked in)
   southernDraw: { url: jedSouthernDrawImg, frames: 10, dur: 5, loop: false, w: 290, h: 280 }, // the ultimate (Q): scream with rings, guitar back, swing through, the bonk on frames 9 and 10
   spinningBackhand: { url: jedSpinningBackhandImg, frames: 6, dur: 4, loop: false, w: 263, h: 280 }, // the spin (↓→ + X): hit on frames 3 and 4, the spark on frame 4

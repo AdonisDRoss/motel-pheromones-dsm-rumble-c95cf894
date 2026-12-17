@@ -147,6 +147,7 @@ export function resetTeam(team, side, { keepMeter = false, feet = WORLD.spawnFee
     f.noLabel = false;
     f.inkTimer = 0;
     f.gregInk = 0;
+    f.beerSlowT = 0;
     f.stitched = 0;
     f.jumpsLeft = 2;
     f.onGround = true;

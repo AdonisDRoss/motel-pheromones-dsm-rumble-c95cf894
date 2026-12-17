@@ -39,6 +39,9 @@ SOURCES = {
     'jumpAttack': {'src': HERE + '/refs/jed-jump-attack-green.png', 'frames': 3, 'out': 'jumpAttack', 'ref': 1},
     # the grasshopper swarm is a projectile, not a figure: it is cut at SWARM_W px wide and keeps its hop (see cut_projectile)
     'grasshopper': {'src': HERE + '/refs/jed-grasshopper-green.png', 'frames': 4, 'out': 'grasshopper', 'projectile': True},
+    # Muddy Rails' beer puddle (the hazard): the top row of the Dec 16 upload (frames 1 to 4 of its two rows: splash, full, glossy rim, drying).
+    # A flat puddle, cut 140 px wide, the width of its hazard zone. Frames share a baseline, so the splash and the drying puddle sit on the floor.
+    'beerPuddle': {'src': HERE + '/refs/jed-beerpuddle-green.png', 'frames': 4, 'out': 'beerPuddle', 'projectile': True, 'proj_w': 140},
     # the Profane Humor, Southern Draw and spinning backhand sheets (Dec 14 uploads). Each sheet is scaled so its reference frame's
     # body is STAND px tall: Profane frame 1 (standing, the default), Southern frame 5 and spinning frame 5 (standing, guitar at the waist,
     # with no guitar or arm raised above the head). Sparks, rings and stars near a figure join it (NEAR); a star farther off is dropped
