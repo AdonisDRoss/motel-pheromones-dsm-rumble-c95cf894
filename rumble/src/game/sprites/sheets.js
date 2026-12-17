@@ -643,6 +643,7 @@ import ninjaSmokeImg from "../../assets/sprites/ninja/ninjaSmoke.webp";
 import ninjaBlinkCutImg from "../../assets/sprites/ninja/ninjaBlinkCut.webp";
 import ninjaSpinCutImg from "../../assets/sprites/ninja/ninjaSpinCut.webp";
 import ninjaBladeStormImg from "../../assets/sprites/ninja/ninjaBladeStorm.webp";
+import ninjaCrouchLightImg from "../../assets/sprites/ninja/crouchLight.webp";
 import samLightAttackImg from "../../assets/sprites/sam/lightAttack.webp";
 import samHeavyAttackImg from "../../assets/sprites/sam/heavyAttack.webp";
 import samKickImg from "../../assets/sprites/sam/kick.webp";
@@ -1763,6 +1764,7 @@ const NINJA_SHEETS = {
   ninjaBlinkCut: { url: ninjaBlinkCutImg, frames: 4, dur: 3, loop: false, w: 322, h: 260 },
   ninjaSpinCut: { url: ninjaSpinCutImg, frames: 6, dur: 3, loop: false, w: 197, h: 236 },
   ninjaBladeStorm: { url: ninjaBladeStormImg, frames: 6, dur: 3, loop: false, w: 223, h: 274 },
+  crouchLight: { url: ninjaCrouchLightImg, frames: 3, dur: 4, loop: false, w: 312, h: 232 },
 };
 
 function installSprites() {
