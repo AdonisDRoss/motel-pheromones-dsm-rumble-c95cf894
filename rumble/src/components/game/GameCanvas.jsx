@@ -35,6 +35,7 @@ import { onHitLanded, tickMeters } from "../../game/meters";
 import { classStats, ultimateScale } from "../../game/classes";
 import { BACK_SPECIALS, COMBOS, JUMPINS, MOVE_NAMES, SPECIALS, getMove } from "../../game/moves";
 import { drawHairLashes, drawProjectiles, resetProjectiles, snapshotProjectiles, updateProjectiles } from "../../game/projectiles";
+import { drawSmokeClouds, resetSmokeClouds, tickSmokeClouds } from "../../game/smokeCloud";
 import { getAnimState, preloadFighter, setAnimState } from "../../game/sprites/animator";
 import { PLATFORMS, WORLD, drawStage, drawStageFront, drawsOverFront, startFight } from "../../game/stages/current";
 import { floorLineY } from "../../game/stages/floorLine";
@@ -320,6 +321,7 @@ export function GameCanvas({ p1Roster = ["JT", "Hew", "Donny"], p2Roster = ["Jac
     TRAINING.dummyOn = true;
     TRAINING.mode = "teach";
     resetProjectiles();
+    resetSmokeClouds();
     resetBeams();
     resetSatellite();
     if (training) {
@@ -602,6 +604,7 @@ export function GameCanvas({ p1Roster = ["JT", "Hew", "Donny"], p2Roster = ["Jac
       f.pose = null;
       f.floorTimer = 0;
       resetProjectiles();
+      resetSmokeClouds();
       resetBeams();
       resetSatellite();
       if (!training) {
@@ -672,6 +675,7 @@ export function GameCanvas({ p1Roster = ["JT", "Hew", "Donny"], p2Roster = ["Jac
       koFloorFeet = null;
       resetHazards(hazards);
       resetProjectiles();
+      resetSmokeClouds();
       resetBeams();
       resetSatellite();
       winner = null;
@@ -1192,6 +1196,7 @@ export function GameCanvas({ p1Roster = ["JT", "Hew", "Donny"], p2Roster = ["Jac
         startBreakReplay();
       }
       const hazardHits = hazardsOnRef.current ? tickHazards(hazards, [p1Active, p2Active]) : [];
+      tickSmokeClouds([p1Active, p2Active]);
       for (const h of hazardHits) {
         emitHit({ x: h.x, y: h.y, weight: h.fighter.hp <= 0 ? "ko" : h.weight ?? "jab", victim: h.fighter.id });
       }
@@ -1301,6 +1306,7 @@ export function GameCanvas({ p1Roster = ["JT", "Hew", "Donny"], p2Roster = ["Jac
         }
       }
       drawProjectiles(ctx, w.proj);
+      drawSmokeClouds(ctx);
       drawBassWhip(ctx);
       drawBeams(ctx, w.beams);
       drawSatellite(ctx);

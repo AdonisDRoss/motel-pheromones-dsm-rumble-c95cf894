@@ -251,9 +251,13 @@ const DUMMY_SPECIALS = {
 const NINJA_BLINK_CUT = { ...makeMove("ninjaBlinkCut", 9, 3, 20, 10, 5, 62, 60, 10, 0.2), rush: true };
 const NINJA_SPIN_CUT = { ...makeMove("ninjaSpinCut", 8, 6, 22, 16, 8, 70, 60, 10, 0.3), vx: 3 };
 const NINJA_FORWARD = { light: NINJA_BLINK_CUT, kick: NINJA_SPIN_CUT };
-// smoke does no damage yet: the cloud is not drawn and nothing is hit
-const NINJA_SMOKE = makeMove("ninjaSmoke", 8, 1, 20, 0, 0, 0, 0, 0, 0);
-const NINJA_BACK = { light: NINJA_SMOKE };
+// Ninja's smoke bomb (down-back + A): he throws the bomb and it bursts into smoke (the ninjaSmoke sheet). He vanishes into it,
+// the cloud stays where he went (smokeCloud.js, placed by fighter.js placeHack), and he reappears behind the foe with a strike.
+// Every step is uninterruptible, like the other chains. The vanish is untouchable (invuln for its length).
+const SMOKE_BOMB = { ...makeMove("ninjaSmoke", 6, 2, 10, 0, 0, 0, 0, 0, 0), rampage: true };
+const SMOKE_VANISH = { ...makeMove("idle", 0, 0, 12, 0, 0, 0, 0, 0, 0), rampage: true, hidden: true, smokeVanish: true };
+const SMOKE_STRIKE = { ...makeMove("heavyAttack", 4, 4, 16, 11, 6, 60, 50, 10, 0), rampage: true, at: "behind" };
+const NINJA_BACK = { light: { ...SMOKE_BOMB, chain: [SMOKE_VANISH, SMOKE_STRIKE] } };
 const DUMMY_BACK_SPECIALS = {
   // Crash Fall: falls back flat and slides out of reach, the airbag shoves them off (down-back + A)
   light: { ...makeMove("tagOut", 8, 10, 22, 6, 12, 40, 40, 18, 0.1), vx: -6 },

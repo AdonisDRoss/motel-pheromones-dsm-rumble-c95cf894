@@ -6,6 +6,7 @@ import { emitHit, emitJump, emitLand, emitSwing, emitUltimate } from "./events";
 import { BACK_SPECIALS, BUDDY_LASER_SHOT, COMBO_TREES, FORWARD_SPECIALS, GRAB_CARRY, GRAB_THROW, JT_BEAM, JUGGLE_HIT, JUMPINS, PHIL_DASH_KICK, PHIL_DASH_SMASH, SPECIALS, ULTIMATE, ULTIMATE_BY_FIGHTER, ULTIMATE_NAMES, getMove, profileFor } from "./moves";
 import { spawnSatellite } from "./satellite";
 import { drawHypnoHearts, drawIceBlock, drawThread, smokePoof, spawnBike, spawnProjectile } from "./projectiles";
+import { spawnSmokeCloud } from "./smokeCloud";
 import { drawArrowUltHud, startArrowUlt, tickArrowUlt } from "./arrowUlt";
 
 // Buddy's Rubik's ice: a fighter frozen by his cube can't act until a Buddy hit breaks the ice. This is the longest it
@@ -1233,6 +1234,13 @@ function reappearX(f) {
 function placeHack(f, step) {
   if (step.laser) {
     spawnSatellite(f, f.laserX ?? f.x + f.w / 2);
+    return;
+  }
+  if (step.smokeVanish) {
+    // Ninja's smoke bomb: the cloud stays where he goes out of view, and he is untouchable for the whole vanish
+    spawnSmokeCloud(f.x + f.w / 2, f.y + f.h, f);
+    smokePoof(f.x + f.w / 2, f.y + f.h / 2, 8, 1.1);
+    f.invuln = Math.max(f.invuln, f.attackCooldown);
     return;
   }
   if (step.hack === "gone") {
