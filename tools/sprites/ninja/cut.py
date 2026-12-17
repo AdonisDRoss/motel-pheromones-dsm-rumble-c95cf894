@@ -70,8 +70,12 @@ SRC = {
 # batch 8 redrew ninjaBlinkCut, ninjaSpinCut and ninjaBladeStorm; the earlier uploads stay in git history
 # batch 10: the unused thrust (207053aa, the duplicate of 05fccca8) is the best guess for crouchLight, the low blade jab
 SRC["crouchLight"] = ("/mnt/user-data/uploads/207053aa-image.png", 3)
+# batch 11: the crouch exit (rising from the crouch), the crouch heavy (two-handed low cut) and the forward throw shove
+SRC["crouchExit"] = ("/mnt/user-data/uploads/5a32c1b0-image.png", 2)
+SRC["crouchHeavy"] = ("/mnt/user-data/uploads/36ffa8df-image.png", 3)
+SRC["slamForward"] = ("/mnt/user-data/uploads/a0fd5761-image.png", 3)
 # rows drawn low (lying down, crouching, or the dash lunge) keep the idle scale: a low pose's height says nothing about the character's size
-LOW = {"knockdown", "down", "dash", "getUp", "crouchEnter", "crouchIdle", "crouchKick"}
+LOW = {"knockdown", "down", "dash", "getUp", "crouchEnter", "crouchIdle", "crouchExit", "crouchKick", "crouchHeavy"}
 # rows where something reaches above or around the figure (a katana or dagger overhead, a blade arc, a smoke cloud):
 # the scale is measured on the dark body, not on the whole piece
 BODY_MEASURE = {"jumpAir", "tagIn", "taunt", "tauntB", "heavyAttack", "lightAttack3", "jumpAttack", "slamBack", "ninjaSmoke", "ninjaBlinkCut", "ninjaSpinCut", "ninjaBladeStorm"}
