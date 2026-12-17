@@ -322,11 +322,11 @@ const JED_BACK_SPECIALS = {
 const HALVORSEN_HAT_OFF = makeMove("hatOff", 6, 4, 14, 7, 4.5, 52, 56, 20, 0.2);
 // Ronny's down-back specials (BACK_SPECIALS)
 const RONNY_BACK_SPECIALS = {
-  // Coin Toss (↓← + A): a volley of coins across the screen, the same coins as Phil's Unemployed (PHIL_COINS). Republic pay-to-play.
-  light: { ...makeMove("ronnyCoinToss", 6, 3, 16, 6, 4, 56, 40, 14, 0.2), proj: PHIL_COINS },
+  // Coin Toss (↓← + A): a volley of green Republic pay-tokens across the screen. PHIL_COINS' numbers, drawn as his own tokens (drawRonnyCoin).
+  light: { ...makeMove("ronnyCoinToss", 6, 3, 16, 6, 4, 56, 40, 14, 0.2), proj: { ...PHIL_COINS, coins: { ...PHIL_COINS.coins, anim: "ronnyCoin" } } },
   // Executive Levitation: he floats up over the foe (the rise and hover in fighter.js) in violet and neon (levitateFx.js)
-  // and drops four keytar bolts (the needle sheet as a placeholder)
-  heavy: { ...makeMove("ronnyLevitate", 12, 60, 14, 0, 0, 0, 0, 0, 0), rise: true, levitate: true, proj: { anim: "needleRain", drop: true, count: 4, gap: 12, spread: 28, vy: 10, dmgFrac: 0.04, kb: 3, life: 34, w: 26, h: 26 } },
+  // and drops four invoices (drawn in code, his own: projectiles.js drawInvoice)
+  heavy: { ...makeMove("ronnyLevitate", 12, 60, 14, 0, 0, 0, 0, 0, 0), rise: true, levitate: true, proj: { anim: "ronnyInvoice", noFlash: true, drop: true, count: 4, gap: 12, spread: 28, vy: 10, dmgFrac: 0.04, kb: 3, life: 34, w: 20, h: 26 } },
   // Dividend Drop: a belly splash from above
   kick: { ...makeMove("ronnyDividend", 12, 6, 22, 16, 11, 60, 60, 10, 0), vy: -10 },
 };
@@ -666,7 +666,7 @@ export const COMBOS = {
     "↓→ + A  —  Noise Ordinance (the keytar swung like a bo staff)",
     "↓→ + B  —  Zoning Violation (a bouncing belly ram that carries him forward)",
     "↓→ + X  —  Tornado Eviction (a flying spin kick, Donny's tornado kick)",
-    "↓← + A  —  Coin Toss (a volley of coins across the screen, like Phil's Unemployed)",
+    "↓← + A  —  Coin Toss (a volley of green pay-tokens across the screen)",
     "↓← + B  —  Executive Levitation (floats up over the foe, drops Invoice Rain, violet and neon energy)",
     "↓← + X  —  Dividend Drop (a belly splash from above)",
     "Ultimate  —  Venue Closure (the building is condemned, 40% of max health)",

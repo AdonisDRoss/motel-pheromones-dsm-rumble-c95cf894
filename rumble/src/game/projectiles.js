@@ -80,7 +80,7 @@ const pickImg = typeof Image !== "undefined" ? new Image() : null;
 if (pickImg) {
   pickImg.src = pickArt;
 }
-const DRAWN = new Set(["goldNote", "donNote", "hairWhip", "tomRing", "needles", "trophy", "hoop", "bassToss", "drumstick", "shockwave", "hat", "pick", "echo", "shirt", "inkGlob", "riffWave", "cigarette", "fireSpit", "sprayJet", "needleRain", "needleFlash", "punkRing", "punkBurst"]);
+const DRAWN = new Set(["goldNote", "donNote", "hairWhip", "tomRing", "needles", "trophy", "hoop", "bassToss", "drumstick", "shockwave", "hat", "pick", "echo", "shirt", "inkGlob", "riffWave", "cigarette", "fireSpit", "sprayJet", "needleRain", "needleFlash", "punkRing", "punkBurst", "ronnyInvoice", "ronnyCoin"]);
 const drumstickImg = typeof Image !== "undefined" ? new Image() : null;
 if (drumstickImg) {
   drumstickImg.src = drumstickArt;
@@ -132,7 +132,7 @@ export function spawnProjectile(owner, spec) {
     const dir = owner.facing;
     const c = spec.coins;
     for (let i = 0; i < c.n; i++) {
-      projectiles.push({ x: dir === 1 ? owner.x + owner.w : owner.x - c.w, y: owner.y + owner.h * 0.35, w: c.w, h: c.w, vx: dir * c.speed, vy: -c.lift, grav: c.grav, floorY: 1e9, damage: spec.dmg, knockback: spec.kb, life: c.life, age: 0, owner, spec: {}, anim: "coin", delay: i * c.gap });
+      projectiles.push({ x: dir === 1 ? owner.x + owner.w : owner.x - c.w, y: owner.y + owner.h * 0.35, w: c.w, h: c.w, vx: dir * c.speed, vy: -c.lift, grav: c.grav, floorY: 1e9, damage: spec.dmg, knockback: spec.kb, life: c.life, age: 0, owner, spec: {}, anim: c.anim ?? "coin", delay: i * c.gap });
     }
     return;
   }
@@ -151,7 +151,7 @@ export function spawnProjectile(owner, spec) {
       // released one after another, so each needle lands on its own (a hit makes the target briefly invulnerable)
       projectiles.push({ x: cx + off - spec.w / 2, y: owner.y - 24, w: spec.w, h: spec.h, vx: 0, vy: spec.vy ?? 10, grav: 0.001, floorY, damage: spec.dmg, knockback: spec.kb, life: spec.life, age: 0, owner, spec, anim: spec.anim ?? "needleRain", delay: i * (spec.gap ?? 10), foe, offX: off });
     }
-    projectiles.push({ x: cx - 75, y: foe.y + foe.h / 2 - 75, w: 150, h: 150, vx: 0, vy: 0, grav: 0, floorY: 1e9, damage: 0, knockback: 0, life: 26, age: 0, owner, spec: {}, anim: "needleFlash", fx: true });
+    if (!spec.noFlash) projectiles.push({ x: cx - 75, y: foe.y + foe.h / 2 - 75, w: 150, h: 150, vx: 0, vy: 0, grav: 0, floorY: 1e9, damage: 0, knockback: 0, life: 26, age: 0, owner, spec: {}, anim: "needleFlash", fx: true });
     return;
   }
   const dir = owner.facing;
@@ -1046,6 +1046,47 @@ function drawArrowShot(ctx, p) {
   ctx.restore();
 }
 
+// Ronny's Invoice Rain: a paper invoice, cream with a dark header, grey lines and a red PAST DUE box, tumbling as it falls.
+function drawInvoice(ctx, p) {
+  const w = p.w, h = p.h;
+  ctx.save();
+  ctx.translate(p.x + w / 2, p.y + h / 2);
+  ctx.rotate(Math.sin(p.age * 0.2) * 0.6);
+  ctx.fillStyle = "#f4f1e6";
+  ctx.fillRect(-w / 2, -h / 2, w, h);
+  ctx.fillStyle = "#2b2b2b";
+  ctx.fillRect(-w / 2, -h / 2, w, h * 0.22);
+  ctx.fillStyle = "#9aa3a0";
+  for (let i = 0; i < 3; i++) ctx.fillRect(-w * 0.34, -h * 0.02 + i * h * 0.16, w * 0.68, 2);
+  ctx.strokeStyle = "#c0262d";
+  ctx.lineWidth = 2;
+  ctx.strokeRect(-w * 0.36, h * 0.2, w * 0.72, h * 0.22);
+  ctx.strokeStyle = "#2b2b2b";
+  ctx.lineWidth = 1.5;
+  ctx.strokeRect(-w / 2, -h / 2, w, h);
+  ctx.restore();
+}
+
+// Ronny's coin toss: a green pay-token (his acid-green trim), spinning as it flies like the coins do.
+function drawRonnyCoin(ctx, p) {
+  const r = p.w / 2;
+  ctx.save();
+  ctx.translate(p.x + r, p.y + r);
+  ctx.scale(Math.max(0.25, Math.abs(Math.cos(p.age * 0.4))), 1);
+  ctx.beginPath();
+  ctx.arc(0, 0, r, 0, Math.PI * 2);
+  ctx.fillStyle = "#8dff3a";
+  ctx.fill();
+  ctx.lineWidth = 2;
+  ctx.strokeStyle = "#1f3a10";
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.arc(-r * 0.35, -r * 0.35, r * 0.28, 0, Math.PI * 2);
+  ctx.fillStyle = "#e6ffd0";
+  ctx.fill();
+  ctx.restore();
+}
+
 // Round 11: a coin from Unemployed's volley. It spins as it flies (the width squashes). Drawn here: the coins on the coinPunch sheet are only a few pixels.
 function drawCoin(ctx, p) {
   const r = p.w / 2;
@@ -1096,6 +1137,14 @@ export function drawProjectiles(ctx, list = projectiles) {
     }
     if (p.anim === "ninjaStar") {
       drawShuriken(ctx, p);
+      continue;
+    }
+    if (p.anim === "ronnyInvoice") {
+      drawInvoice(ctx, p);
+      continue;
+    }
+    if (p.anim === "ronnyCoin") {
+      drawRonnyCoin(ctx, p);
       continue;
     }
     if (p.anim === "coin") {
