@@ -83,6 +83,10 @@ BODY_MEASURE = {"jumpAir", "tagIn", "taunt", "tauntB", "heavyAttack", "lightAtta
 PART_SPLIT = {"lightAttack3"}
 # rows whose figure is one piece each, with a blade arc or a loose star that can cross the even split: cut by figure (see extract_figures)
 FIGURE_SPLIT = {"ninjaShuriken", "ninjaBlinkCut"}
+# batch 12: the shuriken star is drawn in code (rumble/src/game/shuriken.js), so the sheet keeps only the figure
+FIGURE_ONLY = {"ninjaShuriken"}
+# frame 1 of ninjaShuriken: the held star (its box in sheet pixels, and the shirt grey that replaces the star body)
+HELD_STAR = {"ninjaShuriken": {"box": (100, 160, 30, 95), "fill": 43}}
 OUT = "/home/claude/ninja_out"
 os.makedirs(OUT, exist_ok=True)
 
@@ -201,7 +205,7 @@ def extract_parts(path, n):
     return frames, mains, bodies
 
 
-def extract_figures(path, n):
+def extract_figures(path, n, figure_only=False):
     # for an upload whose figure is one connected piece each, where a blade arc or a loose star can reach across the even split:
     # each figure keeps its own piece (with the blade attached to it), and every other piece goes to the third of the sheet that holds its centre
     im = Image.open(path).convert("RGB")
@@ -224,7 +228,7 @@ def extract_figures(path, n):
             pieces[min(n - 1, int(cx * n / w))].append(lbl)
     frames, mains, bodies = [], [], []
     for i, k in enumerate(figs):
-        keep = np.isin(lab, pieces[i])
+        keep = (lab == k) if figure_only else np.isin(lab, pieces[i])
         fig = lab == k
         fy = np.where(fig.any(1))[0]
         mains.append(int(fy.max() - fy.min() + 1))
@@ -251,8 +255,11 @@ def idle_scale():
 
 def build(name, n):
     print(name)
-    extractor = extract_parts if name in PART_SPLIT else extract_figures if name in FIGURE_SPLIT else extract
-    frames, mains, bodies = extractor(SRC[name][0], n)
+    if name in FIGURE_ONLY:
+        frames, mains, bodies = extract_figures(SRC[name][0], n, figure_only=True)
+    else:
+        extractor = extract_parts if name in PART_SPLIT else extract_figures if name in FIGURE_SPLIT else extract
+        frames, mains, bodies = extractor(SRC[name][0], n)
     if name in LOW:
         base = idle_scale()
     elif name in BODY_MEASURE:
@@ -276,6 +283,20 @@ def build(name, n):
         top = feet - f.height
         sheet.alpha_composite(f, (left, top))
     print(name, "scale", round(s, 4), "cell", cw, "x", cell_h, "frames", n, "median figure", int(np.median(mains)))
+    if name in HELD_STAR:
+        hs = HELD_STAR[name]
+        # the held star in frame 1 is drawn in code now (shuriken.js), so its grey body is filled with the shirt colour
+        arr = np.array(sheet).astype(np.int32)
+        x0, x1, y0, y1 = hs["box"]
+        sub = arr[y0:y1, x0:x1]
+        r, g, b, al = sub[..., 0], sub[..., 1], sub[..., 2], sub[..., 3]
+        mx = np.maximum(np.maximum(r, g), b)
+        mn = np.minimum(np.minimum(r, g), b)
+        star = (al > 0) & (mn > 75) & ((mx - mn) < 32)
+        for c in range(3):
+            sub[..., c] = np.where(star, hs["fill"], sub[..., c])
+        arr[y0:y1, x0:x1] = sub
+        sheet = Image.fromarray(arr.astype(np.uint8), "RGBA")
     out = os.path.join(OUT, name + ".webp")
     sheet.save(out, "WEBP", quality=92, method=6)
     prev = Image.new("RGBA", sheet.size, (60, 60, 60, 255))

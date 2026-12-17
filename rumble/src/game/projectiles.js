@@ -3,6 +3,7 @@ import { burstAt } from "./fx/particles";
 import { addTrauma } from "./fx/shake";
 import { FIGHTER_ANIMS } from "./sprites/manifest";
 import { emitBounce } from "./events";
+import { drawShuriken } from "./shuriken";
 import drumstickArt from "../assets/sprites/jt/new/drumstick.webp";
 import soundRingArt from "../assets/sprites/zach/soundRing.webp";
 import trentBassPulseArt from "../assets/sprites/trent/projBassPulse.webp";
@@ -1082,6 +1083,10 @@ export function drawProjectiles(ctx, list = projectiles) {
     }
     if (p.anim === "arrow") {
       drawArrowShot(ctx, p);
+      continue;
+    }
+    if (p.anim === "ninjaStar") {
+      drawShuriken(ctx, p);
       continue;
     }
     if (p.anim === "coin") {
