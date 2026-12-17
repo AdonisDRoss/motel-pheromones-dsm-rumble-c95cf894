@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 
-// the gauntlet's screens: the card before each fight (round, ninja and name), the lose screen with its choices,
+// the gauntlet's screens: the card before each round (its round and fighters), the lose screen with its choices,
 // and the win screen that unlocks Ninja. A spectated run (watch) has no unlock and no character select.
 
 const PINK = "hsl(330 95% 58%)";
@@ -53,8 +53,8 @@ function useArmed() {
   return armed;
 }
 
-// the card before every fight: the round, the ninja's number in it, and its name. The final fight is the White Ninja
-export function GauntletRound({ round, ninja, boss, name, fightNo, total, watch, onFight }) {
+// the card before each round: the round, how many fighters it has, and their names in the order they fight (the boss last)
+export function GauntletRound({ round, fighters, boss, names, watch, onFight }) {
   const armed = useArmed();
   useEffect(() => {
     const onKey = (e) => {
@@ -76,10 +76,11 @@ export function GauntletRound({ round, ninja, boss, name, fightNo, total, watch,
         {boss ? "FINAL BOSS" : `ROUND ${round}`}
       </div>
       <div style={{ fontFamily: BANGERS, fontSize: 26, letterSpacing: 1, color: "rgba(245,240,225,0.85)" }}>
-        NINJA {ninja} OF {round}
+        {fighters} {fighters === 1 ? "FIGHTER" : "FIGHTERS"}
       </div>
-      <div style={{ fontFamily: BANGERS, fontSize: boss ? 52 : 40, letterSpacing: 2, color: boss ? "#ffffff" : PAPER, textShadow: "3px 3px 0 #000" }}>{name}</div>
-      <div style={{ fontFamily: "monospace", fontSize: 14, color: "rgba(245,240,225,0.7)" }}>FIGHT {fightNo} OF {total}</div>
+      <div style={{ fontFamily: BANGERS, fontSize: "clamp(18px, 3.5vh, 30px)", letterSpacing: 1, lineHeight: 1.25, maxWidth: 560, textAlign: "center", color: PAPER, textShadow: "3px 3px 0 #000" }}>
+        {names.join(" · ")}
+      </div>
       <button type="button" onClick={() => armed && onFight()} className="neon-edge" style={{ ...choiceStyle(true), marginTop: 8 }}>FIGHT</button>
       </div>
     </div>
@@ -87,7 +88,7 @@ export function GauntletRound({ round, ninja, boss, name, fightNo, total, watch,
 }
 
 // the run is over: restart the gauntlet, go to the main menu, or pick a fighter again
-export function GauntletLose({ round, ninja, boss, name, watch, onRestart, onMainMenu, onCharacterSelect }) {
+export function GauntletLose({ round, fighters, boss, beatenBy, watch, onRestart, onMainMenu, onCharacterSelect }) {
   const armed = useArmed();
   const choices = [
     { label: watch ? "RESTART" : "RESTART GAUNTLET", run: onRestart },
@@ -119,11 +120,11 @@ export function GauntletLose({ round, ninja, boss, name, watch, onRestart, onMai
         GAUNTLET OVER
       </div>
       <div style={{ fontFamily: BANGERS, fontSize: 22, letterSpacing: 1, color: "rgba(245,240,225,0.85)" }}>
-        BEATEN BY {name}
+        BEATEN BY {beatenBy}
       </div>
       <div style={{ fontFamily: "monospace", fontSize: 14, color: "rgba(245,240,225,0.7)" }}>ROUND {round}</div>
       <div style={{ fontFamily: "monospace", fontSize: 14, color: "rgba(245,240,225,0.7)" }}>
-        NINJA {ninja} OF {round}{boss ? " · FINAL BOSS" : ""}
+        {fighters} {fighters === 1 ? "FIGHTER" : "FIGHTERS"}{boss ? " · FINAL BOSS" : ""}
       </div>
       <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 12, marginTop: 8 }}>
         {choices.map((c, i) => (

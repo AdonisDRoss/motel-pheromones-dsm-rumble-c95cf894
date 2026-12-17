@@ -6,7 +6,7 @@ import { GauntletRound, GauntletLose, GauntletWin } from "./GauntletScreens";
 import { ArcadeMap } from "./ArcadeMap";
 import { ARCADE_CONTINUES, BOSS_OPPONENT, SECRET_OPPONENT, buildLadder } from "../../game/arcade";
 import { markBossBeaten } from "../../game/bosses";
-import { GAUNTLET_FIGHTER, GAUNTLET_FIGHTS, GAUNTLET_STAGE, fightName, markGauntletWon, opponentFor } from "../../game/gauntlet";
+import { GAUNTLET_FIGHTER, GAUNTLET_ROUNDS, GAUNTLET_STAGE, isBossRound, markGauntletWon, roundNames, roundRoster } from "../../game/gauntlet";
 import { ContinueScreen } from "./ContinueScreen";
 import { InviteScene } from "./InviteScene";
 import { ControlsScreen } from "./ControlsScreen";
@@ -32,15 +32,12 @@ export function SceneController() {
   const [stageId, setStageId] = useState("leftys");
   // single-player arcade run: the player's fighter, the position on the ladder, and how the last fight ended
   const [arcade, setArcade] = useState(null);
-  // the gauntlet run: the fighter (the player's, or a CPU's when spectating), the fight number, the ninja's name, and whether it is spectated
+  // the gauntlet run: the fighter (the player's, or a CPU's when spectating), the round number, the names of its fighters in fight order, who beat the player (set on a loss), and whether it is spectated
   const [gauntlet, setGauntlet] = useState(null);
   // the gauntlet opened from the spectate menu: the CPU plays the fighter picked on character select
   const [gauntletPick, setGauntletPick] = useState(false);
-  const gauntletStart = (player, watch) => setGauntlet({ player, watch, index: 0, name: fightName(GAUNTLET_FIGHTS[0], null) });
-  const gauntletNext = () => setGauntlet((g) => {
-    const index = g.index + 1;
-    return { ...g, index, name: fightName(GAUNTLET_FIGHTS[index], g.name) };
-  });
+  const gauntletStart = (player, watch) => setGauntlet({ player, watch, round: 1, names: roundNames(1), beatenBy: null });
+  const gauntletNext = () => setGauntlet((g) => ({ ...g, round: g.round + 1, names: roundNames(g.round + 1), beatenBy: null }));
   // the last fight (the boss) is won: the screen fades to black before the victory scene
   const [clearing, setClearing] = useState(false);
   // TEST ONLY: the fighter whose victory scene is being watched from the options screen (null during a real run)
@@ -155,18 +152,19 @@ export function SceneController() {
       }} />;
   }
   if (scene === "gauntletRound" && gauntlet) {
-    const fight = GAUNTLET_FIGHTS[gauntlet.index];
-    return <GauntletRound round={fight.round} ninja={fight.ninja} boss={fight.boss} name={gauntlet.name} fightNo={gauntlet.index + 1} total={GAUNTLET_FIGHTS.length} watch={gauntlet.watch} onFight={() => setScene("gauntletFight")} />;
+    const roster = roundRoster(gauntlet.round);
+    return <GauntletRound round={gauntlet.round} fighters={roster.length} boss={isBossRound(gauntlet.round)} names={gauntlet.names} watch={gauntlet.watch} onFight={() => setScene("gauntletFight")} />;
   }
   if (scene === "gauntletFight" && gauntlet) {
-    const fight = GAUNTLET_FIGHTS[gauntlet.index];
-    return <GameCanvas key={`gauntlet-${gauntlet.index}`} p1Roster={[gauntlet.player]} p2Roster={[opponentFor(fight)]} stageId={GAUNTLET_STAGE} training={false} spectate={gauntlet.watch} aiOpponent music={gauntlet.watch ? "gauntlet" : undefined} gauntletTier={fight.round - 1} gauntletName={gauntlet.name} onExit={() => {
+    // a round is one match: its fighters tag in one after another, and the round is won when the last one falls
+    return <GameCanvas key={`gauntlet-${gauntlet.round}`} p1Roster={[gauntlet.player]} p2Roster={roundRoster(gauntlet.round)} p2Names={gauntlet.names} roundsToWin={1} untimed stageId={GAUNTLET_STAGE} training={false} spectate={gauntlet.watch} aiOpponent music={gauntlet.watch ? "gauntlet" : undefined} gauntletTier={gauntlet.round - 1} onExit={() => {
         setGauntlet(null);
         setScene("title");
-      }} onMatchEnd={(side) => {
+      }} onMatchEnd={(side, beatenBy) => {
         if (side !== "P1") {
+          setGauntlet((g) => ({ ...g, beatenBy }));
           setScene("gauntletLose");
-        } else if (gauntlet.index + 1 < GAUNTLET_FIGHTS.length) {
+        } else if (gauntlet.round < GAUNTLET_ROUNDS) {
           gauntletNext();
           setScene("gauntletRound");
         } else {
@@ -178,8 +176,8 @@ export function SceneController() {
       }} />;
   }
   if (scene === "gauntletLose" && gauntlet) {
-    const fight = GAUNTLET_FIGHTS[gauntlet.index];
-    return <GauntletLose round={fight.round} ninja={fight.ninja} boss={fight.boss} name={gauntlet.name} watch={gauntlet.watch} onRestart={() => {
+    const roster = roundRoster(gauntlet.round);
+    return <GauntletLose round={gauntlet.round} fighters={roster.length} boss={isBossRound(gauntlet.round)} beatenBy={gauntlet.beatenBy} watch={gauntlet.watch} onRestart={() => {
         gauntletStart(gauntlet.player, gauntlet.watch);
         setScene("gauntletRound");
       }} onMainMenu={() => {

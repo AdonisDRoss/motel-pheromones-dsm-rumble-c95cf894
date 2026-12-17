@@ -71,7 +71,7 @@ function drawDebugBoxes(ctx, fighters) {
   ctx.restore();
 }
 
-export function GameCanvas({ p1Roster = ["JT", "Hew", "Donny"], p2Roster = ["Jackson", "Amber", "Johnny"], aiOpponent = true, training = false, spectate = false, stageId = "leftys", music = null, gauntletTier = null, gauntletName = null, onExit, onMatchEnd }) {
+export function GameCanvas({ p1Roster = ["JT", "Hew", "Donny"], p2Roster = ["Jackson", "Amber", "Johnny"], aiOpponent = true, training = false, spectate = false, stageId = "leftys", music = null, gauntletTier = null, p2Names = null, roundsToWin = 2, untimed = false, onExit, onMatchEnd }) {
   // the game loop is set up once per roster, so it calls the latest callback through this ref
   const matchEndRef = useRef(onMatchEnd);
   matchEndRef.current = onMatchEnd;
@@ -301,8 +301,10 @@ export function GameCanvas({ p1Roster = ["JT", "Hew", "Donny"], p2Roster = ["Jac
     const teamP1 = makeTeam("P1", p1Roster);
     const teamP2 = makeTeam("P2", p2Roster);
     // a gauntlet ninja gets harder each round: more health and harder hits (classes.js), and a sharper CPU (ai.js)
-    if (gauntletName) {
-      for (const f of teamP2.fighters) f.displayName = gauntletName;
+    if (p2Names) {
+      teamP2.fighters.forEach((f, i) => {
+        if (p2Names[i]) f.displayName = p2Names[i];
+      });
     }
     if (gauntletTier !== null) {
       const healthMul = 1 + 0.05 * gauntletTier;
@@ -383,7 +385,7 @@ export function GameCanvas({ p1Roster = ["JT", "Hew", "Donny"], p2Roster = ["Jac
     // replay of the final KO), "victory" (winner's pose + speech bubble)
     let phase = "play";
     // best two out of three rounds
-    const ROUNDS_TO_WIN = 2;
+    const ROUNDS_TO_WIN = roundsToWin;
     const wins = { P1: 0, P2: 0 };
     let roundNo = 1;
     let matchOver = false;
@@ -658,7 +660,7 @@ export function GameCanvas({ p1Roster = ["JT", "Hew", "Donny"], p2Roster = ["Jac
           // best of three is over: arcade hands the result back to the map; otherwise ask rematch / character select
           phase = "matchEnd";
           if (matchEndRef.current) {
-            matchEndRef.current(victory.side);
+            matchEndRef.current(victory.side, activeFighter(teamP2).displayName ?? activeFighter(teamP2).id);
           } else {
             setMatchSel(0);
             setMatchMenu({ side: victory.side, score: `${wins.P1} \u2013 ${wins.P2}` });
@@ -1227,7 +1229,7 @@ export function GameCanvas({ p1Roster = ["JT", "Hew", "Donny"], p2Roster = ["Jac
         if (autoTagIfDown(teamP2)) {
           onTagSwap(teamP2);
         }
-        if (!winner && !training && !cine && (clock--, clock <= 0)) {
+        if (!winner && !training && !untimed && !cine && (clock--, clock <= 0)) {
           const teamHealth = (team) => team.fighters.reduce((sum, m) => sum + Math.max(0, m.hp) / Math.max(1, m.maxHp), 0);
           winner = teamHealth(teamP2) > teamHealth(teamP1) ? "P2" : "P1";
           splashAt(STAGE_W / 2, STAGE_H / 2 - 40, "ko", "TIME!");
@@ -1359,7 +1361,7 @@ export function GameCanvas({ p1Roster = ["JT", "Hew", "Donny"], p2Roster = ["Jac
         drawKoOverlay();
         return;
       }
-      drawHud(ctx, teamP1, teamP2, training ? null : Math.max(0, Math.ceil(clock / 60)), roundNo, training ? null : wins);
+      drawHud(ctx, teamP1, teamP2, training || untimed ? null : Math.max(0, Math.ceil(clock / 60)), roundNo, training ? null : wins);
       if (training && TRAINING.lesson) {
         drawLessonPanel(ctx, TRAINING.lesson);
       }
