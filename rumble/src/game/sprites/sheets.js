@@ -617,6 +617,13 @@ import ninjaHitLightImg from "../../assets/sprites/ninja/hitLight.webp";
 import ninjaHitHeavyImg from "../../assets/sprites/ninja/hitHeavy.webp";
 import ninjaKnockdownImg from "../../assets/sprites/ninja/knockdown.webp";
 import ninjaDownImg from "../../assets/sprites/ninja/down.webp";
+import ninjaGetUpImg from "../../assets/sprites/ninja/getUp.webp";
+import ninjaTurnImg from "../../assets/sprites/ninja/turn.webp";
+import ninjaTagInImg from "../../assets/sprites/ninja/tagIn.webp";
+import ninjaTagOutImg from "../../assets/sprites/ninja/tagOut.webp";
+import ninjaTauntImg from "../../assets/sprites/ninja/taunt.webp";
+import ninjaTauntBImg from "../../assets/sprites/ninja/tauntB.webp";
+import ninjaVictoryImg from "../../assets/sprites/ninja/victory.webp";
 import samLightAttackImg from "../../assets/sprites/sam/lightAttack.webp";
 import samHeavyAttackImg from "../../assets/sprites/sam/heavyAttack.webp";
 import samKickImg from "../../assets/sprites/sam/kick.webp";
@@ -1704,13 +1711,20 @@ const NINJA_SHEETS = {
   run: { url: ninjaRunImg, frames: 4, dur: 5, loop: true, w: 227, h: 232 },
   block: { url: ninjaBlockImg, frames: 2, dur: 8, loop: true, w: 191, h: 232 },
   jumpStart: { url: ninjaJumpStartImg, frames: 2, dur: 5, loop: false, w: 173, h: 232 },
-  jumpAir: { url: ninjaJumpAirImg, frames: 3, dur: 6, loop: true, w: 208, h: 232 },
+  jumpAir: { url: ninjaJumpAirImg, frames: 3, dur: 6, loop: true, w: 244, h: 276 },
   jumpLand: { url: ninjaJumpLandImg, frames: 1, dur: 4, loop: false, w: 237, h: 232 },
   dash: { url: ninjaDashImg, frames: 6, dur: 3, loop: false, w: 177, h: 232 },
   hitLight: { url: ninjaHitLightImg, frames: 2, dur: 5, loop: false, w: 183, h: 232 },
   hitHeavy: { url: ninjaHitHeavyImg, frames: 4, dur: 4, loop: false, w: 240, h: 232 },
   knockdown: { url: ninjaKnockdownImg, frames: 2, dur: 6, loop: false, w: 336, h: 232 },
   down: { url: ninjaDownImg, frames: 1, dur: 6, loop: false, w: 584, h: 232 },
+  getUp: { url: ninjaGetUpImg, frames: 4, dur: 4, loop: false, w: 283, h: 232 },
+  turn: { url: ninjaTurnImg, frames: 4, dur: 5, loop: true, w: 184, h: 232 },
+  tagIn: { url: ninjaTagInImg, frames: 2, dur: 6, loop: false, w: 218, h: 239 },
+  tagOut: { url: ninjaTagOutImg, frames: 2, dur: 6, loop: true, w: 176, h: 232 },
+  taunt: { url: ninjaTauntImg, frames: 4, dur: 8, loop: true, w: 177, h: 257 },
+  tauntB: { url: ninjaTauntBImg, frames: 3, dur: 8, loop: true, w: 132, h: 279 },
+  victory: { url: ninjaVictoryImg, frames: 4, dur: 8, loop: false, w: 161, h: 232 },
 };
 
 function installSprites() {

@@ -35,11 +35,19 @@ SRC = {
     "hitHeavy": ("/mnt/user-data/uploads/8efdf442-image.png", 4),
     "knockdown": ("/mnt/user-data/uploads/e4053de8-image.png", 2),
     "down": ("/mnt/user-data/uploads/4e9de2de-image.png", 1),
+    # batch 3: the get-up, turn, tag and taunt rows, in the order of the Standing and movement list
+    "getUp": ("/mnt/user-data/uploads/f003bbf9-image.png", 4),
+    "turn": ("/mnt/user-data/uploads/4d986bb4-image.png", 4),
+    "tagIn": ("/mnt/user-data/uploads/3a9dfea2-image.png", 2),
+    "tagOut": ("/mnt/user-data/uploads/953b298e-image.png", 2),
+    "taunt": ("/mnt/user-data/uploads/fd2e321d-image.png", 4),
+    "tauntB": ("/mnt/user-data/uploads/82a3564e-image.png", 3),
+    "victory": ("/mnt/user-data/uploads/38a56b2d-image.png", 4),
 }
 # rows drawn low (lying down, or the dash lunge) keep the idle scale: a low pose's height says nothing about the character's size
-LYING = {"knockdown", "down", "dash"}
-# jumpAir holds the katana overhead, so its scale is measured on the dark body, not the katana
-BODY_MEASURE = {"jumpAir"}
+LYING = {"knockdown", "down", "dash", "getUp"}
+# rows that hold the katana overhead (jumpAir, tagIn, taunt, tauntB): the scale is measured on the dark body, not the katana
+BODY_MEASURE = {"jumpAir", "tagIn", "taunt", "tauntB"}
 OUT = "/home/claude/ninja_out"
 os.makedirs(OUT, exist_ok=True)
 
@@ -111,7 +119,8 @@ def extract(path, n):
         by = np.where(big.any(1))[0]
         mains.append(int(by.max() - by.min() + 1))
         ys, xs = np.where(keep)
-        dk = (a[:, x0:x1].max(axis=2) < 110) & keep
+        # the body is the thick dark part: an opening drops the black outline of the blade, which is only a few pixels wide
+        dk = ndi.binary_opening((a[:, x0:x1].max(axis=2) < 110) & keep, structure=np.ones((7, 7)))
         dy = np.where(dk.any(1))[0]
         bodies.append(int(dy.max() - dy.min() + 1))
         y0, y1, xl, xr = ys.min(), ys.max(), xs.min(), xs.max()
@@ -142,19 +151,23 @@ def build(name, n):
         base = STAND / float(np.median(bodies))
     else:
         base = STAND / float(np.median(mains))
-    # feet sit on FEET_Y, so no figure may be taller than FEET_Y or its top is clipped
-    s = min(base, FEET_Y / float(max(mains)))
+    # feet sit on FEET_Y, so no figure may be taller than FEET_Y or its top is clipped. A row that holds the katana overhead
+    # keeps the body scale and gets a taller cell instead: the game draws a sheet at its own height, with the feet on the bottom edge
+    s = base if name in BODY_MEASURE else min(base, FEET_Y / float(max(mains)))
     scaled = []
     for f in frames:
         nw, nh = max(1, round(f.width * s)), max(1, round(f.height * s))
         scaled.append(f.convert("RGBa").resize((nw, nh), Image.LANCZOS).convert("RGBA"))
     cw = max(f.width for f in scaled) + 2 * PAD
-    sheet = Image.new("RGBA", (cw * n, CELL_H), (0, 0, 0, 0))
+    bottom = CELL_H - FEET_Y                      # the margin under the feet
+    cell_h = max(CELL_H, max(f.height for f in scaled) + bottom)
+    feet = cell_h - bottom
+    sheet = Image.new("RGBA", (cw * n, cell_h), (0, 0, 0, 0))
     for i, f in enumerate(scaled):
         left = i * cw + (cw - f.width) // 2
-        top = FEET_Y - f.height
+        top = feet - f.height
         sheet.alpha_composite(f, (left, top))
-    print(name, "scale", round(s, 4), "cell", cw, "x", CELL_H, "frames", n, "median figure", int(np.median(mains)))
+    print(name, "scale", round(s, 4), "cell", cw, "x", cell_h, "frames", n, "median figure", int(np.median(mains)))
     out = os.path.join(OUT, name + ".webp")
     sheet.save(out, "WEBP", quality=92, method=6)
     prev = Image.new("RGBA", sheet.size, (60, 60, 60, 255))
