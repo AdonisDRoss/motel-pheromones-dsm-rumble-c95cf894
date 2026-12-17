@@ -18,13 +18,15 @@ const loadImage = (src) => {
 const bg = loadImage(pawnBg);
 const owner = loadImage(ownerArt);
 
-// the owner: his sprite is 358 x 399, drawn 46 px tall (his head is about a third of the sprite)
-const OWNER_H = 46;
+// the owner: his sprite is 358 x 399, drawn 52 px tall (his head is about a third of the sprite). The room is drawn at about 170 painting px
+// to the metre, so his head top (painting y 236, about 1.6 m above the floor) sits just under the fridge's top (y 215) and above the counter.
+const OWNER_H = 52;
 const OWNER_W = (358 / 399) * OWNER_H;
 // the sales counter in painting px (the glass display counter in the middle of the room): its glass top is at y 375, its base at y 525.
-// Stan stands behind the seam between the two cases, so his head and shoulders show above the glass.
+// Stan stands behind the seam between the two cases, so his head and shoulders show above the glass. His bottom edge (painting y ~380) is
+// under the glass, so the counter hides it.
 const COUNTER = { x: 318, y: 375, w: 645, h: 150 };
-const OWNER_PT = { x: 640, y: 375 };
+const OWNER_PT = { x: 640, y: 236 };
 
 function draw(ctx) {
   if (!bg.ready.ok) {
@@ -35,7 +37,7 @@ function draw(ctx) {
   drawRoom(ctx, bg.img, "#1a0f0a", PAWN_ROOM);
   if (owner.ready.ok) {
     const p = roomPt(OWNER_PT.x, OWNER_PT.y, PAWN_ROOM);
-    ctx.drawImage(owner.img, p.x - OWNER_W / 2, p.y - 30, OWNER_W, OWNER_H);
+    ctx.drawImage(owner.img, p.x - OWNER_W / 2, p.y, OWNER_W, OWNER_H);
     drawRoomPart(ctx, bg.img, COUNTER.x, COUNTER.y, COUNTER.w, COUNTER.h, PAWN_ROOM);
   }
 }
