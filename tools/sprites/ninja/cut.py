@@ -59,14 +59,23 @@ SRC = {
     # batch 6: the grab, carry and shuriken rows, in the order of the Grab and Specials lists
     "grab": ("/mnt/user-data/uploads/ee3cec3f-image.png", 4),
     "carry": ("/mnt/user-data/uploads/6667d42c-image.png", 4),
-    "ninjaShuriken": ("/mnt/user-data/uploads/0c73b915-image.png", 3),
+    # batch 7: the back throw, shuriken (redrawn with a visible star), smoke, blink cut, spin cut and blade storm rows
+    "slamBack": ("/mnt/user-data/uploads/62bf9c42-image.png", 4),
+    "ninjaShuriken": ("/mnt/user-data/uploads/ed79464b-image.png", 3),
+    "ninjaSmoke": ("/mnt/user-data/uploads/eb3c4f84-image.png", 4),
+    "ninjaBlinkCut": ("/mnt/user-data/uploads/4720605b-image.png", 4),
+    "ninjaSpinCut": ("/mnt/user-data/uploads/e85c1125-image.png", 6),
+    "ninjaBladeStorm": ("/mnt/user-data/uploads/6bbcff78-image.png", 6),
 }
 # rows drawn low (lying down, crouching, or the dash lunge) keep the idle scale: a low pose's height says nothing about the character's size
 LOW = {"knockdown", "down", "dash", "getUp", "crouchEnter", "crouchIdle", "crouchKick"}
-# rows that hold the katana overhead (jumpAir, tagIn, taunt, tauntB): the scale is measured on the dark body, not the katana
-BODY_MEASURE = {"jumpAir", "tagIn", "taunt", "tauntB", "heavyAttack", "lightAttack3", "jumpAttack"}
+# rows where something reaches above or around the figure (a katana or dagger overhead, a blade arc, a smoke cloud):
+# the scale is measured on the dark body, not on the whole piece
+BODY_MEASURE = {"jumpAir", "tagIn", "taunt", "tauntB", "heavyAttack", "lightAttack3", "jumpAttack", "slamBack", "ninjaSmoke", "ninjaBlinkCut", "ninjaSpinCut", "ninjaBladeStorm"}
 # rows whose figures are separate pieces that overlap in x (a blade reaching into the next cell): cut by piece, not by x
 PART_SPLIT = {"lightAttack3"}
+# rows whose figure is one piece each, with a blade arc or a loose star that can cross the even split: cut by figure (see extract_figures)
+FIGURE_SPLIT = {"ninjaShuriken", "ninjaBlinkCut"}
 OUT = "/home/claude/ninja_out"
 os.makedirs(OUT, exist_ok=True)
 
@@ -185,6 +194,48 @@ def extract_parts(path, n):
     return frames, mains, bodies
 
 
+def extract_figures(path, n):
+    # for an upload whose figure is one connected piece each, where a blade arc or a loose star can reach across the even split:
+    # each figure keeps its own piece (with the blade attached to it), and every other piece goes to the third of the sheet that holds its centre
+    im = Image.open(path).convert("RGB")
+    a = np.asarray(im).astype(np.float32)
+    fg = fg_mask(a)
+    lab, nlab = ndi.label(fg)
+    sizes = ndi.sum(fg, lab, range(1, nlab + 1))
+    figs = sorted((int(k) + 1 for k in np.argsort(-sizes)[:n]), key=lambda k: ndi.center_of_mass(fg, lab, k)[1])
+    fig_frame = {k: i for i, k in enumerate(figs)}
+    w = a.shape[1]
+    pieces = {i: [] for i in range(n)}
+    for k in range(nlab):
+        if sizes[k] < MIN_PART:
+            continue
+        lbl = k + 1
+        if lbl in fig_frame:
+            pieces[fig_frame[lbl]].append(lbl)
+        else:
+            cx = ndi.center_of_mass(fg, lab, lbl)[1]
+            pieces[min(n - 1, int(cx * n / w))].append(lbl)
+    frames, mains, bodies = [], [], []
+    for i, k in enumerate(figs):
+        keep = np.isin(lab, pieces[i])
+        fig = lab == k
+        fy = np.where(fig.any(1))[0]
+        mains.append(int(fy.max() - fy.min() + 1))
+        dk = ndi.binary_opening((a.max(axis=2) < 110) & fig, structure=np.ones((7, 7)))
+        dy = np.where(dk.any(1))[0]
+        bodies.append(int(dy.max() - dy.min() + 1))
+        ys, xs = np.where(keep)
+        y0, y1, xl, xr = ys.min(), ys.max(), xs.min(), xs.max()
+        rgb = a[y0:y1 + 1, xl:xr + 1].copy()
+        alpha = keep[y0:y1 + 1, xl:xr + 1].astype(np.uint8) * 255
+        r, g, b = rgb[..., 0], rgb[..., 1], rgb[..., 2]
+        spill = (alpha > 0) & (g > r + 12) & (g > b + 12)
+        rgb[..., 1] = np.where(spill, np.maximum(r, b) + 4, g)
+        frames.append(Image.fromarray(np.dstack([np.clip(rgb, 0, 255).astype(np.uint8), alpha]), "RGBA"))
+        print("  figure", i + 1, "h", y1 - y0 + 1, "figure", mains[-1], "w", xr - xl + 1, "pieces", len(pieces[i]))
+    return frames, mains, bodies
+
+
 def idle_scale():
     # the idle figure's scale, which the low rows keep
     _, mains, _ = extract(SRC["idle"][0], SRC["idle"][1])
@@ -193,7 +244,8 @@ def idle_scale():
 
 def build(name, n):
     print(name)
-    frames, mains, bodies = (extract_parts if name in PART_SPLIT else extract)(SRC[name][0], n)
+    extractor = extract_parts if name in PART_SPLIT else extract_figures if name in FIGURE_SPLIT else extract
+    frames, mains, bodies = extractor(SRC[name][0], n)
     if name in LOW:
         base = idle_scale()
     elif name in BODY_MEASURE:

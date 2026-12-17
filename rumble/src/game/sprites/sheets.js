@@ -638,6 +638,11 @@ import ninjaJumpKickImg from "../../assets/sprites/ninja/jumpKick.webp";
 import ninjaGrabImg from "../../assets/sprites/ninja/grab.webp";
 import ninjaCarryImg from "../../assets/sprites/ninja/carry.webp";
 import ninjaShurikenImg from "../../assets/sprites/ninja/ninjaShuriken.webp";
+import ninjaSlamBackImg from "../../assets/sprites/ninja/slamBack.webp";
+import ninjaSmokeImg from "../../assets/sprites/ninja/ninjaSmoke.webp";
+import ninjaBlinkCutImg from "../../assets/sprites/ninja/ninjaBlinkCut.webp";
+import ninjaSpinCutImg from "../../assets/sprites/ninja/ninjaSpinCut.webp";
+import ninjaBladeStormImg from "../../assets/sprites/ninja/ninjaBladeStorm.webp";
 import samLightAttackImg from "../../assets/sprites/sam/lightAttack.webp";
 import samHeavyAttackImg from "../../assets/sprites/sam/heavyAttack.webp";
 import samKickImg from "../../assets/sprites/sam/kick.webp";
@@ -1752,7 +1757,12 @@ const NINJA_SHEETS = {
   jumpKick: { url: ninjaJumpKickImg, frames: 3, dur: 4, loop: false, w: 290, h: 232 },
   grab: { url: ninjaGrabImg, frames: 4, dur: 5, loop: false, w: 211, h: 232 },
   carry: { url: ninjaCarryImg, frames: 4, dur: 6, loop: true, w: 175, h: 232 },
-  ninjaShuriken: { url: ninjaShurikenImg, frames: 3, dur: 4, loop: false, w: 249, h: 232 },
+  ninjaShuriken: { url: ninjaShurikenImg, frames: 3, dur: 4, loop: false, w: 242, h: 232 },
+  slamBack: { url: ninjaSlamBackImg, frames: 4, dur: 6, loop: false, w: 249, h: 259 },
+  ninjaSmoke: { url: ninjaSmokeImg, frames: 4, dur: 4, loop: false, w: 242, h: 265 },
+  ninjaBlinkCut: { url: ninjaBlinkCutImg, frames: 4, dur: 3, loop: false, w: 332, h: 301 },
+  ninjaSpinCut: { url: ninjaSpinCutImg, frames: 6, dur: 3, loop: false, w: 234, h: 237 },
+  ninjaBladeStorm: { url: ninjaBladeStormImg, frames: 6, dur: 3, loop: false, w: 285, h: 286 },
 };
 
 function installSprites() {
