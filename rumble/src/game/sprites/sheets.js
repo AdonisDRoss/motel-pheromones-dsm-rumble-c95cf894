@@ -1876,7 +1876,16 @@ function installSprites() {
     Object.assign(FIGHTER_ANIMS.JT, SPRITE_SHEETS.JT);
     FIGHTER_ANIMS.Hew = SPRITE_SHEETS.Hew;
     FIGHTER_ANIMS.Donny = SPRITE_SHEETS.Donny;
-    FIGHTER_ANIMS.Ronny = SPRITE_SHEETS.Donny; // placeholder: Donny's frames until Ronny's sheets are cut
+    // Ronny: Donny's frames stand in for his own sheets until they are cut (his anim keys are his own: see the Ronny prompts)
+    FIGHTER_ANIMS.Ronny = {
+      ...SPRITE_SHEETS.Donny,
+      ronnyNoise: SPRITE_SHEETS.Donny.lightAttack,
+      ronnyZoning: SPRITE_SHEETS.Donny.heavyAttack,
+      ronnyEviction: SPRITE_SHEETS.Donny.kick,
+      ronnyLevitate: SPRITE_SHEETS.Donny.idle,
+      ronnyDividend: SPRITE_SHEETS.Donny.heavyAttack,
+      ronnyClosure: SPRITE_SHEETS.Donny.rockItFuel,
+    };
     FIGHTER_ANIMS.Dummy = SPRITE_SHEETS.Dummy;
     FIGHTER_ANIMS.Jackson = SPRITE_SHEETS.Jackson;
     FIGHTER_ANIMS.Greg = SPRITE_SHEETS.Greg;
