@@ -80,6 +80,14 @@ SRC = {
     "jumpAttack": ("/mnt/user-data/uploads/3ba159e7-image.png", 3),
     # tauntB (the groove taunt): 4 frames, keytar overhead, the yell, the point and the wink, back to the keytar
     "tauntB": ("/mnt/user-data/uploads/7a5024b0-image.png", 4),
+    # carry (holding a foe after a grab): 2 frames, arms out at the waist with the hands open, bouncing a little
+    "carry": ("/mnt/user-data/uploads/ff4d771b-image.png", 2),
+    # tagOut: 3 frames, one arm raised to the partner, half turned away with the keytar to the chest, walking off
+    "tagOut": ("/mnt/user-data/uploads/f46d3605-image.png", 3),
+    # tagIn: 3 frames, running in low, sliding in on one knee with the arm out, standing ready with the keytar in front
+    "tagIn": ("/mnt/user-data/uploads/a515a853-image.png", 3),
+    # jumpKick (air kick): 3 frames, knee tucked, the leg kicked out in the air, the leg pulling back
+    "jumpKick": ("/mnt/user-data/uploads/c2bc5270-image.png", 3),
 }
 
 # how each row sets its size:
@@ -121,6 +129,10 @@ RULE = {
     "jumpPunch": ("tallest", None),
     "jumpAttack": ("tallest", None),
     "tauntB": ("median", None),
+    "carry": ("median", None),
+    "tagOut": ("median", None),
+    "tagIn": ("median", None),
+    "jumpKick": ("tallest", None),
 }
 # rows where a loose piece of the same frame (the flying cap, the keytar on the floor) stays with the figure
 KEEP_ALL = {"jumpAir", "hitLight", "hitHeavy", "knockdown", "down", "getUp",

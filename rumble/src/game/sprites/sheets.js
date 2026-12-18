@@ -850,6 +850,10 @@ import ronnySweepImg from "../../assets/sprites/ronny/sweep.webp";
 import ronnyJumpPunchImg from "../../assets/sprites/ronny/jumpPunch.webp";
 import ronnyJumpAttackImg from "../../assets/sprites/ronny/jumpAttack.webp";
 import ronnyTauntBImg from "../../assets/sprites/ronny/tauntB.webp";
+import ronnyCarryImg from "../../assets/sprites/ronny/carry.webp";
+import ronnyTagOutImg from "../../assets/sprites/ronny/tagOut.webp";
+import ronnyTagInImg from "../../assets/sprites/ronny/tagIn.webp";
+import ronnyJumpKickImg from "../../assets/sprites/ronny/jumpKick.webp";
 import trentBassSpinImg from "../../assets/sprites/trent/trentBassSpin.webp";
 import trentVictoryImg from "../../assets/sprites/trent/victory.webp";
 import philIdleImg from "../../assets/sprites/phil/idle.webp";
@@ -1909,7 +1913,7 @@ function installSprites() {
     FIGHTER_ANIMS.Hew = SPRITE_SHEETS.Hew;
     FIGHTER_ANIMS.Donny = SPRITE_SHEETS.Donny;
     // Ronny: his own cut sheets (tools/sprites/ronny/cut.py). 256 px cells like Donny's, so he draws at Donny's size with BODY_SCALE 0.585.
-    // His own sheets cover every row except jumpKick, tagIn, tagOut and carry, which still show Donny's frames until those are cut.
+    // Anything not listed in this block still inherits Donny's frames; the rows listed here are his own.
     FIGHTER_ANIMS.Ronny = {
       ...SPRITE_SHEETS.Donny,
       idle: { url: ronnyIdleImg, frames: 4, dur: 10, loop: true, w: 137, h: 256 },
@@ -1952,6 +1956,14 @@ function installSprites() {
       jumpAttack: { url: ronnyJumpAttackImg, frames: 3, dur: 4, loop: false, w: 183, h: 256 },
       // the groove taunt, played while the groove is up (animator.js)
       tauntB: { url: ronnyTauntBImg, frames: 4, dur: 8, loop: true, w: 174, h: 256 },
+      // the carry (holding a foe after a grab): arms out at the waist, bouncing a little
+      carry: { url: ronnyCarryImg, frames: 2, dur: 8, loop: true, w: 184, h: 256 },
+      // the tag-out: one arm up to the partner, turning away, walking off
+      tagOut: { url: ronnyTagOutImg, frames: 3, dur: 6, loop: false, w: 169, h: 256 },
+      // the tag-in: running in low, sliding in on one knee, standing ready
+      tagIn: { url: ronnyTagInImg, frames: 3, dur: 6, loop: false, w: 205, h: 256 },
+      // the air kick: knee tucked, the leg kicked out in the air, pulling back
+      jumpKick: { url: ronnyJumpKickImg, frames: 3, dur: 4, loop: false, w: 219, h: 256 },
     };
     FIGHTER_ANIMS.Dummy = SPRITE_SHEETS.Dummy;
     FIGHTER_ANIMS.Jackson = SPRITE_SHEETS.Jackson;
