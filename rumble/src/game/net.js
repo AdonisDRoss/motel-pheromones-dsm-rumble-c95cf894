@@ -239,12 +239,37 @@ function freeSlot(h) {
   return [1, 2].find((s) => !used.has(s)) ?? 0;
 }
 
+// the slot a new guest gets. With the screen playing P1, a phone that plays takes P2 (as setHostPlays
+// deals it): a controller holding P2 gives way to it, and a second phone that plays watches instead
+function claimSlot(h, role) {
+  if (role !== "player" || !h.hostPlays) {
+    return freeSlot(h);
+  }
+  const holder = [...h.guests.values()].find((o) => o.slot === 2);
+  if (holder?.role === "player") {
+    return 0;
+  }
+  evictSlot(h, 2);
+  return 2;
+}
+
+// take a slot away from whoever holds it: they keep watching, and the keys they held are let go
+function evictSlot(h, slot) {
+  for (const other of h.guests.values()) {
+    if (other.slot === slot) {
+      releaseHeld(other);
+      other.slot = 0;
+      sendTo(other, { t: "slot", slot: 0, code: h.code });
+    }
+  }
+}
+
 async function acceptGuest(h, src, payload) {
   const { sdp, role = "pad", name = "" } = payload || {};
   dropGuest(h, src);
   const pc = new RTCPeerConnection({ iceServers: await iceServers() });
   const g = { id: src, role, name: String(name).slice(0, 16), slot: 0, pc, dc: null, held: new Set(), ready: false, pending: [] };
-  g.slot = role === "player" ? (h.hostPlays ? 2 : freeSlot(h)) : freeSlot(h);
+  g.slot = claimSlot(h, role);
   h.guests.set(src, g);
   pc.onicecandidate = (e) => e.candidate && h.sig.send("CANDIDATE", src, { candidate: e.candidate.toJSON() });
   pc.onconnectionstatechange = () => {
@@ -453,8 +478,15 @@ export function setHostPlays(v) {
     releaseHeld(g);
     g.slot = 0;
   });
+  let p2Taken = false;
   pads.forEach((g) => {
-    g.slot = g.role === "player" && v ? 2 : freeSlot(host);
+    // only the first phone that plays takes P2; any other phone watches
+    if (g.role === "player" && v && !p2Taken) {
+      g.slot = 2;
+      p2Taken = true;
+    } else {
+      g.slot = freeSlot(host);
+    }
     sendTo(g, { t: "slot", slot: g.slot, code: host.code });
   });
   host.emit();
