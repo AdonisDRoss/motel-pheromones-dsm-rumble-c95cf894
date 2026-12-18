@@ -22,6 +22,13 @@ export const CARRY_POSE = {
 
 // keys: one pose per slam-sheet frame until `impact`; then the victim is dropped at `land`
 export const SLAM_SEQ = {
+  // Ronny: belly body slam (B). Hoisted overhead as he jumps (frame 1), released after frame 1, then his belly lands in front (frames 2-3)
+  "Ronny:slamBelly": {
+    impact: 2, land: 22, keys: [
+      { rot: -90, x: 0, y: -90 },
+      { rot: -90, x: 4, y: -88 },
+    ],
+  },
   // Zach: the overhead driver. Scooped at the waist, hoisted overhead, held high, then driven down in front
   Zach: {
     impact: 3, land: 24, keys: [

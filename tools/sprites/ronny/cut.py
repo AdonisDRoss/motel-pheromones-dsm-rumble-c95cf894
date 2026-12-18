@@ -48,8 +48,8 @@ SRC = {
     "kick": ("/mnt/user-data/uploads/78d895ae-image.png", 3),
     # ronnyNoise (noise ordinance): 4 frames, the keytar drawn back, the staff thrust, extended, recovering
     "ronnyNoise": ("/mnt/user-data/uploads/aaeb86e1-image.png", 4),
-    # ronnyZoning (zoning violation): 4 frames, the windup, the belly lunge with the spark on impact, the scream, recovering
-    "ronnyZoning": ("/mnt/user-data/uploads/9353e65d-image.png", 4),
+    # ronnyZoning (zoning violation, the belly ram, the redo): 4 frames, the windup leaning back, the belly launch, the bounce forward with the fist out, back up with a hand on the belly
+    "ronnyZoning": ("/mnt/user-data/uploads/f4955313-image.png", 4),
     # ronnyClosure (venue closure, the ultimate): 6 frames, the keytar raised overhead, the smash into the floor, then the notice held up
     "ronnyClosure": ("/mnt/user-data/uploads/165ac731-image.png", 6),
     # ronnyDividend (dividend drop): 4 frames, the windup, the reach, the high kick, standing ready
@@ -88,6 +88,8 @@ SRC = {
     "tagIn": ("/mnt/user-data/uploads/a515a853-image.png", 3),
     # jumpKick (air kick): 3 frames, knee tucked, the leg kicked out in the air, the leg pulling back
     "jumpKick": ("/mnt/user-data/uploads/c2bc5270-image.png", 3),
+    # slamBelly (belly body slam, B while carrying): 4 frames, he jumps up with the foe, lets go, drops belly-first on them, back on his knees
+    "slamBelly": ("/mnt/user-data/uploads/cf645dd6-image.png", 4),
 }
 
 # how each row sets its size:
@@ -133,6 +135,8 @@ RULE = {
     "tagOut": ("median", None),
     "tagIn": ("median", None),
     "jumpKick": ("tallest", None),
+    # the body slam's frame 2 is the airborne lunge at standing height, so that frame sets the size (frame 1's arms reach above the head)
+    "slamBelly": ("ref", [2]),
 }
 # rows where a loose piece of the same frame (the flying cap, the keytar on the floor) stays with the figure
 KEEP_ALL = {"jumpAir", "hitLight", "hitHeavy", "knockdown", "down", "getUp",

@@ -854,6 +854,7 @@ import ronnyCarryImg from "../../assets/sprites/ronny/carry.webp";
 import ronnyTagOutImg from "../../assets/sprites/ronny/tagOut.webp";
 import ronnyTagInImg from "../../assets/sprites/ronny/tagIn.webp";
 import ronnyJumpKickImg from "../../assets/sprites/ronny/jumpKick.webp";
+import ronnySlamBellyImg from "../../assets/sprites/ronny/slamBelly.webp";
 import trentBassSpinImg from "../../assets/sprites/trent/trentBassSpin.webp";
 import trentVictoryImg from "../../assets/sprites/trent/victory.webp";
 import philIdleImg from "../../assets/sprites/phil/idle.webp";
@@ -1932,7 +1933,7 @@ function installSprites() {
       heavyAttack: { url: ronnyHeavyAttackImg, frames: 3, dur: 4, loop: false, w: 170, h: 256 },
       kick: { url: ronnyKickImg, frames: 3, dur: 4, loop: false, w: 190, h: 256 },
       ronnyNoise: { url: ronnyNoiseImg, frames: 4, dur: 4, loop: false, w: 211, h: 256 },
-      ronnyZoning: { url: ronnyZoningImg, frames: 4, dur: 4, loop: false, w: 165, h: 256 },
+      ronnyZoning: { url: ronnyZoningImg, frames: 4, dur: 4, loop: false, w: 183, h: 256 },
       ronnyClosure: { url: ronnyClosureImg, frames: 6, dur: 4, loop: false, w: 163, h: 256 },
       ronnyDividend: { url: ronnyDividendImg, frames: 4, dur: 4, loop: false, w: 210, h: 256 },
       ronnyLevitate: { url: ronnyLevitateImg, frames: 4, dur: 6, loop: true, w: 162, h: 256 },
@@ -1964,6 +1965,8 @@ function installSprites() {
       tagIn: { url: ronnyTagInImg, frames: 3, dur: 6, loop: false, w: 205, h: 256 },
       // the air kick: knee tucked, the leg kicked out in the air, pulling back
       jumpKick: { url: ronnyJumpKickImg, frames: 3, dur: 4, loop: false, w: 219, h: 256 },
+      // belly body slam (B while carrying): jumps with the foe, lets go, belly drop on frame 3, kneels on frame 4
+      slamBelly: { url: ronnySlamBellyImg, frames: 4, dur: 8, loop: false, w: 247, h: 256 },
     };
     FIGHTER_ANIMS.Dummy = SPRITE_SHEETS.Dummy;
     FIGHTER_ANIMS.Jackson = SPRITE_SHEETS.Jackson;
