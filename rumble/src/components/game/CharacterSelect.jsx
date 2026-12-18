@@ -13,8 +13,8 @@ export const BUILTIN_FIGHTERS = ["JT", "Hew", "Donny", "Jackson", "Greg", "Johnn
 // shown greyed out and not pickable until their sprite sets are in. Halvorsen is not in here: he is hidden until beaten
 // in arcade (bosses.js), then he is a normal pick.
 // Fighters shown as COMING SOON on the select screen (none now: Don Yeti was unlocked)
-// Ronny stays locked until his sprites are in: remove him from this set to unlock him
-export const LOCKED_FIGHTERS = new Set(["Ronny"]);
+// Nobody is locked right now. Add a fighter id here to lock it in character select
+export const LOCKED_FIGHTERS = new Set();
 
 function cardArtFor(id) {
   return CARD_ART[id] ?? "";
