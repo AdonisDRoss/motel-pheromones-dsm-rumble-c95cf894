@@ -842,6 +842,14 @@ import ronnyTornadoImg from "../../assets/sprites/ronny/ronnyTornado.webp";
 import ronnyGrabImg from "../../assets/sprites/ronny/grab.webp";
 import ronnyTauntImg from "../../assets/sprites/ronny/taunt.webp";
 import ronnyTauntPoseImg from "../../assets/sprites/ronny/ronnyTaunt.webp";
+import ronnyCoinTossImg from "../../assets/sprites/ronny/ronnyCoinToss.webp";
+import ronnyCrouchIdleImg from "../../assets/sprites/ronny/crouchIdle.webp";
+import ronnyCrouchLightImg from "../../assets/sprites/ronny/crouchLight.webp";
+import ronnyCrouchHeavyImg from "../../assets/sprites/ronny/crouchHeavy.webp";
+import ronnySweepImg from "../../assets/sprites/ronny/sweep.webp";
+import ronnyJumpPunchImg from "../../assets/sprites/ronny/jumpPunch.webp";
+import ronnyJumpAttackImg from "../../assets/sprites/ronny/jumpAttack.webp";
+import ronnyTauntBImg from "../../assets/sprites/ronny/tauntB.webp";
 import trentBassSpinImg from "../../assets/sprites/trent/trentBassSpin.webp";
 import trentVictoryImg from "../../assets/sprites/trent/victory.webp";
 import philIdleImg from "../../assets/sprites/phil/idle.webp";
@@ -1901,7 +1909,7 @@ function installSprites() {
     FIGHTER_ANIMS.Hew = SPRITE_SHEETS.Hew;
     FIGHTER_ANIMS.Donny = SPRITE_SHEETS.Donny;
     // Ronny: his own cut sheets (tools/sprites/ronny/cut.py). 256 px cells like Donny's, so he draws at Donny's size with BODY_SCALE 0.585.
-    // Every move key is on his own sheet now; the move anim keys are his own (see the Ronny prompts).
+    // His own sheets cover every row except jumpKick, tagIn, tagOut and carry, which still show Donny's frames until those are cut.
     FIGHTER_ANIMS.Ronny = {
       ...SPRITE_SHEETS.Donny,
       idle: { url: ronnyIdleImg, frames: 4, dur: 10, loop: true, w: 137, h: 256 },
@@ -1923,7 +1931,7 @@ function installSprites() {
       ronnyZoning: { url: ronnyZoningImg, frames: 4, dur: 4, loop: false, w: 165, h: 256 },
       ronnyClosure: { url: ronnyClosureImg, frames: 6, dur: 4, loop: false, w: 163, h: 256 },
       ronnyDividend: { url: ronnyDividendImg, frames: 4, dur: 4, loop: false, w: 210, h: 256 },
-      ronnyLevitate: { url: ronnyLevitateImg, frames: 4, dur: 6, loop: true, w: 210, h: 256 },
+      ronnyLevitate: { url: ronnyLevitateImg, frames: 4, dur: 6, loop: true, w: 162, h: 256 },
       // Tornado Eviction: the spin is the wind-up (1), the kick turning in the air (3), coming down (6), recovering (7)
       ronnyTornado: { url: ronnyTornadoImg, frames: 8, dur: 5, loop: false, w: 155, h: 256, spinFrames: [1, 3, 6, 7] },
       // the throw (the grab move plays the grab key): arms out to take hold, the hold, the throw, back out
@@ -1932,8 +1940,18 @@ function installSprites() {
       taunt: { url: ronnyTauntImg, frames: 4, dur: 8, loop: true, w: 142, h: 256 },
       // the second half of the intro taunt (animator.js TAUNT_EXTRA): one standing pose
       ronnyTaunt: { url: ronnyTauntPoseImg, frames: 1, dur: 8, loop: true, w: 142, h: 256 },
-      // Coin Toss (↓← + A): placeholder frames until his coin toss sheet is cut
-      ronnyCoinToss: SPRITE_SHEETS.Donny.lightAttack,
+      // Coin Toss (↓← + A): the hand into the pocket, the flick, the arm out, back to the keytar
+      ronnyCoinToss: { url: ronnyCoinTossImg, frames: 4, dur: 4, loop: false, w: 175, h: 256 },
+      // the crouch rows and the low sweep: a crouch is 156 px tall (Donny's crouch height), not a stand's 184
+      crouchIdle: { url: ronnyCrouchIdleImg, frames: 2, dur: 12, loop: true, w: 153, h: 256 },
+      crouchLight: { url: ronnyCrouchLightImg, frames: 3, dur: 4, loop: false, w: 174, h: 256 },
+      crouchHeavy: { url: ronnyCrouchHeavyImg, frames: 3, dur: 4, loop: false, w: 178, h: 256 },
+      sweep: { url: ronnySweepImg, frames: 3, dur: 4, loop: false, w: 213, h: 256 },
+      // the air rows: the punch, and the belly drop (the heavy)
+      jumpPunch: { url: ronnyJumpPunchImg, frames: 3, dur: 4, loop: false, w: 200, h: 256 },
+      jumpAttack: { url: ronnyJumpAttackImg, frames: 3, dur: 4, loop: false, w: 183, h: 256 },
+      // the groove taunt, played while the groove is up (animator.js)
+      tauntB: { url: ronnyTauntBImg, frames: 4, dur: 8, loop: true, w: 174, h: 256 },
     };
     FIGHTER_ANIMS.Dummy = SPRITE_SHEETS.Dummy;
     FIGHTER_ANIMS.Jackson = SPRITE_SHEETS.Jackson;

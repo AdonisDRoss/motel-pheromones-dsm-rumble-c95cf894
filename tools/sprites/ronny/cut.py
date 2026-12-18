@@ -54,8 +54,8 @@ SRC = {
     "ronnyClosure": ("/mnt/user-data/uploads/165ac731-image.png", 6),
     # ronnyDividend (dividend drop): 4 frames, the windup, the reach, the high kick, standing ready
     "ronnyDividend": ("/mnt/user-data/uploads/27fe23e9-image.png", 4),
-    # ronnyLevitate (executive levitation, loops): 4 frames, arms out in flight, the fist forward, a sideways glide, a diving frame
-    "ronnyLevitate": ("/mnt/user-data/uploads/687795b0-image.png", 4),
+    # ronnyLevitate (executive levitation, loops, the redo): 4 frames, upright in the air, arms out, a slight rise and sink, a tilt
+    "ronnyLevitate": ("/mnt/user-data/uploads/c28d64f7-image.png", 4),
     # ronnyTornado (tornado eviction): 8 frames, crouch, wind-up, jump off, the kick turning in the air, the kick extended, landing, recovering
     "ronnyTornado": ("/mnt/user-data/uploads/1f674459-image.png", 8),
     # grab (the throw, away): 4 frames, the arms out to take hold, the hold, the throw, the arms back out
@@ -64,6 +64,22 @@ SRC = {
     "taunt": ("/mnt/user-data/uploads/c6f687e5-image.png", 4),
     # ronnyTaunt (the second-half intro pose): one standing figure, the keytar across the body
     "ronnyTaunt": ("/mnt/user-data/uploads/e2a628f0-image.png", 1),
+    # ronnyCoinToss (coin toss, down-back + A): 4 frames, the hand into the pocket, the arm flicking out, the arm extended, back to the keytar
+    "ronnyCoinToss": ("/mnt/user-data/uploads/4775eb87-image.png", 4),
+    # crouchIdle: 2 frames, the crouch hold, the keytar low across the belly
+    "crouchIdle": ("/mnt/user-data/uploads/0159abd9-image.png", 2),
+    # crouchLight: 3 frames, low in guard, the crouched jab, back low
+    "crouchLight": ("/mnt/user-data/uploads/9336f85e-image.png", 3),
+    # crouchHeavy: 3 frames, the low belly shove (best guess from the upload: the lunge with the arm out)
+    "crouchHeavy": ("/mnt/user-data/uploads/5bec55a1-image.png", 3),
+    # sweep: 3 frames, coiled low, one leg swept out along the floor with the keytar out for balance, back low
+    "sweep": ("/mnt/user-data/uploads/ae720b2e-image.png", 3),
+    # jumpPunch: 3 frames, the fist cocked at the chest, the punch in the air, falling with the arms loose
+    "jumpPunch": ("/mnt/user-data/uploads/335f0c49-image.png", 3),
+    # jumpAttack (air heavy, the belly drop; best guess from the upload): 3 frames, arms up and tucking, the body driving down, landing
+    "jumpAttack": ("/mnt/user-data/uploads/3ba159e7-image.png", 3),
+    # tauntB (the groove taunt): 4 frames, keytar overhead, the yell, the point and the wink, back to the keytar
+    "tauntB": ("/mnt/user-data/uploads/7a5024b0-image.png", 4),
 }
 
 # how each row sets its size:
@@ -71,6 +87,7 @@ SRC = {
 #   tallest = the tallest main figure (the cap and the keytar are not counted)
 #   ref     = the median of the standing frames (1-based list; the others lie or fall)
 #   lying   = the body length of the lying frames (1-based list) is LYING_LEN
+#   target  = the tallest frame is the given height (a crouch is 156 px, as Donny's crouch is, not a stand's 184)
 RULE = {
     "idle": ("median", None),
     "walk": ("median", None),
@@ -96,6 +113,14 @@ RULE = {
     "grab": ("median", None),
     "taunt": ("median", None),
     "ronnyTaunt": ("median", None),
+    "ronnyCoinToss": ("median", None),
+    "crouchIdle": ("target", 156),
+    "crouchLight": ("target", 156),
+    "crouchHeavy": ("target", 156),
+    "sweep": ("target", 156),
+    "jumpPunch": ("tallest", None),
+    "jumpAttack": ("tallest", None),
+    "tauntB": ("median", None),
 }
 # rows where a loose piece of the same frame (the flying cap, the keytar on the floor) stays with the figure
 KEEP_ALL = {"jumpAir", "hitLight", "hitHeavy", "knockdown", "down", "getUp",
@@ -184,6 +209,8 @@ def build(name, n):
         base = STAND / float(np.median(heights))
     elif rule == "tallest":
         base = STAND / float(max(MAIN_H[name]))
+    elif rule == "target":
+        base = float(ref) / float(max(heights))
     elif rule == "ref":
         base = STAND / float(np.median([heights[i - 1] for i in ref]))
     else:  # lying
@@ -217,6 +244,47 @@ def build(name, n):
     return out, cw, s
 
 
+# Ronny's projectiles: one object each (no animation). The upload is cropped to its own pixels, the green
+# screen keys out as it does for the strips, and the result is saved PROJ_PX px on its long side.
+PROJ_PX = 160
+PROJ_SRC = {
+    # ronnyInvoice (Invoice Rain): one paper invoice with the red PAST DUE stamp
+    "ronnyInvoice": "/mnt/user-data/uploads/63d3a331-image.png",
+    # ronnyCoin (Coin Toss): one pay-token, charcoal with a silver rim and a white $
+    "ronnyCoin": "/mnt/user-data/uploads/1c6e8967-image.png",
+}
+
+
+def build_proj(name):
+    a = np.asarray(Image.open(PROJ_SRC[name]).convert("RGB")).astype(np.float32)
+    fg = fg_mask(a)
+    lab, nlab = ndi.label(fg)
+    sizes = ndi.sum(fg, lab, range(1, nlab + 1))
+    keep = lab == (1 + int(np.argmax(sizes)))
+    for k in range(1, nlab + 1):
+        if sizes[k - 1] >= 200:  # the sparkle on the coin is a loose piece of the same object
+            keep |= lab == k
+    ys, xs = np.where(keep)
+    y0, y1, x0, x1 = ys.min(), ys.max(), xs.min(), xs.max()
+    rgb = a[y0:y1 + 1, x0:x1 + 1].copy()
+    alpha = keep[y0:y1 + 1, x0:x1 + 1].astype(np.uint8) * 255
+    r, g, b = rgb[..., 0], rgb[..., 1], rgb[..., 2]
+    spill = (alpha > 0) & (g > r + 12) & (g > b + 12)
+    rgb[..., 1] = np.where(spill, np.maximum(r, b) + 4, g)
+    im = Image.fromarray(np.dstack([np.clip(rgb, 0, 255).astype(np.uint8), alpha]), "RGBA")
+    s = PROJ_PX / float(max(im.size))
+    im = im.convert("RGBa").resize((max(1, round(im.width * s)), max(1, round(im.height * s))),
+                                   Image.LANCZOS).convert("RGBA")
+    os.makedirs(OUT, exist_ok=True)
+    out = os.path.join(OUT, name + ".webp")
+    im.save(out, "WEBP", quality=92, method=6)
+    print(name, "size", im.size)
+    return out
+
+
 if __name__ == "__main__":
-    for nm in sys.argv[1:] or list(SRC):
-        build(nm, SRC[nm][1])
+    for nm in sys.argv[1:] or list(SRC) + list(PROJ_SRC):
+        if nm in PROJ_SRC:
+            build_proj(nm)
+        else:
+            build(nm, SRC[nm][1])

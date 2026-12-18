@@ -28,6 +28,8 @@ import trophyBurstArt from "../assets/sprites/amber/trophyBurst.webp";
 import hoopArt from "../assets/sprites/amber/hoopFx.webp";
 import tomRingArt from "../assets/sprites/stan/stanRing.webp";
 import stanCrashArt from "../assets/sprites/stan/stanCrash.webp";
+import ronnyInvoiceArt from "../assets/sprites/ronny/ronnyInvoice.webp";
+import ronnyCoinArt from "../assets/sprites/ronny/ronnyCoin.webp";
 import { STAGE_W } from "./types";
 import { floorLineY } from "./stages/floorLine";
 
@@ -58,6 +60,9 @@ const ART = { shirt: { img: loadImg(shirtArt), frames: 4, w: 58, every: 4 }, ink
   samCymbal: { img: loadImg(samCymbalArt), frames: 4, w: 88, every: 4 },
   samStick: { img: loadImg(samStickArt), frames: 3, w: 64, every: 4 },
   dustCloud: { img: loadImg(samDustArt), frames: 4, w: 110, every: 6 },
+  // Ronny: Invoice Rain drops paper invoices (the PAST DUE stamp) that tumble as they fall; the coin toss flicks a pay-token that spins
+  ronnyInvoice: { img: loadImg(ronnyInvoiceArt), frames: 1, w: 22, every: 99, roll: true },
+  ronnyCoin: { img: loadImg(ronnyCoinArt), frames: 1, w: 16, every: 99, spin: 0.15 },
   // Zach: Ego Drain sends a ring of sound out in front of him
   soundRing: { img: loadImg(soundRingArt), frames: 1, w: 96, every: 99 },
   // Zach: Flame of '94 (down-forward + A) throws a fireball forward; six frames flicker and swell as it flies
@@ -80,7 +85,7 @@ const pickImg = typeof Image !== "undefined" ? new Image() : null;
 if (pickImg) {
   pickImg.src = pickArt;
 }
-const DRAWN = new Set(["goldNote", "donNote", "hairWhip", "tomRing", "needles", "trophy", "hoop", "bassToss", "drumstick", "shockwave", "hat", "pick", "echo", "shirt", "inkGlob", "riffWave", "cigarette", "fireSpit", "sprayJet", "needleRain", "needleFlash", "punkRing", "punkBurst", "ronnyInvoice", "ronnyCoin"]);
+const DRAWN = new Set(["goldNote", "donNote", "hairWhip", "tomRing", "needles", "trophy", "hoop", "bassToss", "drumstick", "shockwave", "hat", "pick", "echo", "shirt", "inkGlob", "riffWave", "cigarette", "fireSpit", "sprayJet", "needleRain", "needleFlash", "punkRing", "punkBurst"]);
 const drumstickImg = typeof Image !== "undefined" ? new Image() : null;
 if (drumstickImg) {
   drumstickImg.src = drumstickArt;
@@ -1046,47 +1051,6 @@ function drawArrowShot(ctx, p) {
   ctx.restore();
 }
 
-// Ronny's Invoice Rain: a paper invoice, cream with a dark header, grey lines and a red PAST DUE box, tumbling as it falls.
-function drawInvoice(ctx, p) {
-  const w = p.w, h = p.h;
-  ctx.save();
-  ctx.translate(p.x + w / 2, p.y + h / 2);
-  ctx.rotate(Math.sin(p.age * 0.2) * 0.6);
-  ctx.fillStyle = "#f4f1e6";
-  ctx.fillRect(-w / 2, -h / 2, w, h);
-  ctx.fillStyle = "#2b2b2b";
-  ctx.fillRect(-w / 2, -h / 2, w, h * 0.22);
-  ctx.fillStyle = "#9aa3a0";
-  for (let i = 0; i < 3; i++) ctx.fillRect(-w * 0.34, -h * 0.02 + i * h * 0.16, w * 0.68, 2);
-  ctx.strokeStyle = "#c0262d";
-  ctx.lineWidth = 2;
-  ctx.strokeRect(-w * 0.36, h * 0.2, w * 0.72, h * 0.22);
-  ctx.strokeStyle = "#2b2b2b";
-  ctx.lineWidth = 1.5;
-  ctx.strokeRect(-w / 2, -h / 2, w, h);
-  ctx.restore();
-}
-
-// Ronny's coin toss: a green pay-token (his acid-green trim), spinning as it flies like the coins do.
-function drawRonnyCoin(ctx, p) {
-  const r = p.w / 2;
-  ctx.save();
-  ctx.translate(p.x + r, p.y + r);
-  ctx.scale(Math.max(0.25, Math.abs(Math.cos(p.age * 0.4))), 1);
-  ctx.beginPath();
-  ctx.arc(0, 0, r, 0, Math.PI * 2);
-  ctx.fillStyle = "#8dff3a";
-  ctx.fill();
-  ctx.lineWidth = 2;
-  ctx.strokeStyle = "#1f3a10";
-  ctx.stroke();
-  ctx.beginPath();
-  ctx.arc(-r * 0.35, -r * 0.35, r * 0.28, 0, Math.PI * 2);
-  ctx.fillStyle = "#e6ffd0";
-  ctx.fill();
-  ctx.restore();
-}
-
 // Round 11: a coin from Unemployed's volley. It spins as it flies (the width squashes). Drawn here: the coins on the coinPunch sheet are only a few pixels.
 function drawCoin(ctx, p) {
   const r = p.w / 2;
@@ -1137,14 +1101,6 @@ export function drawProjectiles(ctx, list = projectiles) {
     }
     if (p.anim === "ninjaStar") {
       drawShuriken(ctx, p);
-      continue;
-    }
-    if (p.anim === "ronnyInvoice") {
-      drawInvoice(ctx, p);
-      continue;
-    }
-    if (p.anim === "ronnyCoin") {
-      drawRonnyCoin(ctx, p);
       continue;
     }
     if (p.anim === "coin") {
