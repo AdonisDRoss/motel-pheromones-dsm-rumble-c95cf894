@@ -442,6 +442,9 @@ export function GameCanvas({ p1Roster = ["JT", "Hew", "Donny"], p2Roster = ["Jac
     let koFloorFeet = null;
     let replay = null;
     let victory = null;
+    // a round that ends on a tied clock (see playStep): no point for either side, the DRAW card holds for DRAW_FRAMES
+    let drawN = 0;
+    const DRAW_FRAMES = 150;
     let timeScale = 1;
     let skipTap = false;
     const REC_MAX = 300; // 5 seconds of recorded frames for the replay
@@ -670,6 +673,39 @@ export function GameCanvas({ p1Roster = ["JT", "Hew", "Donny"], p2Roster = ["Jac
         }
       }
     };
+    // a tied clock: the round stops, both fighters drop their attacks and settle, and the DRAW card holds before the next round
+    const startDraw = () => {
+      drawN = 0;
+      for (const f of [activeFighter(teamP1), activeFighter(teamP2)]) {
+        f.attackKind = "none";
+        f.moveAnim = "";
+        f.attackActive = 0;
+        f.hitstun = 0;
+        f.blocking = false;
+        f.crouching = false;
+        f.dashTimer = 0;
+        f.vx = 0;
+        f.carrying = null;
+        f.carriedBy = null;
+        f.slamBy = null;
+        f.pose = null;
+        f.floorTimer = 0;
+      }
+      phase = "draw";
+      timeScale = 1;
+      setMusicRate(1);
+    };
+    const drawStep = (skip) => {
+      drawN++;
+      updateFighter(activeFighter(teamP1), EMPTY_INPUT);
+      updateFighter(activeFighter(teamP2), EMPTY_INPUT);
+      tickParticles();
+      tickSplashes();
+      tickShake(FIXED_DT / 1e3);
+      if (drawN > DRAW_FRAMES || skip && drawN > 50) {
+        newRound();
+      }
+    };
     const newRound = () => {
       const freshMatch = matchOver;
       // a new match wipes the apartment's floor; a round starts in the studio with the door shut, before the fighters are placed
@@ -718,12 +754,12 @@ export function GameCanvas({ p1Roster = ["JT", "Hew", "Donny"], p2Roster = ["Jac
       newRound(); // matchOver is still set, so this wipes the score and starts round 1
     };
     const onCanvasTap = () => {
-      if (phase === "replay" || phase === "victory") {
+      if (phase === "replay" || phase === "victory" || phase === "draw") {
         skipTap = true;
       }
     };
     const onSkipKey = (e) => {
-      if (["Enter", "Space", "KeyF", "KeyJ"].includes(e.code) && (phase === "replay" || phase === "victory")) {
+      if (["Enter", "Space", "KeyF", "KeyJ"].includes(e.code) && (phase === "replay" || phase === "victory" || phase === "draw")) {
         skipTap = true;
       }
     };
@@ -1231,9 +1267,17 @@ export function GameCanvas({ p1Roster = ["JT", "Hew", "Donny"], p2Roster = ["Jac
         }
         if (!winner && !training && !untimed && !cine && (clock--, clock <= 0)) {
           const teamHealth = (team) => team.fighters.reduce((sum, m) => sum + Math.max(0, m.hp) / Math.max(1, m.maxHp), 0);
-          winner = teamHealth(teamP2) > teamHealth(teamP1) ? "P2" : "P1";
-          splashAt(STAGE_W / 2, STAGE_H / 2 - 40, "ko", "TIME!");
-          startVictory(winner);
+          const p1Health = teamHealth(teamP1);
+          const p2Health = teamHealth(teamP2);
+          if (Math.abs(p1Health - p2Health) < 1e-9) {
+            // a tie on the clock is no one's round: neither side scores, and the next round begins
+            splashAt(STAGE_W / 2, STAGE_H / 2 - 40, "ko", "DRAW");
+            startDraw();
+          } else {
+            winner = p2Health > p1Health ? "P2" : "P1";
+            splashAt(STAGE_W / 2, STAGE_H / 2 - 40, "ko", "TIME!");
+            startVictory(winner);
+          }
         }
       }
       input.endFrame();
@@ -1265,6 +1309,8 @@ export function GameCanvas({ p1Roster = ["JT", "Hew", "Donny"], p2Roster = ["Jac
           replayStep(skip);
         } else if (phase === "victory") {
           victoryStep(skip);
+        } else if (phase === "draw") {
+          drawStep(skip);
         } else if (phase === "matchEnd") {
           tickParticles();
           tickSplashes();
