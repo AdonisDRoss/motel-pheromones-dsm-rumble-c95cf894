@@ -13,6 +13,13 @@ export const INTRO_LINES = {
     "Sit back, sweetheart. The show's about to start and I'm the star.",
     "Let's make tonight unforgettable. For me, anyway.",
   ],
+  // Donny's evil twin, the Republic's sleazy corporate man: as smooth as Donny, but everything is a transaction, and he floats above the rules
+  Ronny: [
+    "Ronny, the Republic. Every venue in this town answers to me. Your cover charge is past due.",
+    "Donny sings for the crowd. I sign for the building. Sit down and sign here.",
+    "Tonight's pay-to-play. Your bruises are the cover charge, and I take them in cash.",
+    "Let's go. I've got a meeting in five, and I'd rather not walk to it.",
+  ],
   // biker bassist: laid back, deep in the groove
   Hew: [
     "Let the low end hit first, then the fists. Let's ride.",
