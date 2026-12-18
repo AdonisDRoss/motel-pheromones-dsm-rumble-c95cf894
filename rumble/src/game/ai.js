@@ -142,6 +142,10 @@ const HEAL_SPACE = 120;
 // Buddy's satellite laser is armed after his hijack (satellite.js). A CPU with it armed backs off until it has this much room
 // (centre to centre) unless it is cornered, then fires; the column falls where you stand at the press
 const LASER_ROOM = 200;
+// navigation (gap jumps and level changes) can't run longer than this many frames in a row (4 seconds); then it rests for NAV_REST
+// frames (2 seconds) so the CPU's planned moves get to play out (see tickAiPlan)
+const NAV_RUN_MAX = 240;
+const NAV_REST = 120;
 
 const DEFAULT_STYLE = {
   range: 100, patience: 16, block: 0.4, antiAir: 0.35, punish: 0.6, aggro: 0.5,
@@ -705,14 +709,29 @@ function tickAiPlan(brain, selfTeam, enemyTeam, into) {
 
   // reactions interrupt whatever it was doing (only if it isn't mid-attack itself)
   const meBusy = me.attackCooldown > 0;
-  // across a gap from the foe: walk to the lip and jump it (in the air it just holds its way)
-  if (me.blockstun === 0 && navigateGap(brain, me, foe, into, meBusy)) {
+  // across a gap from the foe: walk to the lip and jump it (in the air it just holds its way); on different levels: climb / drop /
+  // wait first, attacks only once we're level. Both return before the plan runs, so a navigation that never ends (two CPUs keep
+  // crossing a gap, or keep chasing each other between levels) would stop the CPU attacking for good. After NAV_RUN_MAX frames in
+  // a row navigation rests for NAV_REST frames, so the plan can play out.
+  let navigated = false;
+  if (brain.navRest > 0) {
+    brain.navRest--;
+  } else if (me.blockstun === 0 && navigateGap(brain, me, foe, into, meBusy)) {
+    navigated = true;
+  } else if (!meBusy && me.blockstun === 0 && navigate(brain, me, foe, into, diff, style)) {
+    navigated = true;
+  }
+  if (navigated) {
+    brain.navRun = (brain.navRun ?? 0) + 1;
+    if (brain.navRun > NAV_RUN_MAX) {
+      brain.navRun = 0;
+      brain.navRest = NAV_REST;
+      brain.gapJump = null;
+      brain.navTarget = null;
+    }
     return;
   }
-  // on different levels: climb / drop / wait first, attacks only once we're level
-  if (!meBusy && me.blockstun === 0 && navigate(brain, me, foe, into, diff, style)) {
-    return;
-  }
+  brain.navRun = 0;
   const foeAttacking = foe.attackStartup > 0 || foe.attackActive > 0;
   const foeRecovering = foe.attackCooldown > 0 && foe.attackStartup === 0 && foe.attackActive === 0 && foe.attackKind !== "none";
   const foeDiving = !foe.onGround && foe.vy > -2 && adx < 150 && foe.y < me.y;
