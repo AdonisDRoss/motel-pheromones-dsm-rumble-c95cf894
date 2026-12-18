@@ -545,7 +545,17 @@ export function GameCanvas({ p1Roster = ["JT", "Hew", "Donny"], p2Roster = ["Jac
       if (koSeq.n >= koSeq.dur) {
         timeScale = 1;
         setMusicRate(1);
-        if (koSeq.final) {
+        if (koSeq.final && teamP1.fighters.every((m) => m.ko) && teamP2.fighters.every((m) => m.ko)) {
+          // both teams' last fighters went down on the same frame: nobody wins the round, the same as a tied clock
+          for (const m of [activeFighter(teamP1), activeFighter(teamP2)]) {
+            m.koShow = true;
+            m.koSeen = true;
+          }
+          koSeq = null;
+          koFloorFeet = null;
+          splashAt(STAGE_W / 2, STAGE_H / 2 - 40, "ko", "DRAW");
+          startDraw();
+        } else if (koSeq.final) {
           winner = koSeq.victimTeam === teamP1 ? "P2" : "P1";
           // the next round starts on the floor this knockout came to rest on
           koFloorFeet = koSeq.victim.onGround ? koSeq.victim.y + koSeq.victim.h : null;
@@ -684,7 +694,10 @@ export function GameCanvas({ p1Roster = ["JT", "Hew", "Donny"], p2Roster = ["Jac
         f.blocking = false;
         f.crouching = false;
         f.dashTimer = 0;
-        f.vx = 0;
+        // a fighter knocked out on the same frame keeps its fall
+        if (!f.ko) {
+          f.vx = 0;
+        }
         f.carrying = null;
         f.carriedBy = null;
         f.slamBy = null;
@@ -697,8 +710,13 @@ export function GameCanvas({ p1Roster = ["JT", "Hew", "Donny"], p2Roster = ["Jac
     };
     const drawStep = (skip) => {
       drawN++;
-      updateFighter(activeFighter(teamP1), EMPTY_INPUT);
-      updateFighter(activeFighter(teamP2), EMPTY_INPUT);
+      for (const f of [activeFighter(teamP1), activeFighter(teamP2)]) {
+        if (f.ko) {
+          koPhysics(f);
+        } else {
+          updateFighter(f, EMPTY_INPUT);
+        }
+      }
       tickParticles();
       tickSplashes();
       tickShake(FIXED_DT / 1e3);
