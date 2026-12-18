@@ -129,6 +129,7 @@ const DOWN_REACTION_FRAMES = 20;
 // the health bar's red third (under a third of max health): a CPU this hurt turns defensive. It guards about twice as often,
 // keeps its distance, and when its groove is full it heals instead of walking in (see tickAi)
 const HURT_FRAC = 1 / 3;
+const HURT_STALL_FRAMES = 600; // ten seconds of guarding with no attack of its own, then a hurt CPU presses again
 const HURT_BLOCK = 2;
 // a melee ultimate's box reaches about 145 px centre to centre (reach 110 from the fighter's edge), so the CPU throws it inside
 // 120. JT's beam crosses the room, so JT throws from further off. A full-groove CPU out of range walks in this often.
@@ -687,8 +688,15 @@ function tickAiPlan(brain, selfTeam, enemyTeam, into) {
   const adx = Math.abs(dx);
   const toward = dx >= 0 ? "right" : "left";
   const away = dx >= 0 ? "left" : "right";
-  // the red third of its health bar
-  const hurt = me.hp <= me.maxHp * HURT_FRAC;
+  // the red third of its health bar. A hurt CPU guards and keeps its distance, but not forever: after HURT_STALL_FRAMES with no
+  // attack of its own (two hurt CPUs facing each other, say) it picks its normal moves until it attacks again
+  const hurtNow = me.hp <= me.maxHp * HURT_FRAC;
+  if (!hurtNow || me.attackKind !== "none") {
+    brain.hurtStall = 0;
+  } else {
+    brain.hurtStall = (brain.hurtStall ?? 0) + 1;
+  }
+  const hurt = hurtNow && brain.hurtStall <= HURT_STALL_FRAMES;
   // the satellite laser is armed (charges left): the CPU fires it rather than waiting (see the laser branch below)
   const laserArmed = (me.laser?.charges ?? 0) > 0;
   // the boss reads the fight (see the notes above habitShare)
