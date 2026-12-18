@@ -855,6 +855,7 @@ import ronnyTagOutImg from "../../assets/sprites/ronny/tagOut.webp";
 import ronnyTagInImg from "../../assets/sprites/ronny/tagIn.webp";
 import ronnyJumpKickImg from "../../assets/sprites/ronny/jumpKick.webp";
 import ronnySlamBellyImg from "../../assets/sprites/ronny/slamBelly.webp";
+import ronnySlamSuplexImg from "../../assets/sprites/ronny/slamSuplex.webp";
 import trentBassSpinImg from "../../assets/sprites/trent/trentBassSpin.webp";
 import trentVictoryImg from "../../assets/sprites/trent/victory.webp";
 import philIdleImg from "../../assets/sprites/phil/idle.webp";
@@ -1967,6 +1968,8 @@ function installSprites() {
       jumpKick: { url: ronnyJumpKickImg, frames: 3, dur: 4, loop: false, w: 219, h: 256 },
       // belly body slam (B while carrying): jumps with the foe, lets go, belly drop on frame 3, kneels on frame 4
       slamBelly: { url: ronnySlamBellyImg, frames: 4, dur: 8, loop: false, w: 247, h: 256 },
+      // back suplex (Y while carrying): hooks him at the waist, lifts overhead, arches back and drops the foe behind
+      slamSuplex: { url: ronnySlamSuplexImg, frames: 3, dur: 10, loop: false, w: 203, h: 256 },
     };
     FIGHTER_ANIMS.Dummy = SPRITE_SHEETS.Dummy;
     FIGHTER_ANIMS.Jackson = SPRITE_SHEETS.Jackson;

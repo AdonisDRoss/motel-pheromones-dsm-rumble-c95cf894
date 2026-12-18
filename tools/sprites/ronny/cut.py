@@ -90,6 +90,8 @@ SRC = {
     "jumpKick": ("/mnt/user-data/uploads/c2bc5270-image.png", 3),
     # slamBelly (belly body slam, B while carrying): 4 frames, he jumps up with the foe, lets go, drops belly-first on them, back on his knees
     "slamBelly": ("/mnt/user-data/uploads/cf645dd6-image.png", 4),
+    # slamSuplex (back suplex, Y while carrying): 3 frames, he hooks the foe at the waist, lifts overhead, then arches back and drops the foe behind him
+    "slamSuplex": ("/mnt/user-data/uploads/902957b0-image.png", 3),
 }
 
 # how each row sets its size:
@@ -137,6 +139,7 @@ RULE = {
     "jumpKick": ("tallest", None),
     # the body slam's frame 2 is the airborne lunge at standing height, so that frame sets the size (frame 1's arms reach above the head)
     "slamBelly": ("ref", [2]),
+    "slamSuplex": ("median", None),
 }
 # rows where a loose piece of the same frame (the flying cap, the keytar on the floor) stays with the figure
 KEEP_ALL = {"jumpAir", "hitLight", "hitHeavy", "knockdown", "down", "getUp",

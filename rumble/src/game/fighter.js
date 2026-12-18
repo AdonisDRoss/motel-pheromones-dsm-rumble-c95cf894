@@ -72,6 +72,8 @@ const TOSSES = {
   // Ronny's belly body slam (B while carrying): he jumps with the foe, lets go after frame 1, then falls belly-first on them.
   // cd 32 = 8 ticks a frame; the victim drops at impact 2 (tick 10), see SLAM_SEQ["Ronny:slamBelly"] in grabPoses.js
   slamBelly: { anim: "slamBelly", dmg: 16, vx: 3, vy: -13, stun: 40, heavy: true, cd: 32, ride: true },
+  // Ronny's back suplex (Y while carrying): 3 frames, 10 ticks each; the foe drops behind him at impact 4 (tick 20, the arch), see SLAM_SEQ["Ronny:slamSuplex"]
+  slamSuplex: { anim: "slamSuplex", dmg: 16, vx: 3, vy: -13, stun: 40, heavy: true, cd: 30, ride: true },
   punt: { anim: "kick", dmg: 12, vx: 12.5, vy: -7, stun: 34, heavy: true },
   behind: { anim: "throw", dmg: 12, vx: 8.5, vy: -9, stun: 32, behind: true, heavy: true },
   auto: { anim: "throw", dmg: 10, vx: 8.5, vy: -9, stun: 32 },
@@ -803,7 +805,7 @@ export function updateFighter(f, input) {
       // Sam and Trent: B = forward slam, Y = slam behind them (their own slamForward and slamBack sheets)
       const slamsWithSheets = f.id === "Sam" || f.id === "Trent" || f.id === "Don Yeti";
       const ronnySlams = f.id === "Ronny";
-      const pick = pickBtn === null ? null : { light: zachSlams ? "slamBearHug" : "shove", heavy: philSlams ? "slamPhil" : jedSlams ? "slamGuitar" : f.id === "Don Yeti" ? "slamHurricanrana" : ronnySlams ? "slamBelly" : slamsWithSheets ? "slamForward" : "slam", kick: zachSlams ? "slamBackdrop" : philSlams ? "slamPowerbomb" : "punt", grab: jedSlams ? "slamSupplex" : slamsWithSheets ? "slamBack" : "behind" }[pickBtn];
+      const pick = pickBtn === null ? null : { light: zachSlams ? "slamBearHug" : "shove", heavy: philSlams ? "slamPhil" : jedSlams ? "slamGuitar" : f.id === "Don Yeti" ? "slamHurricanrana" : ronnySlams ? "slamBelly" : slamsWithSheets ? "slamForward" : "slam", kick: zachSlams ? "slamBackdrop" : philSlams ? "slamPowerbomb" : "punt", grab: jedSlams ? "slamSupplex" : slamsWithSheets ? "slamBack" : ronnySlams ? "slamSuplex" : "behind" }[pickBtn];
       if (pick && f.carrying.carryTimer > 1) {
         // armed: the victim has COUNTER_WINDOW frames to press the same button and block the toss (carriedEscape)
         f.carrying.tossKind = pick;

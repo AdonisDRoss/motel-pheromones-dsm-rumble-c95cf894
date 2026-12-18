@@ -29,6 +29,15 @@ export const SLAM_SEQ = {
       { rot: -90, x: 4, y: -88 },
     ],
   },
+  // Ronny: back suplex (Y while carrying). Hooked at the waist, lifted overhead, then released as he arches back; the foe lands behind him
+  "Ronny:slamSuplex": {
+    impact: 4, land: -38, keys: [
+      { rot: 0, x: 14, y: -40 },
+      { rot: -60, x: 4, y: -72 },
+      { rot: -100, x: -3, y: -80 },
+      { rot: -140, x: -20, y: -62 },
+    ],
+  },
   // Zach: the overhead driver. Scooped at the waist, hoisted overhead, held high, then driven down in front
   Zach: {
     impact: 3, land: 24, keys: [
