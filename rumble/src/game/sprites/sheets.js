@@ -1916,8 +1916,8 @@ function installSprites() {
     FIGHTER_ANIMS.Donny = SPRITE_SHEETS.Donny;
     // Ronny: his own cut sheets (tools/sprites/ronny/cut.py). 256 px cells like Donny's, so he draws at Donny's size with BODY_SCALE 0.585.
     // Anything not listed in this block still inherits Donny's frames; the rows listed here are his own.
+    // Ronny has his own art only: no Donny sheets are spread in (they showed Donny's hat throw, mic stand, wave and scream on Ronny)
     FIGHTER_ANIMS.Ronny = {
-      ...SPRITE_SHEETS.Donny,
       idle: { url: ronnyIdleImg, frames: 4, dur: 10, loop: true, w: 137, h: 256 },
       walk: { url: ronnyWalkImg, frames: 6, dur: 6, loop: true, w: 120, h: 256 },
       jumpAir: { url: ronnyJumpAirImg, frames: 3, dur: 7, loop: true, w: 169, h: 256 },
@@ -1971,6 +1971,16 @@ function installSprites() {
       // back suplex (Y while carrying): hooks him at the waist, lifts overhead, arches back and drops the foe behind
       slamSuplex: { url: ronnySlamSuplexImg, frames: 3, dur: 10, loop: false, w: 203, h: 256 },
     };
+    // the moves that have a sheet of his own in the same pose; any other animation with no sheet falls back to his idle (animator.js)
+    FIGHTER_ANIMS.Ronny.run = FIGHTER_ANIMS.Ronny.walk;
+    FIGHTER_ANIMS.Ronny.dash = FIGHTER_ANIMS.Ronny.walk;
+    FIGHTER_ANIMS.Ronny.jump = FIGHTER_ANIMS.Ronny.jumpAir;
+    FIGHTER_ANIMS.Ronny.jumpStart = FIGHTER_ANIMS.Ronny.jumpAir;
+    FIGHTER_ANIMS.Ronny.hurt = FIGHTER_ANIMS.Ronny.hitLight;
+    FIGHTER_ANIMS.Ronny.throw = FIGHTER_ANIMS.Ronny.grab;
+    FIGHTER_ANIMS.Ronny.crouch = FIGHTER_ANIMS.Ronny.crouchIdle;
+    FIGHTER_ANIMS.Ronny.crouchEnter = FIGHTER_ANIMS.Ronny.crouchIdle;
+    FIGHTER_ANIMS.Ronny.crouchExit = FIGHTER_ANIMS.Ronny.crouchIdle;
     FIGHTER_ANIMS.Dummy = SPRITE_SHEETS.Dummy;
     FIGHTER_ANIMS.Jackson = SPRITE_SHEETS.Jackson;
     FIGHTER_ANIMS.Greg = SPRITE_SHEETS.Greg;
