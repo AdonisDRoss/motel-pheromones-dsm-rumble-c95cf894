@@ -195,6 +195,15 @@ export function resetTeam(team, side, { keepMeter = false, feet = WORLD.spawnFee
     clearDrumFall(f);
     // Phil's Arrow Retreat: a stale aim would fire its arrow (an instant KO) into the next round
     cancelArrowUlt(f);
+    // the timed effects end with the round: Format C (Buddy) would otherwise leave him untouchable into the next one, Binary Time's
+    // slow would leave the foe slowed, and an open juggle could auto-swing at a fresh opponent. Their cooldowns are not touched.
+    f.digitalT = 0;
+    f.slowT = 0;
+    f.slowAcc = 0;
+    f.slowSkip = false;
+    f.juggleOn = false;
+    f.juggleAuto = 0;
+    f.juggleQueued = false;
     const meter = f.meter;
     const meterFull = f.meterFull;
     resetMeters(f);

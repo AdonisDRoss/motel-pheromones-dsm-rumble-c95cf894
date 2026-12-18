@@ -14,14 +14,23 @@ export const InputManager = class {
   constructor() {
     this.onDown = this.onDown.bind(this);
     this.onUp = this.onUp.bind(this);
+    this.onBlur = this.onBlur.bind(this);
   }
   attach() {
     window.addEventListener("keydown", this.onDown);
     window.addEventListener("keyup", this.onUp);
+    window.addEventListener("blur", this.onBlur);
   }
   detach() {
     window.removeEventListener("keydown", this.onDown);
     window.removeEventListener("keyup", this.onUp);
+    window.removeEventListener("blur", this.onBlur);
+  }
+  // the window lost focus (alt-tab, another app, a dialog): the keyup for a key still held never reaches the game,
+  // so nothing may stay held. Keys pressed again after focus returns register as new presses.
+  onBlur() {
+    this.held.clear();
+    this.justPressed.clear();
   }
   onDown(e) {
     if (e.code === "ArrowUp" || e.code === "ArrowDown" || e.code === "ArrowLeft" || e.code === "ArrowRight" || e.code === "Space") {
