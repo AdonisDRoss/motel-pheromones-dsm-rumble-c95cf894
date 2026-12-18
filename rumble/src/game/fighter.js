@@ -465,6 +465,10 @@ export function updateFighter(f, input) {
       }
     } else if (f.onGround) {
       f.floorTimer--;
+      // the floor holds hitstun only while they are down: when they stand up, the hit pose ends with it
+      if (f.floorTimer === 0) {
+        f.hitstun = 0;
+      }
     }
   }
   if (f.hitstun > 0) {
@@ -721,7 +725,9 @@ export function updateFighter(f, input) {
   f.blocking = inBlockstun;
   // back + X blocks, except Buddy's Rubik's Throw (↓← + X): on the press frame the back-X special wins over the block
   const backKickSpecial = input && input.kickPressed && BACK_SPECIALS[f.id]?.kick && hasQcf(f, 4);
-  if (canAct && input && f.onGround && f.attackCooldown === 0 && (f.facing === 1 && input.left || f.facing === -1 && input.right) && input.kickHeld && !input.up && !backKickSpecial) {
+  // Trent's back dash (back + X on the press) wins over the block, and doesn't start his kick: the dash block below runs it
+  const trentBackDash = f.id === "Trent" && input && input.kickPressed && f.onGround && f.dashTimer === 0 && f.backDashTimer === 0 && (f.facing === 1 && input.left || f.facing === -1 && input.right);
+  if (canAct && input && f.onGround && f.attackCooldown === 0 && (f.facing === 1 && input.left || f.facing === -1 && input.right) && input.kickHeld && !input.up && !backKickSpecial && !trentBackDash && f.backDashTimer === 0) {
     f.blocking = true;
   }
   // Phil's Arrow Retreat (arrowUlt.js): a full-meter Q tap starts it. While it runs it owns movement and buttons, so the input block below is skipped.
@@ -745,7 +751,8 @@ export function updateFighter(f, input) {
       f.dirHist.shift();
     }
     const dir = input.right ? 1 : input.left ? -1 : 0;
-    if (f.onGround && !locked && !f.crouching && dir !== 0) {
+    // a back dash is one push: holding back during it doesn't walk him on
+    if (f.onGround && !locked && !f.crouching && f.backDashTimer === 0 && dir !== 0) {
       const backing = dir !== f.facing;
       if (!f.foe) {
         f.facing = dir;
@@ -819,7 +826,7 @@ export function updateFighter(f, input) {
       // Satellite Hijack: once the laser is armed, Q fires a shot instead (no meter needed); otherwise Q needs a full meter
       const laserArmed = (f.laser?.charges ?? 0) > 0;
       const ult = ultTap && (f.meterFull || laserArmed);
-      const btn = grabKind ? "grab" : ult || input.heavyPressed ? "heavy" : input.kickPressed && (!(f.facing === 1 && input.left || f.facing === -1 && input.right) || BACK_SPECIALS[f.id]?.kick) ? "kick" : input.lightPressed || input.attackPressed ? "light" : null;
+      const btn = grabKind ? "grab" : ult || input.heavyPressed ? "heavy" : input.kickPressed && !trentBackDash && (!(f.facing === 1 && input.left || f.facing === -1 && input.right) || BACK_SPECIALS[f.id]?.kick) ? "kick" : input.lightPressed || input.attackPressed ? "light" : null;
       // a juggle-cancel tree step (treeChain above) starts from the stand table even in the air, so it is the tree's step, not a jump attack
       const pos = f.onGround ? f.crouching ? "crouch" : "stand" : treeChain && treeStep?.juggleCancel ? "stand" : "air";
       // while digital, no attack, grab or special starts (walking and jumping still do)
@@ -1003,7 +1010,7 @@ export function updateFighter(f, input) {
     }
   }
   if (f.onGround) {
-    if (!input || !input.left && !input.right || !canAct || f.blocking || f.crouching || f.attackCooldown > 0) {
+    if (!input || !input.left && !input.right || !canAct || f.blocking || f.crouching || f.attackCooldown > 0 || f.backDashTimer > 0) {
       f.vx *= FRICTION;
     }
   } else if (f.hitstun > 0) {
