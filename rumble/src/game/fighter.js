@@ -991,7 +991,8 @@ export function updateFighter(f, input) {
         }
       }
     }
-    if (input.kickPressed && f.onGround && f.dashTimer === 0 && (f.facing === 1 && input.right || f.facing === -1 && input.left) && f.attackKind !== "kick") {
+    // forward + X also starts the dash: the kick that came out this frame is still the attack, the dash is the run boost and lunge
+    if (input.kickPressed && f.onGround && f.dashTimer === 0 && (f.facing === 1 && input.right || f.facing === -1 && input.left)) {
       f.dashTimer = 14;
       f.vx += f.facing * 4;
     }
@@ -1453,7 +1454,12 @@ export function applyHit(target, hb) {
   if (target.blocking && facingAttacker && !isGrab && !hb.owner.move?.ultimate && !hb.sky && !hb.spec?.unblockable) {
     const chip = hb.owner.move?.ultimate ? target.maxHp * 0.05 * ultimateScale(hb.owner.id) : dmg * 0.12;
     target.damage += chip;
-    target.hp = Math.max(1, target.hp - chip);
+    target.hp = Math.max(0, target.hp - chip);
+    // chip can finish a blocker: the blocked hit that takes the last of their health is a knockout, the same as any hit
+    if (target.hp <= 0) {
+      target.ko = true;
+      target.digitalT = 0;
+    }
     const push = hb.owner.x < target.x ? 1 : -1;
     target.blockstun = 10 + Math.round(kb);
     target.vx = push * (2 + kb * 0.5);
