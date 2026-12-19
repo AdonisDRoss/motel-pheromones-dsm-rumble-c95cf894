@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build bringup.sfc: a 32 KB LoROM that turns the screen green.
+"""Build bringup.sfc (32 KB) and bringup_256k.sfc (256 KB): LoROM ROMs that turn the screen green.
 
 The machine code is hand-assembled below, so no SNES assembler is needed.
 Running this script writes bringup.sfc next to itself and then checks it:
@@ -16,7 +16,10 @@ real emulator; this environment has none.
 """
 import os
 
-ROM_SIZE = 32 * 1024
+ROM_VARIANTS = [
+    (32 * 1024, "bringup.sfc"),
+    (256 * 1024, "bringup_256k.sfc"),  # many real cartridges are this size or larger
+]
 CODE_BASE = 0x8000  # LoROM bank 0: $8000-$FFFF maps to file offsets 0x0000-0x7FFF
 HEADER = 0x7FC0    # LoROM header at $FFC0
 
@@ -47,15 +50,15 @@ EXPECTED_WRITES = [
 ]
 
 
-def build():
-    rom = bytearray(b"\xff" * ROM_SIZE)
+def build(size):
+    rom = bytearray(b"\xff" * size)
     rom[0:len(CODE)] = CODE
 
     # Header
     rom[HEADER:HEADER + 21] = b"MP BRINGUP TEST".ljust(21)
     rom[HEADER + 0x15] = 0x20  # map mode: LoROM, slow
     rom[HEADER + 0x16] = 0x00  # cartridge type: ROM only
-    rom[HEADER + 0x17] = 0x05  # ROM size: 2^5 KB = 32 KB
+    rom[HEADER + 0x17] = (size // 1024).bit_length() - 1  # ROM size: 2^n KB
     rom[HEADER + 0x18] = 0x00  # SRAM size: none
     rom[HEADER + 0x19] = 0x01  # destination: North America
     rom[HEADER + 0x1A] = 0x00  # developer ID
@@ -81,7 +84,7 @@ def check_header(rom):
     comp = int.from_bytes(rom[HEADER + 0x1C:HEADER + 0x1E], "little")
     chk = int.from_bytes(rom[HEADER + 0x1E:HEADER + 0x20], "little")
     assert comp ^ chk == 0xFFFF, "complement and checksum disagree"
-    assert rom[HEADER + 0x17] == 0x05, "ROM size byte wrong"
+    assert rom[HEADER + 0x17] == (len(rom) // 1024).bit_length() - 1, "ROM size byte wrong"
     reset = int.from_bytes(rom[0x7FFC:0x7FFE], "little")
     assert reset == CODE_BASE, f"reset vector is {reset:#06x}, expected {CODE_BASE:#06x}"
     assert rom[0] == 0x78, "first instruction is not SEI"
@@ -147,21 +150,22 @@ def run(rom):
 
 
 def main():
-    rom = build()
-    check_header(rom)
-    writes, halt, mode, m8 = run(rom)
-    assert writes == EXPECTED_WRITES, f"PPU writes differ: {writes}"
-    assert halt == CODE_BASE + len(CODE) - 2, f"halt at {halt:#06x}"
-    assert mode == "native" and m8, f"ended in {mode}, 8-bit A = {m8}"
-
-    out = os.path.join(os.path.dirname(os.path.abspath(__file__)), "bringup.sfc")
-    with open(out, "wb") as f:
-        f.write(rom)
-    print(f"wrote {out} ({len(rom)} bytes)")
-    print("header and reset vector ok; PPU writes match:")
-    for addr, val in writes:
+    here = os.path.dirname(os.path.abspath(__file__))
+    for size, name in ROM_VARIANTS:
+        rom = build(size)
+        check_header(rom)
+        writes, halt, mode, m8 = run(rom)
+        assert writes == EXPECTED_WRITES, f"PPU writes differ: {writes}"
+        assert halt == CODE_BASE + len(CODE) - 2, f"halt at {halt:#06x}"
+        assert mode == "native" and m8, f"ended in {mode}, 8-bit A = {m8}"
+        out = os.path.join(here, name)
+        with open(out, "wb") as f:
+            f.write(rom)
+        print(f"wrote {out} ({len(rom)} bytes): header, reset vector and PPU writes ok")
+    print("PPU writes:")
+    for addr, val in EXPECTED_WRITES:
         print(f"  ${addr:04X} <- ${val:02X}")
-    print(f"halts at ${halt:04X} in native mode with 8-bit A")
+    print(f"each halts at ${CODE_BASE + len(CODE) - 2:04X} in native mode with 8-bit A")
 
 
 if __name__ == "__main__":
