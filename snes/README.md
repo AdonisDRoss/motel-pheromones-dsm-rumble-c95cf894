@@ -11,6 +11,10 @@ This folder only reads sprite sheets from `rumble/src/assets/` and never writes 
   four frames from `rumble/src/assets/sprites/donny/sweep.webp`. This is the chosen size.
 - `assets/donny/donny_sweep.*`: the same sweep at source resolution (224x168 px), kept for reference.
 
+- `rom/build_bringup.py`: builds `rom/bringup.sfc`, a 32 KB LoROM that turns the screen green.
+  The machine code is hand-assembled, and the script checks the header and the PPU writes with a
+  small interpreter. It has not been run in an SNES emulator yet.
+
 ## Size
 
 - 64 px tall: 11 KB of tiles, about 17% of the SNES's 64 KB video memory.
