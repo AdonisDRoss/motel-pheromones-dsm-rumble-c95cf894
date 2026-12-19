@@ -2,7 +2,9 @@
 """Convert a horizontal strip of sprite frames to SNES 4bpp tiles and a 16-colour palette.
 
 Usage:
-  python3 convert_sprite.py <sheet.webp> <frames> <out_dir> <name>
+  python3 convert_sprite.py <sheet.webp> <frames> <out_dir> <name> [target_height]
+
+With target_height (a multiple of 8), every frame is scaled to that height first.
 
 Reads the sheet only (never writes into rumble/). Writes:
   <name>.pal   16 x BGR555 colours, 2 bytes each, little-endian. Entry 0 is transparent.
@@ -65,6 +67,7 @@ def decode_tile(b):
 
 def main():
     sheet, frames, out_dir, name = sys.argv[1], int(sys.argv[2]), sys.argv[3], sys.argv[4]
+    target_h = int(sys.argv[5]) if len(sys.argv) > 5 else None
     im = Image.open(sheet).convert("RGBA")
     W, H = im.size
     cw = W // frames
@@ -81,6 +84,17 @@ def main():
     y1 = -(-max(b[3] for b in boxes) // 8) * 8
     w, h = x1 - x0, y1 - y0
     crops = [c.crop((x0, y0, x1, y1)) for c in cells]
+
+    # Optional scale: resize every frame to the same target height (a multiple of 8).
+    # Resizing happens in premultiplied alpha so edges don't pick up the colour of
+    # the transparent pixels around them.
+    scale = 1.0
+    if target_h:
+        new_h = target_h
+        new_w = -(-round(w * new_h / h) // 8) * 8
+        scale = new_h / h
+        crops = [c.convert("RGBa").resize((new_w, new_h), Image.LANCZOS).convert("RGBA") for c in crops]
+        w, h = new_w, new_h
 
     # Palette: median cut over every opaque pixel of every frame.
     opaque = []
@@ -137,6 +151,7 @@ def main():
         "frames": frames,
         "cell_width": cw,
         "crop_box": [x0, y0, x1, y1],
+        "scale": round(scale, 4),
         "size_px": [w, h],
         "tile_grid": [tw, th],
         "tiles_per_frame": tw * th,

@@ -7,13 +7,19 @@ This folder only reads sprite sheets from `rumble/src/assets/` and never writes 
 
 - `tools/convert_sprite.py`: converts a horizontal strip of frames to SNES 4bpp tiles
   and one 16-colour palette (colour 0 transparent). It checks its own output by decoding it.
-- `assets/donny/donny_sweep.*`: Donny's sweep, four frames from `rumble/src/assets/sprites/donny/sweep.webp`,
-  at source resolution (no scaling yet).
+- `assets/donny/donny_sweep_h64.*`: Donny's sweep scaled to 64 px tall (88x64 px, 11x8 tiles per frame),
+  four frames from `rumble/src/assets/sprites/donny/sweep.webp`. This is the chosen size.
+- `assets/donny/donny_sweep.*`: the same sweep at source resolution (224x168 px), kept for reference.
+
+## Size
+
+- 64 px tall: 11 KB of tiles, about 17% of the SNES's 64 KB video memory.
+- 96 px tall: 24 KB, about 37%. Measured with the converter, not used.
+- Donny is 88 px wide at 64 px tall, so he needs two sprites side by side.
 
 ## Open decisions
 
-- Scale. The crop is 224x168 px. The SNES draws sprites up to 64x64, so the figure either
-  has to be scaled down or built from several sprites.
+- Scale is set to 64 px tall for now. Revisit only if the roster's tile budget allows more.
 - Colour loss. Fifteen colours per sprite is a hard limit. The worst pixel is off by up to 154
   in one channel (mean about 11), usually a rare highlight that median cut drops.
 - VRAM. Four frames at this size are about 75 KB of tiles, above the SNES's 64 KB of VRAM before
