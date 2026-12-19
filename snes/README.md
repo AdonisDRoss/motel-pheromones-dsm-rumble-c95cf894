@@ -20,6 +20,10 @@ This folder only reads sprite sheets from `rumble/src/assets/` and never writes 
   palette and sprite table into video memory with DMA and shows Donny's four frames in a 2x2 grid
   (96 sprites, 16x16 each). The script checks the DMA transfers with a small interpreter.
   `donny_test.sfc` loads and shows the four frames in Tiny Emulator (iOS), as confirmed by the user.
+- `rom/build_anim.py`: builds `rom/donny_anim.sfc` (256 KB LoROM). It shows one sweep frame at a time,
+  centred, cycling 0-3. Each frame holds for 7 vertical blanks (about 117 ms at 60 Hz), and each sprite
+  table loads by DMA at the start of a vertical blank. The script checks the DMA transfers and the
+  vblank timing with a small interpreter. It has not been run in an emulator yet.
 
 ## Size
 
