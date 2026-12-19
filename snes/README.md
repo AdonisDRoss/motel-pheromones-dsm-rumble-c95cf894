@@ -16,6 +16,11 @@ This folder only reads sprite sheets from `rumble/src/assets/` and never writes 
   small interpreter. `bringup_256k.sfc` loads and runs in Tiny Emulator (iOS). The 32 KB file
   failed to load there ("Load content failed"), so the 256 KB size is the one to use.
 
+- `rom/build_donny.py`: builds `rom/donny_test.sfc` (256 KB LoROM). It copies the 64 px tiles,
+  palette and sprite table into video memory with DMA and shows Donny's four frames in a 2x2 grid
+  (96 sprites, 16x16 each). The script checks the DMA transfers with a small interpreter. It has not
+  been run in an emulator yet.
+
 ## Size
 
 - 64 px tall: 11 KB of tiles, about 17% of the SNES's 64 KB video memory.
