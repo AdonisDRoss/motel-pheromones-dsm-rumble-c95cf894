@@ -13,7 +13,8 @@ This folder only reads sprite sheets from `rumble/src/assets/` and never writes 
 
 - `rom/build_bringup.py`: builds `rom/bringup.sfc` (32 KB) and `rom/bringup_256k.sfc` (256 KB), LoROM ROMs that turn the screen green.
   The machine code is hand-assembled, and the script checks the header and the PPU writes with a
-  small interpreter. It has not been run in an SNES emulator yet.
+  small interpreter. `bringup_256k.sfc` loads and runs in Tiny Emulator (iOS). The 32 KB file
+  failed to load there ("Load content failed"), so the 256 KB size is the one to use.
 
 ## Size
 
