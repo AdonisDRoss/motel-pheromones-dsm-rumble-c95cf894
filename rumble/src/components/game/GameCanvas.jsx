@@ -721,10 +721,11 @@ export function GameCanvas({ p1Roster = ["JT", "Hew", "Donny"], p2Roster = ["Jac
       tickSplashes();
       tickShake(FIXED_DT / 1e3);
       if (drawN > DRAW_FRAMES || skip && drawN > 50) {
-        newRound();
+        newRound({ sameRound: true });
       }
     };
-    const newRound = () => {
+    // sameRound: a draw replays the round it was fought in, so the round counter stays put
+    const newRound = (opts = {}) => {
       const freshMatch = matchOver;
       // a new match wipes the apartment's floor; a round starts in the studio with the door shut, before the fighters are placed
       if (freshMatch) {
@@ -737,7 +738,7 @@ export function GameCanvas({ p1Roster = ["JT", "Hew", "Donny"], p2Roster = ["Jac
         wins.P2 = 0;
         roundNo = 1;
         matchOver = false;
-      } else if (!training) {
+      } else if (!training && !opts.sameRound) {
         roundNo++;
       }
       // the ultimate meter carries over between rounds (a new match starts it empty), and the round starts on the KO floor
