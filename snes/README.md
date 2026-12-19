@@ -23,7 +23,7 @@ This folder only reads sprite sheets from `rumble/src/assets/` and never writes 
 - `rom/build_anim.py`: builds `rom/donny_anim.sfc` (256 KB LoROM). It shows one sweep frame at a time,
   centred, cycling 0-3. Each frame holds for 7 vertical blanks (about 117 ms at 60 Hz), and each sprite
   table loads by DMA at the start of a vertical blank. The script checks the DMA transfers and the
-  vblank timing with a small interpreter. It has not been run in an emulator yet.
+  vblank timing with a small interpreter. `donny_anim.sfc` loads and cycles the frames in Tiny Emulator (iOS), as confirmed by the user.
 
 ## Size
 
