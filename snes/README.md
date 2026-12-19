@@ -28,7 +28,7 @@ This folder only reads sprite sheets from `rumble/src/assets/` and never writes 
   Donny one pixel per vblank, clamped to X 0-160 and Y 0-160. Each vblank, the code writes the 24 active sprites to
   OAM through $2104, and the frame bits select the sweep frame. The script checks the setup DMA and every OAM block
   against a Python model of a scripted D-pad sequence, using `rom/snes_cpu.py` (a small 65816 interpreter).
-  It has not been run in an emulator yet.
+  `donny_move.sfc` loads, cycles the frames and moves with the D-pad in Tiny Emulator (iOS), as confirmed by the user.
 
 ## Size
 
