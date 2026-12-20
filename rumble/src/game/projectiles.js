@@ -640,10 +640,11 @@ export function updateProjectiles(fighters, onHit, hurtboxOf) {
           // Stan's ball: every 4th hit is a stick hit that launches them upward
           const stick = !!p.ball && (p.hits + 1) % 4 === 0;
           // Stan's ball: its hits add up to the spec's budget (a share of max health); once that is spent it stops doing damage
-          let shareHit = stick ? p.spec.stickShare : p.dmgFrac;
+          // the ball's projectile has no dmgFrac of its own, so a normal hit takes the spec's (a NaN here froze the match)
+          let shareHit = stick ? p.spec.stickShare : (p.dmgFrac ?? p.spec.dmgFrac);
           if (p.ball && p.spec.budget !== undefined) {
             const left = Math.max(0, p.spec.budget - (p.dealt ?? 0));
-            if (left <= 0) break;
+            if (left <= 0 || !Number.isFinite(shareHit)) break;
             shareHit = Math.min(shareHit, left);
             p.dealt = (p.dealt ?? 0) + shareHit;
           }
