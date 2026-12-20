@@ -78,10 +78,14 @@ def main():
     for c in cells:
         mask = c.getchannel("A").point(lambda a: 255 if a >= OPAQUE else 0)
         boxes.append(mask.getbbox())
-    x0 = min(b[0] for b in boxes) // 8 * 8
-    y0 = min(b[1] for b in boxes) // 8 * 8
-    x1 = -(-max(b[2] for b in boxes) // 8) * 8
-    y1 = -(-max(b[3] for b in boxes) // 8) * 8
+    if len(sys.argv) > 6:
+        # Explicit box "x0,y0,x1,y1" in cell coordinates, so several sheets share one anchor.
+        x0, y0, x1, y1 = (int(v) for v in sys.argv[6].split(","))
+    else:
+        x0 = min(b[0] for b in boxes) // 8 * 8
+        y0 = min(b[1] for b in boxes) // 8 * 8
+        x1 = -(-max(b[2] for b in boxes) // 8) * 8
+        y1 = -(-max(b[3] for b in boxes) // 8) * 8
     w, h = x1 - x0, y1 - y0
     crops = [c.crop((x0, y0, x1, y1)) for c in cells]
 

@@ -9,9 +9,9 @@ channel 0. Stores to $2100-$21FF and $4200-$43FF are recorded in order.
 # opcode -> instruction size in bytes
 SIZE = {
     0x78: 1, 0x18: 1, 0x38: 1, 0xFB: 1, 0xAA: 1, 0xE8: 1,        # SEI CLC SEC XCE TAX INX
-    0xE2: 2, 0xA9: 2, 0xA2: 2, 0xC9: 2, 0xE0: 2, 0xE9: 2, 0x29: 2,  # SEP LDA# LDX# CMP# CPX# SBC# AND#
+    0xE2: 2, 0xA9: 2, 0xA2: 2, 0xC9: 2, 0xE0: 2, 0xE9: 2, 0x29: 2, 0x69: 2,  # SEP LDA# LDX# CMP# CPX# SBC# AND# ADC#
     0x10: 2, 0x30: 2, 0xD0: 2, 0xF0: 2, 0xB0: 2, 0x90: 2,        # BPL BMI BNE BEQ BCS BCC
-    0xAD: 3, 0x8D: 3, 0x6D: 3, 0x0D: 3, 0xEE: 3, 0xCE: 3, 0x4C: 3,  # LDA STA ADC ORA INC DEC JMP abs
+    0xAD: 3, 0x8D: 3, 0x6D: 3, 0x0D: 3, 0xEE: 3, 0xCE: 3, 0x4C: 3, 0xCD: 3,  # LDA STA ADC ORA INC DEC JMP CMP abs
     0xBF: 4,                                                        # LDA long,X
 }
 
@@ -39,6 +39,7 @@ class Cpu:
         # as a new one: edges then counts frames from 1, and frame k reads joypad entry k.
         self.reads = self.edges = 0
         self.last_vb = 0x80
+        self.vram_lo = self.vram_hi = 0
         self.writes = []                # (address, value) for $2100-$21FF and $4200-$43FF
         self.n_oam = 0                  # number of stores to $2104
         self.dmas = []
@@ -75,6 +76,10 @@ class Cpu:
             return
         if 0x2100 <= addr <= 0x21FF or 0x4200 <= addr <= 0x43FF:
             self.writes.append((addr, val))
+            if addr == 0x2116:
+                self.vram_lo = val
+            if addr == 0x2117:
+                self.vram_hi = val
             if addr == 0x2104:
                 self.n_oam += 1
             if 0x4300 <= addr <= 0x43FF:
@@ -91,7 +96,8 @@ class Cpu:
         sbank = r.get(0x4304, 0)
         size = r.get(0x4305, 0) | (r.get(0x4306, 0) << 8)
         start = sbank * 0x8000 + (src - 0x8000)
-        self.dmas.append({"dest": dest, "src": (sbank, src), "size": size,
+        vram = self.vram_lo | (self.vram_hi << 8)   # VRAM word address, used by $2118 DMA
+        self.dmas.append({"dest": dest, "src": (sbank, src), "size": size, "vram": vram,
                           "data": bytes(self.rom[start:start + size])})
 
     # ---- execution -------------------------------------------------------
@@ -131,6 +137,10 @@ class Cpu:
             self.a = self.nz(self.load(bank, (ab + self.x) & 0xFFFF))
         elif op == 0x8D:                  # STA abs
             self.store(0, ab, self.a)
+        elif op == 0x69:                  # ADC #
+            t = self.a + imm + (1 if self.c else 0)
+            self.c = t > 0xFF
+            self.a = self.nz(t)
         elif op == 0x6D:                  # ADC abs
             t = self.a + self.load(0, ab) + (1 if self.c else 0)
             self.c = t > 0xFF
@@ -149,6 +159,10 @@ class Cpu:
         elif op == 0xE0:                  # CPX #
             self.c = self.x >= imm
             self.nz(self.x - imm)
+        elif op == 0xCD:                  # CMP abs
+            v = self.load(0, ab)
+            self.c = self.a >= v
+            self.nz(self.a - v)
         elif op == 0xEE:                  # INC abs
             self.store(0, ab, self.nz(self.load(0, ab) + 1))
         elif op == 0xCE:                  # DEC abs

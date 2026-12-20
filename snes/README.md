@@ -29,6 +29,15 @@ This folder only reads sprite sheets from `rumble/src/assets/` and never writes 
   OAM through $2104, and the frame bits select the sweep frame. The script checks the setup DMA and every OAM block
   against a Python model of a scripted D-pad sequence, using `rom/snes_cpu.py` (a small 65816 interpreter).
   `donny_move.sfc` loads, cycles the frames and moves with the D-pad in Tiny Emulator (iOS), as confirmed by the user.
+- `assets/donny/{idle,crouch,sweep}_u64.*`: Donny's idle (6 frames), crouch (2) and sweep (4) at 64 px tall, all
+  with one crop box (67,64,286,248 in cell coordinates) and one scale (0.3478), so every frame is 80x64 px.
+  The converter takes that box as an optional sixth argument.
+- `rom/donny_pack.py`: packs frames for sprite memory. Each frame is 8 tile rows of 16 slots (4 KB). A frame is
+  streamed into slot 0 by DMA when it changes, with its palette.
+- `rom/build_fighter.py`: builds `rom/donny_fight_m1.sfc` (256 KB LoROM). Donny idles, walks with left and right,
+  and crouches while Down is held. The script checks the DMA transfers and every OAM write against a Python model.
+  It has not been run in an emulator yet.
+- `rom/snes_cpu.py`: the small 65816 interpreter. It now also covers CMP, ADC #, and VRAM address tracking for DMA.
 
 ## Size
 

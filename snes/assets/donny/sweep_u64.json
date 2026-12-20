@@ -1,0 +1,28 @@
+{
+  "source": "sweep.webp",
+  "frames": 4,
+  "cell_width": 352,
+  "crop_box": [
+    67,
+    64,
+    286,
+    248
+  ],
+  "scale": 0.3478,
+  "size_px": [
+    80,
+    64
+  ],
+  "tile_grid": [
+    10,
+    8
+  ],
+  "tiles_per_frame": 80,
+  "colours_used_per_frame": [
+    15,
+    15,
+    15,
+    15
+  ],
+  "format": "SNES 4bpp planar, 8x8 tiles, 32 bytes each; colour 0 transparent; palette BGR555 x16 with entry 0 unused; frames in sheet order"
+}
