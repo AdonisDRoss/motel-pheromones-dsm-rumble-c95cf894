@@ -1397,16 +1397,18 @@ export function rectsOverlap(ax, ay, aw, ah, bx, by, bw, bh) {
   return ax < bx + bw && ax + aw > bx && ay < by + bh && ay + ah > by;
 }
 
+// What the hit did: "none" (nothing landed: invulnerable, KO'd, digital, iced by someone else, an uninterruptible ultimate, or a grab
+// that was teched), "blocked", or "hit". The game counts combo and meter only for the last two.
 export function applyHit(target, hb) {
   if (target.invuln > 0 || target.ko || isDigital(target)) {
-    return;
+    return "none";
   }
   // Rubik's ice: while frozen, only Buddy can hurt them. His hit breaks the ice and then lands like any other hit.
   // A cube that lands on a free fighter freezes them (it still does its damage); a cube on a frozen one just breaks the ice.
   const wasIced = target.iceT > 0;
   if (wasIced) {
     if (hb.owner.id !== "Buddy Harley") {
-      return;
+      return "none";
     }
     target.iceT = 0;
     target.iceBy = null;
@@ -1429,7 +1431,7 @@ export function applyHit(target, hb) {
   }
   // an ultimate can't be interrupted: its frames play out start to finish
   if (target.attackKind !== "none" && target.attackCooldown > 0 && (target.move?.ultimate || target.move?.beam || target.move?.rampage)) {
-    return;
+    return "none";
   }
   const dmg = classDamage(hb, target);
   const kb = hb.knockback * classStats(target.id).kbIn;
@@ -1440,7 +1442,7 @@ export function applyHit(target, hb) {
     hb.owner.vx = dir * 4;
     target.vx = -dir * 4;
     hb.owner.attackActive = 0;
-    return;
+    return "none";
   }
   if (!isGrab) {
     hb.owner.cancelWindow = 18;
@@ -1455,7 +1457,7 @@ export function applyHit(target, hb) {
     target.tossBtn = null;
     hb.owner.attackActive = 0;
     hb.owner.attackCooldown = Math.min(hb.owner.attackCooldown, 8);
-    return;
+    return "hit";
   }
   // an ultimate can't be blocked: it hits for full damage and plays out (its cinematic still runs)
   if (target.blocking && facingAttacker && !isGrab && !hb.owner.move?.ultimate && !hb.sky && !hb.spec?.unblockable) {
@@ -1486,7 +1488,7 @@ export function applyHit(target, hb) {
     // an ultimate's melee box just starts the cinematic; Zach's ring (a projectile) also hits for damage
     if (!hb.spec) {
       hb.owner.attackActive = 0;
-      return;
+      return "hit";
     }
   }
   if (TRAINING.on && target.isDummy) {
@@ -1571,6 +1573,7 @@ export function applyHit(target, hb) {
   target.damageOverlay = Math.min(1, target.damageOverlay + wear);
   target.flashTimer = 6;
   target.flashStage = "white";
+  return "hit";
 }
 
 let tintCanvas = null;

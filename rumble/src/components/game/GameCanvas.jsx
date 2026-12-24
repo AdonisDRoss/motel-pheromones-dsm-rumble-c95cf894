@@ -1207,8 +1207,13 @@ export function GameCanvas({ p1Roster = ["JT", "Hew", "Donny"], p2Roster = ["Jac
           cine.a.vy = 0;
         }
       }
+      // a projectile, satellite or beam that did nothing (invulnerable, iced, ...) shows no hit spark and rings no bell
       updateProjectiles([p1Active, p2Active], (owner, target, hb) => {
-        const blocked = applyHit(target, hb) === "blocked";
+        const result = applyHit(target, hb);
+        if (result === "none") {
+          return;
+        }
+        const blocked = result === "blocked";
         // Rolling Ruin's bounces are light hits (no hit freeze); only its stick hit freezes like a special
         // Stan's ball rings the bell on every hit it lands
         if (hb.ball) {
@@ -1217,12 +1222,18 @@ export function GameCanvas({ p1Roster = ["JT", "Hew", "Donny"], p2Roster = ["Jac
         emitHit({ x: hb.x, y: hb.y, weight: hb.ball && !hb.stick ? "jab" : "special", victim: target.id, attacker: owner.id, blocked });
       }, getHurtbox);
       updateSatellite([p1Active, p2Active], (owner, target, hb) => {
-        const blocked = applyHit(target, hb) === "blocked";
-        emitHit({ x: hb.x, y: hb.y, weight: "special", victim: target.id, attacker: owner.id, blocked });
+        const result = applyHit(target, hb);
+        if (result === "none") {
+          return;
+        }
+        emitHit({ x: hb.x, y: hb.y, weight: "special", victim: target.id, attacker: owner.id, blocked: result === "blocked" });
       }, getHurtbox);
       updateBeams([p1Active, p2Active], (owner, target, hb) => {
-        const blocked = applyHit(target, hb) === "blocked";
-        emitHit({ x: hb.x, y: hb.y, weight: "special", victim: target.id, attacker: owner.id, blocked });
+        const result = applyHit(target, hb);
+        if (result === "none") {
+          return;
+        }
+        emitHit({ x: hb.x, y: hb.y, weight: "special", victim: target.id, attacker: owner.id, blocked: result === "blocked" });
       }, getHurtbox);
       const actives = [p1Active, p2Active];
       for (const attacker of actives) {
@@ -1239,16 +1250,20 @@ export function GameCanvas({ p1Roster = ["JT", "Hew", "Donny"], p2Roster = ["Jac
               const hpBefore = target.hp;
               const attackerFullBefore = attacker.meterFull;
               const targetFullBefore = target.meterFull;
-              const blocked = applyHit(target, hb) === "blocked";
-              onHitLanded(attacker, target, hb.damage, blocked);
-              const becameKO = hpBefore > 0 && target.hp <= 0;
-              const isHeavy = hb.owner.attackKind === "heavy" || hb.owner.attackKind === "kick";
-              emitHit({ x: hitX, y: hitY, weight: becameKO ? "ko" : isHeavy ? "heavy" : "jab", victim: target.id, kind: hb.owner.hitFx, blocked });
-              if (!attackerFullBefore && attacker.meterFull) {
-                splashAt(attacker.x + attacker.w / 2, attacker.y - 50, "super", attacker.meterKind === "rage" ? "FULL RAGE!" : "FULL GROOVE!");
-              }
-              if (!targetFullBefore && target.meterFull) {
-                splashAt(target.x + target.w / 2, target.y - 50, "super", target.meterKind === "rage" ? "FULL RAGE!" : "FULL GROOVE!");
+              const result = applyHit(target, hb);
+              const blocked = result === "blocked";
+              // a hit that did nothing (invulnerable, iced, a teched grab, ...) builds no combo or meter and shows no hit
+              if (result !== "none") {
+                onHitLanded(attacker, target, hb.damage, blocked);
+                const becameKO = hpBefore > 0 && target.hp <= 0;
+                const isHeavy = hb.owner.attackKind === "heavy" || hb.owner.attackKind === "kick";
+                emitHit({ x: hitX, y: hitY, weight: becameKO ? "ko" : isHeavy ? "heavy" : "jab", victim: target.id, kind: hb.owner.hitFx, blocked });
+                if (!attackerFullBefore && attacker.meterFull) {
+                  splashAt(attacker.x + attacker.w / 2, attacker.y - 50, "super", attacker.meterKind === "rage" ? "FULL RAGE!" : "FULL GROOVE!");
+                }
+                if (!targetFullBefore && target.meterFull) {
+                  splashAt(target.x + target.w / 2, target.y - 50, "super", target.meterKind === "rage" ? "FULL RAGE!" : "FULL GROOVE!");
+                }
               }
               attacker.attackActive = 0;
               break;
