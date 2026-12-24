@@ -44,6 +44,10 @@ export function classDamage(hb, target) {
   if (hb.share !== undefined) {
     return target.maxHp * hb.share * (hb.owner?.dmgTier ?? 1);
   }
+  // a hit with no damage number (a projectile spec with neither dmg nor dmgFrac) does nothing; it used to make NaN, which froze the match
+  if (!Number.isFinite(hb.damage)) {
+    return 0;
+  }
   const id = hb.owner?.id;
   const out = classStats(id).dmgOut * (DMG_OUT_BY_FIGHTER[id] ?? 1) * (hb.owner?.dmgTier ?? 1);
   const tin = classStats(target.id);

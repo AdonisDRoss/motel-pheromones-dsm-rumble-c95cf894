@@ -414,12 +414,6 @@ const DON_SPECIALS = {
 // Fretboard Rush (→→ + A) closes the gap and strikes; Spinning Guitar Swing (→→ + X) is one full turn that launches
 const DON_RUSH = { ...makeMove("donRush", 10, 3, 20, 10, 5, 62, 60, 10, 0.2), rush: true };
 const DON_SPIN = { ...makeMove("donSpin", 9, 6, 22, 16, 8, 70, 60, 10, 0.3), vx: 3 };
-// Circle of Fifths: the 12-frame ultimate (sheet dur 5, so 60 ticks): the strum flurry builds for 35 ticks, the Neck Thrust lands on frame 8
-// (tick 35, the cinematic starts), then the rose finish. The wheel behind him is drawn by circleFifths.js.
-// Don's ultimate: he hypnotizes the opponent (a frozen hearts halo) and sends gold music notes at them, one damage each.
-// 26 notes is 26 damage, a little more than Donny's fire spit (20). The notes are spaced past the post-hit invulnerability (9 frames), and
-// they can't be blocked (like the ultimate that sends them: the volley comes after that ultimate has ended)
-export const DON_ULTIMATE = { ...ULTIMATE, anim: "ultimate", startup: 35, active: 5, recovery: 20, proj: { notes: true, n: 26, gap: 9, dmgFrac: ULT_SHARE / 26, kb: 0.3, speed: 9, unblockable: true } };
 
 // Phil's down-forward specials. Bonfire (↓→ + A): a burning log thrown forward (the flying log is the burningLog sheet, its fire the bonfire sheet).
 // Phildozer (↓→ + B): a charge that bulldozes forward through the crowd.
@@ -548,6 +542,13 @@ export function lessonMoveList(id) {
 }
 
 export const ULTIMATE = { ...makeMove("special2", 16, 8, 30, 0, 0, 110, 70, 2, 0.3), ultimate: true };
+// Circle of Fifths: the 12-frame ultimate (sheet dur 5, so 60 ticks): the strum flurry builds for 35 ticks, the Neck Thrust lands on frame 8
+// (tick 35, the cinematic starts), then the rose finish. The wheel behind him is drawn by circleFifths.js.
+// Don's ultimate: he hypnotizes the opponent (a frozen hearts halo) and sends gold music notes at them, one damage each.
+// 26 notes is 26 damage, a little more than Donny's fire spit (20). The notes are spaced past the post-hit invulnerability (9 frames), and
+// they can't be blocked (like the ultimate that sends them: the volley comes after that ultimate has ended).
+// This must come after ULTIMATE: it spreads it, and a const read before its line runs gives undefined (no flags, no melee box).
+export const DON_ULTIMATE = { ...ULTIMATE, anim: "ultimate", startup: 35, active: 5, recovery: 20, proj: { notes: true, n: 26, gap: 9, dmg: 1, kb: 0.3, speed: 9, unblockable: true } };
 // Ninja's Blade Storm: a short flurry of blades in front of him. The White Ninja's version hits harder.
 export const NINJA_ULTIMATE = { ...ULTIMATE, anim: "ninjaBladeStorm", startup: 18, active: 14, recovery: 26, share: ULT_SHARE, knockback: 6, reach: 100, h: 70, yOff: 2 };
 // White Ninja's own ultimate, White Storm: a blink-cut rush straight into the foe, then the flurry (its own sheet, not Blade Storm's spin)
