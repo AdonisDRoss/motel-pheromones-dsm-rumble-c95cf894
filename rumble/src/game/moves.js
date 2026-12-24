@@ -542,13 +542,13 @@ export function lessonMoveList(id) {
 }
 
 export const ULTIMATE = { ...makeMove("special2", 16, 8, 30, 0, 0, 110, 70, 2, 0.3), ultimate: true };
-// Circle of Fifths: the 12-frame ultimate (sheet dur 5, so 60 ticks): the strum flurry builds for 35 ticks, the Neck Thrust lands on frame 8
-// (tick 35, the cinematic starts), then the rose finish. The wheel behind him is drawn by circleFifths.js.
-// Don's ultimate: he hypnotizes the opponent (a frozen hearts halo) and sends gold music notes at them, one damage each.
-// 26 notes is 26 damage, a little more than Donny's fire spit (20). The notes are spaced past the post-hit invulnerability (9 frames), and
-// they can't be blocked (like the ultimate that sends them: the volley comes after that ultimate has ended).
-// This must come after ULTIMATE: it spreads it, and a const read before its line runs gives undefined (no flags, no melee box).
-export const DON_ULTIMATE = { ...ULTIMATE, anim: "ultimate", startup: 35, active: 5, recovery: 20, proj: { notes: true, n: 26, gap: 9, dmg: 1, kb: 0.3, speed: 9, unblockable: true } };
+// Circle of Fifths (Don Yeti's ultimate): the strum flurry, then the rose finish. The wheel behind him is drawn by circleFifths.js.
+// The attack is the note volley: he hypnotizes the opponent (a frozen hearts halo) and sends 26 gold music notes at them. Each note takes
+// its share of ULT_SHARE (classes.js: an ultimate takes ULT_SHARE of the foe's health when all its hits connect). The notes are spaced past
+// the post-hit invulnerability (9 frames), and they can't be blocked.
+// It is written out, not spread from ULTIMATE (a spread of a const declared later reads undefined). It has no ultimate flag and no melee box
+// (reach 0), so no cinematic runs: the cinematic would add its own chip damage on top of the share.
+export const DON_ULTIMATE = { anim: "ultimate", startup: 35, active: 5, recovery: 20, reach: 0, h: 0, yOff: 0, proj: { notes: true, n: 26, gap: 9, dmgFrac: ULT_SHARE / 26, kb: 0.3, speed: 9, unblockable: true } };
 // Ninja's Blade Storm: a short flurry of blades in front of him. The White Ninja's version hits harder.
 export const NINJA_ULTIMATE = { ...ULTIMATE, anim: "ninjaBladeStorm", startup: 18, active: 14, recovery: 26, share: ULT_SHARE, knockback: 6, reach: 100, h: 70, yOff: 2 };
 // White Ninja's own ultimate, White Storm: a blink-cut rush straight into the foe, then the flurry (its own sheet, not Blade Storm's spin)
