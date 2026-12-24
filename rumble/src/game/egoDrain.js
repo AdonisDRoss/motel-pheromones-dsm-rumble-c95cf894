@@ -1,4 +1,3 @@
-import { classStats, ultimateScale } from "./classes";
 // the drain's share of the foe's max health (the sound ring adds 15%, moves.js ZACH_ULTIMATE)
 const DRAIN_SHARE = 0.25;
 import { emitHit } from "./events";

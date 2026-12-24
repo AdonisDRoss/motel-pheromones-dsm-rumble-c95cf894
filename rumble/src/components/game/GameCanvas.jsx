@@ -863,23 +863,6 @@ export function GameCanvas({ p1Roster = ["JT", "Hew", "Donny"], p2Roster = ["Jac
       ctx.fillText("TAP OR PRESS ANY BUTTON TO SKIP ▶▶", STAGE_W - 24, STAGE_H - 23);
       ctx.restore();
     };
-    // round wins under the timer: P1's pips on the left, P2's on the right
-    const drawRoundPips = () => {
-      ctx.save();
-      for (const side of ["P1", "P2"]) {
-        for (let i = 0; i < ROUNDS_TO_WIN; i++) {
-          const x = STAGE_W / 2 + (side === "P1" ? -1 : 1) * (14 + i * 20);
-          ctx.beginPath();
-          ctx.arc(x, 92, 6.5, 0, Math.PI * 2);
-          ctx.fillStyle = i < wins[side] ? "hsl(52,100%,55%)" : "hsla(0,0%,0%,0.6)";
-          ctx.fill();
-          ctx.lineWidth = 2;
-          ctx.strokeStyle = "hsl(52,100%,55%)";
-          ctx.stroke();
-        }
-      }
-      ctx.restore();
-    };
     const drawVictoryOverlay = () => {
       const f = victory.fighter;
       const n = victory.n;

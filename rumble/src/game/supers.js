@@ -103,7 +103,6 @@ export function drawSuperScene(ctx, scene = liveScene()) {
   if (!scene) {
     return;
   }
-  const t = scene.frame / scene.totalFrames;
   ctx.save();
   const wash = scene.kind === "triple_super" ? `hsla(330, 95%, 30%, ${0.25 + 0.25 * Math.sin(scene.frame * 0.4)})` : `hsla(52, 100%, 30%, ${0.18 + 0.18 * Math.sin(scene.frame * 0.45)})`;
   ctx.fillStyle = wash;

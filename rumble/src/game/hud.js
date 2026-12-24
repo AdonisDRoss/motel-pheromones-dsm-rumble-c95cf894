@@ -144,8 +144,6 @@ export function drawHpBar(ctx, f, side, x, y, w, h) {
   ctx.fillStyle = "hsl(0,0%,8%)";
   ctx.fillRect(x, y, w, h);
   const pct = Math.max(0, f.hp / f.maxHp);
-  const fillW = w * pct;
-  const fillX = side === "left" ? x + (w - fillW) : x;
   // layered bar: blue (Halvorsen only) drains to green, green to yellow, yellow to red, red to empty; empty = KO
   const { layer, top } = hpLayerFill(pct, f.hpLayers ?? 3);
   ctx.fillStyle = layer > 0 ? HP_LAYER_COLORS[layer - 1] : "hsl(0,0%,8%)";

@@ -4,7 +4,7 @@ import { resetMeters } from "./meters";
 import { WORLD } from "./stages/current";
 import { clearDrumFall } from "./drumFall";
 import { cancelArrowUlt } from "./arrowUlt";
-import { HEAL_PER_FRAME, STAGE_H, STAGE_W, TAG_COOLDOWN_FRAMES, TAG_INVULN_FRAMES, hpLayersFor, maxHpFor } from "./types";
+import { HEAL_PER_FRAME, STAGE_H, TAG_COOLDOWN_FRAMES, TAG_INVULN_FRAMES, hpLayersFor, maxHpFor } from "./types";
 
 const RUSH_FRAMES = 14;
 

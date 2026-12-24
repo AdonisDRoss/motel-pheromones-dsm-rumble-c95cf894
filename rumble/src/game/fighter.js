@@ -1,4 +1,4 @@
-import { classDamage, classStats, ultimateScale } from "./classes";
+import { classDamage, classStats } from "./classes";
 import { carryPoseFor, slamSeqFor } from "./grabPoses";
 import { spitAt } from "./fx/particles";
 import { spawnBeam } from "./beams";
@@ -1461,7 +1461,7 @@ export function applyHit(target, hb) {
   }
   // an ultimate can't be blocked: it hits for full damage and plays out (its cinematic still runs)
   if (target.blocking && facingAttacker && !isGrab && !hb.owner.move?.ultimate && !hb.sky && !hb.spec?.unblockable) {
-    const chip = hb.owner.move?.ultimate ? target.maxHp * 0.05 * ultimateScale(hb.owner.id) : dmg * 0.12;
+    const chip = dmg * 0.12;
     target.damage += chip;
     target.hp = Math.max(0, target.hp - chip);
     // chip can finish a blocker: the blocked hit that takes the last of their health is a knockout, the same as any hit

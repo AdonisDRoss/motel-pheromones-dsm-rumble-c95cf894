@@ -5,7 +5,6 @@
 //   n 50 to 66    slam left: he hauls the string, the foe is driven into the left wall (SLAM_L_PCT)
 //   n 78 to 94    slam right: he hauls it back, the foe is driven into the right wall (SLAM_R_PCT)
 //   n 112         the cinematic ends: the foe is knocked away from him
-import { classStats, ultimateScale } from "./classes";
 import { WORLD } from "./stages/current";
 import { sfxBassWhip } from "./audio/sfx";
 

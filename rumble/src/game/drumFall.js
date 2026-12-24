@@ -12,7 +12,7 @@ import { WORLD } from "./stages/current";
 import { slowmoStart, slowmoStop } from "./fx/slowmo";
 import { spawnDustCloud } from "./projectiles";
 import { emitHit } from "./events";
-import { classStats, ultimateScale, ULT_SHARE } from "./classes";
+import { ULT_SHARE } from "./classes";
 
 // the launch: Sam's drum solo throws the foe straight up (GameCanvas.jsx sets their velocity from this), so they land where they were
 export const DRUM_LAUNCH_VY = -15;

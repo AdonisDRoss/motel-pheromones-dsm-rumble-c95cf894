@@ -20,9 +20,7 @@ import spritesHewLightAttack3Img from "../../assets/sprites/hew/lightAttack3.web
 import spritesHewJabComboImg from "../../assets/sprites/hew/jabCombo.webp";
 import spritesHewHeavyAttackImg from "../../assets/sprites/hew/heavyAttack.webp";
 import spritesHewKickFixedImg from "../../assets/sprites/hew/kickFixed.webp";
-import spritesHewKickImg from "../../assets/sprites/hew/kick.webp";
 import spritesHewSweepFixedImg from "../../assets/sprites/hew/sweepFixed.webp";
-import spritesHewSweepImg from "../../assets/sprites/hew/sweep.webp";
 import spritesHewBlockImg from "../../assets/sprites/hew/block.webp";
 import spritesHewHurtImg from "../../assets/sprites/hew/hurt.webp";
 import spritesHewHitLightImg from "../../assets/sprites/hew/hitLight.webp";
@@ -39,7 +37,6 @@ import spritesHewSpecialImg from "../../assets/sprites/hew/special.webp";
 import spritesHewSpecial2Img from "../../assets/sprites/hew/special2.webp";
 import spritesHewGrabImg from "../../assets/sprites/hew/grab.webp";
 import spritesHewCrouchLightFixedImg from "../../assets/sprites/hew/crouchLightFixed.webp";
-import spritesHewCrouchLightImg from "../../assets/sprites/hew/crouchLight.webp";
 import spritesHewCrouchHeavyImg from "../../assets/sprites/hew/crouchHeavy.webp";
 import spritesHewJumpPunchImg from "../../assets/sprites/hew/jumpPunch.webp";
 import spritesHewGroundSlamImg from "../../assets/sprites/hew/groundSlam.webp";
